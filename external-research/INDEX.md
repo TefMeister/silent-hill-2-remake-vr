@@ -1,6 +1,8 @@
 # Research index
 
-**Last `/gr` pass: 2026-11-25 — CHECK-IN.** Inbox empty. UEVR quiet: no praydog/UEVR or joeyhodge fork commits since 11-20, newest nightly still 01143 (2026-08-30); praydog's SH2R-UEVR unchanged since 2024.
+**Last `/gr` pass: 2026-11-28 — CHECK-IN.** Inbox empty. UEVR quiet: no praydog/UEVR commits since 11-24, newest nightly still 01143 (2026-08-30). Nothing new.
+
+_Previous: **Last `/gr` pass: 2026-11-25 — CHECK-IN.** Inbox empty. UEVR quiet: no praydog/UEVR or joeyhodge fork commits since 11-20, newest nightly still 01143 (2026-08-30); praydog's SH2R-UEVR unchanged since 2024._
 
 _Previous: **Last `/gr` pass: 2026-11-21 — CHECK-IN.** joeyhodge's UEVR fork stopped tearing UEVR down at process exit (2026-11-19, unreleased): destroying it then released graphics objects after the game's threads were gone, a plausible source for our quit crashes in no library; AFW beta.6, UEVR-nightly 01143 and both SH2 packs unchanged; one topic._
 
