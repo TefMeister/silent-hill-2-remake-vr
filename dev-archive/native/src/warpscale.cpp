@@ -132,7 +132,7 @@ void __stdcall hooked(void* params) {
             const ownmask::Tex mv{*(ID3D12Resource**)(in0 + 2 * TEX_SIZE + TEX_RESOURCE), *(uint32_t*)(in0 + 2 * TEX_SIZE + TEX_STATE)};
             ownmask::Tex velocity{};
             if (readable(vel0, TEX_SIZE)) velocity = {*(ID3D12Resource**)(vel0 + TEX_RESOURCE), *(uint32_t*)(vel0 + TEX_STATE)};
-            masked = ownmask::before_warp(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 6 * MAT_FLOATS);   // the drawn eye's view-to-clip
+            masked = ownmask::before_warp(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 4 * MAT_FLOATS, cam + 6 * MAT_FLOATS, *(int32_t*)(bytes + OFF_EYE));   // the drawn eye's view and view-to-clip
             if (masked) { type_was = *(int32_t*)(bytes + OFF_MV_TYPE); *(int32_t*)(bytes + OFF_MV_TYPE) = MV_OBJECT_ONLY; }
         }
     }
@@ -220,12 +220,18 @@ void read_file() {
     static float last_against = -1.0f;
     static int last_paste = -1; static float last_near = -1.0f;
     int mask = settings::OWNMASK_MODE, mark = 0; static int last_mask = -1, last_mark = -1;
+    float grow = settings::OWNMASK_BAR_GROW_PER_M, cap = settings::OWNMASK_BAR_CAP, mask_near = settings::OWNMASK_NEAR_M, first = settings::OWNMASK_BAR_FIRST;
+    static float last_grow = -1.0f, last_cap = -1.0f, last_mask_near = -1.0f, last_bar = -1.0f, last_first = -1.0f;
     FILE* f = nullptr;
     if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
-        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f, pk = -1.0f, pmk = -1.0f;
-        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3, &pk, &pmk);
+        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f, pk = -1.0f, pmk = -1.0f, pg = -1.0f, pcap = -1.0f, pnl = -1.0f, pf = -1.0f;
+        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3, &pk, &pmk, &pg, &pcap, &pnl, &pf);
+        if (n >= 15 && pf >= 1.0f && pf <= 100.0f) first = pf;
+        if (n >= 14 && pnl >= 0.1f && pnl <= 10.0f) mask_near = pnl;
+        if (n >= 13 && pcap >= 1.0f && pcap <= 100.0f) cap = pcap;
+        if (n >= 12 && pg >= 0.0f && pg <= 100.0f) grow = pg;
         if (n >= 11 && (pmk == 0.0f || pmk == 1.0f)) mark = (int)pmk;
-        if (n >= 10 && pk >= 0.0f && pk <= 3.0f) mask = (int)pk;
+        if (n >= 10 && pk >= 0.0f && pk <= 4.0f) mask = (int)pk;
         if (n >= 9 && (p3 == 0.0f || p3 == 1.0f)) in3 = (int)p3;
         if (n >= 8 && pt >= -3.0f && pt <= 3.0f) ticks = (int)pt;
         if (n >= 7 && (pc == 0.0f || pc == 1.0f)) carry = (int)pc;
@@ -243,7 +249,12 @@ void read_file() {
         LOGI("%s warpscale: the hands' own pass %s, near line %.2f m", TAG, paste == 0 ? "off" : paste == 1 ? "on" : paste == 2 ? "on with the tint" : "on without the hands' own shift", near_m);
         last_paste = paste; last_near = near_m; handpaste::set_mode(paste); handpaste::set_near(near_m);
     }
-    if (mask != last_mask) { LOGI("%s warpscale: our own what-moves picture for the warp's both mode: %s (10th number)", TAG, mask == 0 ? "off" : mask == 1 ? "TEST, nothing moves" : mask == 2 ? "TEST, everything moves" : "near and drawn as a moving object"); last_mask = mask; ownmask::set_mode(mask); }
+    if (mask != last_mask) { LOGI("%s warpscale: our own what-moves picture for the warp's both mode: %s (10th number)", TAG, mask == 0 ? "off" : mask == 1 ? "TEST, nothing moves" : mask == 2 ? "TEST, everything moves" : mask == 3 ? "near and drawn as a moving object" : "the graded bar"); last_mask = mask; ownmask::set_mode(mask); }
+    const float bar = against > 0.0f ? against : settings::OWNMASK_BAR;
+    if (bar != last_bar || grow != last_grow || cap != last_cap || mask_near != last_mask_near || first != last_first) {
+        LOGI("%s warpscale: the graded bar: near things whole up to %.2f m; beyond, %.4f x %.1f growing %.2f a metre to at most %.1f times (14th, 6th, 15th, 12th, 13th number)", TAG, mask_near, bar, first, grow, cap);
+        last_bar = bar; last_grow = grow; last_cap = cap; last_mask_near = mask_near; last_first = first; ownmask::set_bar(bar, first, grow, cap); ownmask::set_near(mask_near);
+    }
     if (mark != last_mark) { LOGI("%s warpscale: the test mark on made-up pictures: %s (11th number)", TAG, mark == 1 ? "ON" : "off"); last_mark = mark; handpaste::set_mark(mark == 1); }
     if (in3 != last_in3) { LOGI("%s warpscale: the hands' own pass after a mode 3 call: %s", TAG, in3 == 1 ? "on" : "off"); last_in3 = in3; handpaste::set_in_mode3(in3 == 1); }
     if (ticks != last_ticks) { LOGI("%s warpscale: a view is paired with the hands of the record %d tick(s) later", TAG, ticks); last_ticks = ticks; drawnpose::set_hand_ticks(ticks); }

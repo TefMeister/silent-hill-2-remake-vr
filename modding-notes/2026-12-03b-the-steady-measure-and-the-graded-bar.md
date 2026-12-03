@@ -1,0 +1,129 @@
+# 2026-12-03b: the measure made steady, the hands under our picture, the graded bar (b049), the dark hand seen
+
+/lm on the Build PC, Fable, 17:10 to about 18:40, pretend headset (OpenXR Simulator, 1280 x 1400 an eye, about 90 a
+second), nobody at the PC. Row `[ID SH2-001]`. Follows `2026-12-03-enemy-in-fog-rig-and-the-moving-bar.md` and dossier
+section 24. PureDark's warp and his file are as shipped; nothing of his is in git; findings in words.
+Work files (all clips, sheets, both runs' logs): logs folder `2026-12-03b-lm-graded-bar/`. Scripts and the result
+tables: `dev-archive/recon/2026-12-03b-graded-bar/`. No reader was started: every open question here needed the screen.
+
+Settings compared, the 10th number of `sh2vr_warpscale.txt`: **0** = the warp's own rule; **3** = ours, the hard line
+(nearer than 1.5 m and drawn by the game as a moving object = moving, everything beyond still); **4** = ours, the graded
+bar (below).
+
+## 1. The measure is steady now `[measured 2026-12-03, n = about 190 checked clips]`
+
+What made the first session's numbers jump was not the setting but the enemy: it walks a different line and at a
+different pace every clip, and "odd" rises with how much it moves. Three changes:
+
+1. **A fixed stage.** James is put on one spot (3067, 47232; the simulator's head turned 90 degrees left, looking down
+   the foggy road). A reload leaves him 1.8 m off, where a wind-blown bush sits inside the measured strip and the
+   enemy's start lands on a bench: that run's clips were thrown away. `series2.py` now puts him back by itself.
+2. **The enemy placed per clip** on a line across the view at the row's distance, the clip taken 0.45 s later. It then
+   drifts about 0.4 to 0.8 m in a clip, towards James or away. Its two ends are logged and each clip is sorted by
+   where it really was (`table.py`: under 1.5 m, 1.5 to 3, 3 to 5.5, 5.5 to 9).
+3. **Odd pixels per unit of real motion.** A clip in which the enemy hardly moves (real motion under 2) is left out,
+   and the rest are compared as odd / motion x 1000. Proof that this is steady: the warp's own rule at 1.5 to 3 m
+   read 12.8 (11.8 .. 14.3, n=3) in the first run and 11.8 (9.0 .. 14.8, n=4) in the second, after a restart.
+
+A second number was added, because "odd" alone is blind on one side: **carried** = of the pixels the enemy really
+changed between the two real pictures, how far the made-up picture has gone from the first to the second (0 = it shows
+the old picture again, the enemy stands still for a tick; about 0.5 = the moment in between).
+
+Clips are voided when the game was paused, the keyboard or mouse was touched during them (the idle clock), or no real /
+made-up / real run was found. Settings are taken turn about within a row.
+
+## 2. The enemy: 0 against 3 against 4 `[measured, simulator; both runs together for 0 and 3]`
+
+| where the enemy really was | 0, the warp's own | 3, ours, hard line | 4, ours, graded (b049) |
+| --- | --- | --- | --- |
+| in James's face, under 1.5 m | 8.9 (2.0 .. 13.8), n=3, carried 0.32 | 10.2 (6.7 .. 19.3), n=8, carried 0.35 | (the same rule as 3 there) |
+| 1.5 to 3 m | **12.2** (9.0 .. 14.8), n=7, carried 0.40 | **4.2** (1.1 .. 11.0), n=5, carried 0.13 | **5.6** (2.0 .. 7.8), n=5, carried 0.12 |
+| 3 to 5.5 m | **7.8** (3.7 .. 19.8), n=7, carried 0.19 | **2.4** (0.6 .. 7.6), n=8, carried 0.07 | 4.2 (2.6 .. 5.7), n=2, carried 0.04 |
+| 5.5 to 9 m | no clip with real motion | 1.5, n=1 | (first version: 2.7, n=2) |
+
+- **Between 1.5 and 5.5 m both of ours leave about a third to a half of the warp's own odd pixels.** At 1.5 to 3 m the
+  ranges of 0 and 4 do not overlap; 3 has one clip at 11.0, the one that ended 1.3 m from James, inside the near line.
+- **In the face nothing separates** (8.9 against 10.2, the ranges inside each other): the near enemy is not worse with
+  ours than with 0, which was the condition. It is not better either.
+- **The price, and it is the open question for the eyes:** carried falls from 0.40 to about 0.12. With ours the walking
+  enemy stands still on every made-up picture and steps at half the rate. Under the warp's own rule only its fast
+  parts are carried, which is exactly what leaves the cut-outs. Which of the two looks better at 72 a second in fog
+  is not something this measure can say.
+- At 7 m and beyond the enemy hardly moved in any clip: nothing to compare. Tefa's own case (the outline seen before
+  the enemy, far off) is still not reproduced here.
+
+## 3. The hands under our picture `[measured, simulator, n=8 clips a setting for 0 and 3]`
+
+The right hand swung left and right across plain fog (`swing4.py`, the simulator's hand moves in about 37 jumps a
+second: a harsh case), odd pixels in the band around the hand / in the rest of the strip:
+
+| swing | 0, the warp's own | 3, ours | 4, graded (b049, n=4) |
+| --- | --- | --- | --- |
+| once a second | 0.21 / 0.106 | 0.14 / 0.058 | 0.18 / 0.081 |
+| twice a second | 0.26 / 0.140 | 0.15 / 0.108 | 0.16 / 0.096 |
+
+**The hand is cleaner with ours, about 40% fewer odd pixels, and the rest of the strip is not worse.** The first
+session's "the rest reads higher with 3" is `[disproved]` for a hand in front of fog: that strip had held James's
+resting hands beside a near enemy.
+
+## 4. The graded bar: the first version was wrong, the second is b049
+
+**Which step runs last** (unchanged from b048): DLSS has read the game's own motion vectors earlier in the frame; our
+picture is written on the injector's open list immediately before the warp records its passes on that list.
+
+- **First version (the job as written): near = the hand test of handpaste.cpp per pixel, far = the same test against a
+  bar growing with distance.** `[disproved 2026-12-03, n=8 hand clips, 7 enemy clips]`. The hand: 0.26 and 0.21 in the
+  band, 0.15 in the rest of the strip, as bad as the warp's own and worse than it beside the hand. A per-pixel bar
+  cuts one arm into moving and still parts (the slow upper arm, the hand at the swing's turning points), and every
+  such border is a cut-out. The enemy at 1.5 to 3 m: 7.4, between 0 and 3. **A thing taken whole beats a thing cut up
+  by a finer rule.**
+- **b049, setting 4:** nearer than the near line (1.5 m, 14th number) a thing the game drew as a moving object is
+  moving as a whole, as in setting 3. Beyond it, a thing is still unless its own motion in the picture, the camera's
+  taken out, beats a bar of 3 times the hand test's 0.004 right beyond the line, growing by 0.5 of it a metre, to at
+  most 6 times (15th, 12th, 13th number; the 6th number is the unit). So a walker stands still, and only a thing
+  crossing the picture really fast (a lunge at 2 m) is carried. A call without that eye's earlier view uses 3's rule;
+  that never happened in 20 minutes (the log's count is 0).
+- The camera's own motion is taken out with the eye's view of two calls back, kept in `ownmask.cpp` itself, the same
+  arithmetic as the hand test. Checked by turning the head in 3-degree jumps with no enemy: setting 4's worst made-up
+  pictures at the jumps read 0.02, setting 3's 0.03 to 0.04 `[measured, n=1 clip each; weak: it only bites if something
+  far in the strip is drawn with motion]`. One made-up picture in the setting 4 clip was shifted whole by about 3
+  degrees: two head jumps inside one tick, the simulator's doing, not the picture's.
+- Setting 4 against 3 at the enemy is NOT settled: 5.6 against 4.2 at 1.5 to 3 m with the ranges inside each other,
+  and no clip caught a really fast enemy, which is the only case where 4 differs from 3 on purpose.
+- The default stays 0: nothing of this has been worn.
+
+## 5. The dark hand: seen on the simulator, cause not established
+
+Tefa, b045: "sometimes the hand also flickers like gets dark but without the black dots all over".
+`handbright.py` over the hand clips: the hand's brightness on made-up pictures is the same as on the real ones around
+it (median 0.99 to 1.02, no picture darker than both neighbours by 6%). But **on about 2 made-up pictures in 100 most
+of the hand is gone, and what covers it is the dark sleeve** (`sheet_hand_covered_by_sleeve.jpg`: real, made-up, real):
+the cloth sits where the hand's back should be, clean-edged, no dots, for one picture, at the large jumps of a quick
+swing `[measured 2026-12-03: 5 of 322 runs with the warp's own rule, 8 of 346 with setting 3, 6 of 321 with 4; not
+separable]`. That fits his words, and it fits the reader's reading (dossier 24: the colour look-up landing 100 to
+200 px away along the motion: beside a hand moving sideways lies its own sleeve) `[hypothesis for the mechanism]`.
+- It is in the warp's own rule too: our picture neither makes nor cures it.
+- `VR_AFW_FixMovingObjectBrightnessFlickering false` (the reader's test 3) is `[disproved]` as a cure on the simulator:
+  49 of 256 runs with the hand mostly gone, odd 0.50 in the band and 0.47 beside it (n=10 clips). Put back to true.
+- Not done: the diagnostic view on those pictures (is the velocity several times too long over the whole hand), and a
+  velocity picture we vouch for handed over in the same pre-call pass.
+
+## 6. Tools
+
+- `dev-archive/native/tools/hlslcheck.py`: compiles every built-in shader program of a source file with the compiler
+  the plugin uses at run time. A typo is found before a launch, not after one.
+- `toplay.py`: from the launcher's start into play by the connector and posted Enter keys. Its first version read the
+  wrong field of the connector's answer and waited six minutes beside a game that was already in play.
+- `series2.py`, `handseries.py`, `table.py`, `score2.py`, `handbright.py`, `turnclip.py`, `swing4.py`, `handat.py`.
+- The simulator takes hand places in its own room; with the head turned 90 degrees left, `x` is still left / right in
+  the view and `z = -0.42` is in front (`handat.py` put a hand at four places to find out). The fist at the bottom of
+  the view is the parked left hand.
+- The "controller disconnected" box came up three times (after hand moves and head turns); `unpause.py` cleared it
+  every time.
+
+## Not established
+
+- Whether a walking enemy that steps at half the rate looks better or worse than one with a shimmering outline: eyes.
+- Setting 4 against 3 for a fast enemy. The far case (7 m and more) with a moving enemy.
+- What sets off the sleeve-over-hand picture; whether it is the fault Tefa saw.
+- Everything at 72 a second and 2688 wide: these are simulator numbers at 90 and 1280.

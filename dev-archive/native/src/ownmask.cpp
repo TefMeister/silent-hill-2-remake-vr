@@ -20,20 +20,52 @@ const char* SHADER = R"(
 Texture2D tDepth : register(t0);   // the drawn eye's depth
 Texture2D tVel   : register(t1);   // the game's velocity picture for it (red > 0: a moving object was drawn here)
 SamplerState sPt : register(s0);
-cbuffer C : register(b0) { float4 k; }   // x: the near line as a depth value, y: which way nearer goes, z: the mode
+cbuffer C : register(b0) {
+    float4 k;                               // x: the near line as a depth value, y: which way nearer goes, z: the mode, w: the near line in metres
+    float4 pj0; float4 pj1;                 // the drawn eye's projection: (m00, m02, m11, m12), (m22, m23, m32, m33)
+    float4 cam0; float4 cam1; float4 cam2;  // a point in front of the eye now -> where this eye's view of the time before saw it (rows x, y, w)
+    float4 bar;                             // x: the hand test's bar (picture units, the picture is 2 wide), y: the far bar's growth per metre beyond the near line, z: the most it grows to (times), w: 1 = cam is known
+    float4 more;                            // x: how many times the hand test's bar the far bar is right beyond the near line
+}
 struct V { float4 p : SV_Position; float2 uv : TEXCOORD0; };
 V vs(uint id : SV_VertexID) {
     V o; o.uv = float2((id << 1) & 2, id & 2); o.p = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1); return o;
+}
+// a pixel as a point in front of the eye (as handpaste.cpp's)
+float3 unproject(float2 uv, float d) {
+    float2 n = float2(uv.x * 2 - 1, 1 - uv.y * 2);
+    float z = (pj1.y - d * pj1.w) / (d * pj1.z - pj1.x);
+    float w = pj1.z * z + pj1.w;
+    return float3((n.x * w - pj0.y * z) / pj0.x, (n.y * w - pj0.w * z) / pj0.z, z);
 }
 float4 ps(V i) : SV_Target {
     if (k.z < 1.5) return float4(0, 0, 0, 0);            // nothing moves
     if (k.z < 2.5) return float4(1, 0, 0, 0);            // everything moves
     float d = tDepth.SampleLevel(sPt, i.uv, 0).r;
-    if ((d - k.x) * k.y <= 0) return float4(0, 0, 0, 0);  // beyond the near line: still, whatever it does
-    float e = tVel.SampleLevel(sPt, i.uv, 0).r;
-    return e >= 0.01 ? float4(1, 0, 0, 0) : float4(0, 0, 0, 0);   // near, and the game drew it as a moving object
+    bool near = (d - k.x) * k.y > 0;
+    float2 e = tVel.SampleLevel(sPt, i.uv, 0).rg;
+    if (e.r < 0.01) return float4(0, 0, 0, 0);           // not drawn as a moving object: still
+    if (near) return float4(1, 0, 0, 0);                 // near and drawn as moving: moving, the WHOLE thing (measured 2026-12-03: a hand cut up by a per-pixel bar is worse than a hand taken whole)
+    if (k.z < 3.5 || bar.w < 0.5) return float4(0, 0, 0, 0);   // mode 3 (and mode 4 on a call without this eye's earlier view): beyond the near line everything is still
+    // mode 4, the graded bar beyond the near line: the game's own motion of the pixel against the room (worked out as
+    // in the hand test of handpaste.cpp) must beat a bar that starts at a multiple of the hand test's and grows with distance
+    float2 v = e * 4.008 - 2.004; v = v * abs(v) * 0.5;
+    float4 p = float4(unproject(i.uv, d), 1);
+    float3 c = float3(dot(cam0, p), dot(cam1, p), dot(cam2, p));
+    float2 still = float2(i.uv.x * 2 - 1, 1 - i.uv.y * 2) - c.xy / c.z;
+    float2 r = v - still;
+    float b = bar.x * clamp(more.x + bar.y * (abs(p.z) - k.w), more.x, max(more.x, bar.z));
+    return dot(r, r) > b * b ? float4(1, 0, 0, 0) : float4(0, 0, 0, 0);
 }
 )";
+constexpr int CONSTANTS = 32;   // the floats of the block above
+
+// each eye's own view at its last drawn picture, so the camera's own motion can be taken out of the game's (mode 4)
+struct Seen { bool have = false; unsigned call = 0; float w2v[16]{}, v2c[16]{}; };
+Seen g_seen[2];
+unsigned g_call = 0;
+std::atomic<float> g_bar{settings::OWNMASK_BAR}, g_grow{settings::OWNMASK_BAR_GROW_PER_M}, g_cap{settings::OWNMASK_BAR_CAP}, g_first{settings::OWNMASK_BAR_FIRST};
+std::atomic<int> g_no_before{0};
 
 std::atomic<int> g_mode{settings::OWNMASK_MODE};
 std::atomic<float> g_near{settings::OWNMASK_NEAR_M};
@@ -100,7 +132,7 @@ bool make_basics(ID3D12GraphicsCommandList* list) {
     D3D12_ROOT_PARAMETER rp[2]{};
     rp[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; rp[0].DescriptorTable.NumDescriptorRanges = 1; rp[0].DescriptorTable.pDescriptorRanges = &range;
     rp[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS; rp[1].Constants.Num32BitValues = 4; rp[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS; rp[1].Constants.Num32BitValues = CONSTANTS; rp[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
     D3D12_STATIC_SAMPLER_DESC samp{};
     samp.Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
     samp.AddressU = samp.AddressV = samp.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
@@ -157,12 +189,34 @@ constexpr D3D12_RESOURCE_STATES PIXEL_READ = D3D12_RESOURCE_STATE_PIXEL_SHADER_R
 
 void set_mode(int mode) { g_mode.store(mode); }
 void set_near(float metres) { g_near.store(metres); }
+void set_bar(float hand_bar, float first, float grow_per_m, float cap) { g_bar.store(hand_bar); g_first.store(first); g_grow.store(grow_per_m); g_cap.store(cap); }
 
-bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& depth, const Tex& velocity, const float* src_v2c) {
+bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& depth, const Tex& velocity, const float* src_w2v, const float* src_v2c, int eye) {
+    // the drawn eye's view of this call is kept whatever the mode, and its view of the time before (two calls back) worked into `cam`
+    ++g_call;
+    float cam[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
+    bool cam_ok = false;
+    if (eye >= 0 && eye <= 1 && src_w2v != nullptr && src_v2c != nullptr) {
+        Seen& s = g_seen[eye];
+        if (s.have && s.call + 2 == g_call) {
+            float v2w[16]{};   // the inverse of an affine view matrix: the rotation turned over, the shift carried back
+            for (int r = 0; r < 3; ++r) for (int col = 0; col < 3; ++col) v2w[col * 4 + r] = at(src_w2v, col, r);
+            for (int r = 0; r < 3; ++r) v2w[3 * 4 + r] = -(at(src_w2v, 0, r) * at(src_w2v, 0, 3) + at(src_w2v, 1, r) * at(src_w2v, 1, 3) + at(src_w2v, 2, r) * at(src_w2v, 2, 3));
+            v2w[15] = 1.0f;
+            float a[16]{}, m[16]{};
+            for (int col = 0; col < 4; ++col) for (int r = 0; r < 4; ++r) for (int q = 0; q < 4; ++q) a[col * 4 + r] += at(s.w2v, r, q) * v2w[col * 4 + q];
+            for (int col = 0; col < 4; ++col) for (int r = 0; r < 4; ++r) for (int q = 0; q < 4; ++q) m[col * 4 + r] += at(s.v2c, r, q) * a[col * 4 + q];
+            const int rows[3] = {0, 1, 3};
+            for (int i = 0; i < 3; ++i) for (int col = 0; col < 4; ++col) cam[i * 4 + col] = at(m, rows[i], col);
+            cam_ok = true;
+        }
+        s.have = true; s.call = g_call;
+        std::memcpy(s.w2v, src_w2v, sizeof(s.w2v)); std::memcpy(s.v2c, src_v2c, sizeof(s.v2c));
+    }
     const int mode = g_mode.load();
     if (mode <= 0 || g_failed.load()) return false;
     if (list == nullptr || mv.r == nullptr || depth.r == nullptr || src_v2c == nullptr) { g_left.fetch_add(1); return false; }
-    if (mode == 3 && velocity.r == nullptr) { g_left.fetch_add(1); return false; }   // no velocity picture this call (the ghosting fix is not on yet): the call is left as it was
+    if (mode >= 3 && velocity.r == nullptr) { g_left.fetch_add(1); return false; }   // no velocity picture this call (the ghosting fix is not on yet): the call is left as it was
     const D3D12_RESOURCE_DESC md = mv.r->GetDesc();
     if (md.Format != MV_FORMAT || md.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || md.SampleDesc.Count != 1) { fail("the call's motion-vector picture is not the 16-bit two-number picture expected"); return false; }
     if (!make_basics(list) || !make_target(md)) return false;
@@ -180,13 +234,19 @@ bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& dept
     const D3D12_CPU_DESCRIPTOR_HANDLE rtv = g_rtv_heap->GetCPUDescriptorHandleForHeapStart();
     const D3D12_VIEWPORT vp{0.0f, 0.0f, (float)g_desc.Width, (float)g_desc.Height, 0.0f, 1.0f};
     const D3D12_RECT all{0, 0, (LONG)g_desc.Width, (LONG)g_desc.Height};
-    const float k[4] = {line, sign, (float)mode, 0.0f};
+    if (mode == 4 && !cam_ok) g_no_before.fetch_add(1);
+    const float* p = src_v2c;
+    const float k[CONSTANTS] = {line, sign, (float)mode, g_near.load(),
+                                at(p, 0, 0), at(p, 0, 2), at(p, 1, 1), at(p, 1, 2), at(p, 2, 2), at(p, 2, 3), at(p, 3, 2), at(p, 3, 3),
+                                cam[0], cam[1], cam[2], cam[3], cam[4], cam[5], cam[6], cam[7], cam[8], cam[9], cam[10], cam[11],
+                                g_bar.load(), g_grow.load(), g_cap.load(), cam_ok ? 1.0f : 0.0f,
+                                g_first.load(), 0.0f, 0.0f, 0.0f};
     list->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     list->RSSetViewports(1, &vp); list->RSSetScissorRects(1, &all);
     list->SetPipelineState(g_pso); list->SetGraphicsRootSignature(g_root);
     list->SetDescriptorHeaps(1, &g_srv_heap);
     list->SetGraphicsRootDescriptorTable(0, g_srv_heap->GetGPUDescriptorHandleForHeapStart());
-    list->SetGraphicsRoot32BitConstants(1, 4, k, 0);
+    list->SetGraphicsRoot32BitConstants(1, CONSTANTS, k, 0);
     list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     list->DrawInstanced(3, 1, 0, 0);
     if (!depth_ok) transition(list, depth.r, PIXEL_READ, ds);
@@ -207,9 +267,9 @@ bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& dept
 void report() {
     static bool said_fail = false;
     if (g_failed.load() && !said_fail) { said_fail = true; LOGW("%s ownmask: off for this run: %s", TAG, g_why.load() != nullptr ? g_why.load() : "?"); }
-    const int d = g_done.exchange(0), s = g_left.exchange(0);
-    if (d > 0 || s > 0) LOGI("%s ownmask: %d warp calls made with our own what-moves picture (mode %d, near line %.2f m, %llu x %u), %d left as they were", TAG, d, g_mode.load(), g_near.load(),
-                             (unsigned long long)g_desc.Width, (unsigned)g_desc.Height, s);
+    const int d = g_done.exchange(0), s = g_left.exchange(0), nb = g_no_before.exchange(0);
+    if (d > 0 || s > 0) LOGI("%s ownmask: %d warp calls made with our own what-moves picture (mode %d, near line %.2f m, far bar %.4f x %.1f growing %.2f a metre to at most %.1f times, %llu x %u), %d left as they were, %d of mode 4 by the hard line (no earlier view of that eye)", TAG, d, g_mode.load(), g_near.load(),
+                             g_bar.load(), g_first.load(), g_grow.load(), g_cap.load(), (unsigned long long)g_desc.Width, (unsigned)g_desc.Height, s, nb);
 }
 
 } // namespace sh2vr::ownmask

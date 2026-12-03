@@ -29,10 +29,19 @@ struct Tex { ID3D12Resource* r = nullptr; uint32_t state = 0; };
 
 // 0 off (the default: the call is left as the injector made it); 1 nothing moves; 2 everything moves;
 // 3 moving = nearer than the near line AND drawn by the game as a moving object (hands, weapon, a thing at arm's length)
+// 4 (b049) THE GRADED BAR: nearer than the near line as 3 (drawn as a moving object = moving, the whole thing). Beyond it
+//   a thing is still unless its own motion in the picture, the camera's taken out (worked out as the hand test of
+//   handpaste.cpp does), beats a bar: a multiple of the hand test's bar right beyond the line, growing with every metre
+//   up to a cap. So a walking enemy a few metres off stands still on made-up pictures (no cut-out, no shimmer) and
+//   only a really fast thing is carried. A call without that eye's earlier view uses 3's rule.
+//   Measured 2026-12-03 (simulator): a per-pixel bar NEAR the eye cut hands and arms into moving and still parts and
+//   read worse than both 0 and 3, so near things are taken whole.
 void set_mode(int mode);
 void set_near(float metres);
+void set_bar(float hand_bar, float first, float grow_per_m, float cap);   // mode 4: the hand test's bar (picture units, 2 wide); the far bar = first times it at the near line, growing by grow_per_m a metre, to at most cap times
 // Right before the warp's call in its both mode. true = `mv` now holds our picture: make the call with type 2.
-bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& depth, const Tex& velocity, const float* src_v2c);
+// src_w2v / src_v2c: the drawn eye's view of this call; eye: which eye that is (0 / 1).
+bool before_warp(ID3D12GraphicsCommandList* list, const Tex& mv, const Tex& depth, const Tex& velocity, const float* src_w2v, const float* src_v2c, int eye);
 void report();   // one log line now and then (the game thread)
 
 } // namespace sh2vr::ownmask
