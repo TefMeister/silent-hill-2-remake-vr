@@ -17,6 +17,7 @@
 #include "ikmath.h"
 #include "params.h"
 #include "settings.h"
+#include "sleeve.h"
 #include "smooth.h"
 #include "ue.h"
 
@@ -373,21 +374,29 @@ void init_twist_vecs(Rig& rig, Solver& s) {
 void twist_forearm(Rig& rig, Solver& s, Vec3 lower_dir_cs, Rot lower_rot_cs, Rot hand_rot_cs) {
     if (s.twist_bones.empty()) return;
     Quat swing{}; bool have_swing = false;
-    double twist_deg = normalize_deg180(swing_twist(quat_from_euler_kismet(lower_rot_cs), quat_from_euler_kismet(hand_rot_cs), lower_dir_cs, swing, have_swing));
-    twist_deg = fclamp(twist_deg, -s.forearm_twist_max, s.forearm_twist_max);
+    const double twist_raw = normalize_deg180(swing_twist(quat_from_euler_kismet(lower_rot_cs), quat_from_euler_kismet(hand_rot_cs), lower_dir_cs, swing, have_swing));
+    const double twist_deg = fclamp(twist_raw, -s.forearm_twist_max, s.forearm_twist_max);
+    // sleeve.cpp (2026-12-03): the cuff's share of the hand's bend and twist grows the further the hand is turned
+    const sleeve::Params sl = sleeve::params();
+    const double bend_deg = have_swing ? 2.0 * std::acos(fclamp(std::fabs(swing.w), 0.0, 1.0)) * (180.0 / PI) : 0.0;
+    sleeve::note(s.hand == controllers::LEFT ? 0 : 1, bend_deg, twist_raw);
     const double half_deg_to_rad = PI / 360.0;
     for (const auto& tb : s.twist_bones) {
         auto it = s.st.twist_vecs.find(tb.bone);
         if (it == s.st.twist_vecs.end()) break;   // the Lua breaks the loop too
         Vec3 x = rotate(it->second.first, lower_rot_cs), z = rotate(it->second.second, lower_rot_cs);
-        const double half = (twist_deg * tb.roll) * half_deg_to_rad;
+        const bool cuff = sl.on && (tb.pitch != 0 || tb.yaw != 0);   // the bones that already follow the hand's bend: the cuff and the wrist offset
+        const double pitch = cuff ? sleeve::grown(tb.pitch, bend_deg, sl.bend_from, sl.bend_to, sl.bend_share) : tb.pitch;
+        const double yaw = cuff ? sleeve::grown(tb.yaw, bend_deg, sl.bend_from, sl.bend_to, sl.bend_share) : tb.yaw;
+        const double roll = cuff ? sleeve::grown(tb.roll, twist_raw, sl.twist_from, sl.twist_to, sl.twist_share) : tb.roll;
+        const double half = ((cuff ? twist_raw : twist_deg) * roll) * half_deg_to_rad;   // the cuff is not held at the forearm's largest twist: it goes on with the hand
         const double sh = std::sin(half);
         const Quat tube{lower_dir_cs.x * sh, lower_dir_cs.y * sh, lower_dir_cs.z * sh, std::cos(half)};
         x = rotate_quat(x, tube); z = rotate_quat(z, tube);
-        if ((tb.pitch != 0 || tb.yaw != 0) && have_swing) {
+        if ((pitch != 0 || yaw != 0) && have_swing) {
             const Vec3 sx = rotate_quat(x, swing), sz = rotate_quat(z, swing);
-            const Vec3 bx = safe_normalize(add(mul(x, 1.0 - tb.pitch), mul(sx, tb.pitch)));
-            const Vec3 bz = safe_normalize(add(mul(z, 1.0 - tb.yaw), mul(sz, tb.yaw)));
+            const Vec3 bx = safe_normalize(add(mul(x, 1.0 - pitch), mul(sx, pitch)));
+            const Vec3 bz = safe_normalize(add(mul(z, 1.0 - yaw), mul(sz, yaw)));
             if (!shorter_than(bx, 0.0001)) x = bx;
             if (!shorter_than(bz, 0.0001)) z = bz;
         }
@@ -670,6 +679,7 @@ bool create(API::UObject* pawn) {
 } // namespace
 
 void tick(float delta) {
+    sleeve::tick(delta);
     g_drawn[0].ok = g_drawn[1].ok = false;   // set again by this tick's solve; an animation or no arms = not ours to follow
     API::UObject* pawn = API::get()->get_local_pawn(0);
     if (g_rig != nullptr && (pawn != g_rig->pawn || !ue::alive(g_rig->mesh))) { LOGI("%s ik: the pawn or the arms went away, rebuilding", TAG); destroy(); }

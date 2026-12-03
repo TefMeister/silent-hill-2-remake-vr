@@ -127,3 +127,30 @@ separable]`. That fits his words, and it fits the reader's reading (dossier 24: 
 - Setting 4 against 3 for a fast enemy. The far case (7 m and more) with a moving enemy.
 - What sets off the sleeve-over-hand picture; whether it is the fault Tefa saw.
 - Everything at 72 a second and 2688 wide: these are simulator numbers at 90 and 1280.
+
+## Later the same evening, 18:40 to 19:00: the sleeve gives way to the hand (b050, `[ID SH2-034]`, OFF by default)
+
+Tefa: "we need a way to make James's sleeves react to his hand, so when i tilt and rotate my controller, his hand does
+not come through the sleeve, but rather it either stretches or his whole wrist turns with hand after a certain point".
+
+- **What was there** `[inferred-static, ik.cpp and ik_parameters.json]`: the forearm's twist bones each follow a fixed
+  share of the hand's turn against the forearm: the cuff (`r_sleeve_master`) 0.485 of the twist, 0.257 of the bend on
+  one of its axes and none on the other; `r_wrist_Offset` 0.485 / 0.4 / 0.4; a forearm twist bone half the twist. The
+  twist is held at 100 degrees. Past that, and for a bend the cuff does not follow, the hand leaves the cuff behind.
+- **b050** (`sleeve.cpp`, hooked into `twist_forearm`): for the bones that already follow the bend (the cuff and the
+  wrist offset) the share grows with the angle: unchanged up to a first angle, rising smoothly to a set share by a
+  second one, for bend and for twist separately; the cuff's twist is no longer held at the forearm's 100 degrees.
+  The IK, the elbow and the hand's own place and turn are untouched, so aiming cannot change.
+  File `sh2vr_sleeve.txt` in the profile, read once a second: `on bend_from bend_to bend_share twist_from twist_to
+  twist_share log`, built-in `0 30 70 0.85 50 110 0.9 0`. The 8th number 1 logs the hand's bend and twist against
+  the forearm every 5 s.
+- **Simulator, eight hand turns, off against on** (`sheet_poses_off.jpg`, `sheet_poses_on.jpg`) `[measured, n=1 each]`:
+  the simulator can turn a hand left / right and up / down but cannot ROLL it, and the fault Tefa describes needs the
+  roll. In the turns it can do, the old rule showed no hand through the cloth, and the new rule with these numbers
+  turned the cuff so far that the eye looks into the sleeve's opening (a dark hole at the wrist in three of eight).
+  So the numbers are too strong, or the bend is the wrong thing to follow, and it stays OFF until it is tuned on his
+  real hand.
+- The log's angles are not zero for a hand held straight: the right hand read a bend of about 30 degrees at rest
+  (the hand bone's own frame against the forearm's) `[measured, n=1, not tied to a pose with certainty]`. The
+  "from" angles must sit above that rest value; it has to be read per hand with his controller held naturally.
+- Not established: whether following the twist alone (bend share left as it was) already cures his case; the left hand.

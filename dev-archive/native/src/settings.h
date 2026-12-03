@@ -28,6 +28,14 @@ constexpr double IK_MIN_SWING_DEG = 0.02;              // IK_MIN_SWING_DEG
 constexpr double IK_MIN_TWIST_DEG = 0.02;              // IK_MIN_TWIST_DEG
 constexpr double IK_ALIGN_SWING_DEADBAND_DEG = 0.0;    // ALIGN_SWING_DEADBAND_DEG (0.6 only while a scope is active)
 constexpr double FOREARM_TWIST_MAX_DEG = 100.0;        // FOREARM_TWIST_MAX_DEG_DEFAULT
+constexpr bool SLEEVE_ON = false;                      // sleeve.cpp (2026-12-03): the cuff's share of the hand's bend and twist grows the further the hand is turned (sh2vr_sleeve.txt, first number). OFF until worn: on the simulator, which cannot roll a hand, the old rule showed no hand through the cloth and this one opened the cuff towards the eye
+constexpr double SLEEVE_BEND_FROM_DEG = 30.0;          // up to this bend of the hand against the forearm the cuff follows as before
+constexpr double SLEEVE_BEND_TO_DEG = 70.0;            // ... and from here on by SLEEVE_BEND_SHARE of the bend
+constexpr double SLEEVE_BEND_SHARE = 0.85;
+constexpr double SLEEVE_TWIST_FROM_DEG = 50.0;         // the same for the hand's twist about the forearm
+constexpr double SLEEVE_TWIST_TO_DEG = 110.0;
+constexpr double SLEEVE_TWIST_SHARE = 0.9;
+constexpr float SLEEVE_LOG_S = 5.0f;                   // the log line's pace when the file's 8th number asks for it
 constexpr double IK_POLE_MIN_LEN = 0.15;               // the pole projection too short to trust (the non-aggressive path)
 constexpr double IK_CTRL_POLE_MIN_LEN = 0.25;          // upProjLen > 0.25 before the controller's up steers the elbow
 constexpr double IK_OUTWARD_FRACTION = 0.35;           // outwardDist = upperLen * 0.35

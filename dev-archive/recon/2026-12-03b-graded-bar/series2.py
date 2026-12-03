@@ -2,13 +2,13 @@
    For every distance: clips taken turn about over the settings, the enemy put at that distance on a line across the
    view each time (it then walks slowly sideways, drifting about 0.4 m a second), so every clip of one row is the same
    scene. A setting is the 10th number of sh2vr_warpscale.txt, optionally :growth:cap:near (12th, 13th, 14th number).
-   A clip only counts when: nobody touched the PC during it, the game was not paused before or after, the enemy stayed
+   A clip only counts when: no key or mouse button was pressed during it (mouse movement alone does not count), the game was not paused before or after, the enemy stayed
    within the row's band (start - 0.5 m to start + 1.2 m), and the recording holds real / made-up / real runs.
-   Writes <tag>.tsv (one line a clip) and prints the means. Stops when someone uses the keyboard or mouse.
+   Writes <tag>.tsv (one line a clip) and prints the means. Stops when keys or mouse buttons keep being pressed.
    Needs: the simulator's window on top (simtop.ps1), the game in play, enemy.txt (enemy.py new ...)."""
 import ctypes, math, os, subprocess, sys, time
 import numpy as np
-import ue, unpause, enemy, score2 as sc
+import ue, unpause, enemy, score2 as sc, atpc
 
 tag = sys.argv[1]; N = int(sys.argv[2]); DIST = [float(v) for v in sys.argv[3].split(",")]; SETS = sys.argv[4].split(",")
 SECS = float(sys.argv[5]) if len(sys.argv) > 5 else 1.2
@@ -19,10 +19,7 @@ SIDE = 0.6                            # the enemy starts this far to the right o
 PARK = (6000.0, 44000.0, 110.0)
 
 
-class LASTINPUT(ctypes.Structure): _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_uint)]
-def idle_s():
-    li = LASTINPUT(); li.cbSize = ctypes.sizeof(li); ctypes.windll.user32.GetLastInputInfo(ctypes.byref(li))
-    return ((ctypes.windll.kernel32.GetTickCount() - li.dwTime) & 0xFFFFFFFF) / 1000.0
+WATCH = atpc.Watch()      # someone is at the PC only when a key or a mouse button is pressed; moving the mouse does not count (atpc.py)
 
 
 def set_file(s):
@@ -73,9 +70,9 @@ def clip(name, d):
     if unpause.paused(): subprocess.run([sys.executable, "unpause.py"], stdout=subprocess.DEVNULL)
     e = enemy_addr(); P = ue.loc(ue.pawn())
     place(e, P, d); time.sleep(0.45)
-    d0 = dist(e, P); t_idle = idle_s()
+    d0 = dist(e, P); WATCH.pressed()
     f = grab(name)
-    d1 = dist(e, P); touched = idle_s() < t_idle        # the idle clock went back: a key or the mouse was used
+    d1 = dist(e, P); touched = WATCH.pressed()        # a key or a mouse button was pressed during the clip
     ue.setloc(e, *PARK)
     p = unpause.paused()
     unpack(name, f)
@@ -101,8 +98,8 @@ for d in DIST:
     for k in range(N):
         for s_ in SETS:
             waited = 0
-            while idle_s() < 15 and waited < 90: time.sleep(5); waited += 5      # a stray touch: wait for 15 quiet seconds
-            if idle_s() < 15: print("someone is using the PC: stopped before the next clip"); stop = True; break
+            while WATCH.quiet_for() < 15 and waited < 90: time.sleep(5); waited += 5      # a stray press: wait for 15 quiet seconds
+            if WATCH.quiet_for() < 15: print("someone is using the PC: stopped before the next clip"); stop = True; break
             set_file(s_)
             name = "%s_d%g_m%s_%d" % (tag, d, s_.replace(":", "-"), k)
             s, d0, d1, why, touched = clip(name, d)
