@@ -57,11 +57,18 @@ constexpr bool TORCH_BETWEEN_EYES = false;    // torch.cpp: OFF: the per-eye sha
 constexpr bool ROOMSCALE_STEPS_ASIDE = true;   // roomscale.cpp: roomscale off while the game steers James (2026-11-13)
 constexpr float ROOMSCALE_CHECK_S = 0.1f;       // how often that is asked (a vault starts fast)
 constexpr uint8_t ROOMSCALE_CUSTOM_MOVEMENT_MODE = 6;   // EMovementMode MOVE_Custom: the game's traversals
+constexpr bool TORCH_SHADOWS_OFF = true;      // torch.cpp, b052: the flashlight's main light casts no shadows (Tefa 2026-12-03 in the headset: "fine", "i want these shadows kept off please"; 1.2 ms measured)
+constexpr float TORCH_SHARE = 0.25f;          // torch.cpp, b052: the flashlight's main and very-close lights at this share of the game's own brightness (Tefa: "25% is the one, keep it"); sh2vr_torch.txt: share, then 1/0 for shadows off
+constexpr int BOUNCE_MODE = 1;                // bounce.cpp, b052: the bounce light (r.Lumen.DiffuseIndirect.Allow). 0 the game's own, 1 off where the fog is thin (indoors), 2 always off; sh2vr_bounce.txt overrides
+constexpr float BOUNCE_THIN_BELOW = 0.6f;     // the fog's VolumetricFogExtinctionScale under this = thin fog, the bounce light goes off (the prison gun room reads 0.29)
+constexpr float BOUNCE_THICK_ABOVE = 0.9f;    // over this = thick fog, the bounce light stays on: off, the town's fog disappears (the town start reads 2.32)
+constexpr float BOUNCE_CHECK_S = 1.0f;        // how often the fog is looked at
+constexpr int BOUNCE_SAME_CHECKS = 2;         // checks in a row that must agree before it is switched
 constexpr bool TUNING_ON = true;              // tuning.cpp: the cheaper rendering values Tefa could not see (2026-11-13)
 constexpr int TUNING_MAX_TRIES = 3;           // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)
 constexpr float TUNING_CHECK_S = 5.0f;        // how often they are looked at again (the game writes its own back)
-constexpr bool WARP_AUTO_ON = true;
+constexpr bool WARP_AUTO_ON = false;   // b052 (Tefa 2026-12-03: "i really think we have to drop the AFW for now"): the frame warp stays off unless sh2vr_warp.txt is in the profile; when true, sh2vr_nowarp.txt keeps it off
 constexpr const char* WARP_MODE = "3";        // warp.cpp: the warp's mode, set with the switch (2 = Tefa's "dome" jitter near James; 3 since b041)
 constexpr float WARP_AFTER_S = 10.0f;         // seconds of the headset drawing before the switch (a start with 3 crashes)
 constexpr bool START_SAFE_ON = true;          // startsafe.cpp: the two settings below put back in config.txt as the DLL loads (SH2-032)

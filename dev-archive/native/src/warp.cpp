@@ -25,17 +25,22 @@ bool kept_off() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_nowarp.txt";
     return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
+bool asked_on() {   // b052: with WARP_AUTO_ON false the frame warp runs only when this file is in the profile
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_warp.txt";
+    return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
 } // namespace
 
 bool switched() { return g_done.load(); }
 
 void tick(float delta) {
-    if (!settings::WARP_AUTO_ON || g_started) return;
+    if (g_started) return;
     auto* vr = API::get()->param()->vr;
     if (vr == nullptr || !vr->is_hmd_active()) { g_drawing = 0.0f; return; }
     g_drawing += delta;
     if (g_drawing < settings::WARP_AFTER_S) return;
     g_started = true;
+    if (!settings::WARP_AUTO_ON && !asked_on()) { LOGI("%s warp: the frame warp stays off (b052's default; a file sh2vr_warp.txt in the profile switches it on at the next start)", TAG); return; }
     if (kept_off()) { LOGI("%s warp: sh2vr_nowarp.txt is in the profile, the frame warp stays off", TAG); return; }
     const std::string before = API::VR::get_mod_value<std::string>(KEY_METHOD);
     // 2026-11-22 (b041): the warp's mode is put to "both" (3) here as well. Mode 2 (config.txt's value until now) gives

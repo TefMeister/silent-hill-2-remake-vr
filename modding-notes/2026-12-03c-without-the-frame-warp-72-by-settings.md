@@ -1,6 +1,6 @@
 # 2026-12-03 late, /ms with Tefa: dropping the frame warp for now, 72 pictures a second by settings instead
 
-Running notes, written during the session; b051 installed, nothing rebuilt yet.
+Written during the session and finished at its end. **b052 is installed and saved, unworn.**
 
 ## What Tefa decided (his words)
 
@@ -55,3 +55,86 @@ room, Tefa wearing it** `[measured 2026-12-03, n=1 run]`: about 15.1 ms (66 a se
 - `SetIntensity(0)` on the sky light of `AtmospheresCtrl_C`: reads 1.0 again 2 s later (the controller owns it).
 - Not tried: the controller's own override (`OverrideGlobalSettins`, its `OverrideData`), the mood presets
   (`SilentHillAtmospherePresets`), a cheaper bounce light kept on outdoors only.
+
+## The town: the bounce light off takes the fog away (why it is switched by place)
+
+The town start (save slot 0), simulator, pictures of the game window `[measured 2026-12-03, n=2 A/B/A]`: with
+`r.Lumen.DiffuseIndirect.Allow 0` the whole fog is gone and the street stands clear and bright (mean brightness 72
+against 61; the picture differs 17 to 36 times its own noise). The fog is lit by the bounce light; nothing else lights
+it. So "off" is for places without that fog only.
+
+Looked for a cheaper bounce light that keeps the fog `[measured, n=1 each, the town]`: screen traces off, probe
+downsample 64, octahedron 4, bent normal off, mesh SDF traces off, radiosity off, jitter width 0: each 0.0 to 0.5 ms
+of 17.4, none worth having. The 4 ms is not in those knobs. `ShowFlag.LumenGlobalIllumination 0`: nothing (shipping
+build). `r.Lumen.TranslucencyVolume.Enable 0` alone: 0.9 ms and a darker fog.
+Tried to light the fog by hand with the bounce light off: `SetVolumetricFogEmissive` on the fog component reads back
+zero and the picture does not change `[disproved as called, n=3 strengths]`; the weather controller
+(`AtmospheresCtrl_C`, a `SHPostprocessingCtrl`) owns these values. Its `OverrideGlobalSettins` and the preset tables
+(`SilentHillAtmospherePresets`, `SilentHillPostprocessOverrides`) were not tried.
+
+The town at the headset's load, bounce light ON, frame warp off (simulator 1280 x 1400, `r.ScreenPercentage` 120 for
+Ultra with DLSS Balanced, 89 for Medium; `[measured, n=1 to 2]`; the simulator read about 10% too kind in the gun room):
+
+| | ms | a second |
+| --- | --- | --- |
+| Ultra-like | 21.0 | 47 |
+| Ultra-like + the six small ones | 17.2 | 58 |
+| Medium-like | 16.3 | 61 |
+| Medium-like + the six small ones | 13.9 | 72 |
+
+So outdoors is the hard case: 72 there needs Virtual Desktop on Medium AND the six small ones, and even that is
+without margin. Tefa has not seen the six small ones or Medium yet.
+
+## How the mod tells the place (b052, bounce.cpp)
+
+The game does not say "indoors". Its weather controller sets the fog for each place (moods `Location_CityFW`,
+`Location_InteriorFW`, ...; no field says which is current), and the fog component says it `[measured at two places]`:
+
+| | town start | prison gun room |
+| --- | --- | --- |
+| FogDensity | 0.015 | 0.05 |
+| FogHeightFalloff | 0.2 | 2.0 |
+| VolumetricFogExtinctionScale | 2.32 | 0.29 |
+| VolumetricFogDistance | 7000 | 4500 |
+
+b052 reads `VolumetricFogExtinctionScale` once a second (controller from the static
+`PostprocessingCtrlActor.GetAtmosphereController`, then its `ExpHeightFog`): under 0.6 the bounce light goes off, over
+0.9 it stays on, nothing changes in between, two checks in a row must agree, no pawn (menu, loads) = the game's own.
+Every switch is logged with the value: `bounce: the bounce light OFF (thin fog: indoors; the fog's thickness reads
+0.29)`. **Two places are not a rule**: the otherworld, the apartments, the hospital, rooms with windows are unread.
+`sh2vr_bounce.txt` in the profile: 0 the game's own, 1 by the fog, 2 always off.
+
+## The flashlight (b052, torch.cpp)
+
+`Flashlight_BP_C` (a `SHFlashlight`): `LightMain` (67.2), `VeryCloseSpotlight` (199.2), `CloseLight`, `BackLight`;
+the game drives the brightness itself (a fade-in when it comes on: 7.7, then 67.2; a flicker near monsters by curves).
+b052 looks at the main and very-close lights every frame: a value that is not ours is taken as the game's own and a
+quarter of it put in its place, so the game's own changes still show, dimmer. `SetCastShadows(false)` on the main
+light every 2 s. In the log: `torch: light 0: the game's 67.2 -> 16.8`. `sh2vr_torch.txt`: `share shadows_off`
+(`1 0` = the game's own). The town start has no flashlight yet (James gets it later): nothing is done there.
+`[verified-live 2026-12-03, simulator, n=2 starts: 16.8 / 49.8, CastShadows false]`
+
+## The frame warp (b052, warp.cpp)
+
+`WARP_AUTO_ON` is false: the warp stays off unless a file `sh2vr_warp.txt` is in the profile. Everything built for it
+(the stand-in call, our what-moves picture, the patch repaint, the probe) stays in the build and idles.
+
+## Checked on the simulator, b052
+
+The gun room: warp off, bounce OFF by itself, flashlight at a quarter without shadows, 11.2 ms at the simulator's own
+size. The town start: bounce on, the fog there. **Not established:** anything in the headset on b052; the look at a
+door between a thin-fog and a thick-fog place (the switch is sudden); the rate outdoors on the real headset.
+
+**Unexplained, not from b052:** in the night's first town run the map in James's hands, his hands and the bush were
+lit as if by a light at the camera (mean brightness 61); in four later runs they were dark (38 to 46), on b051 and on
+b052 alike, with the new features on and switched off by their files. Console toggling of the bounce light does not
+bring it back. The game's own fill light (`SHcharacterLight_B_BP_C`: a spot of about 1100 and a
+"FlashlightOffSupport" point light of 15) is there and visible in the dark runs. Which state Tefa sees in the headset
+is not known.
+
+## More mistakes of mine
+
+- `import toplay` runs it (no main guard): a helper that only wanted its Enter key drove the game into play.
+- A close of the game was asked for seconds after Tefa said he would leave it running; it was refused, rightly.
+- `hold.py` (the live flashlight holder) survived three restarts of the game and held its values in runs where I had
+  forgotten it: stop helpers before the next experiment.

@@ -6,6 +6,12 @@
 // later, so every eye is lit from the OTHER eye's place [hypothesis from the source and the report; this module is the
 // test]. Here, after UEVR has placed it for each view, the light is put at the middle of the two latest eye positions.
 // A file sh2vr_notorchfix.txt in the profile leaves the pack's placement alone.
+//
+// b052 (2026-12-03, Tefa in the headset, the frame warp off): the same module now also keeps the flashlight's main
+// light from casting shadows ("i want these shadows kept off please"; 1.2 ms) and holds its main and very-close
+// lights at a quarter of the game's own brightness ("25% is the one, keep it"). The game writes the brightness back
+// by itself now and then, so it is looked at every frame. sh2vr_torch.txt in the profile: `share shadows_off`
+// (`1 0` = the game's own flashlight).
 #pragma once
 
 namespace sh2vr::torch {
