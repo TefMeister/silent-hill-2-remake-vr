@@ -138,3 +138,40 @@ is not known.
 - A close of the game was asked for seconds after Tefa said he would leave it running; it was refused, rightly.
 - `hold.py` (the live flashlight holder) survived three restarts of the game and held its values in runs where I had
   forgotten it: stop helpers before the next experiment.
+
+## 00:30 to 01:20, b052 worn by Tefa (real headset, Virtual Desktop Ultra, then High)
+
+- **The prison gun room on b052:** "prison was working really well and looked good" `[verified-live 2026-12-04, n=1]`.
+- **A street save in the town** (fog thickness 2.32, the bounce light on by the rule): "lower framerate". The log:
+  16.8 ms (60 a second) standing, the card 74% then 97% busy. Minute means over twenty minutes: 14.0 to 17.1 ms
+  (62 to 71 a second), touching 72 only for short stretches. "even when still, just lower framerate, not stutter".
+- **The six small settings, switched live there:** 13.9 ms at once, "much smoother", BUT:
+  - `r.VolumetricFog.GridPixelSize 12`: "the fog is moving with my head movement like following it, and the lines in
+    the fog are very noticable". Back at 8: "fog stays still now". **Struck off for good** `[disproved as a saving]`.
+  - `r.Lumen.Reflections.Allow 0`: the whole wet road changed with the head's tilt (shiny ahead, dull looking down:
+    only screen-space reflections were left). Back at 1: "it's better, before it was the whole road that changed, now
+    it's just the inside of the puddle". **Struck off** `[disproved as a saving]`; it also cost nothing measurable.
+  - The other four (`r.Shadow.MaxResolution 1024`, `r.ContactShadows 0`, `r.AmbientOcclusionLevels 0`,
+    `r.ShadowQuality 3`): no complaint. They sit in `sh2vr_devcvars.txt` as a TEST block since 01:10, not in the build.
+- **The puddle's sharp reflection that goes when the head tilts down** (his two pictures, the pole and the tree in a
+  puddle): the game's own, Lumen without ray tracing takes the sharp part from the screen. Not changed.
+- **The fog's lines:** there with every setting as the game has it, and after Tefa raised the game's Shadows setting
+  ("it made no difference"). His memory that a higher shadow quality cured them did not hold here. The older banding
+  fault (board), not tonight's.
+- **Ray tracing:** the game's settings file says `Raytracing=On`; the two cvars read 0 (tuning.cpp holds them).
+- **The red band at the picture's left edge** in his screenshots: "red lines are damage", "these need to be switched
+  off". It is the post-process material `PostprocessingDamage_Heavy` (/Game/Game/UI/Resources/Damage), a dynamic copy
+  owned by the pawn's `SHCharacterPlayHealthComponent` (13 handlers in `HealthMaterialPropertyControlsHandlers`, driven
+  by health curves; health was 60, state 1). `SHDebug_Character_Health_DisableReceiveDamageEffects()` called live:
+  "still there" `[disproved, n=1]`. Tefa thinks the game's options have a switch for it; not confirmed.
+  Why it is a band at the left only and not a frame around the view is not looked at.
+- **Virtual Desktop High** (the game is then asked for 2496 x 2688 an eye, read from the log; Ultra 2688 x 2880):
+  "sharpness was still ok", "high was still not smooth 72 fps". The log: 16.1 to 16.9 ms (60 to 62) in the street.
+  That is NOT better than the Ultra minutes before it, with 13% fewer pixels: the two runs are not comparable (the
+  game's settings file now holds Shadows 1 and SSR 0 where it held 2 and 1 before Tefa's visit to the menu, the bounce
+  reflections were back on, and the spot may differ). Medium was not reached.
+- Snapdragon upscaling in Virtual Desktop: runs in the headset, no cost to the game `[reported, not measured]`.
+
+**Where it stands:** indoors b052 is right and holds 72. Outdoors nothing tried holds 72 on Ultra or High with the
+fog kept. Next: one clean run at one street spot, the game's settings file put back to what it was (Shadows 2, SSR
+1), Ultra / High / Medium in turn, the four small settings on.
