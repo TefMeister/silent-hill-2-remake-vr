@@ -50,7 +50,7 @@ number and the "handpaste: pictures made" lines for the hands' pass]`
   The samples are small and mixed up with other changes: the menu route against the console, the warpscale hook that
   stands in the injector's call to the warp (same era), and 2026-11-19 starting with the warp already on. But the hands'
   pass and the warpscale hook are the two things present in every crash and missing from every early survival
-  `[inferred from n=11 events; the cause itself is a hypothesis]`.
+  `[hypothesis]` (read from 11 events).
 - One line that looked suspicious is NOT a difference: `FViewport::Draw called on a viewport with a different vtable`
   turns up at the first rebuild of every session, the survived 10:39:14 one included `[measured]`.
 - A lead for the SH2-019 hunt (read in source, not tested). `handpaste.cpp` keeps the last frame's colour, depth and

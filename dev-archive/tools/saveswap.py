@@ -95,6 +95,10 @@ def main():
         for a in sys.argv[2:]:
             if a.startswith("slot="):
                 slot = int(a[5:])
+            elif a.isdigit():   # 2026-12-03: a bare number was silently ignored and slot 3 loaded instead
+                slot = int(a)
+            else:
+                sys.exit("saveswap: did not understand %r (use: start slot=N or start N)" % a)
         start(slot)
     elif cmd == "end":
         end()

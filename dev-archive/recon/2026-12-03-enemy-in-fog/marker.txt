@@ -1,0 +1,1 @@
+    if (uv.x > 0.4384 && uv.x < 0.4487 && uv.y > 0.3510 && uv.y < 0.3601) return float4(1, 0, 1, 1);   // TEST: marks a made-up picture

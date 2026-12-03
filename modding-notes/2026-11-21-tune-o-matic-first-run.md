@@ -30,7 +30,7 @@ wanted it tested in game as built, then shaped: *"i really want to test it in ga
   (that one goes through ProcessEvent and reads 0xffff...).
 - **Our frame meter was loaded** (its DLL name is in the minidump), beside every other layer registered on this PC
   (xrFPS, Window View, Hand Freeze, the OBS mirror). The same crash happened 3 times in 10 starts before the meter
-  existed, and no frame of ours is in the crash trace, so **the meter is very likely not the cause** `[inferred, n=1]`.
+  existed, and no frame of ours is in the crash trace, so **the meter is very likely not the cause** `[hypothesis]`.
   A second start with the meter off would settle it if the count ever suggests otherwise.
 
 ## What the meter recorded `[measured, n=1]`

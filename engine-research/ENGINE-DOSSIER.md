@@ -490,7 +490,7 @@ Full story: `modding-notes/2026-11-18-hands-at-the-headsets-rate-the-carry-by-th
   state passed to FSceneView constructor is null`.
 - 2026-11-21: the same start crash again (1 of 1 VR start, simulator, b033, about 10 s after UEVR's entry, the same
   last line), with Lanes' new frame meter loaded beside every other layer; the meter is very likely not the cause
-  (note `modding-notes/2026-11-21-tune-o-matic-first-run.md`) `[inferred, n=1]`.
+  (note `modding-notes/2026-11-21-tune-o-matic-first-run.md`) `[hypothesis]`.
 
 ## 16. Settings changed live, and DLSS (2026-11-21, /lm reader, files only; note 2026-11-21b)
 
@@ -1123,3 +1123,258 @@ profile `[measured, config.txt line 78]`.
   public August source]`.
 - (a) reaches the headset, (b) does not `[measured, the coordinator's live test, b042]`: agrees with the order.
 - Why the dither is lost, and the film-grain fix `[hypothesis]`.
+
+## 24. Far moving things and the dark hand in the warp's both mode: the moving bar, the classes, the type-2 lever (2026-12-03, /fullauto reader, files only)
+
+Live the same day (note `modding-notes/2026-12-03-enemy-in-fog-rig-and-the-moving-bar.md`) `[measured, simulator]`: a walking enemy 7 m away leaves the made-up pictures clean; at 2 to 4 m the odd pixels around it are several times the quiet level; `VR_AFW_IgnoreMotionThreshold 8` did not separate from the baseline within the run-to-run spread (n=2 against n=4). The type-2 lever and the re-pack reading below are NOT run.
+
+The reader's note, as written (folded from `inbox/2026-12-03-pd-warp-moving-things-far-and-the-dark-hand.md`):
+
+### The warp's mode 3 on far moving things in fog (the outline shimmer) and the hand that goes dark (SH2-001)
+
+From: the background reader of the 2026-12-03 live session. Nothing launched, nothing attached, no game or profile
+file changed. Builds on dossier sections 19, 20, 22, 23; nothing there is redone.
+
+Read: the installed beta 6 `PDAFWPlugin.dll` (sha256 starts 5f3cfc38903ac438; the game folder's copy and the tools
+copy are the same file), its programs 30, 42, 48, 49, 50, 51, 52 followed line by line, the first lines of the native
+worker (which call fields it copies), PureDark's public fork, branch AFW (`PDAFWPlugin.h`, `src/mods/VR.cpp`,
+`src/mods/vr/D3D12Component.cpp`, fetched fresh), our `handpaste.cpp`, note 2026-11-22c, the profile's `config.txt`.
+PureDark's permission of 2026-11-13 (this game only): findings in words only; everything extracted stayed in a
+scratch folder outside git.
+
+Tags: `[inferred-static]` = read from code; `[measured]` = a log or file shows it; `[hypothesis]` = a guess, said so.
+
+Assumed throughout: the ghosting fix is ON at run time (b036 switches it on 20 s after the start; `config.txt` itself
+says `VR_GhostingFix=false`), `VR_AFW_FixObjectMotionVector` and `...BrightnessFlickering` on, range 3.0, threshold
+2.5 (default, not in the config), shading rate 1x1 `[measured: config.txt lines 40-47, 80]`. With the ghosting fix
+OFF everything below about program 30 and program 50 does not apply (no velocity picture is handed over, program 51
+colours moving things from the other eye, and the "moving" test compares against the other eye's last view).
+
+Arithmetic used: an eye 2688 x 2880, about 1100 pixels per radian `[hypothesis: about 100 degrees across]`. One tick
+= 1/72 s = one call. A thing moving sideways at v m/s at D metres crosses about 15 x v / D pixels a tick.
+
+---
+
+### 0. The short answers
+
+**Q1 (the outline in the fog).** The warp decides "moving" from the game's motion vectors, and fog does not hide
+motion vectors. So an enemy the eye cannot yet see in the fog still gets its moving parts cut out, and inside that
+cut-out shape, plus a stripe 6 px to the left and right of it, the made-up picture is built from OTHER sources than
+the fog around it (the other eye's fresh picture, or single-point look-ups in this eye's old picture). In an 8-bit
+fog drawn in one-level steps, the other eye's steps sit elsewhere: a silhouette-shaped patch that differs by a level
+or two on every second picture = an outline flickering 36 times a second, before the enemy itself shows
+`[inferred-static for the classes; hypothesis that this is what Tefa saw]`. A far enemy also sits right AT the bar
+(3.1 px a tick beyond 3 m), so its limbs flip between "moving" and "still" from picture to picture, which makes the
+patch itself flicker in shape.
+
+**The bar is one number for the whole picture** (plus a ramp below 0.5 m). There is no mask input in the call. But
+there IS a clean lever: the call's motion-vector TYPE. With type 2 ("object only") program 42 takes the two numbers
+of the motion-vector picture as they are, no scale and no camera part, and only asks "is either one bigger than the
+bar". So we can hand it OUR OWN picture: 0 = still, 1 = moving. The warp's "moving" mask becomes ours: hands only,
+or any bar by distance we like (section 3).
+
+**Q2 (the hand goes dark).** No program computes a brightness ratio or gain anywhere: "Fix Moving Object Brightness
+Flickering" is ONLY "colour the moving pixel from this eye's own last picture at the spot the game's velocity
+picture points back to" (program 50), and the merge (49) only copies `[inferred-static]`. The hand in b045 mode 3 is
+the warp's own hand (our pass leaves it alone there), so a dark hand = program 50's look-up landing on something
+dark. Two ways the WHOLE hand's look-ups go wrong for one picture were found:
+1. **Program 30 re-writes the velocity picture in place when it disagrees with the motion vectors** (it assumes the
+   other of Unreal's two ways of packing velocity and re-packs). When that fires on a pixel that was packed right
+   all along, the velocity read back by program 50 becomes the SQUARE ROOT of the true one: a 3 px motion turns into
+   an 85 px look-up, 13 px into 190 px. In bounds, so no black: the hand takes the colour of whatever is 100-200 px
+   away along its motion, in this game mostly dark room or fog. Whole hand, one picture `[inferred-static for the
+   mechanism; hypothesis for what sets it off: a velocity picture one tick stale or filed under the wrong eye]`.
+2. **A velocity pixel with nothing written reads back as "one whole picture away"**: the look-up leaves the picture
+   and returns black. That is the black dots. Dense enough it would read as "darker", but Tefa says no dots, so this
+   is second `[inferred-static]`.
+Everything else on the list (the bar flipping, the other eye's colour, the 0.1 m class, sharpening) changes place or
+grain, not brightness (section 5).
+
+**Q3.** Confirmed with one correction: the band is not "within 6-7 px", it is a probe AT 6 and 7 px. Previous-frame
+result: left and right only, marks 1 and 2. Other-eye result: the same width, ONE side only (the side depends on the
+eye), mark 5 (section 2).
+
+---
+
+### 1. Program 42, exactly `[inferred-static]`
+
+Runs once per call on the DRAWN eye (call it E; the made-up eye is X). Per pixel of the warp's picture size:
+
+- Reads the motion vector (smoothed between texels: the vectors are at DLSS's input size, the mask at full size) and
+  the depth.
+- **Type 0 ("normal", what the ghosting fix sets):** residual = motion vector x (1 / picture size) x the call's
+  motion scale, MINUS the camera's part. The camera's part: the pixel is put into the world with E's view and
+  projection of NOW and its depth, then projected with E's view and projection of **E's own previous real picture
+  (two ticks back; kept inside the closed file)**; the difference of the two places, in halves of clip space =
+  fractions of the picture, y flipped.
+- Type 1 ("from other eye", ghosting fix off): the same, but projected with X's view of X's last real picture.
+- **Type 2 ("object only"): the motion vector is used raw. No scale, no camera part.**
+- The bar: T / 2160 of the picture, tested on x and y SEPARATELY (not the length). T = the threshold (2.5); nearer
+  than 0.5 m and with a threshold under 10: T = 10 - 4 x distance^2 x (10 - threshold), so 10 at the eye, 2.5 at
+  0.5 m. Distance = the near-plane number of E's projection divided by the depth. **Beyond 0.5 m depth does not
+  enter at all.**
+- At 2688 x 2880 with 2.5: **3.1 px across, 3.3 px up/down.** Either axis over = mark 10 (moving), else mark 1.
+
+What the motion vectors hold by the time 42 sees them (program 30 ran first, at the DLSS hook) `[inferred-static;
+that Unreal's own vectors carry the camera over two ticks and the object over one is inferred from how program 30
+is built, not checked in the engine]`:
+
+- Program 30 tests the same residual against a finer bar inside the "range" (3 m): threshold / 5400 = 1.24 px; and
+  the same / 2160 = 3.1 px beyond it.
+- Over its bar AND the velocity picture has an entry there that agrees with the motion vector within 0.001 of the
+  picture (2.7 px): it follows the thing one tick back into the OTHER eye's velocity picture and, if an entry is
+  there too at a matching depth, rewrites the vector to "two ticks back in this eye". If that second step fails (no
+  entry, depth off: edges, thin limbs, a thing that just appeared) the vector stays "one tick of object motion".
+- Over its bar, further than 1 m, and NO usable velocity entry: the vector is replaced by the camera's part alone =
+  forced still.
+
+So the bar a thing really has to clear, in pixels of its own motion per tick:
+
+| where | chain worked | chain failed |
+| --- | --- | --- |
+| beyond 3 m | 3.1 px a tick (then it reads as 6.2) | 3.1 px a tick |
+| 0.5 to 3 m | **1.6 px a tick** (two ticks = 3.1) | **3.1 px a tick** |
+
+In metres: beyond 3 m a thing is "moving" when its sideways speed is over about 0.2 x distance m/s: 1 m/s at 5 m,
+2 m/s at 10 m, 3 m/s at 15 m. A walking enemy at 4-8 m is right at the bar; its swinging limbs and twitches are
+over, its trunk under. At 3 m the bar halves in one step (an enemy walking through 3 m changes class). Between 1.6
+and 3.1 px a tick inside 3 m the class depends, pixel by pixel, on whether the chain worked: that is a slow hand's
+speckle.
+
+### 2. What happens to each class on a made-up picture (mode 3) `[inferred-static]`
+
+X's last real picture is one tick old (t-1). Two masks are in play: X's own from the call before (which pixels of
+its t-1 picture moved) and E's of now.
+
+| # | pixel class | where the made-up picture gets it | differs from the real pictures around it? |
+| --- | --- | --- | --- |
+| a | still background, far | X's t-1 picture, thrown with the full camera move by depth | no (this is the good class) |
+| b | far mover UNDER the bar (most of a walking enemy) | same as a: so it is shown where it was one tick ago | a wobble of up to 3 px, 36 a second, along its motion. Small. |
+| c | moving in X's t-1 mask | NOT thrown: a hole shaped like the moving part, at its old place | the hole is filled by d, e or f |
+| d | hole, the other eye has something there | E's FRESH picture carried into X's view by E's depth (single points, nearest wins) | **yes**: the other eye's fog (its own noise, its own DLSS history, its 8-bit steps elsewhere) |
+| e | hole, marked 5 (see below) | X's t-1 picture UNMOVED (no camera move at all) | **yes** while the head or James moves |
+| f | moving in E's mask now (mark 10) | placed by E's fresh depth; coloured by ONE unfiltered point of X's t-1 picture, at the spot E's velocity points back to | **yes**: point-sampled, and in fog it drags the fog's picture along with the enemy (the fog did not move) |
+| g | band, mark 1 / 2 | E's fresh picture if it covers the pixel; else (mark 2) X's t-1 picture unmoved; (mark 1) left as thrown | **yes**, same as d / e |
+
+Program 48, the band (Q3): the width is the whole number of picture-width x 0.0025641: **6 at 2688** (7 at 2880).
+In the previous-frame result a covered pixel is marked when the pixels exactly 6 AND 7 px to one side are both holes
+(mark 1; the side flips with the eye), or exactly 6 and 7 px to the other side (mark 2; 2 wins). Left and right
+only, never up or down. Consequence: a hole 7 px or wider gets a 6 px band tight against each side; a narrower hole
+of w px gets a stripe only w-1 px wide that starts 6 px AWAY from it (a detached echo line on both sides). A 1 px
+hole gets none. In the other-eye result the same probe runs on ONE side only and writes mark 5; mark 5 only matters
+where the previous-frame result has a hole (rule 2 of the merge: that pixel then takes X's old picture unmoved).
+
+Program 50 (class f), exactly: velocity is read at E's pixel (nearest texel, no "is anything written" check),
+unpacked the squared way; the pixel is stepped back by it, put into the world with E's view of two ticks back, and
+projected with X's view of X's last real picture; the colour is ONE texel of X's kept picture there. So for a solid
+thing with a right velocity the colour is exact: the same point of the same thing, one tick ago, in the same eye.
+It goes wrong when (1) the velocity texel holds nothing (the look-up leaves the picture: black), (2) the velocity is
+wrong (section 5), (3) that point was hidden from X at t-1 by something nearer (it takes the nearer thing's colour).
+
+The merge (49) was re-read rule by rule: section 22's list stands. It only copies and (in debug) tints. No gain.
+
+**So for Q1(a): classes d, e, f, g look different from the real pictures before and after; b only wobbles.** On a
+far enemy in fog they cover: the moving parts' shapes at t-1 (c -> d/e) and at t (f), plus 6 px left and 6 px right
+of every hole (g), plus the detached stripes of narrow holes. For an arm 10 px wide at 5 m that is a patch about
+22-25 px wide; for a whole lunging enemy (100 x 400 px at 5 m) the whole silhouette plus 6 px each side.
+
+### 3. Q1(b): what we can hand the warp differently BEFORE the call
+
+1. **The threshold is one scalar** (plus the near ramp). `[inferred-static]` Cheap test only:
+   `uevr VR_AFW_IgnoreMotionThreshold 8` puts the bar at 10 px a tick beyond 3 m (5 px inside 3 m), so walking far
+   enemies are all "still" and a normally moving hand still counts. Not a setting to keep as it stands: the same
+   number feeds program 30 (DLSS's vectors for slow things), and slow hands then lag a tick.
+2. **No mask input exists.** The call has no mask field; the "eye mask" is program 42's own output. The 12 reserved
+   floats were not seen read by the worker's first block `[inferred-static, light]`.
+3. **The lever: motion-vector type 2 with our own picture** `[inferred-static for what 42 does with it; not run]`.
+   - In our stand-in set the call's type field (offset 92) to 2 and make the motion-vector picture hold 0,0 where
+     the warp should see "still" and 1,0 where "moving". Program 42 then marks exactly our pixels. Of the seven
+     programs read, only 42 reads the type; the worker copies it into its state and no compare on it was seen in
+     the worker `[inferred-static, light: other native code not searched]`.
+   - The picture to write: the one the call already carries. By the public source it is the injector's OWN copy
+     (16-bit float, two channels, made with write access, DLSS's input size), filled at the DLSS hook and read by
+     nothing but this call; DLSS has had the real vectors by then `[inferred-static, public August source]`. Safest
+     way in: draw our mask into our own target of the same size and format, then one copy into theirs (state: all
+     shader resource -> copy dest -> back), before the real call, on the same list.
+   - 42 reads it smoothed, so the mask grows by about a pixel at edges: harmless.
+   - What to write: (i) simplest, "moving" = our own `hand()` test of `handpaste.cpp` (nearer than the near line,
+     velocity against a still thing's, within reach). Then the warp and our pass agree on what a hand is, far
+     things are never cut out (no holes, no bands, no look-ups: the shimmer's cause is gone), and a slow hand no
+     longer falls half each side of the bar. Cost: far movers are shown one tick old on made-up pictures: 3 px for
+     a walker at 5 m, but about 20 px for an enemy lunging at 3 m/s at 2 m (a doubling). (ii) Better: a bar by
+     distance. Residual r = our own "motion against the room" (below); write r x k, with k = 1 nearer than about
+     2 m falling to a small number by 4 m, or write 1 when |r| is over our own bar(distance) and 0 otherwise, e.g.
+     the warp's 3.1 px inside 2 m rising to 12 px at 5 m and beyond.
+   - The previous-frame pass uses X's mask of the call before: ours as well, so the two stay consistent.
+4. **Keeping type 0 and writing "still" vectors instead** (more fragile, it must match the closed file's kept view):
+   a pixel is still for program 42 when its vector equals the camera's part. In our own maths, from the call's
+   camera fields: M_now = srcViewToClip x srcWorldToView of this call; M_prev = the same product from THIS EYE's
+   previous call (two calls back; we must keep it ourselves, per eye). For the pixel at u, v with depth d:
+   n = (2u - 1, 1 - 2v); world = inverse(M_now) x (n.x, n.y, d, 1); p = M_prev x world; n' = p.xy / p.w.
+   Still vector, in the motion-vector picture's own units: x = (n'.x - n.x) / 2 x W / scale_x,
+   y = -(n'.y - n.y) / 2 x H / scale_y (W, H = the warp's picture size, scale = the call's motion scale). Any vector
+   within 3.1 px (x) / 3.3 px (y) of that reads as still. Type 2 needs none of this, which is why it is first.
+   The same M_prev gives "our own residual" for 3(ii): r = vector x scale / (W, H) minus ((n'.x - n.x)/2,
+   -(n'.y - n.y)/2).
+
+### 4. Q1(c): what our own pass AFTER the call would have to do instead
+
+Possible, but it redoes the warp's work; 3 is cheaper and cleaner. For the record:
+- Detect, per pixel of the made-up picture further than the near line: "was any pixel within 8 px to the left or
+  right (0.003 of the width: 6 + the 7th probe + 1 spare) either moving in X's last real picture (X's velocity
+  against a still thing's, over 0.0006 of the picture a tick, a little under the warp's bar; camera-moved to now)
+  or moving in E's picture now (E's velocity, carried into X's view by E's depth)". Up and down: 1 px is enough.
+- Repaint those with X's last real picture moved by the camera, by depth (the `still_src()` that is already in the
+  program), unless that source is itself a fast mover (over about 6 px a tick: leave the warp's pixel).
+- Needs E's velocity as a seventh input and about 17 more depth/velocity reads per far pixel. Result = the same as
+  3(i): far things one tick old, no cut-outs.
+
+### 5. Q2: every way the moving hand can come out darker as a whole
+
+No ratio, gain or exposure term exists in 42, 48, 49, 50, 51, 52 or 30 `[inferred-static]`. What is left:
+
+| # | way | whole hand? | momentary? | verdict |
+| --- | --- | --- | --- | --- |
+| 1 | **Program 30's in-place re-pack of the velocity picture.** Per pixel it unpacks velocity the squared way and compares with the motion vector; over 0.001 of the picture apart, it re-packs the texel as if it had been packed the plain way. If the texel was right and only DISAGREED (a velocity picture one tick stale, or filed under the other eye, against fresh vectors), the value program 50 (and our `hand()`) reads afterwards is the square root of the truth: 3 px -> 85 px, 13 px -> 190 px, along the motion. The look-up stays in the picture and lands on the room behind. | yes: every hand pixel whose speed changed by 2.7 px a tick | yes: one call | **first suspect** `[mechanism inferred-static; trigger hypothesis]` |
+| 2 | Why a stale or mis-filed velocity picture can happen: the injector copies it inside a resource-barrier hook, picks the eye from the frame counter at that moment on another thread, and takes ANY 16-bit four-channel picture of the render size that goes from "render target" to "shader input" as the velocity picture `[inferred-static, public source]`. A counter that has ticked on, or another picture of that format, gives exactly way 1's disagreement. | yes | yes | `[hypothesis]` |
+| 3 | A velocity texel with nothing written (also the re-packed "nothing": 0.0006, which is why our own code found "the cleared value is not exactly 0") unpacks to a whole picture away: the look-up leaves the picture = black, no alpha. This is the black dots (edges, pixels the smoothed mask calls moving beside the hand). | only if the whole hand's velocity is missing for that picture (a stale picture from before the hand was there) | yes | the dots; dense = "dark with dots" |
+| 4 | The hand just started or stopped: with right data program 50 needs no history (one texel of E's velocity of now), so no fault by itself. Program 30's chain fails for one tick (vectors one tick instead of two): changes the mask at 1.6-3.1 px a tick, not the colour. | no | - | not it |
+| 5 | The hand hovering at the bar (slow, or near the face where the bar ramps to 10): pixels flip between "still" (X's old hand, camera-moved) and "moving" (placed fresh, coloured from X's old hand). Both are the same picture's colours. Where it was moving at t-1 and still now, the hole is filled with E's fresh hand (other eye). | patches | yes | speckle and a slight shade change, not "dark" |
+| 6 | No velocity picture in the call -> program 51 colours from the other eye. Only with a setting off; not intermittent. E's hand is lit the same. | - | - | not it |
+| 7 | Magenta class (moving, nearer than 0.1 m): the previous-frame result is kept, which has NOTHING there for a moving pixel = whatever was in the output picture before. | only a hand at the face | - | rare |
+| 8 | Sharpening scratch | - | - | off in the profile |
+| 9 | The point was hidden from X one tick ago by something nearer (the gun, the other hand): takes that colour. | no, a patch | - | minor |
+| 10 | Our own pass in mode 3: it repaints only patches hidden from the other eye (from X's last picture) and lifts single dark dots to their neighbours' mean. It can only brighten, never darken. But it reads the same re-packed velocity picture, so way 1 also makes our `hand()` wrong for that picture. | - | - | not the cause |
+
+**Cheap live tests on the simulator (hand swung by the controller file, 20 s each):**
+1. Debug Framewarp on (the tint): on a dark picture, is the hand still green? Green and dark = the colouring
+   (ways 1-3). Not green = the class flipped (way 5).
+2. Our own diagnostic view (the 4th number of `sh2vr_warpscale.txt` set to the "red = the game's motion" view):
+   on the dark pictures the near pixels' red channel jumps to several times its usual value over the whole hand =
+   the velocity picture was re-packed (way 1). Blue over the hand = nothing written (way 3).
+3. `uevr VR_AFW_FixMovingObjectBrightnessFlickering false` with our pass off (4th number 0): the look-ups are gone
+   (program 51). Dark hand never appears in 20 s of swinging = ways 1-3. (Same caution as section 19: no velocity
+   picture reaches our pass.)
+4. "Clear Before Framewarp" on: tells way 7 (black instead of stale picture at the face) from the rest.
+5. To set way 1 off on purpose: stop and start the swing sharply (the simulator's jumps already do): if dark
+   pictures cluster at the direction changes, it is the "disagrees by more than 2.7 px" trigger.
+
+**If way 1 is confirmed, the fix is on our side and small:** in our stand-in, before the real call, hand over a
+velocity picture WE vouch for (our own copy, taken where program 30 cannot write it, or a per-pixel clamp: a
+velocity longer than about 0.02 of the picture a tick on a near pixel whose motion vector says under 0.01 is put
+back to the motion vector's value). With section 3's type 2 mask the two fixes are one pre-call pass.
+
+### 6. Not established
+
+- That the outline Tefa saw is classes d-g and not b: needs the tint view on a far enemy in fog (green patches on
+  the enemy, yellow / white stripes 6 px beside them), or `IgnoreMotionThreshold 8` making it go.
+- What sets off the re-pack on a whole hand (way 2 is a guess). Whether the game's velocity packing is the squared
+  one throughout (our `hand()` works with it, which says yes for hands `[measured indirectly]`).
+- Whether any native code besides program 42 acts on the motion-vector type; whether the handed motion-vector
+  picture can be written by us without upsetting the injector (public source says it is its private copy; beta 6
+  is newer than the public source).
+- Which view the closed file keeps as "E's previous" for type 0 (read as "E's last real picture" from how programs
+  42 and 50 use it; not traced in the native code).
+- Program 52's choice of mask texture for the previous-frame pass (X's from the call before: taken from section 22,
+  not re-traced).
+- The pixels-per-radian figure, and so every "m/s at D metres" number, within about 15%.
