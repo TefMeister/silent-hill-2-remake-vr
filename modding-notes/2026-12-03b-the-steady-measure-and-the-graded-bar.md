@@ -1,6 +1,6 @@
 # 2026-12-03b: the measure made steady, the hands under our picture, the graded bar (b049), the dark hand seen
 
-/lm on the Build PC, Fable, 17:10 to about 18:40, pretend headset (OpenXR Simulator, 1280 x 1400 an eye, about 90 a
+/lm on the Build PC, Fable, 17:05 to 18:25, pretend headset (OpenXR Simulator, 1280 x 1400 an eye, about 90 a
 second), nobody at the PC. Row `[ID SH2-001]`. Follows `2026-12-03-enemy-in-fog-rig-and-the-moving-bar.md` and dossier
 section 24. PureDark's warp and his file are as shipped; nothing of his is in git; findings in words.
 Work files (all clips, sheets, both runs' logs): logs folder `2026-12-03b-lm-graded-bar/`. Scripts and the result
