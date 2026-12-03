@@ -44,6 +44,7 @@ cbuffer C : register(b0) {
     float4 fl; float4 ul; float4 sl;        // left controller: where it points, its up, that shoulder (view space, then)
     float4 fr; float4 ur; float4 sr;        // right controller; fl.w: weapon reach radius, ul.w: arm radius
     float4 rm0; float4 rm1; float4 rm2;     // a STILL point in front of this eye at its last real picture -> in front of it now (the camera's own move, rows of a 3x4)
+    float4 misc2;                           // x: 1 = in mode 3 a pixel with a near thing on its line of sight now is left as the warp made it (b051)
 }
 
 struct V { float4 p : SV_Position; float2 uv : TEXCOORD0; };
@@ -143,6 +144,7 @@ bool still_src(float2 uv, out float2 src) {
     return dot(miss, miss) < 4e-6;
 }
 
+)" R"(   // the compiler takes at most 16 thousand characters in one piece of text: the program goes on in a second piece
 float4 ps(V i) : SV_Target {
     float2 uv = i.uv, src;
     if (sr.w > 0.5 && uv.x > 0.4384 && uv.x < 0.4487 && uv.y > 0.3510 && uv.y < 0.3601) return float4(1, 0, 1, 1);   // the test mark
@@ -205,6 +207,29 @@ float4 ps(V i) : SV_Target {
             if (lc < min(lu, ld) * 0.6) { c.rgb = (u1 + d1) * 0.5; if (h2.w > 0.5) c.rgb = float3(1, 1, 0); }
             return c;
         }
+        // b051, the dark hand (2026-12-03): the patch "hidden from the other eye" is as large as the arm's whole outline
+        // shifted sideways, and this eye's own hand lies partly inside it. Read from the OLD depth alone, a hand that has
+        // moved since the last real picture looks like background there, and the old picture (the hand at its old
+        // place, or the fog behind it) was painted over the hand the warp had just moved: one picture with the hand
+        // gone and the sleeve in its place. So: is a near thing on this pixel's own line of sight NOW? The other eye's
+        // fresh depth says: walk the line from 0.2 to 1 times the near line and ask whether that eye sees a surface
+        // right there. Then the warp's pixel IS that thing: leave it.
+        if (misc2.x > 1.5) { if (h2.w > 0.5) c.rgb = lerp(c.rgb, float3(0, 1, 1), 0.5); return c; }   // TEST (16th number 2): nothing is repainted in mode 3
+        if (misc2.x > 0.5) {
+            float3 ray = unproject(uv, h0.w);   // the point on this pixel's line at the near line
+            float step = 0.2;                   // 24 steps, each 7% further: a finger is a few pixels wide, and a coarser walk (10 steps) stepped over it
+            for (int ri = 0; ri < 24; ri++, step *= 1.07) {
+                float4 rp = float4(ray * step, 1);
+                float3 rq = float3(dot(oe0, rp), dot(oe1, rp), dot(oe2, rp));
+                if (rq.z <= 1e-5) continue;
+                float2 rn = rq.xy / rq.z; float2 ru = float2(rn.x * 0.5 + 0.5, 0.5 - rn.y * 0.5);
+                if (any(ru < 0) || any(ru > 1)) continue;
+                float rd = tOtherDepth.SampleLevel(sPt, ru, 0).r;
+                float rz = (pj1.y - rd * pj1.w) / (rd * pj1.z - pj1.x);
+                float rw = pj1.z * rz + pj1.w;
+                if (abs(rw - rq.z) < rq.z * 0.08) { if (h2.w > 0.5) c.rgb = lerp(c.rgb, float3(0, 1, 1), 0.5); return c; }   // cyan in the tint view: a near thing is here now
+            }
+        }
         float2 ss;
         if (!still_src(uv, ss)) { if (h2.w > 0.5) c.rgb = lerp(c.rgb, float3(1, 0, 1), 0.5); return c; }
         if (hand(ss)) { if (h2.w > 0.5) c.rgb = lerp(c.rgb, float3(0, 0, 1), 0.5); return c; }   // the old picture had the moving hand there: no better picture known
@@ -260,6 +285,7 @@ std::atomic<int> g_mode{settings::HANDPASTE_MODE};
 std::atomic<float> g_near{settings::HANDPASTE_NEAR_M};
 std::atomic<int> g_carry{settings::HANDPASTE_CARRY};
 std::atomic<bool> g_in3{settings::HANDPASTE_IN_MODE3};
+std::atomic<int> g_near_guard{settings::HANDPASTE_NEAR_GUARD ? 1 : 0};
 std::atomic<bool> g_mark{false};
 std::atomic<float> g_box_share{1.0f};   // the share of the picture the pass last worked on
 std::atomic<bool> g_reload{false};   // the shader file changed (seen on the game thread): the render thread compiles it at its next call
@@ -640,7 +666,7 @@ void draw(const Call& c, const Eye& last, const drawnpose::Entry* drawn_now, ID3
         v2w[15] = 1.0f;
         for (int r = 0; r < 3; ++r) for (int col = 0; col < 4; ++col) { float v = 0.0f; for (int k = 0; k < 4; ++k) v += at(dw2v, r, k) * v2w[col * 4 + k]; rm[r * 4 + col] = v; }
     }
-    const float constants[124] = {
+    const float constants[128] = {
         h.m[0], h.m[1], h.m[2], line, h.m[3], h.m[4], h.m[5], sign, h.m[6], h.m[7], h.m[8], mode == 2 ? 1.0f : mode == 4 ? 2.0f : 0.0f,
         move[0][0], move[0][1], move[0][2], move[0][3], move[0][4], move[0][5], move[0][6], move[0][7], move[0][8], move[0][9], move[0][10], move[0][11],
         move[1][0], move[1][1], move[1][2], move[1][3], move[1][4], move[1][5], move[1][6], move[1][7], move[1][8], move[1][9], move[1][10], move[1][11],
@@ -653,7 +679,8 @@ void draw(const Call& c, const Eye& last, const drawnpose::Entry* drawn_now, ID3
         oe[0], oe[1], oe[2], oe[3], oe[4], oe[5], oe[6], oe[7], oe[8], oe[9], oe[10], oe[11],
         fwd[0][0], fwd[0][1], fwd[0][2], settings::HANDPASTE_WEAPON_RADIUS, up[0][0], up[0][1], up[0][2], settings::HANDPASTE_ARM_RADIUS, shoulder[0][0], shoulder[0][1], shoulder[0][2], 0.0f,
         fwd[1][0], fwd[1][1], fwd[1][2], 0.0f, up[1][0], up[1][1], up[1][2], 0.0f, shoulder[1][0], shoulder[1][1], shoulder[1][2], g_mark.load() ? 1.0f : 0.0f,
-        rm[0], rm[1], rm[2], rm[3], rm[4], rm[5], rm[6], rm[7], rm[8], rm[9], rm[10], rm[11]};
+        rm[0], rm[1], rm[2], rm[3], rm[4], rm[5], rm[6], rm[7], rm[8], rm[9], rm[10], rm[11],
+        (float)g_near_guard.load(), 0.0f, 0.0f, 0.0f};
     static_assert(sizeof(constants) <= CB_SLOT, "the pass's numbers must fit their slot");
     uint8_t* slot = g_cb_map + (size_t)g_cb_next * CB_SLOT;
     std::memcpy(slot, constants, sizeof(constants));
@@ -736,6 +763,7 @@ void set_carry(int how) { g_carry.store(how); }
 void set_in_mode3(bool on) { g_in3.store(on); }
 void set_mark(bool on) { g_mark.store(on); }
 void set_against_room(float amount) { g_against.store(amount); }
+void set_near_guard(int mode) { g_near_guard.store(mode); }
 
 void after_warp(const Call& c) {
     ++g_frame;
@@ -768,6 +796,8 @@ void after_warp(const Call& c) {
     transition(l, g_keep[c.eye], D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     transition(l, c.color, D3D12_RESOURCE_STATE_COPY_SOURCE, rest);
     // the injector replaces its pictures at a level load or a size change: hold each one for the frame it is still needed
+    { static int said = 0; Eye& other = g_eye[1 - c.eye];
+      if (said < 2 && other.have && other.depth != nullptr) { ++said; LOGI("%s handpaste: this call's depth picture is %s the other eye's kept one (eye %d: %p, the other's: %p); velocity: %s", TAG, other.depth == c.depth ? "THE SAME PICTURE AS" : "another picture than", c.eye, (void*)c.depth, (void*)other.depth, other.velocity == c.velocity ? "the same" : "another"); } }
     hold(now.color, c.color); hold(now.depth, c.depth); hold(now.velocity, c.velocity);
     now.have_before = now.have && now.frame + 2 == g_frame;
     if (now.have_before) { std::memcpy(now.before_w2v, now.w2v, sizeof(now.w2v)); std::memcpy(now.before_v2c, now.v2c, sizeof(now.v2c)); }

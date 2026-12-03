@@ -91,10 +91,13 @@ constexpr float HANDPASTE_BLOCKED_NEARER = 0.60f;  // b045, mode 3: the other ey
 constexpr float DEBAND_SMOOTH = 0.0f;             // deband.cpp (b045): how much of the four-pixel average is taken (0 = none, grain only: Tefa 2026-11-22, the smoothing read as more fog); 6th number in the file
 constexpr int OWNMASK_MODE = 0;                   // ownmask.cpp, 2026-12-03: our own "what moves" picture handed to the warp in its both mode. 0 off (until proven in the headset), 1 / 2 tests (nothing / everything moves), 3 = near and drawn as a moving object (10th number in the file)
 constexpr float OWNMASK_NEAR_M = 1.5f;            // mode 3: nearer than this may be "moving"; everything beyond is still for the warp (shown one tick old)
+constexpr float VELFIX_TIMES = 1.6f;              // velstats.cpp, the probe and the candidate fix: a near pixel's velocity is "far longer" than its motion vector beyond this many times ...
+constexpr float VELFIX_FLOOR = 0.004f;            // ... plus this much (picture units, the picture is 2 wide)
 constexpr float OWNMASK_BAR = 0.004f;             // mode 4 (b049): the hand test's own bar, the unit of the far bar (the 6th number of the file replaces it when it is not 0)
 constexpr float OWNMASK_BAR_FIRST = 3.0f;         // ... the far bar right beyond the near line, in times that unit (15th number in the file)
 constexpr float OWNMASK_BAR_GROW_PER_M = 0.5f;    // ... it grows by this many units for every metre beyond the near line (12th number)
 constexpr float OWNMASK_BAR_CAP = 6.0f;           // ... to at most this many units (13th number)
+constexpr bool HANDPASTE_NEAR_GUARD = false;      // b051, the dark hand, DISPROVED as a cure 2026-12-03 (bad pictures 10.6 in 100 with it against 3.8 without, and 9.1 with no repaint at all: the repaint hides part of the fault, it does not make it). Kept as a switch: the mode 3 patch repaint leaves a pixel where the other eye's fresh depth shows a near thing on this pixel's line of sight (16th number in sh2vr_warpscale.txt, 0 = off, as b045-b050)
 constexpr bool HANDPASTE_IN_MODE3 = true;         // b042, 2026-11-22: the hands' own pass also after a warp call in mode 3 (9th number in the file, 0 = off); there the warp's own hands are striped and speckled on made-up pictures and it leaves an edge band and holes beside them
 constexpr const wchar_t* HANDPASTE_SHADER_FILE = L"sh2vr_handpaste.hlsl";   // a file of this name in the profile replaces the built-in pixel program, re-read when it changes (development only)
 constexpr float HANDPASTE_MAX_SHIFT = 0.15f;      // the largest shift of a hand in one made-up picture (share of the picture: a tracking jump is not followed)

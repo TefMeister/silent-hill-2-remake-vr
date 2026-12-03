@@ -55,7 +55,8 @@ void set_near(float metres);      // how close to the eyes counts as "hands and 
 void set_mark(bool on);          // 2026-12-03, tests only: a small magenta block on every made-up picture (11th number in the file), so a recording can tell them from drawn ones
 void set_in_mode3(bool on);       // 2026-11-22: the pass also runs after a mode 3 ("both") call; 9th number in the file
 void set_carry(int how);          // 1 = the hands follow the hand the game drew (drawnpose.cpp; a refused carry keeps the last good one), 2 = the same, a refused carry by the raw controller (b032), 0 = the raw controller (b020-b029)
-void set_against_room(float amount);   // ... and how far a pixel must move against the room (picture units; 0 = closeness alone)
+void set_against_room(float amount);
+void set_near_guard(int mode);   // b051: in mode 3, leave a pixel that has a near thing on its line of sight now (the dark hand); 0 off, 1 on, 2 = TEST, no patch repaint at all   // ... and how far a pixel must move against the room (picture units; 0 = closeness alone)
 void after_warp(const Call& call);
 void report();                    // one log line now and then (the game thread)
 

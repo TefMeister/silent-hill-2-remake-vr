@@ -154,3 +154,56 @@ not come through the sleeve, but rather it either stretches or his whole wrist t
   (the hand bone's own frame against the forearm's) `[measured, n=1, not tied to a pose with certainty]`. The
   "from" angles must sit above that rest value; it has to be read per hand with his controller held naturally.
 - Not established: whether following the twist alone (bend share left as it was) already cures his case; the left hand.
+
+## Night, 19:00 to 19:45: the dark hand job (b051; three suspects out, the mechanism seen, no cure yet)
+
+Same rig, quick hand swings (2 a second) in front of fog. "Bad picture" = a made-up picture whose hand (skin-coloured
+area) is under 60% of the mean of the two real pictures around it (`covered.py`). All `[measured 2026-12-03, simulator]`.
+
+**What was built:** `velstats.cpp`, a probe (file `sh2vr_velstats.txt` holding 1; table `sh2vr_velstats.tsv`, one line a
+warp call, read back from the graphics card): for the pixels nearer than 1.5 m, how many are drawn as moving, their
+summed velocity and motion-vector length, and how many single pixels carry a velocity far longer or far shorter than
+their motion vector. File value 2 also hands the warp a corrected copy of the velocity picture for that call.
+
+1. **The velocity picture is not stale and not wrong as a whole** `[measured, about 20 000 calls]`: when the hand moves,
+   velocity and motion vectors agree (the ratio's median 1.04 to 1.06; 10% of calls over 1.13, 1% over 1.34), and no
+   call has velocity moving while the motion vectors are quiet (0 and 1 call in two series). In about a third of the
+   moving calls the motion vectors are far longer than the velocity: that is the warp's own rewrite of them to two
+   ticks, by design. Single pixels with a far longer velocity: 1% of the near moving pixels in a typical moving call,
+   10% in 1 call of 100, never over 19%. So the reader's "re-packed over the whole hand" (dossier 24, way 1) is
+   `[disproved]` at whole-hand scale; a hand-sized share cannot be excluded in under 1 call of 100.
+2. **The warp accepts a velocity picture of ours** `[verified-live, n=3 series, no crash, no hang]`: the call's velocity
+   picture swapped for our copy for one call (about 2 600 calls). The copy with far-longer velocities cut back to the
+   motion vector's length: 3 bad of 195 against 5 of 208 without `[not separable]`.
+3. **Our own patch repaint (handpaste, mode 3, since b045) is NOT the cause** `[disproved, n=10 clips a setting]`. The
+   tint view shows it repainting a large area from the eye's old picture, an outline of the arm shifted sideways with
+   parts of this eye's own hand inside it, which looked like the culprit. Tested three ways, taken turn about (16th
+   number of `sh2vr_warpscale.txt`): repaint as it was 5 bad of 133 (3.8 in 100); with a guard that leaves pixels where
+   the other eye's fresh depth shows a near thing on the line of sight 16 of 151 (10.6); **no repaint at all 15 of
+   165 (9.1)**. The repaint hides more than half of the fault. The guard is off by default and kept as a switch.
+4. **What a bad picture is** (`sheet_raw_bad.jpg`, the warp's own output with our repaint off: real, made-up, real):
+   the arm jumped a long way in one tick. The made-up picture holds the arm TWICE: the old one where it was (the warp
+   had not called it moving the tick before, so it is thrown as a still thing) and the new one laid over it. The new
+   sleeve lies where the old hand was. In every bad picture listed the hand's skin sits exactly where it was in the
+   real picture before (505, 505, then 383; 428, 428, 317; 526, 526, 362 across the strip).
+5. **So on the simulator this is a big one-tick jump of the arm**, and the simulator makes those by itself: it takes
+   about 37 hand places a second against 90 pictures, so the hand stands for a tick or two and then jumps 100 px and
+   more (velocity per moving pixel 0.1 to 0.18 of the picture a tick in the probe). Its 2 to 9 bad pictures in 100 are
+   the simulator's own rate, not the headset's.
+6. Both of the velocity pictures of the two eyes are ONE picture (the call hands over the same resource for either
+   eye; the depth pictures are two) `[measured from the pointers]`. Our hand test in handpaste reads "the made-up eye's
+   last velocity" through a kept pointer: by then it holds the drawn eye's velocity of this tick. Not looked at
+   further; it matters for the hand test's `hand()` in mode 2, less in mode 3.
+
+**What this means for Tefa's fault** `[hypothesis]`: a hand "going dark" for a moment in the headset would be the same
+picture: the game's hand jumping in one frame, the sleeve landing on the hand for one made-up picture. A real hand does
+not jump 100 px a tick; a tracking glitch does, and so would a one-frame jump of our own hand code. Ghost Hand BeG0nE
+counts exactly those ("the game's hand jumped N times while the controller was calm"). Next: in the headset, do his
+dark-hand moments fall on Ghost Hand's jump times; then smooth or refuse one-frame jumps of the drawn hand at the
+source (drawnpose / the IK's target), which is ours to change, instead of repairing the warp's picture afterwards.
+
+**Mistakes of mine tonight, so they are not repeated:** the probe's first table was empty (a read-back range one row
+too long was refused); two patches pasted through the shell lost their backslashes and the game was started on the old
+build twice; a build failed on the compiler's 16 000 character limit for one text (the hand pass's shader is now two
+pieces) and the start command ran anyway. `build.sh`'s result is now checked before any launch, and `hlslcheck.py`
+joins split shader texts.

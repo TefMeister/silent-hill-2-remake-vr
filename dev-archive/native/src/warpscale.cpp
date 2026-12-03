@@ -16,6 +16,7 @@
 #include "handpaste.h"
 #include "ownmask.h"
 #include "settings.h"
+#include "velstats.h"
 #include "uevr/API.hpp"
 
 namespace sh2vr::warpscale {
@@ -124,6 +125,7 @@ void __stdcall hooked(void* params) {
     const bool mode2 = made == MODE_PREVIOUS;
     // 2026-12-03: our own "what moves" picture for the both mode (ownmask.cpp; off unless the 10th number of the file says so)
     bool masked = false; int32_t type_was = 0;
+    uint8_t* vel_desc = nullptr; ID3D12Resource* vel_was = nullptr; uint32_t vel_state_was = 0;   // velstats.cpp's candidate fix: the call's velocity picture swapped for one call
     if (made == MODE_COMBINED && readable(params, 160)) {
         auto* in0 = *(uint8_t**)(bytes + OFF_IN);
         auto* vel0 = *(uint8_t**)(bytes + OFF_VELOCITY);
@@ -132,12 +134,20 @@ void __stdcall hooked(void* params) {
             const ownmask::Tex mv{*(ID3D12Resource**)(in0 + 2 * TEX_SIZE + TEX_RESOURCE), *(uint32_t*)(in0 + 2 * TEX_SIZE + TEX_STATE)};
             ownmask::Tex velocity{};
             if (readable(vel0, TEX_SIZE)) velocity = {*(ID3D12Resource**)(vel0 + TEX_RESOURCE), *(uint32_t*)(vel0 + TEX_STATE)};
+            velstats::before_warp(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 6 * MAT_FLOATS, *(int32_t*)(bytes + OFF_EYE), made);   // the probe (off unless asked for): the pictures as the injector handed them over
+            if (velocity.r != nullptr) {
+                if (ID3D12Resource* fixed = velstats::fixed_velocity(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 6 * MAT_FLOATS)) {
+                    vel_desc = vel0; vel_was = velocity.r; vel_state_was = velocity.state;
+                    *(ID3D12Resource**)(vel0 + TEX_RESOURCE) = fixed; *(uint32_t*)(vel0 + TEX_STATE) = (uint32_t)0x80;   // D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE
+                }
+            }
             masked = ownmask::before_warp(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 4 * MAT_FLOATS, cam + 6 * MAT_FLOATS, *(int32_t*)(bytes + OFF_EYE));   // the drawn eye's view and view-to-clip
             if (masked) { type_was = *(int32_t*)(bytes + OFF_MV_TYPE); *(int32_t*)(bytes + OFF_MV_TYPE) = MV_OBJECT_ONLY; }
         }
     }
     g_real(params);
     if (masked) *(int32_t*)(bytes + OFF_MV_TYPE) = type_was;
+    if (vel_desc != nullptr) { *(ID3D12Resource**)(vel_desc + TEX_RESOURCE) = vel_was; *(uint32_t*)(vel_desc + TEX_STATE) = vel_state_was; }
     *(float**)(bytes + OFF_CAMERA) = cam;
     *(int32_t*)(bytes + OFF_MODE) = asked;
 
@@ -220,12 +230,14 @@ void read_file() {
     static float last_against = -1.0f;
     static int last_paste = -1; static float last_near = -1.0f;
     int mask = settings::OWNMASK_MODE, mark = 0; static int last_mask = -1, last_mark = -1;
+    int guard = settings::HANDPASTE_NEAR_GUARD ? 1 : 0; static int last_guard = -1;
     float grow = settings::OWNMASK_BAR_GROW_PER_M, cap = settings::OWNMASK_BAR_CAP, mask_near = settings::OWNMASK_NEAR_M, first = settings::OWNMASK_BAR_FIRST;
     static float last_grow = -1.0f, last_cap = -1.0f, last_mask_near = -1.0f, last_bar = -1.0f, last_first = -1.0f;
     FILE* f = nullptr;
     if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
-        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f, pk = -1.0f, pmk = -1.0f, pg = -1.0f, pcap = -1.0f, pnl = -1.0f, pf = -1.0f;
-        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3, &pk, &pmk, &pg, &pcap, &pnl, &pf);
+        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f, pk = -1.0f, pmk = -1.0f, pg = -1.0f, pcap = -1.0f, pnl = -1.0f, pf = -1.0f, pg2 = -1.0f;
+        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3, &pk, &pmk, &pg, &pcap, &pnl, &pf, &pg2);
+        if (n >= 16 && (pg2 == 0.0f || pg2 == 1.0f || pg2 == 2.0f)) guard = (int)pg2;
         if (n >= 15 && pf >= 1.0f && pf <= 100.0f) first = pf;
         if (n >= 14 && pnl >= 0.1f && pnl <= 10.0f) mask_near = pnl;
         if (n >= 13 && pcap >= 1.0f && pcap <= 100.0f) cap = pcap;
@@ -255,6 +267,7 @@ void read_file() {
         LOGI("%s warpscale: the graded bar: near things whole up to %.2f m; beyond, %.4f x %.1f growing %.2f a metre to at most %.1f times (14th, 6th, 15th, 12th, 13th number)", TAG, mask_near, bar, first, grow, cap);
         last_bar = bar; last_grow = grow; last_cap = cap; last_mask_near = mask_near; last_first = first; ownmask::set_bar(bar, first, grow, cap); ownmask::set_near(mask_near);
     }
+    if (guard != last_guard) { LOGI("%s warpscale: the patch repaint leaves pixels with a near thing on them now: %s (16th number)", TAG, guard == 1 ? "ON" : guard == 2 ? "TEST, no patch repaint at all" : "off"); last_guard = guard; handpaste::set_near_guard(guard); }
     if (mark != last_mark) { LOGI("%s warpscale: the test mark on made-up pictures: %s (11th number)", TAG, mark == 1 ? "ON" : "off"); last_mark = mark; handpaste::set_mark(mark == 1); }
     if (in3 != last_in3) { LOGI("%s warpscale: the hands' own pass after a mode 3 call: %s", TAG, in3 == 1 ? "on" : "off"); last_in3 = in3; handpaste::set_in_mode3(in3 == 1); }
     if (ticks != last_ticks) { LOGI("%s warpscale: a view is paired with the hands of the record %d tick(s) later", TAG, ticks); last_ticks = ticks; drawnpose::set_hand_ticks(ticks); }
@@ -288,6 +301,7 @@ void watch_hands(float delta) {
 void tick(float delta) {
     if (!settings::WARP_NEAR_SCALE_ON || g_gave_up) return;
     watch_hands(delta);
+    velstats::tick(delta);
     g_file_timer += delta;
     if (g_file_timer >= 1.0f) {
         g_file_timer = 0.0f;

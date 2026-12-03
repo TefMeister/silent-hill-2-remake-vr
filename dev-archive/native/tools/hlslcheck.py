@@ -19,6 +19,7 @@ def text_of(blob):
 bad = 0
 for path in sys.argv[1:]:
     src = open(path, encoding="utf-8").read()
+    src = re.sub(r'\)"\s*R"\(', "", src)   # a program split into adjacent pieces of text (the compiler's 16 thousand character limit) is one program
     for n, body in enumerate(re.findall(r'R"\((.*?)\)"', src, re.S)):
         if "ps(" not in body: continue
         for entry, target in (("vs", "vs_5_0"), ("ps", "ps_5_0")):
