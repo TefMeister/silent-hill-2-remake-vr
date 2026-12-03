@@ -102,3 +102,49 @@ The real headset's start is not checked.
 - ffmpeg's screen grab into a pipe with `-t` never ended; with `-frames:v` or into a file it is fine.
 - The simulator's window showed one eye stretched to the window ("Left Eye - Fill"), not two eyes side by side as on
   2026-11-22: the earlier scripts' eye boxes do not fit this view.
+
+## Later the same day, 16:50 to 17:00: b048, THE WARP OBEYS OUR OWN "WHAT MOVES" PICTURE
+
+Tefa, mid-run: "if you got more stuff you can do on your own. please keep going". So the reader's lever was built
+and run. b048 (installed; with both new numbers at 0 it is b047): `ownmask.cpp` paints a two-number picture right
+before the warp's call in its both mode, copies it over the motion-vector picture the call carries (the injector's
+private 16-bit copy, 1280 x 1400 on the simulator) and the stand-in makes the call with motion-vector type 2.
+`sh2vr_warpscale.txt`: 10th number 0 off / 1 nothing moves / 2 everything moves / 3 moving = nearer than 1.5 m AND
+drawn by the game as a moving object; 11th number 1 = the magenta mark on made-up pictures (no shader file needed
+any more). Which step runs last: DLSS has read the game's own motion vectors earlier in the frame; ours is written
+on the injector's open list immediately before the warp records its passes on that list.
+
+Same rig, enemy 2 to 4 m, mean "odd" (enemy box / rest of the strip) `[measured 2026-12-03, simulator]`:
+
+| 10th number | enemy box | rest of the strip | n |
+| --- | --- | --- | --- |
+| 0, the warp's own rule (this start) | 0.108, 0.042, 0.065 | 0.009 to 0.017 | 3 |
+| 1, nothing moves | 0.010 | 0.014 | 1 |
+| 2, everything moves | 11.8 | 40.9 | 1 |
+| 3, near and drawn as moving | 0.031, 0.020 | 0.045, 0.042 | 2 |
+
+- **The warp takes our picture as its mask `[verified-live 2026-12-03, simulator, n=1 each way]`**: "everything
+  moves" wrecks every made-up picture (a hundred times the baseline, the whole strip), "nothing moves" makes the
+  enemy as clean as the fog beside it. Both directions, so it is not a broken call that happens to look calm.
+  893 calls in 10 s went through it; four minutes of play, mode switched nine times live, no crash, no hang.
+- **Mode 3 at 2 to 4 m: 0.020 to 0.031 against 0.042 to 0.108** for the warp's own rule: lower in both clips, but
+  n=2 against 3 and the spread is what it is. Promising, not proven. The rest of the strip reads higher with mode 3
+  (0.04 against 0.01): the strip holds James's hands, which are the "moving" things there; not looked at closer.
+- **The near case is NOT good yet:** two more mode 3 clips caught the enemy right in James's face (it was attacking
+  him): 0.225 and 0.891, black dots and patches all over it on the made-up pictures (`sheet_m3_3.jpg` in the logs
+  folder). Nearer than 1.5 m it is "moving" for the warp, and that is the warp's own unfiltered look-up class
+  (dossier 22, 24). There is no clip of the warp's own rule at that distance to compare with.
+- The series meant to settle it (six checked pairs, `series.py`) ran on a dead James and then on a minimised
+  window: nothing of it counts. Not repeated: the screen was in use.
+
+**Corrections to the section above:** the enemy DOES attack. Left alone after a clip it walked up to James and
+killed him (about 4 minutes in). `SHDebug_Character_Health_GodMode` called once did NOT protect him
+`[verified-live, n=1]`: whether it needs an argument, or is a no-op in this build, is not known. The scripts now
+park the enemy 40 m off between clips. The death screen ("YOU DIED, press any button to play") passes on a VR
+trigger pull, not on Enter; the reload puts James 1.8 m from his old spot.
+
+**For the next run:** fix the enemy's distance per clip and take at least four clips a setting at 2, 4 and 7 m and
+one "in the face" pair; look at the hands under mode 3 (a swing, the strip's rise); then the mask as a graded bar
+(moving near, still far, in between by the game's own motion against a bar that grows with distance) instead of a
+hard 1.5 m line. The screen recording needs the simulator's window on top for a minute at a time: ask before
+taking the screen when someone is at the PC.

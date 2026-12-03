@@ -14,6 +14,7 @@
 #include "drawnpose.h"
 #include "deband.h"
 #include "handpaste.h"
+#include "ownmask.h"
 #include "settings.h"
 #include "uevr/API.hpp"
 
@@ -28,6 +29,8 @@ constexpr size_t OFF_EYE = 64;           // EyeIndex, 0 left / 1 right: the eye 
 constexpr size_t OFF_VELOCITY = 120;     // TextureDesc*: the game's velocity picture, or null
 constexpr size_t TEX_SIZE = 56, TEX_RESOURCE = 8, TEX_STATE = 48;   // within a TextureDesc
 constexpr size_t OFF_MODE = 60;          // FrameWarpMode, 0..3
+constexpr size_t OFF_MV_TYPE = 92;       // MotionVectorsType: 0 normal, 1 from the other eye, 2 object only (the picture's numbers taken raw)
+constexpr int32_t MV_OBJECT_ONLY = 2;
 constexpr size_t OFF_CAMERA = 72;        // CameraData*: 12 matrices of 16 floats, column-major (glm)
 constexpr int MATS = 12, MAT_FLOATS = 16;
 constexpr int SETS = 2;                  // dest and src (the third set, the UI camera, is not used by the injector)
@@ -119,7 +122,22 @@ void __stdcall hooked(void* params) {
     }
     const int32_t made = *(int32_t*)(bytes + OFF_MODE);
     const bool mode2 = made == MODE_PREVIOUS;
+    // 2026-12-03: our own "what moves" picture for the both mode (ownmask.cpp; off unless the 10th number of the file says so)
+    bool masked = false; int32_t type_was = 0;
+    if (made == MODE_COMBINED && readable(params, 160)) {
+        auto* in0 = *(uint8_t**)(bytes + OFF_IN);
+        auto* vel0 = *(uint8_t**)(bytes + OFF_VELOCITY);
+        if (readable(in0, TEX_SIZE * 3)) {
+            const ownmask::Tex depth{*(ID3D12Resource**)(in0 + TEX_SIZE + TEX_RESOURCE), *(uint32_t*)(in0 + TEX_SIZE + TEX_STATE)};
+            const ownmask::Tex mv{*(ID3D12Resource**)(in0 + 2 * TEX_SIZE + TEX_RESOURCE), *(uint32_t*)(in0 + 2 * TEX_SIZE + TEX_STATE)};
+            ownmask::Tex velocity{};
+            if (readable(vel0, TEX_SIZE)) velocity = {*(ID3D12Resource**)(vel0 + TEX_RESOURCE), *(uint32_t*)(vel0 + TEX_STATE)};
+            masked = ownmask::before_warp(*(ID3D12GraphicsCommandList**)(bytes + OFF_LIST), mv, depth, velocity, cam + 6 * MAT_FLOATS);   // the drawn eye's view-to-clip
+            if (masked) { type_was = *(int32_t*)(bytes + OFF_MV_TYPE); *(int32_t*)(bytes + OFF_MV_TYPE) = MV_OBJECT_ONLY; }
+        }
+    }
     g_real(params);
+    if (masked) *(int32_t*)(bytes + OFF_MV_TYPE) = type_was;
     *(float**)(bytes + OFF_CAMERA) = cam;
     *(int32_t*)(bytes + OFF_MODE) = asked;
 
@@ -201,10 +219,13 @@ void read_file() {
     float against = settings::HANDPASTE_AGAINST_ROOM;
     static float last_against = -1.0f;
     static int last_paste = -1; static float last_near = -1.0f;
+    int mask = settings::OWNMASK_MODE, mark = 0; static int last_mask = -1, last_mark = -1;
     FILE* f = nullptr;
     if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
-        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f;
-        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3);
+        float x = 0.0f, y = -1.0f, z = -1.0f, pm = -1.0f, pn = -1.0f, pa = -1.0f, pc = -1.0f, pt = 0.0f, p3 = -1.0f, pk = -1.0f, pmk = -1.0f;
+        const int n = fscanf_s(f, "%f %f %f %f %f %f %f %f %f %f %f", &x, &y, &z, &pm, &pn, &pa, &pc, &pt, &p3, &pk, &pmk);
+        if (n >= 11 && (pmk == 0.0f || pmk == 1.0f)) mark = (int)pmk;
+        if (n >= 10 && pk >= 0.0f && pk <= 3.0f) mask = (int)pk;
         if (n >= 9 && (p3 == 0.0f || p3 == 1.0f)) in3 = (int)p3;
         if (n >= 8 && pt >= -3.0f && pt <= 3.0f) ticks = (int)pt;
         if (n >= 7 && (pc == 0.0f || pc == 1.0f)) carry = (int)pc;
@@ -222,6 +243,8 @@ void read_file() {
         LOGI("%s warpscale: the hands' own pass %s, near line %.2f m", TAG, paste == 0 ? "off" : paste == 1 ? "on" : paste == 2 ? "on with the tint" : "on without the hands' own shift", near_m);
         last_paste = paste; last_near = near_m; handpaste::set_mode(paste); handpaste::set_near(near_m);
     }
+    if (mask != last_mask) { LOGI("%s warpscale: our own what-moves picture for the warp's both mode: %s (10th number)", TAG, mask == 0 ? "off" : mask == 1 ? "TEST, nothing moves" : mask == 2 ? "TEST, everything moves" : "near and drawn as a moving object"); last_mask = mask; ownmask::set_mode(mask); }
+    if (mark != last_mark) { LOGI("%s warpscale: the test mark on made-up pictures: %s (11th number)", TAG, mark == 1 ? "ON" : "off"); last_mark = mark; handpaste::set_mark(mark == 1); }
     if (in3 != last_in3) { LOGI("%s warpscale: the hands' own pass after a mode 3 call: %s", TAG, in3 == 1 ? "on" : "off"); last_in3 = in3; handpaste::set_in_mode3(in3 == 1); }
     if (ticks != last_ticks) { LOGI("%s warpscale: a view is paired with the hands of the record %d tick(s) later", TAG, ticks); last_ticks = ticks; drawnpose::set_hand_ticks(ticks); }
     if (carry != last_carry) { LOGI("%s warpscale: a made-up picture's hands follow %s", TAG, carry == 1 ? "the hand the game drew (drawnpose); a refused carry keeps the last good one" : carry == 2 ? "the hand the game drew (drawnpose); a refused carry falls back to the raw controller (as b032)" : "the raw controller (as b020-b029)"); last_carry = carry; handpaste::set_carry(carry); }
@@ -265,6 +288,7 @@ void tick(float delta) {
     if (g_report_timer >= settings::WARP_REPORT_S) {
         g_report_timer = 0.0f;
         handpaste::report();
+        ownmask::report();
         drawnpose::report();
         const int calls = g_calls.exchange(0), comb = g_combined.exchange(0), sw = g_switches.exchange(0);
         if (!g_first_logged || comb > 0 || g_refused.load() > 0) {

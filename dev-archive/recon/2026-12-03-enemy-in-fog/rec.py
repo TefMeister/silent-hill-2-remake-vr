@@ -13,6 +13,7 @@ f = "clips/%s.mkv" % name
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "gdigrab", "-framerate", "120", "-draw_mouse", "0", "-offset_x", str(X), "-offset_y", str(Y),
                 "-video_size", "%dx%d" % (W, H), "-t", str(T), "-i", "desktop", "-c:v", "libx264rgb", "-qp", "0", "-preset", "ultrafast", f], check=True)
 print("enemy now at", ue.loc(E))
+ue.setloc(E, sx + 3000.0, sy - 3000.0, 110)   # parked far off between clips: left alone it walks up to James and kills him
 p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", f, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
 frames, made, n = [], [], 0; prev = None
 while True:

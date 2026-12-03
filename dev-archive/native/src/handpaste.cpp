@@ -145,6 +145,7 @@ bool still_src(float2 uv, out float2 src) {
 
 float4 ps(V i) : SV_Target {
     float2 uv = i.uv, src;
+    if (sr.w > 0.5 && uv.x > 0.4384 && uv.x < 0.4487 && uv.y > 0.3510 && uv.y < 0.3601) return float4(1, 0, 1, 1);   // the test mark
     if (h2.w > 1.5) {   // the diagnostic view: near pixels show red = the game's motion, green = a still thing's, blue = nothing written
         float d = tDepth.SampleLevel(sPt, uv, 0).r;
         float4 w = tWarp.SampleLevel(sLin, uv, 0);
@@ -259,6 +260,7 @@ std::atomic<int> g_mode{settings::HANDPASTE_MODE};
 std::atomic<float> g_near{settings::HANDPASTE_NEAR_M};
 std::atomic<int> g_carry{settings::HANDPASTE_CARRY};
 std::atomic<bool> g_in3{settings::HANDPASTE_IN_MODE3};
+std::atomic<bool> g_mark{false};
 std::atomic<float> g_box_share{1.0f};   // the share of the picture the pass last worked on
 std::atomic<bool> g_reload{false};   // the shader file changed (seen on the game thread): the render thread compiles it at its next call
 std::atomic<int> g_draws{0}, g_skips{0};
@@ -650,7 +652,7 @@ void draw(const Call& c, const Eye& last, const drawnpose::Entry* drawn_now, ID3
         g_against.load(), against ? 1.0f : 0.0f, reach, c.mode == 3 ? settings::HANDPASTE_BLOCKED_NEARER : settings::HANDPASTE_FILL_STEP,
         oe[0], oe[1], oe[2], oe[3], oe[4], oe[5], oe[6], oe[7], oe[8], oe[9], oe[10], oe[11],
         fwd[0][0], fwd[0][1], fwd[0][2], settings::HANDPASTE_WEAPON_RADIUS, up[0][0], up[0][1], up[0][2], settings::HANDPASTE_ARM_RADIUS, shoulder[0][0], shoulder[0][1], shoulder[0][2], 0.0f,
-        fwd[1][0], fwd[1][1], fwd[1][2], 0.0f, up[1][0], up[1][1], up[1][2], 0.0f, shoulder[1][0], shoulder[1][1], shoulder[1][2], 0.0f,
+        fwd[1][0], fwd[1][1], fwd[1][2], 0.0f, up[1][0], up[1][1], up[1][2], 0.0f, shoulder[1][0], shoulder[1][1], shoulder[1][2], g_mark.load() ? 1.0f : 0.0f,
         rm[0], rm[1], rm[2], rm[3], rm[4], rm[5], rm[6], rm[7], rm[8], rm[9], rm[10], rm[11]};
     static_assert(sizeof(constants) <= CB_SLOT, "the pass's numbers must fit their slot");
     uint8_t* slot = g_cb_map + (size_t)g_cb_next * CB_SLOT;
@@ -732,6 +734,7 @@ void set_mode(int mode) { g_mode.store(mode); }
 void set_near(float metres) { g_near.store(metres); }
 void set_carry(int how) { g_carry.store(how); }
 void set_in_mode3(bool on) { g_in3.store(on); }
+void set_mark(bool on) { g_mark.store(on); }
 void set_against_room(float amount) { g_against.store(amount); }
 
 void after_warp(const Call& c) {
