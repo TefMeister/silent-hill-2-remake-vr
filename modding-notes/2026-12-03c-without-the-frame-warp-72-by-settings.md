@@ -175,3 +175,50 @@ is not known.
 **Where it stands:** indoors b052 is right and holds 72. Outdoors nothing tried holds 72 on Ultra or High with the
 fog kept. Next: one clean run at one street spot, the game's settings file put back to what it was (Shadows 2, SSR
 1), Ultra / High / Medium in turn, the four small settings on.
+
+## 01:30 to 03:00, alone on the simulator: is anything left to switch off? (Tefa's ask before sleep)
+
+His asks: anything that can safely be lowered or switched off, VR-only things included; the lamp that pops in in the
+prison; "it would be great to just have the good reflections"; a new save "where there are no enemies and the
+framerate is lower than 72" (a fenced yard in the foggy town; fog thickness 2.32, the bounce light on).
+
+**The sweep** (`sweep2.py`, tables `sweep_yard.tsv` / `sweep_prison.tsv` in the recon folder): 55 settings, one at a
+time, each A / B / A with a picture compared; the simulator at 2048 x 2240 an eye, `r.ScreenPercentage` 75, the four
+small settings on, about 16 ms. `[measured 2026-12-04, simulator, n=1 A/B/A each]`
+
+- **Nothing is free any more.** 50 of the 55 move the frame by under 0.25 ms, which is the measure's own noise:
+  view distance 0.6 and 0.4, Nanite's pixels per edge 2 and 4, foliage and grass, hair strands off, skin scattering,
+  translucency at half size, bloom, sharpening, decals, texture detail, anisotropy, refraction, particles, shadow
+  distance / radius / filter, shadow quality 0 (on top of 3), the DLSS presets 3 and 6 against 5, every Lumen scene
+  and reflection knob tried. The earlier sessions (2026-11-10, 11-13) had already taken what there was.
+- **The bounce light** is still the one big item: 3.5 ms in the yard, 3.8 in the prison.
+- **`r.VolumetricFog.GridSizeZ` 148 -> 96** (the fog's slices in depth; the game raised it from the engine's 64):
+  1.0 ms in the yard, 0.3 in the prison, the still picture within noise. NOT the grid that made the fog swim (that was
+  the grid across the view). Whether it adds lines or swim with a moving head only Tefa's eyes can say: for a live A/B.
+- **Hardware ray tracing back on** (the only thing that gives the puddles their crisp reflection off-screen):
+  +2.05 ms in the yard (about 8 a second of 62). Reflections alone cannot be had without the base switch.
+- **Two settings crash the game outright**: `r.Lumen.ScreenProbeGather 0` (crash report at once) and
+  `r.Lumen.IrradianceFieldGather 1` (the game gone, no result line) `[n=1 each]`. Never set them.
+- `r.EyeAdaptationQuality 0` changes the whole picture (121 times noise) for nothing.
+
+**The lamp that pops in** (his two prison pictures): the level's lamps carry short draw distances from the designers:
+of 59 lights within 40 m of the gun room spot 57 have one, the booth's own RectLights 5 to 7 m with a 2.5 m fade,
+ceiling lamps 10 to 15 m, chandeliers 7 m `[measured, the connector]`. With the bounce light on nobody sees it; off,
+the lamp pops. `r.LightMaxDrawDistanceScale` works on them (0.05 switches the room's lamps off: brightness 20 -> 10,
+n=2 A/B/A); 3 costs 0.47 ms in the gun room (12.30 -> 12.75), 2 costs 0.40; nothing in the yard. A picture of the pop
+itself from a distance was not got (moving James by the connector put him inside walls). **Set to 3 in the TEST
+block** of `sh2vr_devcvars.txt`; if it stays it belongs in bounce.cpp, on only while the bounce light is off.
+
+**Virtual Desktop Medium, estimated:** the simulator's own largest size (2048 x 2240) is Medium's size to within 7%,
+so the yard at `r.ScreenPercentage` 58 (DLSS Balanced) IS the Medium case: **13.4 ms, 75 a second** against 16.1 ms
+(62) at Ultra's inner load, n=2 each, steady. Minus the simulator's 10% kindness: about 68 to 72 on the real headset,
+and about 1 ms better with the fog slices at 96. A second run meant to split inner size from output size is void
+(the game was paused when it was read).
+
+**VR-only ideas, not done tonight:** (1) the corners of each eye's picture the lenses never show (board, SH2-015: the
+outer sides covered measured 7 to 8%; needs the headset's own visibility mask); (2) the Quest 3's panel is about
+2064 x 2208 an eye, so Ultra (2688 x 2880) draws 1.7 times the panel's pixels and Medium about the panel's own:
+Medium costs less sharpness than its name suggests, and Snapdragon upscaling wins some back in the headset.
+
+**Mistake:** `import toplay` once more reached play, this time PAUSED, and four readings were taken on a paused game
+before the script's own line "paused now: True" was read. Void, said above.
