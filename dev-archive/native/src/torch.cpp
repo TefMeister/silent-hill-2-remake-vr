@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include "settings.h"
+#include "bridge.h"
 #include "ue.h"
 #include "uevr/API.hpp"
 
@@ -31,6 +32,45 @@ float g_share = settings::TORCH_SHARE;
 bool g_no_shadows = settings::TORCH_SHADOWS_OFF;
 bool g_shadows_put_off = false;
 int g_said_dim = 0;
+bool g_in_hand = false;              // b055: taken in the left hand
+// where the light sits on the left controller: settings.h, or the six numbers of sh2vr_torchhand.txt in the profile
+// (`x y z pitch yaw roll`: cm and radians; read every 2 s, so it can be tuned while the game runs)
+float g_hand_loc[3] = {settings::TORCH_HAND_LOC[0], settings::TORCH_HAND_LOC[1], settings::TORCH_HAND_LOC[2]};
+float g_hand_rot[3] = {settings::TORCH_HAND_ROT[0], settings::TORCH_HAND_ROT[1], settings::TORCH_HAND_ROT[2]};
+int g_placed = 0;                    // 0 = never touched by us (the pack's own start), 1 = on the left hand, 2 = put back at the head
+constexpr uint32_t HAND_LEFT = 0, HAND_HMD = 2;   // UEVR's numbers
+
+// the light on the left controller, or back at the head as the pack has it from the start (hand 2, no offsets)
+void place() {
+    const int want = g_in_hand ? 1 : (g_placed == 0 ? 0 : 2);
+    if (want == 0 || g_light == nullptr) return;
+    for (int k = 0; k < 2; ++k) {
+        API::UObject* light = g_lights[k];
+        if (light == nullptr || !ue::alive(light)) continue;
+        if (want == 2 && k == 1) { API::UObjectHook::remove_motion_controller_state(light); continue; }   // the very-close light: back where the game has it
+        auto* st = API::UObjectHook::get_or_add_motion_controller_state(light);
+        if (st == nullptr) continue;
+        UEVR_Vector3f loc{0, 0, 0};
+        UEVR_Quaternionf rot{0, 0, 0, 1};
+        if (want == 1) {
+            loc = {g_hand_loc[0], g_hand_loc[1], g_hand_loc[2]};
+            const float cx = std::cos(g_hand_rot[0] * 0.5f), sx = std::sin(g_hand_rot[0] * 0.5f);
+            const float cy = std::cos(g_hand_rot[1] * 0.5f), sy = std::sin(g_hand_rot[1] * 0.5f);
+            const float cz = std::cos(g_hand_rot[2] * 0.5f), sz = std::sin(g_hand_rot[2] * 0.5f);
+            rot.w = cx * cy * cz + sx * sy * sz;
+            rot.x = sx * cy * cz - cx * sy * sz;
+            rot.y = cx * sy * cz + sx * cy * sz;
+            rot.z = cx * cy * sz - sx * sy * cz;
+        }
+        st->set_hand(want == 1 ? HAND_LEFT : HAND_HMD);
+        st->set_permanent(false);
+        st->set_rotation_offset(&rot);
+        st->set_location_offset(&loc);
+    }
+    if (want != g_placed) LOGI("%s torch: the flashlight's light %s", TAG, want == 1 ? "put on the left controller (in the hand)" : "put back at the head");
+    g_placed = want;
+}
+float g_tell_in = 0.0f;
 
 void read_file() {
     float share = settings::TORCH_SHARE, off = settings::TORCH_SHADOWS_OFF ? 1.0f : 0.0f;
@@ -47,6 +87,20 @@ void read_file() {
         LOGI("%s torch: the flashlight's brightness is now %.0f%% of the game's own", TAG, g_share * 100.0f);
     }
     g_no_shadows = off >= 0.5f;
+    float v[6] = {settings::TORCH_HAND_LOC[0], settings::TORCH_HAND_LOC[1], settings::TORCH_HAND_LOC[2], settings::TORCH_HAND_ROT[0], settings::TORCH_HAND_ROT[1], settings::TORCH_HAND_ROT[2]};
+    const std::wstring ph = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_torchhand.txt";
+    f = nullptr;
+    if (_wfopen_s(&f, ph.c_str(), L"r") == 0 && f != nullptr) {
+        float r[6] = {};
+        const int n = fscanf_s(f, "%f %f %f %f %f %f", &r[0], &r[1], &r[2], &r[3], &r[4], &r[5]); fclose(f);
+        if (n == 6) for (int k = 0; k < 6; ++k) v[k] = r[k];
+    }
+    bool changed = false;
+    for (int k = 0; k < 3; ++k) {
+        if (std::fabs(v[k] - g_hand_loc[k]) > 0.0005f || std::fabs(v[k + 3] - g_hand_rot[k]) > 0.0005f) changed = true;
+        g_hand_loc[k] = v[k]; g_hand_rot[k] = v[k + 3];
+    }
+    if (changed) LOGI("%s torch: in the hand the light now sits at %.1f %.1f %.1f cm, turned %.2f %.2f %.2f rad", TAG, g_hand_loc[0], g_hand_loc[1], g_hand_loc[2], g_hand_rot[0], g_hand_rot[1], g_hand_rot[2]);
 }
 
 // The game writes the brightness itself now and then (switching on, the flicker near a monster): whatever it wrote
@@ -94,9 +148,21 @@ API::UObject* find_light(API::UObject** very_close) {
 }
 } // namespace
 
+void set_in_hand(bool in_hand) {
+    if (in_hand == g_in_hand) return;
+    g_in_hand = in_hand;
+    g_tell_in = 0.0f;
+    place();
+}
+bool in_hand() { return g_in_hand; }
+
 void tick(float delta) {
     ++g_frame;
     g_since += delta;
+    // the pack places it (sh2vr_bridge.lua sets its "Light Location"): said on a change and once a second, so a pack
+    // that started with another saved value, or a new pawn's light, ends where we say
+    g_tell_in -= delta;
+    if (g_tell_in <= 0.0f) { g_tell_in = 1.0f; bridge::tell_lua("sh2vr_light", g_in_hand ? "hand" : "head"); }
     if (g_since >= 2.0f) {
         g_since = 0.0f;
         g_off = kept_off();
@@ -108,6 +174,7 @@ void tick(float delta) {
             g_shadows_put_off = false;
             if (g_light != nullptr && g_said < 5) { ++g_said; LOGI("%s torch: the flashlight's main light found: brightness %.0f%% of the game's, shadows %s%s", TAG, g_share * 100.0f, g_no_shadows ? "off" : "as the game has them", settings::TORCH_BETWEEN_EYES && !g_off ? ", put between the eyes" : ""); }
         }
+        place();   // every 2 s too: a new pawn's light, or a pack that placed it again
         if (g_light != nullptr) {   // every 2 s: the game may switch them back on
             if (g_no_shadows) { ue::call(g_light, L"SetCastShadows", {false}); g_shadows_put_off = true; }
             else if (g_shadows_put_off) { ue::call(g_light, L"SetCastShadows", {true}); g_shadows_put_off = false; }
@@ -119,7 +186,7 @@ void tick(float delta) {
 }
 
 void on_post_view(int view_index, void* position) {
-    if (!settings::TORCH_BETWEEN_EYES || g_off || g_light == nullptr || position == nullptr) return;
+    if (!settings::TORCH_BETWEEN_EYES || g_off || g_in_hand || g_light == nullptr || position == nullptr) return;   // in the hand: the pack's placement stands
     const int e = view_index & 1;
     std::memcpy(g_eye[e], position, sizeof g_eye[e]);   // FVector, three doubles (UE5)
     g_eye_frame[e] = g_frame;

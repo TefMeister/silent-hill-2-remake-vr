@@ -1,6 +1,8 @@
 // ue.cpp -- see ue.h
 #include "ue.h"
 
+#include <windows.h>
+
 #include <cstring>
 #include <map>
 #include <set>
@@ -121,12 +123,30 @@ bool call(API::UObject* obj, std::wstring_view fn, std::initializer_list<Arg> ar
 
 std::string name_of(API::UObject* o) { return o != nullptr ? narrow(o->get_full_name()) : "null"; }
 
+// 2026-12-04, b055: a class the game loads on demand (a menu's widget blueprint) is UNLOADED again when its last
+// widget is gone and comes back at ANOTHER address the next time the menu opens. The address was kept for the whole
+// run, so from the second opening on the pause menu was looked for under a dead class and never found: the button
+// layer stayed on its PLAY rules inside it (Tefa: "the button layout kept changing from pressing X to go back ... to
+// right thumb click"). Seen live on the simulator: "the pause menu is up" logged at the first pause of a run, nothing
+// at the second while the menu stood on screen and the connector found its widget by the same class name.
+// Now: the game's own native classes (/Script/) never move and are kept; any other class is looked up again at most
+// every FIND_CLASS_AGAIN_MS, and a moved one is logged.
 API::UClass* find_class(std::wstring_view path) {
-    static std::map<std::wstring, API::UClass*> cache;
-    auto it = cache.find(std::wstring(path));
-    if (it != cache.end() && it->second != nullptr) return it->second;
+    struct Entry { API::UClass* c = nullptr; unsigned long long at = 0; int moves = 0; };
+    static std::map<std::wstring, Entry> cache;
+    constexpr unsigned long long FIND_CLASS_AGAIN_MS = 250;
+    const std::wstring key(path);
+    const bool native = key.rfind(L"Class /Script/", 0) == 0;
+    const unsigned long long now = GetTickCount64();
+    auto it = cache.find(key);
+    if (it != cache.end() && it->second.c != nullptr && (native || now - it->second.at < FIND_CLASS_AGAIN_MS)) return it->second.c;
     auto* c = API::get()->find_uobject<API::UClass>(path);
-    cache[std::wstring(path)] = c;
+    Entry& e = cache[key];
+    if (e.c != nullptr && c != e.c && e.moves < 20) {
+        ++e.moves;
+        LOGI("%s ue: the class %s %s (it was at %p, now %p): looked up again", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c);
+    }
+    e.c = c; e.at = now;
     return c;
 }
 

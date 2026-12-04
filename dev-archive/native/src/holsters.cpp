@@ -15,6 +15,8 @@
 //                     grip; RT uses it (the game's healing action); a weapon spot puts it back and draws the gun
 // The left grip (2026-10-31 13:00; the map moved 2026-11-15): the map at the LEFT BACK (settings MAP_SPOT; twohand.cpp holds it; the right grip too = both hands), nothing at the left hip (the ammo's: reload.cpp's pistol
 // magazine, the pack's shotgun and rifle rounds), the flashlight on LT.
+// b055 (2026-12-04): the flashlight at the LEFT SHOULDER for the left grip: a press there takes it in the left hand, a
+// press there again puts it back (the light at the head, as before); LT switches it only in the hand or at the spot.
 //
 // How it works, every frame on the game thread:
 //   - the right hand inside a spot: one short buzz on the way in;
@@ -53,6 +55,7 @@
 #include "input.h"
 #include "reload.h"
 #include "settings.h"
+#include "torch.h"
 #include "ue.h"
 
 namespace sh2vr::holsters {
@@ -250,6 +253,9 @@ void heal_mesh_on(bool syringe) {
     LOGI("%s holsters: the %s's model in the right hand: %s", TAG, syringe ? "syringe" : "drink", ue::name_of(asset).c_str());
 }
 bool g_pretend_lg = false;         // F5
+bool g_pretend_at_torch = false;   // F4: "the left hand is at the flashlight's spot" (the simulator)
+bool g_at_torch = false;
+float g_torch_toggle_s = 99.0f;
 bool g_lg_was = false;
 const char* left_name(LeftItem i) { return i == LeftItem::MAP ? "map" : "nothing"; }
 bool is_heal_spot(const settings::HolsterSpot& s) { return std::wstring_view(s.row) == settings::HEAL_ROW; }
@@ -308,6 +314,21 @@ void left_tick(float delta) {
         say("left grip at the left back again: the map is put away (the game's back)");
         gun::buzz(controllers::LEFT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
     }
+    // ---- the flashlight (b055) ----
+    TV torch_p;
+    const bool was_at_torch = g_at_torch;
+    g_at_torch = g_pretend_at_torch || (spot_tracking(settings::TORCH_SPOT, torch_p) && dist_cm(hand, torch_p) < (was_at_torch ? settings::HOLSTER_LEAVE_CM : settings::HOLSTER_ENTER_CM));
+    if (g_at_torch && !was_at_torch) gun::buzz(controllers::LEFT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+    g_torch_toggle_s += delta;
+    if (pressed && g_at_torch && !map_press && g_left == LeftItem::NONE && g_torch_toggle_s >= settings::TORCH_TOGGLE_COOLDOWN_S) {
+        g_torch_toggle_s = 0.0f;
+        const bool take = !torch::in_hand();
+        torch::set_in_hand(take);
+        say(take ? "left grip at the left shoulder: the flashlight is in the left hand (it stays without the grip; LT switches it; LG at the left shoulder again puts it back; no two-handed long gun meanwhile)"
+                 : "left grip at the left shoulder again: the flashlight is put back (its light at the head; LT switches it with the hand at the left shoulder)");
+        gun::buzz(controllers::LEFT, take ? settings::BUZZ_DONE_AMP : settings::BUZZ_DENY_AMP, settings::BUZZ_S);
+    }
+    buttons::flashlight_reachable(!settings::TORCH_LT_ONLY_IN_HAND_OR_AT_SPOT || torch::in_hand() || g_at_torch);
     if (g_left == LeftItem::MAP) {   // closed another way (Quest X, the game itself): the hand lets go of it too
         g_map_out_s += delta;
         const bool showing = buttons::map_showing();
@@ -342,6 +363,10 @@ void on_message(UINT msg, WPARAM wparam) {
     if (wparam == settings::HOLSTER_TEST_KEY) {
         g_pretend_grip = !g_pretend_grip;
         say(g_pretend_grip ? "F6: pretend right grip PRESSED" : "F6: pretend right grip let go");
+    }
+    if (wparam == settings::TORCH_TEST_KEY) {
+        g_pretend_at_torch = !g_pretend_at_torch;
+        say(g_pretend_at_torch ? "F4: pretend the left hand is AT the flashlight's spot" : "F4: the left hand's real place again");
     }
     if (wparam == settings::HOLSTER_LEFT_TEST_KEY) {
         g_pretend_lg = !g_pretend_lg;
@@ -498,7 +523,7 @@ void tick(float delta) {
         std::snprintf(line, sizeof line, "status: drawn=%d showing ammo=%d spot=%s hand in=%s (nearest spot %.0f cm) equipped=%s grip=%d%s left hand: %s heal: %s", g_holding ? 1 : 0, g_showing ? 1 : 0,
                       g_holding_spot >= 0 ? narrow(g_spots[g_holding_spot].def->name).c_str() : "-",
                       in_spot >= 0 ? narrow(g_spots[in_spot].def->name).c_str() : "-", have_hand ? nearest : -1.0,
-                      eq_name.c_str(), grip ? 1 : 0, g_pretend_grip ? " (F6)" : "", left_name(g_left), g_heal ? heal_name() : "-");
+                      eq_name.c_str(), grip ? 1 : 0, g_pretend_grip ? " (F6)" : "", torch::in_hand() ? "flashlight" : left_name(g_left), g_heal ? heal_name() : "-");
         LOGI("%s holsters: %s", TAG, line);
     }
 }

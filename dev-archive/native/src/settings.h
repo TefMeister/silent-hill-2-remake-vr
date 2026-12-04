@@ -142,7 +142,15 @@ constexpr unsigned long long MENU_HOLD_MS = 300;
 // 2026-11-15 (/lm, simulator + VR Bench): OFF. A 0.6 s hold of the Quest menu button reached the game as a short START
 // (the hold was never seen; it opened the inventory like a tap), so with this on the menu button could no longer pause.
 // UEVR seems to pass the button as a pulse [hypothesis]: needs the button's real state from UEVR's own action first.
-constexpr bool MENU_TAP_HOLD_ON = false;
+// 2026-12-04, b055 (Tefa: "do the 2 others"): ON again, read from the injector's OWN menu-button action instead of the
+// pad's START. The tap / hold only takes a press over once that action has been seen pressed in this run; until then
+// (a runtime that never reports it) the pad's START passes as it is = the game's pause, as on b028 to b054. While a
+// press is ours, and MENU_GRACE_MS after it is let go, the pad's own START is kept from the game (a pulse the
+// injector may send at the press or at the release would otherwise open or close the pause menu by itself).
+constexpr bool MENU_TAP_HOLD_ON = true;
+constexpr const char* MENU_BUTTON_ACTION = "/actions/default/in/SystemButton";   // UEVR's name for the left controller's menu button
+constexpr unsigned long long MENU_GRACE_MS = 400;
+constexpr int MENU_BUTTON_LOG_MAX = 40;        // "the menu button was down N ms" lines, per run
 constexpr int BUTTONS_PULSE_POLLS = 3;         // a pressed button the game must see for this many polls (flashlight, quick turn)
 constexpr int BUTTONS_LOG_MAX = 80;            // log lines about translated presses, per run
 constexpr int BUTTONS_MODE_LOG_MAX = 600;     // the MENU / PLAY and "Quest X is back" lines, counted apart from the presses (2026-12-04)
@@ -197,6 +205,23 @@ constexpr unsigned HOLSTER_LEFT_TEST_KEY = 0x74;   // VK_F5: a pretend LEFT grip
 // healing spot, as RE2 b208's BACK_LEFT mirrors its BACK_RIGHT. Its own spot, apart from the right hand's table above, so
 // a right grip there never draws anything. (2026-10-31 to 11-15 it was at the right hip.)
 constexpr HolsterSpot MAP_SPOT = {L"left back", -22.0, -35.0, -30.0, L""};   // 2026-11-16: -12 -> -22 (see the lower back)
+// ---- the flashlight taken in the hand (2026-12-04, b055; the settled layout of 2026-10-25: "left shoulder | left grip:
+// flashlight: take it in the hand / put it back on the shoulder ... With it in the hand, no two-handed weapons", "left
+// trigger, flashlight in the hand: on / off", "left trigger, left hand at the left-shoulder spot: on / off while it
+// sits on the shoulder") ----
+// The spot is the rifle's (the RIGHT hand's) left shoulder: the hand that reaches decides. Put away, the light stays
+// where it has been since the start: at the head (Tefa, b052: "fine").
+constexpr HolsterSpot TORCH_SPOT = {L"left shoulder", -15.0, -10.0, -10.0, L""};
+// The light itself on the left controller, by the injector's own attachment (torch.cpp). The pack's "OffHand" numbers
+// (main.lua attachLightToController): its own call did not move the light when the setting was changed from our side
+// (seen live 2026-12-04: the model went to the hand, the beam stayed), so the plugin places the light itself.
+constexpr float TORCH_HAND_LOC[3] = {-2.4f, -6.8f, -0.8f};
+constexpr float TORCH_HAND_ROT[3] = {0.38f, -0.59f, 0.0f};   // radians, as the pack gives them (pitch, yaw, roll into a quaternion)
+constexpr float TORCH_TOGGLE_COOLDOWN_S = 0.6f;   // a second left grip press this soon after a take / put back is ignored
+// true = the list's rule: LT switches the flashlight only with it in the hand or with the left hand at the spot;
+// false = LT alone switches it anywhere (b028 to b054)
+constexpr bool TORCH_LT_ONLY_IN_HAND_OR_AT_SPOT = true;
+constexpr unsigned TORCH_TEST_KEY = 0x73;         // VK_F4: "the left hand is at the flashlight's spot", for the simulator (its hands sit by the head)
 constexpr float MAP_TOGGLE_COOLDOWN_S = 1.0f;   // after taking the map out or putting it away, LG at the hip is ignored this long (14:32: put away, out again 0.4 s later)
 constexpr float MAP_CLOSE_RETRY_S = 1.0f;   // putting it away: the game's back again this often while the map still shows
 constexpr int MAP_CLOSE_TRIES = 5;          // and this many times at most

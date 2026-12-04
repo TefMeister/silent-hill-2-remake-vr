@@ -17,6 +17,10 @@
 namespace sh2vr::torch {
 
 void tick(float delta);                       // finds the light (game thread)
+// b055 (2026-12-04): the flashlight taken in the left hand (holsters.cpp decides; the pack's own "OffHand" light
+// location does the placing: the light on the left controller, its model on the left hand)
+void set_in_hand(bool in_hand);
+bool in_hand();
 void on_post_view(int view_index, void* position);   // after UEVR's offsets: one eye's final place
 
 } // namespace sh2vr::torch

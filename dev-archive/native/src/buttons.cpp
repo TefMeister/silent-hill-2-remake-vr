@@ -28,7 +28,8 @@
 //                     then right stick down. Right stick down / up held = crouch / jump in that layout: Silent Hill 2
 //                     has neither (Tefa 2026-11-15), so right stick down does nothing now
 //   right stick up    -> quick turn (the game's RB), a setting, OFF by default
-//   LT alone          -> the flashlight (the game's right stick click); LT with the left grip = the rack (rack.cpp)
+//   LT alone          -> the flashlight (the game's right stick click); LT with the left grip = the rack (rack.cpp).
+//                     b055 (2026-12-04): only with the flashlight in the left hand or the hand at the left shoulder
 //   grips             -> the hands (rack, magazine, holsters); the game never sees LB / RB from them
 //   RT                -> fire (fire.cpp decides, after this)
 // In a menu (the inventory, map, notes, examine, pause): A, Y as above; Quest X = back; the grips -> LB / RB (previous /
@@ -59,6 +60,11 @@ int g_turn_pulse = 0;              // polls left to hold the quick turn
 // so the still-held button never reaches the pause menu it just opened (which would close it again)
 bool g_start_was = false, g_start_ours = false, g_start_fired = false;
 unsigned long long g_start_t = 0;
+// b055: the button itself is the injector's own action (see settings.h MENU_TAP_HOLD_ON)
+bool g_act_was = false, g_act_proven = false;
+unsigned long long g_act_t = 0, g_pad_start_t = 0, g_strip_until = 0;
+int g_menu_button_logs = 0;
+std::atomic<bool> g_flash_ok{true};      // LT alone may switch the flashlight (holsters.cpp says)
 int g_pause_pulse = 0, g_inv_pulse = 0;
 bool g_menu = false;               // the frame's menu-or-gameplay answer (set on the game thread)
 WORD g_queued = 0;                 // press_for_game: what the game must see next
@@ -96,23 +102,55 @@ inline void set(XINPUT_STATE& s, WORD b, bool on) { if (on) s.Gamepad.wButtons |
 
 // the menu button's tap / hold: read every poll before the menu-or-play split, written into the game's state by
 // menu_button_out in both branches
+bool menu_action_down() {
+    static UEVR_ActionHandle action = nullptr;
+    static int asked = 0;
+    static uint32_t ask_again_at = 0;
+    if (action == nullptr && asked < 20 && g_polls >= ask_again_at) {   // the runtime may not be up at the first polls
+        ++asked; ask_again_at = g_polls + 500;
+        action = API::VR::get_action_handle(settings::MENU_BUTTON_ACTION);
+        if (action != nullptr || asked == 1 || asked == 20)
+            LOGI("%s buttons: the injector's menu-button action %s: %s (asked %d time(s))", TAG, settings::MENU_BUTTON_ACTION, action != nullptr ? "found" : "NOT found (the pad's START passes as the game's pause)", asked);
+    }
+    return action != nullptr && API::VR::is_action_active_any_joystick(action);
+}
 void menu_button_in(const XINPUT_STATE& raw, bool in_menu, void (*tell)(const char*)) {
     if (!settings::MENU_TAP_HOLD_ON) return;   // START passes as it is: the game's pause (see settings.h)
     const bool start = (raw.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0;
+    const bool act = menu_action_down();
     const unsigned long long now = GetTickCount64();
-    if (start && !g_start_was) { g_start_ours = !in_menu; g_start_t = now; g_start_fired = false; }
+    // how the button arrives, for the log: how long the action and the pad's START were each down
+    if (start && !g_start_was) g_pad_start_t = now;
+    if (!start && g_start_was && g_menu_button_logs < settings::MENU_BUTTON_LOG_MAX) {
+        ++g_menu_button_logs;
+        LOGI("%s buttons: the pad's START was down %llu ms (%s)", TAG, now - g_pad_start_t, g_act_proven ? "the menu button is read from the injector's action" : "the action has not been seen: START passes as the game's pause");
+    }
+    if (act && !g_act_was) {
+        if (!g_act_proven) { g_act_proven = true; LOGI("%s buttons: the injector's menu-button action seen pressed: tap = inventory, held %llu ms = pause, from now on", TAG, settings::MENU_HOLD_MS); }
+        g_act_t = now;
+        g_start_ours = !in_menu; g_start_t = now; g_start_fired = false;   // a press begun in a menu passes as the pad has it
+    }
+    if (!act && g_act_was && g_menu_button_logs < settings::MENU_BUTTON_LOG_MAX) {
+        ++g_menu_button_logs;
+        LOGI("%s buttons: the menu button (the injector's action) was down %llu ms", TAG, now - g_act_t);
+    }
     if (g_start_ours) {
-        if (start && !g_start_fired && now - g_start_t >= settings::MENU_HOLD_MS) {
+        if (act && !g_start_fired && now - g_start_t >= settings::MENU_HOLD_MS) {
             g_start_fired = true; g_pause_pulse = settings::BUTTONS_PULSE_POLLS; tell("menu button held -> the pause menu (the game's START)");
         }
-        if (!start && !g_start_fired) { g_inv_pulse = settings::BUTTONS_PULSE_POLLS; tell("menu button tapped -> the inventory, memos and notes (the game's BACK)"); }
-        if (!start) g_start_ours = false;
+        if (!act) {
+            if (!g_start_fired) { g_inv_pulse = settings::BUTTONS_PULSE_POLLS; tell("menu button tapped -> the inventory, memos and notes (the game's BACK)"); }
+            g_start_ours = false;
+            g_strip_until = now + settings::MENU_GRACE_MS;
+        }
     }
+    g_act_was = act;
     g_start_was = start;
 }
 void menu_button_out(XINPUT_STATE& state) {
-    const bool ours = g_start_ours || g_pause_pulse > 0;
-    if (ours) set(state, XINPUT_GAMEPAD_START, g_pause_pulse > 0);   // else a press begun in a menu passes as it is
+    if (!settings::MENU_TAP_HOLD_ON) return;
+    const bool ours = g_start_ours || g_pause_pulse > 0 || GetTickCount64() < g_strip_until;
+    if (ours) set(state, XINPUT_GAMEPAD_START, g_pause_pulse > 0);   // else the pad's own START passes as it is
     if (g_inv_pulse > 0) set(state, XINPUT_GAMEPAD_BACK, true);
     if (g_pause_pulse > 0) --g_pause_pulse;
     if (g_inv_pulse > 0) --g_inv_pulse;
@@ -123,11 +161,27 @@ void menu_button_out(XINPUT_STATE& state) {
 // simulator]. (Its InputComponent stayed null both ways, and IsInViewport / IsVisible are true all the time.)
 // The pause menu is different: its widget is CREATED when it opens and DESTROYED when it closes (it answered focus false
 // while open, and "object no longer valid" after B closed it) [verified-live 2026-10-29, n=1], so for it alive = open.
-bool widget_alive(const wchar_t* class_path) {
+[[maybe_unused]] bool widget_alive(const wchar_t* class_path) {
     auto* cls = ue::find_class(class_path);
     if (cls == nullptr) return false;
     for (auto* w : cls->get_objects_matching<API::UObject>(false))
         if (ue::alive(w)) return true;
+    return false;
+}
+// 2026-12-04, b055: "alive = open" was wrong for the pause menu. Its widget is not destroyed when the menu closes: it
+// lingers until the engine's next clean-up (10 s and more, seen live: closed with X at 13:53:21, "PLAY buttons" only at
+// 13:53:31; and still alive 30 s after the next close). All that time the layer stayed on its MENU rules in play: the
+// dodge and the flashlight dead and, before b054, the left grip running (Tefa: "run button changed from left thumb
+// click to LG and back"). While it lingers it answers IsInViewport() false; on screen, true [verified-live
+// 2026-12-04, simulator, n=1 each]. So: open = alive AND in the viewport.
+bool widget_in_viewport(const wchar_t* class_path) {
+    auto* cls = ue::find_class(class_path);
+    if (cls == nullptr) return false;
+    for (auto* w : cls->get_objects_matching<API::UObject>(false)) {
+        if (!ue::alive(w)) continue;
+        bool in = false;
+        if (ue::call_ret(w, L"IsInViewport", {}, in) && in) return true;
+    }
     return false;
 }
 // The map is a section widget that answers IsVisible() true only while the map is open (its parent, the gameplay menu,
@@ -168,6 +222,7 @@ bool menu_open() { return g_menu; }
 bool map_showing() { return g_map_showing; }
 void press_for_game(WORD buttons, int polls) { g_queued = buttons; g_queued_polls = polls; }
 void keep_left_grip(bool keep) { g_keep_lg = keep; }
+void flashlight_reachable(bool yes) { g_flash_ok.store(yes); }
 
 namespace {
 void apply_queued(XINPUT_STATE& state) {
@@ -271,7 +326,11 @@ void on_input(XINPUT_STATE& state) {
     state.Gamepad.sThumbRY = 0;                          // the right stick's up / down is ours; the pack keeps its turn (X)
 
     // the flashlight: LT alone (with the left grip it is the rack, rack.cpp); the game's aim stance is never asked for
-    if (lt && !g_lt_was && !lg) { g_flash_pulse = settings::BUTTONS_PULSE_POLLS; say("left trigger alone -> flashlight (the game's right stick click)"); }
+    // b055: only with the flashlight in the hand or the left hand at its spot (the settled list; settings.h)
+    if (lt && !g_lt_was && !lg) {
+        if (g_flash_ok.load()) { g_flash_pulse = settings::BUTTONS_PULSE_POLLS; say("left trigger alone -> flashlight (the game's right stick click)"); }
+        else say("left trigger alone, the flashlight not in the hand and the hand not at the left shoulder: nothing");
+    }
     g_lt_was = lt;
     set(state, XINPUT_GAMEPAD_RIGHT_THUMB, g_flash_pulse > 0);
     if (g_flash_pulse > 0) --g_flash_pulse;
@@ -290,7 +349,7 @@ void tick(float) {
     if (!no_pawn) {
         if (widget_focused(settings::MENU_WIDGET_CLASS)) { open = true; why = "the gameplay menu has the focus"; }
         else if (widget_focused(settings::SAVE_MENU_WIDGET_CLASS) || widget_visible(settings::SAVE_MENU_WIDGET_CLASS)) { open = true; why = "the save menu is open"; }   // 2026-10-31: the focus check missed it (X / B were dead in it); IsVisible is false while closed [measured 2026-10-31]
-        else if (widget_alive(settings::PAUSE_WIDGET_CLASS)) { open = true; why = "the pause menu is up"; }
+        else if (widget_in_viewport(settings::PAUSE_WIDGET_CLASS)) { open = true; why = "the pause menu is up"; }
         else if (widget_visible(settings::MAP_SECTION_CLASS)) { open = true; why = "the map is open"; }
     }
     g_menu = open;

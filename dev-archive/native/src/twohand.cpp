@@ -37,6 +37,7 @@
 #include "rack.h"
 #include "input.h"
 #include "settings.h"
+#include "torch.h"
 #include "ue.h"
 
 namespace sh2vr::twohand {
@@ -195,7 +196,7 @@ void tick(float delta) {
 
     // ---- the long gun ----
     API::UObject* w = gun::equipped();
-    const bool long_gun = is_long_gun(w) && !buttons::menu_open() && !holsters::map_held();
+    const bool long_gun = is_long_gun(w) && !buttons::menu_open() && !holsters::map_held() && !torch::in_hand();   // b055: "with it in the hand, no two-handed weapons"
     if (g_gun && (!lg || !long_gun || gun::mesh(w) != g_gun_mesh)) {
         // put the gun back where it sat in the right hand: the pack places it on the hand once, not every frame, so our turn
         // would stay (Tefa's first wear, 2026-10-31: "the weapon stays at the angle it was left")

@@ -8,6 +8,7 @@
 -- 2026-10-31 evening: plugin -> Lua "sh2vr_grips" ("L=1;R=0"): the REAL grips. The plugin's button layer keeps the grips from
 --   the pad, so the shotgun / rifle reloads and the pump / bolt below read SH2VR_GRIP_L instead of the pad's LB.
 --   Lua -> plugin "sh2vr_gate" ("gate=1"): a pump or bolt is owed; the plugin's lowered trigger waits for it.
+-- 2026-12-04: plugin -> Lua "sh2vr_light" ("hand" / "head"): where the flashlight is; sets the pack's Light Location.
 local uevrUtils = require("libs/uevr_utils")
 local handsAnimation = require("libs/hands_animation")
 
@@ -81,6 +82,18 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 		if okBolt and rifleBolt ~= nil and rifleBolt.unlockFromPlugin ~= nil then
 			pcall(function() rifleBolt.unlockFromPlugin("the right hand (sh2vr)") end)
 		end
+	elseif eventName == "sh2vr_light" then
+		-- 2026-12-04, b055: the flashlight taken in the left hand at the left shoulder (holsters.cpp), or put back.
+		-- The pack's own "Light Location" does the work: 1 = Head, 2 = OffHand (the light on the off hand's
+		-- controller, the flashlight's model on that hand). Sent on a change and once a second.
+		local want = (eventData == "hand") and 2 or 1
+		pcall(function()
+			local configui = require("libs/configui")
+			if configui.getValue("light_type") ~= want then
+				configui.setValue("light_type", want)
+				print("[sh2vr_bridge] the flashlight: Light Location set to " .. (want == 2 and "OffHand (in the left hand)" or "Head"))
+			end
+		end)
 	elseif eventName == "sh2vr_ik_mesh" then
 		if eventData ~= nil and eventData ~= "" then SH2VR_IK_MESH_NAME = eventData else SH2VR_IK_MESH_NAME = nil end
 	end

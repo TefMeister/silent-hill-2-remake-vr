@@ -28,4 +28,8 @@ void press_for_game(WORD buttons, int polls);
 // While true the real left grip never reaches the game as LB, in menus either (the holsters hold the map with it).
 void keep_left_grip(bool keep);
 
+// 2026-12-04, b055: may LT alone switch the flashlight now? (holsters.cpp: it is in the hand, or the left hand is at
+// its spot; always true when settings::TORCH_LT_ONLY_IN_HAND_OR_AT_SPOT is off)
+void flashlight_reachable(bool yes);
+
 } // namespace sh2vr::buttons
