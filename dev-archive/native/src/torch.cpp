@@ -26,6 +26,10 @@ unsigned g_frame = 0;
 int g_said = 0;
 // b052: the brightness and the shadows (Tefa, 2026-12-03, in the headset)
 API::UObject* g_lights[2] = {nullptr, nullptr};   // LightMain, VeryCloseSpotlight
+API::UObject* g_mesh = nullptr;                   // b058: the flashlight's body (the actor's Mesh), turned in the hand
+double g_mesh_base = 1.0e9;                       // b058: the yaw the pack last gave the body (1e9 = not seen yet)
+double g_mesh_ours = 1.0e9;                       // b058: the yaw we put in its place
+int g_said_lens = 0;
 float g_game[2] = {-1.0f, -1.0f};                 // the brightness the game last wrote
 float g_ours[2] = {-1.0f, -1.0f};                 // what we put in its place
 float g_share = settings::TORCH_SHARE;
@@ -142,9 +146,42 @@ API::UObject* find_light(API::UObject** very_close) {
         auto** light = a->get_property_data<API::UObject*>(L"LightMain");
         auto** close = a->get_property_data<API::UObject*>(L"VeryCloseSpotlight");
         if (close != nullptr) *very_close = *close;
+        auto** mesh = a->get_property_data<API::UObject*>(L"Mesh");
+        g_mesh = mesh != nullptr ? *mesh : nullptr;
+        g_mesh_base = g_mesh_ours = 1.0e9;
         return light != nullptr ? *light : nullptr;
     }
     return nullptr;
+}
+// b058 (Tefa 2026-12-04, live): in the hand the pack leaves the body turned ~20 degrees too far right; whatever yaw the
+// pack gives it, ours is that plus TORCH_MESH_YAW_EXTRA. A yaw that is not ours is the pack's new one (a new take).
+void turn_body() {
+    if (g_mesh == nullptr || !ue::alive(g_mesh)) return;
+    auto* rot = g_mesh->get_property_data<ue::Rot>(L"RelativeRotation");
+    if (rot == nullptr) return;
+    if (!g_in_hand) {
+        if (g_mesh_ours < 1.0e8 && std::fabs(rot->yaw - g_mesh_ours) < 0.01 && g_mesh_base < 1.0e8) {   // back as the pack had it
+            ue::call(g_mesh, L"K2_SetRelativeRotation", {ue::Rot{rot->pitch, g_mesh_base, rot->roll}, false});
+        }
+        g_mesh_base = g_mesh_ours = 1.0e9;
+        return;
+    }
+    if (std::fabs(rot->yaw - g_mesh_ours) < 0.01) return;   // ours still stands
+    g_mesh_base = rot->yaw;
+    g_mesh_ours = g_mesh_base + settings::TORCH_MESH_YAW_EXTRA;
+    ue::call(g_mesh, L"K2_SetRelativeRotation", {ue::Rot{rot->pitch, g_mesh_ours, rot->roll}, false});
+    LOGI("%s torch: the flashlight's body in the hand turned %.1f degrees (the pack had %.1f)", TAG, settings::TORCH_MESH_YAW_EXTRA, g_mesh_base);
+}
+
+// b058: the dark spot in the middle of the beam is the game's lens pattern: its light profile and its light function
+void lens_pattern_off() {
+    if (!settings::TORCH_NO_LENS_PATTERN || g_light == nullptr || !ue::alive(g_light)) return;
+    auto** ies = g_light->get_property_data<API::UObject*>(L"IESTexture");
+    auto** fn = g_light->get_property_data<API::UObject*>(L"LightFunctionMaterial");
+    bool did = false;
+    if (ies != nullptr && *ies != nullptr) { ue::call(g_light, L"SetIESTexture", {(API::UObject*)nullptr}); did = true; }
+    if (fn != nullptr && *fn != nullptr) { ue::call(g_light, L"SetLightFunctionMaterial", {(API::UObject*)nullptr}); did = true; }
+    if (did && g_said_lens < 5) { ++g_said_lens; LOGI("%s torch: the lens pattern (the dark spot in the beam) taken off the main light", TAG); }
 }
 } // namespace
 
@@ -176,11 +213,13 @@ void tick(float delta) {
         }
         place();   // every 2 s too: a new pawn's light, or a pack that placed it again
         if (g_light != nullptr) {   // every 2 s: the game may switch them back on
+            lens_pattern_off();
             if (g_no_shadows) { ue::call(g_light, L"SetCastShadows", {false}); g_shadows_put_off = true; }
             else if (g_shadows_put_off) { ue::call(g_light, L"SetCastShadows", {true}); g_shadows_put_off = false; }
         }
     }
     if (g_light == nullptr || !ue::alive(g_light)) { g_light = nullptr; return; }
+    turn_body();
     hold(0);
     if (g_lights[1] != nullptr && ue::alive(g_lights[1])) hold(1);
 }

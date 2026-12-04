@@ -58,7 +58,7 @@ constexpr bool ROOMSCALE_STEPS_ASIDE = true;   // roomscale.cpp: roomscale off w
 constexpr float ROOMSCALE_CHECK_S = 0.1f;       // how often that is asked (a vault starts fast)
 constexpr uint8_t ROOMSCALE_CUSTOM_MOVEMENT_MODE = 6;   // EMovementMode MOVE_Custom: the game's traversals
 constexpr bool TORCH_SHADOWS_OFF = true;      // torch.cpp, b052: the flashlight's main light casts no shadows (Tefa 2026-12-03 in the headset: "fine", "i want these shadows kept off please"; 1.2 ms measured)
-constexpr float TORCH_SHARE = 0.25f;          // torch.cpp, b052: the flashlight's main and very-close lights at this share of the game's own brightness (Tefa: "25% is the one, keep it"); sh2vr_torch.txt: share, then 1/0 for shadows off
+constexpr float TORCH_SHARE = 0.20f;          // torch.cpp, b058: 20% (Tefa 2026-12-04 in the headset, with the lens pattern off: "20% brightness is what i'm after"; b052 was 25% with the pattern on); sh2vr_torch.txt: share, then 1/0 for shadows off
 constexpr int BOUNCE_MODE = 1;                // bounce.cpp, b052: the bounce light (r.Lumen.DiffuseIndirect.Allow). 0 the game's own, 1 off where the fog is thin (indoors), 2 always off; sh2vr_bounce.txt overrides
 constexpr float BOUNCE_THIN_BELOW = 0.6f;     // the fog's VolumetricFogExtinctionScale under this = thin fog, the bounce light goes off (the prison gun room reads 0.29)
 constexpr float BOUNCE_THICK_ABOVE = 0.9f;    // over this = thick fog, the bounce light stays on: off, the town's fog disappears (the town start reads 2.32)
@@ -72,7 +72,7 @@ constexpr bool WARP_AUTO_ON = false;   // b052 (Tefa 2026-12-03: "i really think
 constexpr const char* WARP_MODE = "3";        // warp.cpp: the warp's mode, set with the switch (2 = Tefa's "dome" jitter near James; 3 since b041)
 constexpr float WARP_AFTER_S = 10.0f;         // seconds of the headset drawing before the switch (a start with 3 crashes)
 constexpr bool START_SAFE_ON = true;          // startsafe.cpp: the two settings below put back in config.txt as the DLL loads (SH2-032)
-constexpr const char* START_SAFE[][2] = {{"VR_GhostingFix", "false"}, {"VR_RenderingMethod", "0"}};   // a start with either crashes
+constexpr const char* START_SAFE[][2] = {{"VR_GhostingFix", "false"}, {"VR_RenderingMethod", "0"}, {"VR_NativeStereoFix", "true"}};   // b058: the stereo fix on cures the double picture (Tefa 2026-12-04)   // a start with either crashes
 constexpr bool GHOSTFIX_AUTO_ON = true;       // ghostfix.cpp: the injector's ghosting fix switched on after the start (on from the start = the start crash)
 constexpr float GHOSTFIX_AFTER_S = 20.0f;     // seconds of the headset drawing before the switch (the crash came within ~2 s of the injector's first pick, at the start of drawing)
 constexpr unsigned GHOSTFIX_READBACK_MS = 1000; // how long after the switch the value is read back and logged
@@ -220,7 +220,11 @@ constexpr HolsterSpot TORCH_SPOT = {L"left shoulder", -15.0, -10.0, -10.0, L""};
 // (main.lua attachLightToController): its own call did not move the light when the setting was changed from our side
 // (seen live 2026-12-04: the model went to the hand, the beam stayed), so the plugin places the light itself.
 constexpr float TORCH_HAND_LOC[3] = {-2.4f, -6.8f, -0.8f};
-constexpr float TORCH_HAND_ROT[3] = {0.38f, -0.59f, 0.0f};   // radians, as the pack gives them (pitch, yaw, roll into a quaternion)
+constexpr float TORCH_HAND_ROT[3] = {0.38f, 0.28f, 0.0f};   // radians (pitch, yaw, roll into a quaternion); b058: yaw 0.28 tuned live by Tefa 2026-12-04 (the pack's -0.59 put the beam ~50 degrees left)
+// b058 (Tefa 2026-12-04, live): the flashlight's body in the hand turned this many degrees (yaw) from where the pack puts it, and the
+// game's lens pattern (the dark spot in the middle of the beam: its light profile and light function) taken off the main light
+constexpr double TORCH_MESH_YAW_EXTRA = -20.0;
+constexpr bool TORCH_NO_LENS_PATTERN = true;
 constexpr float TORCH_TOGGLE_COOLDOWN_S = 0.6f;   // a second left grip press this soon after a take / put back is ignored
 // true = the list's rule: LT switches the flashlight only with it in the hand or with the left hand at the spot;
 // false = LT alone switches it anywhere (b028 to b054)
