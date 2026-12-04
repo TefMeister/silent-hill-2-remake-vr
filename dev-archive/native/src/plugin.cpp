@@ -65,6 +65,8 @@ using namespace sh2vr;
 namespace {
 class SH2Plugin : public uevr::Plugin {
 public:
+    void on_present() override { deband::on_present(); }   // b053: the fog's lines pass without the frame warp
+
     void on_initialize() override {
         LOGI("%s loaded: hands + IK arms + finger poses + no crosshair, API %d.%d.%d", TAG, UEVR_PLUGIN_VERSION_MAJOR, UEVR_PLUGIN_VERSION_MINOR, UEVR_PLUGIN_VERSION_PATCH);
         params::load_all();

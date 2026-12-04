@@ -207,9 +207,197 @@ void hold(ID3D12Resource*& slot, ID3D12Resource* r) {
     if (slot != nullptr) slot->Release();
     slot = r;
 }
+
+// ---- b053: WITHOUT THE FRAME WARP ----
+// b052 parked the warp, and with it the only call this pass was hung on: the pass was "on" and never ran, and Tefa
+// saw the fog's lines again (2026-12-04). With the warp off the injector copies each eye straight from the engine's
+// scene render target into the headset's picture (D3D12Component::on_frame -> OpenXR::copy, a plain
+// CopyTextureRegion on the thread that presents; dossier 23). There is no plugin callback between the game's last
+// write and that copy (on_present comes after xrEndFrame), so we stand in the command lists' CopyTextureRegion itself:
+// a copy whose SOURCE is the scene render target, on the presenting thread, gets the smoothed picture instead.
+// The scene render target is never written: which step runs last does not matter, each copy carries its own pass.
+using CopyRegionFn = void (STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, const D3D12_TEXTURE_COPY_LOCATION*, UINT, UINT, UINT, const D3D12_TEXTURE_COPY_LOCATION*, const D3D12_BOX*);
+constexpr int VT_COPY_TEXTURE_REGION = 16;   // IUnknown 3, ID3D12Object 4, DeviceChild 1, CommandList 1, then Close Reset ClearState DrawInstanced DrawIndexedInstanced Dispatch CopyBufferRegion
+constexpr ULONGLONG WARP_QUIET_MS = 2000;    // the warp's own path (after_warp) not seen for this long: the copy path takes over
+CopyRegionFn g_real_copy = nullptr;
+std::atomic<bool> g_hooked{false}, g_hook_failed{false};
+std::atomic<ID3D12Resource*> g_scene{nullptr};    // the scene render target as of the last present (compared, never used on its own)
+std::atomic<DWORD> g_present_thread{0};
+std::atomic<ULONGLONG> g_warp_last_ms{0};
+std::atomic<int> g_copies_seen{0}, g_copies_done{0};
+ID3D12Resource* g_scene_target = nullptr; ID3D12PipelineState* g_scene_pso = nullptr;
+D3D12_RESOURCE_DESC g_scene_desc{};
+thread_local bool t_inside = false;
+
+bool make_scene_target(ID3D12Resource* scene) {
+    const D3D12_RESOURCE_DESC d = scene->GetDesc();
+    if (g_scene_target != nullptr && d.Width == g_scene_desc.Width && d.Height == g_scene_desc.Height && d.Format == g_scene_desc.Format) return true;
+    if (g_scene_target != nullptr) { g_scene_target->Release(); g_scene_target = nullptr; }
+    if (g_scene_pso != nullptr) { g_scene_pso->Release(); g_scene_pso = nullptr; }
+    g_scene_desc = D3D12_RESOURCE_DESC{};
+    const bool family = d.Format == DXGI_FORMAT_B8G8R8A8_UNORM || d.Format == DXGI_FORMAT_B8G8R8A8_TYPELESS || d.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+    if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1 || !family) return false;
+    D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+    D3D12_RESOURCE_DESC t = d; t.Format = DXGI_FORMAT_B8G8R8A8_UNORM; t.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET; t.MipLevels = 1; t.DepthOrArraySize = 1; t.Alignment = 0;
+    if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, IID_PPV_ARGS(&g_scene_target)))) return fail("no picture to draw the scene into");
+    D3D12_GRAPHICS_PIPELINE_STATE_DESC p{};
+    p.pRootSignature = g_root;
+    p.VS = {g_vs->GetBufferPointer(), g_vs->GetBufferSize()}; p.PS = {g_ps->GetBufferPointer(), g_ps->GetBufferSize()};
+    p.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+    p.SampleMask = 0xFFFFFFFF;
+    p.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID; p.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
+    p.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+    p.NumRenderTargets = 1; p.RTVFormats[0] = DXGI_FORMAT_B8G8R8A8_UNORM; p.SampleDesc.Count = 1;
+    if (FAILED(g_dev->CreateGraphicsPipelineState(&p, IID_PPV_ARGS(&g_scene_pso)))) return fail("the scene's pipeline was refused");
+    g_scene_desc = d;
+    LOGI("%s deband: without the warp: ready for the scene render target, %llu x %u, format %d", TAG, (unsigned long long)d.Width, d.Height, (int)d.Format);
+    return true;
+}
+
+// the part `box` of the scene render target (in COPY_SOURCE, as the copy needs it) smoothed into our own picture, same
+// place; our picture is left in COPY_SOURCE for the copy that follows
+void scene_pass(ID3D12GraphicsCommandList* l, ID3D12Resource* scene, const D3D12_BOX* box) {
+    const D3D12_RESOURCE_DESC& d = g_scene_desc;
+    const float numbers[8] = {g_radius.load(), g_threshold.load() / 255.0f, g_grain.load() / 255.0f, (float)(g_seed++ % 1024), (float)g_show.load(), g_smooth.load(), 0.0f, 0.0f};
+    uint8_t* slot = g_cb_map + (size_t)g_cb_next * CB_SLOT;
+    std::memcpy(slot, numbers, sizeof(numbers));
+    const D3D12_GPU_VIRTUAL_ADDRESS cb_at = g_cb->GetGPUVirtualAddress() + (UINT64)g_cb_next * CB_SLOT;
+    g_cb_next = (g_cb_next + 1) % CB_SLOTS;
+    D3D12_SHADER_RESOURCE_VIEW_DESC v{};
+    v.Format = DXGI_FORMAT_B8G8R8A8_UNORM; v.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D; v.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; v.Texture2D.MipLevels = 1;
+    D3D12_CPU_DESCRIPTOR_HANDLE sh = g_srv_heap->GetCPUDescriptorHandleForHeapStart(); sh.ptr += (SIZE_T)g_srv_next * g_srv_size;
+    g_dev->CreateShaderResourceView(scene, &v, sh);
+    D3D12_GPU_DESCRIPTOR_HANDLE table = g_srv_heap->GetGPUDescriptorHandleForHeapStart(); table.ptr += (UINT64)g_srv_next * g_srv_size;
+    g_srv_next = (g_srv_next + 1) % SRV_SLOTS;
+    D3D12_RENDER_TARGET_VIEW_DESC rv{}; rv.Format = DXGI_FORMAT_B8G8R8A8_UNORM; rv.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = g_rtv_heap->GetCPUDescriptorHandleForHeapStart();
+    g_dev->CreateRenderTargetView(g_scene_target, &rv, rtv);
+    const D3D12_VIEWPORT vp{0.0f, 0.0f, (float)d.Width, (float)d.Height, 0.0f, 1.0f};
+    D3D12_RECT sc{0, 0, (LONG)d.Width, (LONG)d.Height};
+    if (box != nullptr) sc = D3D12_RECT{(LONG)box->left, (LONG)box->top, (LONG)box->right, (LONG)box->bottom};
+    transition(l, scene, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    l->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+    l->RSSetViewports(1, &vp); l->RSSetScissorRects(1, &sc);
+    l->SetPipelineState(g_scene_pso); l->SetGraphicsRootSignature(g_root);
+    l->SetDescriptorHeaps(1, &g_srv_heap);
+    l->SetGraphicsRootDescriptorTable(0, table);
+    l->SetGraphicsRootConstantBufferView(1, cb_at);
+    l->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    l->DrawInstanced(3, 1, 0, 0);
+    transition(l, scene, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    transition(l, g_scene_target, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    g_draws.fetch_add(1);
+}
+
+std::atomic<int> g_all_calls{0}, g_big_logged{0};
+void STDMETHODCALLTYPE copy_hook(ID3D12GraphicsCommandList* l, const D3D12_TEXTURE_COPY_LOCATION* dst, UINT x, UINT y, UINT z, const D3D12_TEXTURE_COPY_LOCATION* src, const D3D12_BOX* box) {
+    g_all_calls.fetch_add(1, std::memory_order_relaxed);
+    if (settings::DEBAND_COPY_PROBE && g_big_logged.load(std::memory_order_relaxed) < settings::DEBAND_COPY_PROBE_LINES && src != nullptr && dst != nullptr && src->pResource != nullptr && dst->pResource != nullptr) {
+        const D3D12_RESOURCE_DESC s = src->pResource->GetDesc(), dd = dst->pResource->GetDesc();
+        const bool eight = dd.Format == DXGI_FORMAT_B8G8R8A8_UNORM || dd.Format == DXGI_FORMAT_B8G8R8A8_TYPELESS || dd.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB || dd.Format == DXGI_FORMAT_R8G8B8A8_UNORM || dd.Format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB || dd.Format == DXGI_FORMAT_R8G8B8A8_TYPELESS;
+        if (s.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE2D && s.Width >= 1000 && eight) {
+            g_big_logged.fetch_add(1);
+            LOGI("%s deband probe: copy %p (%llu x %u, format %d) -> %p (%llu x %u, format %d), thread %lu (presenting %lu), scene %p", TAG, (void*)src->pResource, (unsigned long long)s.Width, s.Height, (int)s.Format,
+                 (void*)dst->pResource, (unsigned long long)dd.Width, dd.Height, (int)dd.Format, GetCurrentThreadId(), g_present_thread.load(), (void*)g_scene.load());
+        }
+    }
+    if (!t_inside && src != nullptr && dst != nullptr && src->pResource != nullptr && src->pResource == g_scene.load(std::memory_order_relaxed) &&
+        src->Type == D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX && src->SubresourceIndex == 0 && GetCurrentThreadId() == g_present_thread.load(std::memory_order_relaxed)) {
+        const int seen = g_copies_seen.fetch_add(1);
+        if (seen < 6 && dst->pResource != nullptr) {   // the first few, to know who copies the scene and where to
+            const D3D12_RESOURCE_DESC dd = dst->pResource->GetDesc();
+            LOGI("%s deband: a copy from the scene render target: into %llu x %u, format %d, at %u,%u, box %s%u..%u x %u..%u", TAG, (unsigned long long)dd.Width, dd.Height, (int)dd.Format, x, y,
+                 box != nullptr ? "" : "(none) ", box != nullptr ? box->left : 0, box != nullptr ? box->right : 0, box != nullptr ? box->top : 0, box != nullptr ? box->bottom : 0);
+        }
+        const bool warp_quiet = GetTickCount64() - g_warp_last_ms.load() > WARP_QUIET_MS;
+        if (g_on.load() && !g_failed.load() && warp_quiet) {
+            t_inside = true;
+            const bool ready = make_basics(l) && make_scene_target(src->pResource);
+            if (ready) {
+                scene_pass(l, src->pResource, box);
+                D3D12_TEXTURE_COPY_LOCATION ours = *src; ours.pResource = g_scene_target;
+                g_real_copy(l, dst, x, y, z, &ours, box);
+                transition(l, g_scene_target, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+                g_copies_done.fetch_add(1);
+                t_inside = false;
+                return;
+            }
+            t_inside = false;
+        }
+    }
+    g_real_copy(l, dst, x, y, z, src, box);
+}
+
+// the whole-picture copy (CopyResource), the same stand-in: the scene render target as the source gets the smoothed one
+using CopyResFn = void (STDMETHODCALLTYPE*)(ID3D12GraphicsCommandList*, ID3D12Resource*, ID3D12Resource*);
+constexpr int VT_COPY_RESOURCE = 17;
+CopyResFn g_real_copyres = nullptr;
+void STDMETHODCALLTYPE copyres_hook(ID3D12GraphicsCommandList* l, ID3D12Resource* dst, ID3D12Resource* src) {
+    g_all_calls.fetch_add(1, std::memory_order_relaxed);
+    if (settings::DEBAND_COPY_PROBE && g_big_logged.load(std::memory_order_relaxed) < settings::DEBAND_COPY_PROBE_LINES && src != nullptr && dst != nullptr) {
+        const D3D12_RESOURCE_DESC s = src->GetDesc();
+        if (s.Dimension == D3D12_RESOURCE_DIMENSION_TEXTURE2D && s.Width >= 1000 && (s.Format == DXGI_FORMAT_B8G8R8A8_UNORM || s.Format == DXGI_FORMAT_B8G8R8A8_TYPELESS || s.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB || s.Format == DXGI_FORMAT_R8G8B8A8_UNORM || s.Format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB || s.Format == DXGI_FORMAT_R8G8B8A8_TYPELESS)) {
+            g_big_logged.fetch_add(1);
+            LOGI("%s deband probe: WHOLE copy %p (%llu x %u, format %d) -> %p, thread %lu (presenting %lu), scene %p", TAG, (void*)src, (unsigned long long)s.Width, s.Height, (int)s.Format, (void*)dst, GetCurrentThreadId(), g_present_thread.load(), (void*)g_scene.load());
+        }
+    }
+    if (!t_inside && src != nullptr && dst != nullptr && src == g_scene.load(std::memory_order_relaxed) && GetCurrentThreadId() == g_present_thread.load(std::memory_order_relaxed)) {
+        g_copies_seen.fetch_add(1);
+        const bool warp_quiet = GetTickCount64() - g_warp_last_ms.load() > WARP_QUIET_MS;
+        if (g_on.load() && !g_failed.load() && warp_quiet) {
+            t_inside = true;
+            if (make_basics(l) && make_scene_target(src)) {
+                scene_pass(l, src, nullptr);
+                g_real_copyres(l, dst, g_scene_target);
+                transition(l, g_scene_target, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+                g_copies_done.fetch_add(1);
+                t_inside = false;
+                return;
+            }
+            t_inside = false;
+        }
+    }
+    g_real_copyres(l, dst, src);
+}
+
+// once, on the presenting thread: a command list of our own shows where the lists' function table is
+void install_copy_hook() {
+    const auto* r = API::get()->param()->renderer;
+    if (r == nullptr || r->renderer_type != UEVR_RENDERER_D3D12 || r->device == nullptr) { g_hook_failed.store(true); LOGW("%s deband: no DirectX 12 device from the injector: the pass cannot run without the warp", TAG); return; }
+    auto* dev = (ID3D12Device*)r->device;
+    ID3D12CommandAllocator* alloc = nullptr; ID3D12GraphicsCommandList* list = nullptr;
+    if (FAILED(dev->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&alloc))) ||
+        FAILED(dev->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, alloc, nullptr, IID_PPV_ARGS(&list)))) {
+        if (alloc != nullptr) alloc->Release();
+        g_hook_failed.store(true); LOGW("%s deband: no command list of our own: the pass cannot run without the warp", TAG); return;
+    }
+    list->Close();
+    void** table = *(void***)list;
+    DWORD was = 0;
+    if (!VirtualProtect(&table[VT_COPY_TEXTURE_REGION], sizeof(void*), PAGE_READWRITE, &was)) { g_hook_failed.store(true); LOGW("%s deband: the lists' function table could not be opened", TAG); list->Release(); alloc->Release(); return; }
+    g_real_copy = (CopyRegionFn)table[VT_COPY_TEXTURE_REGION];
+    table[VT_COPY_TEXTURE_REGION] = (void*)&copy_hook;
+    VirtualProtect(&table[VT_COPY_TEXTURE_REGION], sizeof(void*), was, &was);
+    if (VirtualProtect(&table[VT_COPY_RESOURCE], sizeof(void*), PAGE_READWRITE, &was)) {
+        g_real_copyres = (CopyResFn)table[VT_COPY_RESOURCE];
+        table[VT_COPY_RESOURCE] = (void*)&copyres_hook;
+        VirtualProtect(&table[VT_COPY_RESOURCE], sizeof(void*), was, &was);
+    }
+    g_hooked.store(true);   // the list and its allocator are kept for good: the table must stay loaded
+    LOGI("%s deband: standing in the command lists' CopyTextureRegion (for the pass without the warp)", TAG);
+}
 } // namespace
 
+void on_present() {
+    g_present_thread.store(GetCurrentThreadId(), std::memory_order_relaxed);
+    ID3D12Resource* scene = nullptr;
+    if (auto* rt = API::StereoHook::get_scene_render_target()) scene = (ID3D12Resource*)rt->get_native_resource();
+    g_scene.store(scene, std::memory_order_relaxed);
+    if (!g_hooked.load() && !g_hook_failed.load() && g_on.load()) install_copy_hook();
+}
+
 void after_warp(ID3D12GraphicsCommandList* list, int eye, ID3D12Resource* color, uint32_t color_state) {
+    g_warp_last_ms.store(GetTickCount64());
     ++g_frame;
     if (list == nullptr || color == nullptr || eye < 0 || eye > 1) return;
     const int other = 1 - eye;
@@ -269,6 +457,9 @@ void tick(float delta) {
         static bool said_fail = false, said_first = false;
         if (g_failed.load() && !said_fail) { said_fail = true; LOGW("%s deband: switched itself off: %s", TAG, g_why.load() != nullptr ? g_why.load() : "?"); }
         const int d = g_draws.exchange(0);
+        static int copy_reports = 0;
+        const int seen = g_copies_seen.load(), done = g_copies_done.exchange(0);
+        if (g_hooked.load() && copy_reports < 5) { ++copy_reports; LOGI("%s deband: without the warp: %d copies from the scene smoothed in the last %.0f s (%d seen since the start; %d texture copies of any kind)", TAG, done, settings::WARP_REPORT_S, seen, g_all_calls.load()); }
         if (d > 0 && !said_first) { said_first = true; LOGI("%s deband: %d pictures smoothed in the last %.0f s", TAG, d, settings::WARP_REPORT_S); }
     }
 }

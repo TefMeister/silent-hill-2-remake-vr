@@ -14,5 +14,8 @@ struct ID3D12GraphicsCommandList; struct ID3D12Resource;
 namespace sh2vr::deband {
 // called once per warp call, after the hands' pass: `color` is the eye that was really drawn (0 left, 1 right)
 void after_warp(ID3D12GraphicsCommandList* list, int eye, ID3D12Resource* color, uint32_t color_state);
+// b053, without the warp: the presenting thread, every frame. Notes the scene render target and (once) stands in the
+// command lists' CopyTextureRegion, so the injector's copy of each eye into the headset's picture takes the smoothed one
+void on_present();
 void tick(float delta);   // game thread: the file, the counts
 }

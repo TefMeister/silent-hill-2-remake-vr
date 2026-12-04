@@ -1,0 +1,4 @@
+extinction_half	A 15.88	B 15.80	A2 15.78	cost -0.03 ms	picture mean (48.43, 95.93)
+extinction_quarter	A 15.73	B 15.70	A2 15.70	cost -0.02 ms	picture mean (48.03, 94.04)
+density_half	A 15.70	B 15.65	A2 15.63	cost -0.02 ms	picture mean (47.32, 93.98)
+distance_45m_slices_96	A 15.72	B 14.47	A2 15.62	cost -1.21 ms	picture mean (48.09, 94.86)
