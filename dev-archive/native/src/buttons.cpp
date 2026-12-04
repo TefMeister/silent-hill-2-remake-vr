@@ -37,7 +37,9 @@
 
 #include "buttons.h"
 
+#include <atomic>
 #include <cstdio>
+#include <cstring>
 
 #include "common.h"
 #include "input.h"
@@ -66,6 +68,19 @@ bool g_map_showing = false;        // the map widget is visible (game thread)
 bool g_page_lt_was = false, g_page_rt_was = false;
 int g_page_prev = 0, g_page_next = 0;   // polls left of a page turn press
 bool g_menu_was = false;
+// 2026-12-04 (Tefa: "the button layout kept changing from pressing X to go back or skip cutscenes to right thumb
+// click, also run button changed from left thumb click to LG and back"). Two causes in this file, both from the
+// menu-or-play split: (1) a cutscene, and anything else the widget checks do not know, counted as PLAY, where Quest X
+// was dead and only the right stick's click gave the game its B (skip / back); (2) in MENU the grips passed to the
+// game as LB / RB for every kind of menu, and the game's LB is also Sprint, so whenever the split said MENU while the
+// game was really in play, the left grip ran and the stick click did not. Now: Quest X is the game's B in play too
+// whenever the game says the player is in a cutscene or has no movement control (a dodge cannot happen then); the
+// grips reach LB / RB only in the gameplay menu (examine: previous / next item) and the held map; and the run toggle
+// is the left stick's click in every state.
+std::atomic<bool> g_x_back{false};       // in play: Quest X = the game's B (set on the game thread)
+std::atomic<bool> g_grips_page{false};   // in a menu: the grips reach LB / RB (the gameplay menu only)
+bool g_x_back_was = false, g_qx_was = false;
+int g_mode_logs = 0;
 int g_logs = 0;
 uint32_t g_polls = 0, g_rewrites = 0;
 char g_why[48] = "not checked yet";
@@ -138,6 +153,14 @@ bool widget_focused(const wchar_t* class_path) {
     return false;
 }
 
+// the game's own answer (the same question cutscreen.cpp asks)
+bool game_says_cutscene() {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* statics = ue::cdo(L"Class /Script/SHProto.SHCharacterStatics");
+    bool in = false;
+    return pawn != nullptr && statics != nullptr && ue::call_ret(statics, L"IsCharacterInCutscene", {ue::Arg(pawn)}, in) && in;
+}
+
 } // namespace
 
 bool sprinting() { return g_sprint; }
@@ -185,6 +208,13 @@ void on_input(XINPUT_STATE& state) {
         set(state, XINPUT_GAMEPAD_Y, false);
         set(state, XINPUT_GAMEPAD_LEFT_THUMB, false);
         set(state, XINPUT_GAMEPAD_RIGHT_THUMB, false);
+        // 2026-12-04: the run toggle is the stick's click here too, and the left grip is never the game's Sprint: the
+        // grips are previous / next item only where the gameplay menu has the controls
+        if (ls_click && !g_ls_was) { g_sprint = !g_sprint; say(g_sprint ? "left stick click -> run ON (in a menu state)" : "left stick click -> run off (in a menu state)"); }
+        if (!g_grips_page.load()) {
+            set(state, XINPUT_GAMEPAD_LEFT_SHOULDER, false);    // not the run either: a held LB flips tabs in the pause menu's pages
+            set(state, XINPUT_GAMEPAD_RIGHT_SHOULDER, false);
+        }
         if (g_keep_lg) {
             // the map is out (2026-10-31, Tefa): the grips hold it and never reach the game; LT / RT turn its pages
             // (the game's previous / next map = LB / RB); the triggers themselves never reach the game
@@ -218,7 +248,12 @@ void on_input(XINPUT_STATE& state) {
     set(state, XINPUT_GAMEPAD_LEFT_THUMB, false);
 
     // the face buttons
-    set(state, XINPUT_GAMEPAD_B, false);                 // Quest X: nothing in play for now; never the game's dodge
+    // Quest X: nothing in play, never the game's dodge; but back / skip (the game's B) while the game says the player
+    // is in a cutscene or cannot move (2026-12-04)
+    const bool qx = down(raw, settings::QUEST_X), x_back = g_x_back.load();
+    set(state, XINPUT_GAMEPAD_B, x_back && qx);
+    if (x_back && qx && !g_qx_was) say("Quest X -> back / skip (the game's B: a cutscene, or the player has no movement control)");
+    g_qx_was = qx;
     set(state, XINPUT_GAMEPAD_X, false);                 // Quest B: the magazine (reload.cpp reads it); never the game's reload
     set(state, XINPUT_GAMEPAD_BACK, down(raw, XINPUT_GAMEPAD_BACK) || down(raw, XINPUT_GAMEPAD_Y));   // Y = inventory
     set(state, XINPUT_GAMEPAD_Y, false);
@@ -260,12 +295,32 @@ void tick(float) {
     }
     g_menu = open;
     g_map_showing = !no_pawn && widget_visible(settings::MAP_SECTION_CLASS);
+    g_grips_page.store(open && !no_pawn && std::strcmp(why, "the gameplay menu has the focus") == 0);
+    // in play: is Quest X the game's back / skip? The game's own cutscene answer, or the controller's movement input
+    // switched off (IsMoveInputIgnored: the engine's own; [hypothesis] that this game sets it for its puzzle and
+    // reading screens: where it does not, the right stick's click is still the game's B as before)
+    bool x_back = false; const char* x_why = "";
+    if (!no_pawn && !open) {
+        if (game_says_cutscene()) { x_back = true; x_why = "a cutscene"; }
+        else if (API::UObject* pc = (API::UObject*)API::get()->get_player_controller(0)) {
+            bool ignored = false;
+            if (ue::call_ret(pc, L"IsMoveInputIgnored", {}, ignored) && ignored) { x_back = true; x_why = "the player has no movement control"; }
+        }
+    }
+    g_x_back.store(x_back);
+    if (x_back != g_x_back_was && g_mode_logs < settings::BUTTONS_MODE_LOG_MAX) {
+        ++g_mode_logs; g_x_back_was = x_back;
+        if (x_back) LOGI("%s buttons: Quest X is back / skip now (%s)", TAG, x_why); else LOGI("%s buttons: Quest X is nothing again (play)", TAG);
+    }
     if (open != g_menu_was) {
         g_menu_was = open;
         std::snprintf(g_why, sizeof g_why, "%s", why);
-        char line[160];
-        std::snprintf(line, sizeof line, "%s (%s): %u polls, %u rewritten; run %s", open ? "MENU buttons" : "PLAY buttons", why, g_polls, g_rewrites, g_sprint ? "on" : "off");
-        say(line);
+        // 2026-12-04: these lines have their own, larger count: with the 80 lines of presses used up, a run's later
+        // MENU / PLAY switches went unlogged, and they are what a "the buttons changed" report is read from
+        if (g_mode_logs < settings::BUTTONS_MODE_LOG_MAX) {
+            ++g_mode_logs;
+            LOGI("%s buttons: %s (%s): %u polls, %u rewritten; run %s", TAG, open ? "MENU buttons" : "PLAY buttons", why, g_polls, g_rewrites, g_sprint ? "on" : "off");
+        }
     }
 }
 

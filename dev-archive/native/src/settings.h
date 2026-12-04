@@ -145,6 +145,7 @@ constexpr unsigned long long MENU_HOLD_MS = 300;
 constexpr bool MENU_TAP_HOLD_ON = false;
 constexpr int BUTTONS_PULSE_POLLS = 3;         // a pressed button the game must see for this many polls (flashlight, quick turn)
 constexpr int BUTTONS_LOG_MAX = 80;            // log lines about translated presses, per run
+constexpr int BUTTONS_MODE_LOG_MAX = 600;     // the MENU / PLAY and "Quest X is back" lines, counted apart from the presses (2026-12-04)
 constexpr int BUTTONS_LOG_EVERY_POLLS = 60;    // a held dodge is logged this often
 // the widgets that take the controls (the menu check); class paths read live 2026-10-29 [verified-live]
 constexpr const wchar_t* MENU_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayMenu/GameplayMenu_Widget.GameplayMenu_Widget_C";       // inventory, map, memos, examine: lives on, HAS THE FOCUS while open
@@ -167,13 +168,16 @@ constexpr HolsterSpot HOLSTER_SPOTS[] = {
     {L"right hip", 20.0, -35.0, 10.0, L"Pistol"},
     {L"right shoulder", 15.0, -10.0, -10.0, L"Shotgun"},
     {L"left shoulder", -15.0, -10.0, -10.0, L"Rifle"},
-    {L"left hip", -20.0, -35.0, 10.0, L"Melee"},
+    // 2026-12-04 (Tefa: "place the melee weapon in the back right spot, to be taken out with RG tap, and move the med drink
+    // and syrenge to left hip"): the two swapped places. The left hip is still the LEFT hand's ammo pouch (reload.cpp):
+    // which hand reaches decides what comes out
+    {L"left hip", -20.0, -35.0, 10.0, HEAL_ROW},
     // the healing item (2026-10-31, Tefa: "move the health drink and syringe to the lower back and little to the right like
     // re8 right now and sub weapon in re2"): RE2's BACK spot (0.12 right, as low as the hip, 0.30 behind); no weapon row
     // 2026-11-16 (Tefa, b028: the map "comes out of the medicine one"): 12 -> 22 cm right, and the map 22 cm left, so the two
     // back spots no longer overlap (each takes the hand within 18 cm; 24 cm apart they shared the middle, and a spot 30 cm
     // behind moves sideways about 15 cm when the head turns 30 degrees, since the spots follow the head's turn)
-    {L"lower back", 22.0, -35.0, -30.0, HEAL_ROW},
+    {L"right back", 22.0, -35.0, -30.0, L"Melee"},
 };
 constexpr int HOLSTER_SPOT_COUNT = 5;
 constexpr const wchar_t* MELEE_ROW = L"Melee";   // a spot with this row draws the game's last-used melee weapon (IronPipe, WoodenPlank, Chainsaw...)
@@ -199,6 +203,11 @@ constexpr int MAP_CLOSE_TRIES = 5;          // and this many times at most
 constexpr float MAP_GONE_S = 0.5f;          // the map not showing this long after it showed: closed another way (Quest X)
 constexpr float MAP_NEVER_CAME_S = 3.0f;    // taken out but never showed in this long: give up
 constexpr bool HEAL_PRESS_CYCLES = false;   // 2026-11-16: false = tap drink, held = syringe, tap again = back; true = press cycles drink, syringe, back
+// 2026-12-04 (Tefa: "tap RG to take it out, Hold RG and drag the hand out of the activation zone to get the syrenge,
+// after it's in right hand can let go of RG and it will stay equipped. RT to use both drink and syringe"): true = the
+// grip that took the drink out, still held when the hand LEAVES the spot, turns it into the syringe; false = the
+// 2026-11-16 rule (held HEAL_SYRINGE_HOLD_S at the spot)
+constexpr bool HEAL_SYRINGE_BY_DRAG = true;
 constexpr float HEAL_SYRINGE_HOLD_S = 0.5f;    // (Tefa 2026-10-31: "2 seconds feels like forever") the right grip held this long at the lower back: the drink becomes the syringe
 // 2026-10-31 evening (Tefa 10-31: "medicine also didn't work"; the log: the buzz, nothing in the hand): the item's own model in
 // the right hand, found among the game's loaded static meshes by these names (the pack's attachment keys

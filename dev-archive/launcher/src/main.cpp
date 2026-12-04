@@ -21,8 +21,38 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cwchar>
+#include <vector>
 #include <string>
+
+namespace {
+// 2026-12-04 (Tefa's button fault: the morning's log was overwritten by the next start before anyone read it). The VR
+// injector writes a fresh log.txt at every start, so the last run's is copied to <profile>\logs-kept\log-<its own
+// last-written time>.txt first; the oldest go when there are more than LOGS_KEPT.
+constexpr size_t LOGS_KEPT = 40;
+void keep_last_log(const Places& pl) {
+    std::error_code ec;
+    const fs::path log = pl.profile_dir / L"log.txt";
+    if (pl.test || !fs::exists(log, ec) || fs::file_size(log, ec) == 0) return;
+    WIN32_FILE_ATTRIBUTE_DATA d{};
+    if (!GetFileAttributesExW(log.c_str(), GetFileExInfoStandard, &d)) return;
+    FILETIME local{}; SYSTEMTIME t{};
+    FileTimeToLocalFileTime(&d.ftLastWriteTime, &local); FileTimeToSystemTime(&local, &t);
+    wchar_t name[64];
+    swprintf(name, 64, L"log-%04u-%02u-%02u-%02u%02u%02u.txt", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond);
+    const fs::path dir = pl.profile_dir / L"logs-kept";
+    fs::create_directories(dir, ec);
+    if (fs::exists(dir / name, ec)) return;   // this run's log is already kept
+    fs::copy_file(log, dir / name, ec);
+    if (ec) { logf(L"(the last run's log could not be kept: %s)", widen(ec.message()).c_str()); return; }
+    logf(L"The last run's log is kept: logs-kept/%s", name);
+    std::vector<fs::path> all;
+    for (const auto& e : fs::directory_iterator(dir, ec)) if (e.path().extension() == L".txt") all.push_back(e.path());
+    std::sort(all.begin(), all.end());   // the names sort by time
+    for (size_t i = 0; all.size() > LOGS_KEPT && i < all.size() - LOGS_KEPT; ++i) fs::remove(all[i], ec);
+}
+} // namespace
 
 namespace {
 
@@ -97,6 +127,7 @@ int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path
         if (!install_all(pl)) logf(L"! some files were not placed (see above); trying anyway");
         reset_vanilla(pl);
     }
+    if (!pid) keep_last_log(pl);   // 2026-12-04: the injector starts a fresh log.txt at every start; the last run's is kept first
     if (!pid) check_upscaler(pl);   // 2026-11-15: the game switches DLSS off by itself now and then; also on --no-install runs
     if (pl.test) { logf(L"(test root: not launching anything)"); return 0; }
 

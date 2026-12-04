@@ -6,8 +6,11 @@
 //   right hip      -> right grip: the handgun
 //   right shoulder -> right grip: the shotgun
 //   left shoulder  -> right grip: the rifle
-//   left hip       -> right grip: the melee weapon (plank, pipe, chainsaw: whatever the game has equipped as melee)
-//   lower back     -> right grip: the healing item (2026-10-31, Tefa: like RE8's and RE2's sub weapon): a press puts the
+//   right back     -> right grip: the melee weapon (plank, pipe, chainsaw: whatever the game has equipped as melee);
+//                     2026-12-04, Tefa: it was at the left hip until then
+//   left hip       -> right grip: the healing item (2026-12-04, Tefa; the lower back until then): a tap = the drink,
+//                     the grip held and the hand dragged out of the spot = the syringe; the older text follows.
+//   (lower back, until 2026-12-04) -> right grip: the healing item (2026-10-31, Tefa: like RE8's and RE2's sub weapon): a press puts the
 //                     gun away and takes the drink, a press again = the syringe, a third = put back; it stays without the
 //                     grip; RT uses it (the game's healing action); a weapon spot puts it back and draws the gun
 // The left grip (2026-10-31 13:00; the map moved 2026-11-15): the map at the LEFT BACK (settings MAP_SPOT; twohand.cpp holds it; the right grip too = both hands), nothing at the left hip (the ammo's: reload.cpp's pistol
@@ -183,6 +186,7 @@ std::atomic<bool> g_heal{false};   // read by fire::on_input on the input thread
 bool g_heal_syringe = false;       // held past HEAL_SYRINGE_HOLD_S: the syringe, else the drink
 bool g_rt_was = false;             // RT's edge, read on the game thread (the input poll runs at its own pace)
 const char* heal_name() { return g_heal_syringe ? "syringe" : "drink"; }
+int g_heal_spot = -1;              // 2026-12-04: the spot the drink was taken from (the drag out of it = the syringe)
 float g_heal_hold_s = -1.0f;       // 2026-11-16: since the press that took the drink out, while that grip is still held (-1 = not)
 
 // ---- the healing item's model in the right hand (2026-10-31 evening) ----
@@ -392,22 +396,23 @@ void tick(float delta) {
             if (gun::equipped() != nullptr) {
                 const bool ok = unequip();
                 if (ok) { g_holding = false; g_holding_spot = -1; }
-                say(ok ? "right grip at the lower back: the gun put away first" : "right grip at the lower back: could not put the gun away");
+                say(ok ? "right grip at the healing spot: the gun put away first" : "right grip at the healing spot: could not put the gun away");
             }
             g_heal = true;
             g_heal_syringe = false;
-            say("right grip at the lower back: the drink is out (stays without the grip; RG at the lower back again = the syringe, again = put back; RT uses it)");
+            say("right grip at the healing spot (the left hip): the drink is out (stays without the grip; held and dragged out of the spot = the syringe; RG there again = put back; RT uses it)");
             gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+            g_heal_spot = in_spot;
             g_heal_hold_s = 0.0f;   // 2026-11-16: kept held past HEAL_SYRINGE_HOLD_S = the syringe (below)
         } else if (settings::HEAL_PRESS_CYCLES && !g_heal_syringe) {
             g_heal_syringe = true;
-            say("right grip at the lower back again: the drink swapped for the syringe");
+            say("right grip at the healing spot again: the drink swapped for the syringe");
             gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
         } else {
             g_heal = false;
             g_heal_hold_s = -1.0f;
-            say(settings::HEAL_PRESS_CYCLES ? "right grip at the lower back a third time: the syringe goes back unused"
-                                            : "right grip at the lower back again: the healing item goes back unused");
+            say(settings::HEAL_PRESS_CYCLES ? "right grip at the healing spot a third time: the syringe goes back unused"
+                                            : "right grip at the healing spot again: the healing item goes back unused");
             gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
         }
     } else if (pressed && in_spot >= 0) {
@@ -443,11 +448,21 @@ void tick(float delta) {
     // syringe, 3rd tap puts the syringe away"): the grip that took the drink out, kept held, turns it into the syringe; a
     // press again puts either back (HEAL_PRESS_CYCLES = true: the old press-press-press cycle)
     if (g_heal_hold_s >= 0.0f) {
-        if (!g_heal || !grip) g_heal_hold_s = -1.0f;
-        else if ((g_heal_hold_s += delta) >= settings::HEAL_SYRINGE_HOLD_S && !g_heal_syringe) {
+        if (!g_heal || !grip) g_heal_hold_s = -1.0f;   // let go inside the spot = a tap: the drink stays in the hand
+        else if (settings::HEAL_SYRINGE_BY_DRAG) {
+            // 2026-12-04: the grip still held and the hand out of the spot it was taken from = the syringe; from then on
+            // the grip may be let go, it stays in the hand
+            const bool out = g_heal_spot < 0 || g_heal_spot >= settings::HOLSTER_SPOT_COUNT || !g_spots[g_heal_spot].hand_in;
+            if (out && have_hand && !g_heal_syringe) {
+                g_heal_syringe = true;
+                g_heal_hold_s = -1.0f;
+                say("right grip held and the hand dragged out of the spot: the drink swapped for the syringe (it stays without the grip; RT uses it)");
+                gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+            }
+        } else if ((g_heal_hold_s += delta) >= settings::HEAL_SYRINGE_HOLD_S && !g_heal_syringe) {
             g_heal_syringe = true;
             g_heal_hold_s = -1.0f;
-            say("right grip kept held at the lower back: the drink swapped for the syringe");
+            say("right grip kept held at the healing spot: the drink swapped for the syringe");
             gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
         }
     }
