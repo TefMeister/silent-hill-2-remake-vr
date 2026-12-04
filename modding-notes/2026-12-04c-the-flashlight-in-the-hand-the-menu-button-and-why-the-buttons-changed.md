@@ -69,7 +69,7 @@ Virtual Desktop (the log's "was down N ms" lines will say on the first press).
   hand; the hand that reaches decides): the flashlight is in the left hand. It stays without the grip. The left grip
   there again puts it back; its light is at the head again, as it has been all along (Tefa, b052: "fine").
 - **LT switches it only with it in the hand, or with the left hand at the left shoulder** (the list's two rows;
-  `TORCH_LT_ONLY_IN_HAND_OR_AT_SPOT`, false = anywhere, as b028 to b054). ⚠️ A change to what Tefa has used: asked.
+  `TORCH_LT_ONLY_IN_HAND_OR_AT_SPOT`, false = anywhere, as b028 to b054). A change to what Tefa had used; asked, and decided the same day: "hand or shoulder spot please".
 - **With it in the hand no long gun is taken in two hands** (the list: "With it in the hand, no two-handed weapons").
 - How: the pack already has a "Light Location: OffHand" (jbusfield's own head-grab gesture, which our button layer
   had switched off). `sh2vr_bridge.lua` sets it on the plugin's word ("sh2vr_light", "hand" / "head"): that puts the
