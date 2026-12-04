@@ -82,11 +82,54 @@ void write(bool on, std::string follow, std::string size, std::string distance) 
 
 bool active() { return g_flat; }
 
+namespace {
+// 2026-12-04, b057 (Tefa's two pictures of 2026-12-04 01:17: "double vision comes back with some flickering neon
+// lights"): in them a flat, darker copy of the game's picture lies over the menu layer's rectangle (it ends in a
+// straight edge at the right, the 3D picture goes on beyond it), with the syringe hint and the red hurt edge showing.
+// Not reproduced on the simulator. This writes down, with the time, every change of the things that can put a flat
+// picture or a dark sheet on that layer, so the next time he says "now" the log says which one moved:
+// the injector's flat-screen switch and the menu layer's settings (whoever changed them), the game's "in a cutscene"
+// answer, and the player's health crossing the hurt effect's range.
+std::string g_w_flat, g_w_follow, g_w_size, g_w_dist;
+int g_w_cut = -1, g_w_said = 0;
+void watch() {
+    if (g_w_said >= 400) return;
+    const std::string flat = API::VR::get_mod_value<std::string>(KEY_FLAT), follow = API::VR::get_mod_value<std::string>(KEY_FOLLOW);
+    const std::string size = API::VR::get_mod_value<std::string>(KEY_SIZE), dist = API::VR::get_mod_value<std::string>(KEY_DISTANCE);
+    if (flat != g_w_flat || follow != g_w_follow || size != g_w_size || dist != g_w_dist) {
+        if (!g_w_flat.empty()) { ++g_w_said; LOGI("%s watch: the menu layer changed: flat screen %s -> %s, follows the head %s -> %s, size %s -> %s, distance %s -> %s%s", TAG, g_w_flat.c_str(), flat.c_str(), g_w_follow.c_str(), follow.c_str(), g_w_size.c_str(), size.c_str(), g_w_dist.c_str(), dist.c_str(), g_busy.load() ? " (our cutscene screen at work)" : " (our cutscene screen was not at work)"); }
+        g_w_flat = flat; g_w_follow = follow; g_w_size = size; g_w_dist = dist;
+    }
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    if (pawn == nullptr) return;
+    API::UObject* statics = ue::cdo(L"Class /Script/SHProto.SHCharacterStatics");
+    bool in = false;
+    const int cut = (statics != nullptr && ue::call_ret(statics, L"IsCharacterInCutscene", {ue::Arg(pawn)}, in) && in) ? 1 : 0;
+    if (cut != g_w_cut) { if (g_w_cut >= 0) { ++g_w_said; LOGI("%s watch: the game says the player is %s a cutscene", TAG, cut ? "IN" : "out of"); } g_w_cut = cut; }
+    // the pawn's health component, by its native class (the pawn has no property of that name to read it from)
+    API::UObject* health = nullptr;
+    if (auto* hc = ue::find_class(L"Class /Script/SHProto.SHCharacterPlayHealthComponent"))
+        for (auto* o : hc->get_objects_matching<API::UObject>(false)) { API::UObject* owner = nullptr; if (ue::alive(o) && ue::call_ret(o, L"GetOwner", {}, owner) && owner == pawn) { health = o; break; } }
+    static int said_found = 0;
+    if (said_found == 0) { said_found = 1; LOGI("%s watch: the player's health component %s", TAG, health != nullptr ? "found" : "NOT found (no health lines)"); }
+    float hp = 100.0f;
+    static float last_hp = -1000.0f;
+    // read from the component's own field: the game's GetHealthValue called from here gave nothing usable (seen live: 15 by the connector, no line from us)
+    const float* hv = health != nullptr ? ue::prop<float>(health, L"HealthValue") : nullptr;
+    if (hv != nullptr) hp = *hv;
+    if (hv != nullptr && (hp - last_hp >= 10.0f || last_hp - hp >= 10.0f)) {
+        if (last_hp > -999.0f) { ++g_w_said; LOGI("%s watch: health %.0f (was %.0f)%s", TAG, hp, last_hp, hp < 25.0f ? ": badly hurt, the game's red hurt effect at its strongest" : ""); }
+        last_hp = hp;
+    }
+}
+} // namespace
+
 void tick(float delta) {
     if (!settings::CUTSCENE_FLAT_SCREEN) return;
     g_since += delta;
     if (g_since < settings::CUTSCENE_CHECK_S) return;
     g_since = 0.0f;
+    watch();
     if (g_busy.load()) return;
     const bool want = in_cutscene();
     if (want == g_flat) {
