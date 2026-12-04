@@ -1,0 +1,7 @@
+r.VolumetricFog.GridSizeZ=96,r.VolumetricFog.GridPixelSize=10	was 148,8	A 16.30	B 14.00	A2 16.30	cost -2.30 ms	picture 1.2 x noise (noise 1.57)
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10	was 148,8	A 16.30	B 13.35	A2 16.10	cost -2.85 ms	picture 1.4 x noise (noise 1.57)
+r.VolumetricFog.DepthDistributionScale=64	was 32	A 16.10	B 15.83	A2 16.20	cost -0.32 ms	picture 0.9 x noise (noise 1.81)
+r.VolumetricFog.HistoryWeight=0.95	was 0.9	A 16.20	B 16.20	A2 16.23	cost -0.02 ms	picture 1.1 x noise (noise 1.69)
+r.VolumetricFog.UpsampleJitterMultiplier=1	was 0	A 16.23	B 16.25	A2 16.15	cost +0.06 ms	picture 0.8 x noise (noise 1.66)
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10,r.VolumetricFog.HistoryWeight=0.95	was 148,8,0.9	A 16.15	B 13.43	A2 16.15	cost -2.72 ms	picture 1.2 x noise (noise 1.87)
+r.VolumetricFog.GridSizeZ=48,r.VolumetricFog.GridPixelSize=10	was 148,8	A 16.15	B 13.10	A2 16.20	cost -3.07 ms	picture 1.6 x noise (noise 1.93)

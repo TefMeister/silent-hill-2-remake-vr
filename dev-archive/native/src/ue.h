@@ -24,12 +24,14 @@ struct alignas(16) Transform {                               // FTransform: rota
 };
 static_assert(sizeof(Vec3) == 24 && sizeof(Rot) == 24 && sizeof(Quat) == 32 && sizeof(Transform) == 96);
 
+struct Color { float r = 1, g = 1, b = 1, a = 1; };   // FLinearColor
+
 #pragma warning(push)
 #pragma warning(disable : 4324)   // padded for Transform's 16-byte alignment: intended
 struct Arg {
-    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM } kind;
+    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM, COLOR } kind;
     bool b = false; int32_t i = 0; float f = 0; double d = 0; API::UObject* o = nullptr; API::FName name;
-    Vec3 v; Rot r; Transform t;
+    Vec3 v; Rot r; Transform t; Color c;
     Arg(bool x) : kind(BOOL), b(x) {}
     Arg(int32_t x) : kind(INT), i(x) {}
     Arg(float x) : kind(FLOAT), f(x) {}
@@ -39,6 +41,7 @@ struct Arg {
     Arg(Vec3 x) : kind(VEC3), v(x) {}
     Arg(Rot x) : kind(ROT), r(x) {}
     Arg(Transform x) : kind(TRANSFORM), t(x) {}
+    Arg(Color x) : kind(COLOR), c(x) {}   // FLinearColor (2026-12-04, the ammo counter's brightness)
     // an out-parameter: the game writes it and the value comes back into the caller's variable
     Arg(Vec3* x) : kind(VEC3), v(*x), out(x) {}
     Arg(Rot* x) : kind(ROT), r(*x), out(x) {}

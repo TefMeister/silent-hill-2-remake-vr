@@ -31,6 +31,7 @@
 #include "frontgrip.h"
 #include "ghosthand.h"
 #include "holsters.h"
+#include "ammocounter.h"
 #include "twohand.h"
 #include "rhbolt.h"
 #include "cornermask.h"
@@ -94,6 +95,7 @@ public:
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
         { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); }
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
+        { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }   // 2026-12-04: the ammo counter on the right side of the gun
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); }

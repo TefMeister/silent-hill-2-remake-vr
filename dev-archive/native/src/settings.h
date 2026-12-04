@@ -158,7 +158,11 @@ constexpr int BUTTONS_LOG_EVERY_POLLS = 60;    // a held dodge is logged this of
 // the widgets that take the controls (the menu check); class paths read live 2026-10-29 [verified-live]
 constexpr const wchar_t* MENU_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayMenu/GameplayMenu_Widget.GameplayMenu_Widget_C";       // inventory, map, memos, examine: lives on, HAS THE FOCUS while open
 constexpr const wchar_t* SAVE_MENU_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplaySaveMenu/GameplaySaveMenu_Widget.GameplaySaveMenu_Widget_C";   // the save points' menu: same kind
-constexpr const wchar_t* PAUSE_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/Menu/InGameMenuWidget_BP.InGameMenuWidget_BP_C";               // the pause menu (RESUME / LOAD / SETTINGS ...): EXISTS only while open
+// 2026-12-04, b056: the pause menu by its NATIVE parent class (its blueprint class InGameMenuWidget_BP_C is unloaded and
+// loaded again between pauses; a lookup by name that fails costs 85 ms: ue.cpp find_class). The engine's object list
+// gives a parent class's list the instances of its children too [verified-live 2026-12-04: asked for SHFlashlight,
+// got the Flashlight_BP_C].
+constexpr const wchar_t* PAUSE_WIDGET_CLASS = L"Class /Script/SHProto.SHInGameMenuWidget";               // the pause menu (RESUME / LOAD / SETTINGS ...): EXISTS only while open
 constexpr const wchar_t* MAP_SECTION_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayMenu/Sections/MenuSectionMap_Widget.MenuSectionMap_Widget_C";   // the map (d-pad up): IsVisible() only while open; its parent menu reports no focus then
 
 // ---- the Quest 3 face buttons as the pad sees them (2026-10-31, Tefa in the headset: "quest 3 X Y B A xbox in same order
@@ -249,6 +253,17 @@ constexpr float HOLSTER_STATUS_S = 5.0f;
 // the right grip held away from every spot with a gun out = "show the ammo" (2026-10-31, Tefa: "show ammo counter and
 // optionally the crosshair while RG is held, without it triggering the AIM stance"); the on-screen part is still to come
 constexpr bool SHOW_CROSSHAIR_ON_GRIP = false;   // the optional crosshair while the grip is held (not built yet)
+
+// ---- the ammo counter on the right side of the gun (ammocounter.cpp, 2026-12-04, b056) ----
+constexpr bool AMMO_COUNTER_ON = true;
+constexpr const wchar_t* AMMO_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayHUD/RangedWeaponDetails/RangedWeaponDetails_Widget.RangedWeaponDetails_Widget_C";
+constexpr int AMMO_WIDGET_VISIBLE = 4;                               // ESlateVisibility::SelfHitTestInvisible, as the game has it
+constexpr float AMMO_COUNTER_LOC[3] = {4.0f, 6.0f, 3.0f};            // on the right controller: forward, right, up (cm); guesses, tuned by sh2vr_ammocounter.txt
+constexpr float AMMO_COUNTER_ROT[3] = {0.0f, 180.0f, 0.0f};          // pitch, yaw, roll (degrees): turned back towards the player
+constexpr float AMMO_COUNTER_SCALE = 0.05f;
+// The read-out is drawn unlit; at 1 it is a dark grey against a wall the flashlight lights (seen live), at 8 a light grey
+constexpr float AMMO_COUNTER_BRIGHTNESS = 8.0f;
+constexpr float AMMO_WIDGET_NEVER_HIDES_S = 1.0e9f;   // the game's read-out hides itself after its NotificationTime (2 s): ours never
 
 // ---- two hands on one thing (twohand.cpp, 2026-10-31, from praydog's original SH2 profile) ----
 constexpr bool TWO_HAND_ON = true;

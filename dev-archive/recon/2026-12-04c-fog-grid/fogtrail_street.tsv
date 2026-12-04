@@ -1,0 +1,12 @@
+base	trail 17.40 (spread 0.08, n=8)	still 0.74
+r.VolumetricFog.GridSizeZ=96,r.VolumetricFog.GridPixelSize=10	trail 17.43 (spread 0.08, n=8)	still 0.74
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10	trail 17.84 (spread 0.08, n=8)	still 0.77
+r.VolumetricFog.GridSizeZ=48,r.VolumetricFog.GridPixelSize=10	trail 17.72 (spread 0.19, n=8)	still 0.77
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10,r.VolumetricFog.HistoryWeight=0.95	trail 17.71 (spread 0.11, n=8)	still 0.72
+r.VolumetricFog=0	trail 25.50 (spread 0.20, n=8)	still 1.32
+base	trail 17.34 (spread 0.10, n=8)	still 0.71
+base	trail 1.78 (spread 0.09, n=8)	still 0.71
+r.VolumetricFog.GridSizeZ=96,r.VolumetricFog.GridPixelSize=10	trail 1.76 (spread 0.10, n=8)	still 0.73
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10	trail 1.81 (spread 0.14, n=8)	still 0.75
+r.VolumetricFog.GridSizeZ=64,r.VolumetricFog.GridPixelSize=10,r.VolumetricFog.HistoryWeight=0.95	trail 1.83 (spread 0.11, n=8)	still 0.73
+base	trail 1.75 (spread 0.10, n=8)	still 0.70

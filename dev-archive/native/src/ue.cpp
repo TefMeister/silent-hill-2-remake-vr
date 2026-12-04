@@ -60,6 +60,7 @@ bool put(uint8_t* buf, API::FProperty* p, const Arg& a) {
         if (s == L"Vector" && a.kind == Arg::VEC3) { std::memcpy(at, &a.v, sizeof a.v); return true; }
         if (s == L"Rotator" && a.kind == Arg::ROT) { std::memcpy(at, &a.r, sizeof a.r); return true; }
         if (s == L"Transform" && a.kind == Arg::TRANSFORM) { std::memcpy(at, &a.t, sizeof a.t); return true; }
+        if (s == L"LinearColor" && a.kind == Arg::COLOR) { std::memcpy(at, &a.c, sizeof a.c); return true; }
         return false;
     }
     return false;   // strings, arrays, delegates: not needed yet; add when a module needs one
@@ -129,24 +130,32 @@ std::string name_of(API::UObject* o) { return o != nullptr ? narrow(o->get_full_
 // layer stayed on its PLAY rules inside it (Tefa: "the button layout kept changing from pressing X to go back ... to
 // right thumb click"). Seen live on the simulator: "the pause menu is up" logged at the first pause of a run, nothing
 // at the second while the menu stood on screen and the connector found its widget by the same class name.
-// Now: the game's own native classes (/Script/) never move and are kept; any other class is looked up again at most
-// every FIND_CLASS_AGAIN_MS, and a moved one is logged.
+//
+// 2026-12-04, b056: b055's cure was worse than the fault. It looked such a class up by name again every 250 ms, and
+// on EVERY call while it was unloaded; a lookup by name that FAILS walks every object the game has (about 85 ms with
+// 185,000 objects), so from the moment the pause menu's class was unloaded each frame took 95 ms (seen live, the
+// plugin's own cost line: "buttons 85.61"). Now:
+//   - the game's own native classes (/Script/) never move: found once, kept;
+//   - any other class: kept while the engine still knows the object at that address (a cheap check); when it does
+//     not, or it was never found, it is looked up by name at most once every FIND_CLASS_AGAIN_MS, and a move is logged;
+//   - a thing checked every frame must not hang on a class that comes and goes: the pause menu is now found through
+//     its NATIVE parent class (settings.h PAUSE_WIDGET_CLASS), which never unloads.
 API::UClass* find_class(std::wstring_view path) {
-    struct Entry { API::UClass* c = nullptr; unsigned long long at = 0; int moves = 0; };
+    struct Entry { API::UClass* c = nullptr; unsigned long long at = 0; int moves = 0; bool asked = false; };
     static std::map<std::wstring, Entry> cache;
-    constexpr unsigned long long FIND_CLASS_AGAIN_MS = 250;
+    constexpr unsigned long long FIND_CLASS_AGAIN_MS = 3000;
     const std::wstring key(path);
-    const bool native = key.rfind(L"Class /Script/", 0) == 0;
-    const unsigned long long now = GetTickCount64();
-    auto it = cache.find(key);
-    if (it != cache.end() && it->second.c != nullptr && (native || now - it->second.at < FIND_CLASS_AGAIN_MS)) return it->second.c;
-    auto* c = API::get()->find_uobject<API::UClass>(path);
     Entry& e = cache[key];
-    if (e.c != nullptr && c != e.c && e.moves < 20) {
+    const bool native = key.rfind(L"Class /Script/", 0) == 0;
+    if (e.c != nullptr && (native || API::UObjectHook::exists((API::UObject*)e.c))) return e.c;
+    const unsigned long long now = GetTickCount64();
+    if (e.asked && now - e.at < FIND_CLASS_AGAIN_MS) return nullptr;   // gone or never there: not asked again yet
+    auto* c = API::get()->find_uobject<API::UClass>(path);
+    if (e.c != nullptr && e.moves < 20) {
         ++e.moves;
-        LOGI("%s ue: the class %s %s (it was at %p, now %p): looked up again", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c);
+        LOGI("%s ue: the class %s %s (it was at %p, now %p)", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c);
     }
-    e.c = c; e.at = now;
+    e.c = c; e.at = now; e.asked = true;
     return c;
 }
 
