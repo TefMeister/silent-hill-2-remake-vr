@@ -65,3 +65,34 @@ component's own `HealthValue`; the game's `GetHealthValue` called from the plugi
 **What settles it:** Tefa says "now" when it happens, and where; the kept log's `watch:` and `cutscreen:` lines within
 a second of that time. And his answers: was he badly hurt both times? Does it also happen at full health? With one
 eye closed, is the second picture still there (it should be)?
+
+## 3. Corrected the same evening: it is the DLSS ghost of 2026-11-13 (row SH2-017), not the menu layer
+
+Tefa's answers: "13 no, also in main menu"; "it just happens throughout the game, when graphics settings are high,
+doesn't happen when on medium or lower - or very rarely. the higher the graphics settings on VD and game, the more it
+happens"; "you have to move and look around to trigger it"; "also new game, after cutscene"; "when looking at the
+restroom after the cutscene"; "it is definitely not the flat screen thing, it has always happened since praydog 0.3
+profile"; "you already did reach some conclusion on this as well, in the armory. please go through the notes".
+The two red-edge options he switched off: "it was something vignette for both damage and splatter" (row SH2-036).
+
+**Section 2's reading was wrong** `[disproved]`: the hint's text ("Hold ... to use a syringe") runs ACROSS the straight
+edge (it ends at 93 % of the width, the edge is at 88 %), so the edge is not the menu layer's end. Health has nothing
+to do with it (his word: not hurt, and in the main menu too). Suspects 1 to 3 of section 2 are dropped.
+
+**What it is** (note `2026-11-13-the-dlss-ghost-deep-dive.md`, board row SH2-017, found again on his word): a
+see-through second view cut by a straight vertical edge, on the real headset only, with the game's DLSS on; gone with
+DLSS off `[reported 2026-11-12]`; made by the game's DLSS working on the injector's two-eyes-in-one picture, not by
+our mod and not by the fork's DLSS code `[read in source 2026-11-13]`. His new facts fit: older than our mod, in the
+main menu, worse with a bigger picture and higher quality. On 2026-11-13 the edge sat at the right eye's middle (DLSS
+Quality); in the pictures of 2026-12-04 at 88 % (what DLSS mode and picture size that night is not known: under the
+2026-11-13 rule Balanced would put it at 72 %, so the rule may be off: not checked).
+
+**Tried today on the simulator, all clean** `[verified-live 2026-12-04, n=1 each, 2560 x 1400 for both eyes]`: the
+head swung 30 degrees each way at 0.6 Hz with the card overloaded to 43 ms a frame (`r.ScreenPercentage 250`), the
+injector's ghosting fix on (8 pictures) and off (6 pictures); a NEW GAME through the opening cutscene (the flat
+screen on and off, logged), then the head turned to the right in steps to 90 and 100 degrees (8 pictures). No second
+view in any. The same as 2026-11-13: the simulator at its size does not show it. So it cannot be worked on alone.
+
+**What settles it is still the five-minute headset test of 2026-11-13** (never run): live, Tefa says "gone" or "still
+there": (1) DLSS at 100 % inner size; (2) DLSS Performance; (3) a still head for ten seconds; (4) the ghosting fix
+off; (5) the native stereo fix on; (6) a 4096-wide picture (needs a restart). b057's `watch:` lines stay (harmless).
