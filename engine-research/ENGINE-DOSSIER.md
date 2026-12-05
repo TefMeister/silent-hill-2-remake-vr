@@ -1421,3 +1421,33 @@ Full account, tables and scripts: `modding-notes/2026-12-05-the-right-eye-bright
   note's "ruled out" list; `r.Lumen.ScreenProbeGather.GatherOctahedronResolutionScale 2` (3.4 times brighter).
 - Not established: the real headset; a long walk with no load; the puddles; whether the two-frame hitch is felt.
 
+
+## 27. Grabs, the game's camera, healing, animation sounds, the vignette (2026-12-05, /pd, the exe on disk only)
+
+All `[inferred-static 2026-12-05]` unless tagged; the scripts are in `dev-archive/recon/2026-12-05b-overnight/`; the
+story is `modding-notes/2026-12-05b-overnight-grabs-camera-puddles-health-corners.md`.
+- **Grabs are "Struggle".** Enemy side `USHAIAction_Struggle` (`_LoopsToDo`, `_PointsPerClick`, `_DecayPerSecond`,
+  `_Escaped` ...), paired moves `USHAIAction_Sync` (`_ChangeCamera`, `_CustomCameraName`, `_LookOperationDuration`,
+  `_BlendCameraFOV` ...), `USHAIAction_Finisher`. Player side `USHStruggleCmbSubcomp`, input action `Struggling`.
+  No native code asks for the Struggle action's class: the enemies' attack DATA starts a grab (dead end for an
+  offline switch; read the live `MaiAttackerComponent` attack list next).
+- **ESHCombatInputModeEnum:** None 0, AnyAllowOverride 1, EquipWeapon 2, UnequipWeapon 3, ChangeWeapon 4,
+  ReceiveDamage 5 ... ReceiveStunDamage 9, MeleeAttack 10, MeleeAttackComboReady 11, RangedAim 12, RangedFire 13,
+  RangedReload 14, Dodge 15, SynchedAction 16, Struggle 17, FallToFloorTransition 18, UseItem 19, QuickTurn 20
+  (agrees with the live 12 -> 13 of 2026-10-24 and §2's aim-allowed set).
+- **`SHCharacterStatics`:** CanCharacterBeFinished, GetCharacterPlay, IsCharacterDead, IsCharacterInCutscene,
+  IsCharacterInSyncAction, IsCharacterKnockedDown, IsCharacterOnGround, SwitchCharacterPlay ...
+- **The view turns:** `USHCharacterPlayViewComponent`: AddToControlRotation, LookAtLocationAbsolute,
+  LookAtRotationAbsolute, LookOperationComp / Loc / Rot, OverrideControlRotation, ResetLookOperation,
+  SetRotationBlocked, SetRotationScale; no "look finished" delegate exists. Camera animations: the actor
+  `ASHCameraAnimationExecutive`; melee has its own camera (`UAnimNotify_BlendOutMeleeCamera`,
+  `USHCharacterPlayAttackCameraDataAsset`).
+- **Healing:** the health settings hold `TapHealingItem`, `ActionHealingRequiredHoldTime`, `HoldHealingItem`
+  (`SHHealingItemHandle` = ItemHandle + HealingValue); the button `ActionHealing` heals on a tap or a hold. The items
+  component's whole native list: CollectItem, GetItemCount, GetItemExecutive, HasItem, IsUseItemBlocked, RemoveItem,
+  SetUseItemBlocked ... (no "use"); the healing executive `USHItemHealingUseExecutive` is native-only.
+- **Animation sounds:** `AnimNotify_SHAkEvent` (`AudioEvent`, `EventReference`, `AttachName`, `bFollow`), callable
+  `ProcessNotify`; Wwise's own `PostAkEvent` / `PostEvent` family is present. `PlaySwingAudio` belongs to a door /
+  physics audio part, not to weapons.
+- **The lens vignette:** drawn per eye by the tonemapper at `r.Tonemapper.Quality` >= 2 (the engine's own help text);
+  `r.Tonemapper.Quality 0` changed the corner pattern live `[measured 2026-12-05, n=1]`.

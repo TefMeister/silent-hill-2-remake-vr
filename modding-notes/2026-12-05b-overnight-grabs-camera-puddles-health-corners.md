@@ -124,3 +124,21 @@ Not taken: `PlaySwingAudio` (a door's or physics part's swing, not the weapon's)
 `USHAkItemWeaponMeleeAudioComponent` has no callable function.
 Side-find for SH2-008: melee attacks move the camera too (`UAnimNotify_BlendOutMeleeCamera`,
 `USHCharacterPlayAttackCameraDataAsset`): not touched tonight.
+
+## 5. [ID SH2-036] Each eye's picture has darker corners
+
+Found 2026-12-05 by measurement (b059, one place): a thing near an eye's edge is 10 to 30 % darker than in the other
+eye's middle, bounce light on or off; `r.Tonemapper.Quality 0` changed the pattern (live, the same night).
+
+What it is `[inferred-static 2026-12-05, the engine's own help text; not this exe's code]`: the engine's lens vignette,
+drawn by the tonemapper on each eye's picture separately (the camera's `VignetteIntensity`, 0.4 by default unless a
+level's post-process volume says otherwise). The tonemapper draws it only at `r.Tonemapper.Quality` 2 and up ("0: basic
+tonemapper only, 2: + Vignette, 4: + Grain, 5: + GrainJitter = full quality (default)"). Not the game's red-edge options
+(Low Health Vignette / Splatter Vignette: post-process materials, the other SH2-036 row).
+
+Built: `r.Tonemapper.Quality 1` in the screen-effects list (`settings.h SCREEN_FX_CVARS`, put back every 2 s, the
+before and after logged). It drops the vignette and the film grain (already off) and nothing else on that list. Cost:
+none or a little less (less work in the same pass). The check: the same eye-picture measurement as 2026-12-05 (one
+place, the edge patch against the other eye's middle) should read within a few percent; Tefa: do the corners look
+less dark, anything else changed (contrast, the fog's lines)? If the corners stay: the camera's own post-process
+(`PostProcessSettings.VignetteIntensity` with its override flag) is the next lever.

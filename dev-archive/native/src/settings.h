@@ -390,6 +390,14 @@ constexpr ScreenFx SCREEN_FX_CVARS[] = {
     {L"r.Upscale.Panini.D", 0.0f, "Panini lens distortion"},
     // 2026-11-05, the optimiser: vsync only paces the desktop window in VR; off saved 1.2-1.6 ms a frame (simulator, n=2)
     {L"r.VSync", 0.0f, "desktop vsync"},
+    // 2026-12-05 (row SH2-036): each eye's picture has darker corners (a thing near an eye's edge 10 to 30 % darker than in
+    // the other eye's middle, measured at one place on b059; r.Tonemapper.Quality 0 changed that pattern, live the same
+    // night). The engine's lens vignette (the camera's VignetteIntensity, 0.4 unless a level says otherwise) is drawn by
+    // the tonemapper only at quality 2 and up (its help text: "0: basic tonemapper only, 2: + Vignette, 4: + Grain,
+    // 5: + GrainJitter = full quality (default)") [inferred-static: the engine's own text, not this exe's code]. 1 drops
+    // the vignette and the film grain (already off above) and nothing else on that list. Not the game's two red-edge
+    // options (Low Health Vignette, Splatter Vignette: post-process materials, row SH2-036's other half).
+    {L"r.Tonemapper.Quality", 1.0f, "the lens vignette (each eye's darker corners)"},
 };
 constexpr float SCREEN_FX_CHECK_S = 2.0f;
 constexpr int SCREEN_FX_LOOKS = 30;        // checks a missing name is looked for (30 x 2 s = the first minute)
