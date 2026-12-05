@@ -47,6 +47,7 @@
 #include "lightfresh.h"
 #include "roomscale.h"
 #include "cutscreen.h"
+#include "firstperson.h"
 #include "realcam.h"
 #include "screenfx.h"
 #include "shadows.h"
@@ -102,7 +103,7 @@ public:
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); }
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); bounce::tick(delta); lightfresh::tick(delta); roomscale::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::SCREENFX); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen
+        { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
         { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); }

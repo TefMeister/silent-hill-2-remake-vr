@@ -6,6 +6,7 @@
 #include <thread>
 
 #include "common.h"
+#include "firstperson.h"
 #include "settings.h"
 #include "ue.h"
 #include "uevr/API.hpp"
@@ -36,6 +37,8 @@ const char* game_steers() {
     if (in_cutscene(pawn)) return "in a cutscene";
     // memory spots: the game's camera takes over and James is no longer the view target [measured 2026-11-13]
     if (!pawn->get_bool_property(L"bIsLocalViewTarget")) return "the camera is the game's";
+    // 2026-12-05: firstperson.cpp hands that view back to James, so the line above no longer sees memory spots
+    if (firstperson::game_camera_go()) return "the game's camera animation (handed back to James)";
     // squeezes, crawls, vaults: the movement component's mode goes from walking (1) to custom (6) for exactly the
     // traversal [measured 2026-11-13: 9 squeezes, CurrentlyPlayingTraversal set over the same 2 s]
     auto** move = pawn->get_property_data<API::UObject*>(L"CharacterMovement");

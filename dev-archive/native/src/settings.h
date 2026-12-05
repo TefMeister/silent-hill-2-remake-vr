@@ -343,6 +343,24 @@ constexpr float CUTSCENE_SCREEN_DISTANCE = 5.5f;
 constexpr float CUTSCENE_BODY_DELAY_S = 1.0f;
 // 2026-11-12 (realcam.cpp): while flat, the cutscene camera's own view angle and one picture for both eyes
 constexpr bool CUTSCENE_REAL_CAMERA = true;
+// 2026-12-05 (firstperson.cpp, row SH2-008): the game never takes the camera in play. The camera-animation actor's
+// hold on the view is handed back to James; only a real cutscene's camera puts the picture on the flat screen; the
+// game's "look at this" turns are refused in play. sh2vr_gamecam.txt in the profile switches it off for an A/B.
+constexpr bool FIRST_PERSON_IN_PLAY = true;
+constexpr float FIRST_PERSON_CHECK_S = 0.05f;      // how often the view's holder is read (a vault starts fast)
+constexpr int FIRST_PERSON_MAX_RETAKES = 6;        // hand-backs in one go before we leave it to the game and say so
+constexpr float FIRST_PERSON_GO_END_S = 1.0f;      // this long without the camera animation holding the view = its go is over
+constexpr int FIRST_PERSON_LOG_MAX = 300;
+constexpr bool FIRST_PERSON_REFUSE_LOOK_TURNS = true;
+constexpr int FIRST_PERSON_TURN_LOG_MAX = 40;
+// the player's view component's turns (names read from the exe 2026-12-05; none has a "finished" signal)
+constexpr const wchar_t* FIRST_PERSON_LOOK_TURNS[] = {L"LookAtLocationAbsolute", L"LookAtRotationAbsolute", L"LookOperationComp", L"LookOperationLoc", L"LookOperationRot"};
+// ESHCombatInputModeEnum, counted from the exe's name list [inferred-static 2026-12-05; cross-checked: RangedAim 12 ->
+// RangedFire 13 matches the 12 -> 13 seen live on 2026-10-24, and the aim-allowed set {2,3,10,11,15,19}]
+constexpr int COMBAT_MODE_SYNCHED_ACTION = 16;
+constexpr int COMBAT_MODE_STRUGGLE = 17;
+// row SH2-043's recorder: the enemy-side action classes listed at a grab (the game's names for its grab: "Struggle")
+constexpr const wchar_t* FIRST_PERSON_ACTION_CLASSES[] = {L"Class /Script/SHProto.SHAIAction_Struggle", L"Class /Script/SHProto.SHAIAction_Sync", L"Class /Script/SHProto.SHAIAction_Finisher"};
 constexpr ScreenFx SCREEN_FX_CVARS[] = {
     {L"r.MotionBlurQuality", 0.0f, "motion blur"},
     {L"r.MotionBlur.Amount", 0.0f, "motion blur (amount)"},

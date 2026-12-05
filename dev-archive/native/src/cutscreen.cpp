@@ -12,6 +12,7 @@
 #include <thread>
 
 #include "common.h"
+#include "firstperson.h"
 #include "realcam.h"
 #include "settings.h"
 #include "ue.h"
@@ -131,7 +132,17 @@ void tick(float delta) {
     g_since = 0.0f;
     watch();
     if (g_busy.load()) return;
-    const bool want = in_cutscene();
+    bool want = in_cutscene();
+    // 2026-12-05 (row SH2-008, firstperson.cpp): the game calls a vault a cutscene too. Only a real cutscene's camera
+    // puts the picture on the flat screen; while James or the camera-animation actor holds the view it stays first
+    // person. Once flat, flat to the cutscene's end, as before.
+    static bool said_kept = false;
+    if (want && !g_flat && firstperson::on() && !firstperson::real_cutscene_camera() && !dev_forced()) {
+        if (!said_kept && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game says cutscene, but no cutscene camera holds the view: first person (a vault or an interaction)", TAG); }
+        said_kept = true;
+        want = false;
+    }
+    if (!want && !in_cutscene()) said_kept = false;
     if (want == g_flat) {
         // the pack locks the screen to the head in its own cutscene state: ours stays put
         if (g_flat && API::VR::get_mod_value<std::string>(KEY_FOLLOW).rfind("true", 0) == 0) {
