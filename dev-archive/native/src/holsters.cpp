@@ -41,6 +41,7 @@
 #include "fire.h"
 
 #include <atomic>
+#include <cctype>
 #include <initializer_list>
 #include <cmath>
 #include <cstdio>
@@ -191,6 +192,15 @@ bool g_rt_was = false;             // RT's edge, read on the game thread (the in
 const char* heal_name() { return g_heal_syringe ? "syringe" : "drink"; }
 int g_heal_spot = -1;              // 2026-12-04: the spot the drink was taken from (the drag out of it = the syringe)
 float g_heal_hold_s = -1.0f;       // 2026-11-16: since the press that took the drink out, while that grip is still held (-1 = not)
+// 2026-12-05 (row SH2-040, Tefa 2026-12-04, worn): nothing comes to the hand at the PRESS any more. RG pressed at the left hip
+// starts a take; RG let go still inside the spot = the drink; the hand LEAVING the spot with RG still held = the syringe.
+bool g_heal_pending = false;
+// the use, proven: the player's health read before RT and HEAL_CHECK_AFTER_S after the game's press ended
+float g_heal_check_s = -1.0f;
+float g_heal_before = -1.0f;
+bool g_heal_used_syringe = false;
+API::UObject* g_health = nullptr;  // the pawn's health component (found by its native class, owner = the pawn)
+API::UObject* g_health_pawn = nullptr;
 
 // ---- the healing item's model in the right hand (2026-10-31 evening) ----
 API::UObject* g_heal_mesh = nullptr;   // the StaticMeshComponent on the right controller
@@ -259,6 +269,58 @@ float g_torch_toggle_s = 99.0f;
 bool g_lg_was = false;
 const char* left_name(LeftItem i) { return i == LeftItem::MAP ? "map" : "nothing"; }
 bool is_heal_spot(const settings::HolsterSpot& s) { return std::wstring_view(s.row) == settings::HEAL_ROW; }
+
+// ---- the game's own healing action (2026-12-05, row SH2-040) ----
+// Read from the exe on disk [inferred-static 2026-12-05]: the player's health settings hold TapHealingItem,
+// ActionHealingRequiredHoldTime and HoldHealingItem (each item an SHHealingItemHandle: ItemHandle + HealingValue), and the
+// healing notification has a "tap" row and a "hold" row. So the healing button (the pad's Y, ActionHealing) uses one item
+// on a TAP and the other when HELD past the hold time; a short press shows the two rows (what Tefa saw: "the med count
+// shows, the number stays the same"). The items component has no "use item" function a script can call (its whole list
+// was read), and the healing executive is started from the game's C++ only: the button IS the game's own way in.
+API::UObject* health_component(API::UObject* pawn) {
+    if (pawn == g_health_pawn && ue::alive(g_health)) return g_health;
+    g_health = nullptr;
+    g_health_pawn = pawn;
+    if (auto* hc = ue::find_class(L"Class /Script/SHProto.SHCharacterPlayHealthComponent"))
+        for (auto* o : hc->get_objects_matching<API::UObject>(false)) {
+            API::UObject* owner = nullptr;
+            if (ue::alive(o) && ue::call_ret(o, L"GetOwner", {}, owner) && owner == pawn) { g_health = o; break; }
+        }
+    return g_health;
+}
+float health_value(API::UObject* health) {
+    const float* v = health != nullptr ? ue::prop<float>(health, L"HealthValue") : nullptr;
+    return v != nullptr ? *v : -1.0f;
+}
+// a SHHealingItemHandle field's item row name ("" when the field is not on the component): FDataTableRowHandle = {table, row}
+std::string healing_row(API::UObject* health, const wchar_t* field) {
+    auto* at = health != nullptr ? ue::prop<uint8_t>(health, field) : nullptr;
+    if (at == nullptr) return "";
+    const API::FName* row = reinterpret_cast<const API::FName*>(at + sizeof(void*));
+    return narrow(ue::str(*row));
+}
+bool looks_like_syringe(const std::string& row) {
+    std::string r = row;
+    for (auto& c : r) c = (char)std::tolower((unsigned char)c);
+    return r.find("syringe") != std::string::npos || r.find("ampoule") != std::string::npos || r.find("inject") != std::string::npos;
+}
+// how long the game's press lasts for the item in the hand; logs once what was read
+int heal_press_ms(API::UObject* health, bool syringe, bool& hold) {
+    static bool said = false;
+    const float* t = health != nullptr ? ue::prop<float>(health, L"ActionHealingRequiredHoldTime") : nullptr;
+    const float hold_s = (t != nullptr && *t > 0.05f && *t < 5.0f) ? *t : settings::HEAL_HOLD_DEFAULT_S;
+    const std::string tap_row = healing_row(health, L"TapHealingItem"), hold_row = healing_row(health, L"HoldHealingItem");
+    // the drink is the tap unless the game's own rows say the tap is the syringe
+    const bool tap_is_syringe = !tap_row.empty() && looks_like_syringe(tap_row) && !looks_like_syringe(hold_row);
+    hold = syringe != tap_is_syringe;
+    if (!said) {
+        said = true;
+        LOGI("%s holsters: the game's healing action: hold time %.2f s (%s), tap row '%s', hold row '%s'%s", TAG, hold_s,
+             t != nullptr ? "read from the health component" : "NOT on the health component: the default",
+             tap_row.c_str(), hold_row.c_str(), tap_is_syringe ? " (the tap is the syringe: swapped)" : "");
+    }
+    return hold ? (int)(1000.0f * (hold_s + settings::HEAL_HOLD_MARGIN_S)) : settings::HEAL_TAP_MS;
+}
 
 void left_tick(float delta) {
     const bool lg = g_pretend_lg || input::grip(false);
@@ -377,8 +439,8 @@ void on_message(UINT msg, WPARAM wparam) {
 void tick(float delta) {
     if (!settings::HOLSTERS_ON) return;
     API::UObject* pawn = gun::pawn();
-    if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_holding = false; g_heal = false; g_heal_mesh = nullptr; return; }
-    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; buttons::keep_left_grip(false); }
+    if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
+    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
     left_tick(delta);
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &settings::HOLSTER_SPOTS[i];
 
@@ -423,12 +485,18 @@ void tick(float delta) {
                 if (ok) { g_holding = false; g_holding_spot = -1; }
                 say(ok ? "right grip at the healing spot: the gun put away first" : "right grip at the healing spot: could not put the gun away");
             }
-            g_heal = true;
-            g_heal_syringe = false;
-            say("right grip at the healing spot (the left hip): the drink is out (stays without the grip; held and dragged out of the spot = the syringe; RG there again = put back; RT uses it)");
-            gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
             g_heal_spot = in_spot;
-            g_heal_hold_s = 0.0f;   // 2026-11-16: kept held past HEAL_SYRINGE_HOLD_S = the syringe (below)
+            if (settings::HEAL_TAKE_ON_RELEASE) {
+                // 2026-12-05: nothing in the hand yet; the let-go or the drag decides (below)
+                g_heal_pending = true;
+                say("right grip at the healing spot (the left hip): let go here = the drink; keep holding and take the hand out = the syringe");
+            } else {
+                g_heal = true;
+                g_heal_syringe = false;
+                say("right grip at the healing spot (the left hip): the drink is out (stays without the grip; held and dragged out of the spot = the syringe; RG there again = put back; RT uses it)");
+                gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+                g_heal_hold_s = 0.0f;   // 2026-11-16: kept held past HEAL_SYRINGE_HOLD_S = the syringe (below)
+            }
         } else if (settings::HEAL_PRESS_CYCLES && !g_heal_syringe) {
             g_heal_syringe = true;
             say("right grip at the healing spot again: the drink swapped for the syringe");
@@ -444,6 +512,7 @@ void tick(float delta) {
         // a spot: its own weapon in hand goes back; anything else (empty hands, another spot's weapon) draws this one
         const auto& s = *g_spots[in_spot].def;
         if (g_heal) { g_heal = false; std::snprintf(line, sizeof line, "a weapon spot with the %s out: it goes back unused", heal_name()); say(line); }
+        g_heal_pending = false;
         API::UObject* wm = weapon_manager();
         API::FName row{};
         const std::string in_hand = equipped_name(wm);
@@ -472,6 +541,26 @@ void tick(float delta) {
     // 2026-11-16 (Tefa, b028: "holding LG doesn't bring out the syringe, pressing LG cycles through them, first med drink, then
     // syringe, 3rd tap puts the syringe away"): the grip that took the drink out, kept held, turns it into the syringe; a
     // press again puts either back (HEAL_PRESS_CYCLES = true: the old press-press-press cycle)
+    if (g_heal_pending) {
+        const bool inside = g_heal_spot >= 0 && g_heal_spot < settings::HOLSTER_SPOT_COUNT && g_spots[g_heal_spot].hand_in;
+        if (!grip) {
+            g_heal_pending = false;
+            if (inside) {
+                g_heal = true;
+                g_heal_syringe = false;
+                say("right grip let go inside the healing spot: the drink is in the hand (RT uses it; RG at the spot again puts it back)");
+                gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+            } else {
+                say("right grip let go away from the healing spot: nothing taken");
+            }
+        } else if (!inside && have_hand) {
+            g_heal_pending = false;
+            g_heal = true;
+            g_heal_syringe = true;
+            say("right grip held and the hand out of the healing spot: the syringe is in the hand (it stays without the grip; RT uses it)");
+            gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
+        }
+    }
     if (g_heal_hold_s >= 0.0f) {
         if (!g_heal || !grip) g_heal_hold_s = -1.0f;   // let go inside the spot = a tap: the drink stays in the hand
         else if (settings::HEAL_SYRINGE_BY_DRAG) {
@@ -493,13 +582,27 @@ void tick(float delta) {
     }
     if (g_heal && rt_pressed) {
         // RT with the healing item in hand never reaches the game, and never fires (fire::on_input asks heal_in_hand())
-        buttons::press_for_game(XINPUT_GAMEPAD_Y, settings::HOLSTER_PRESS_POLLS);   // ActionHealing: the game picks the item it uses
-        std::snprintf(line, sizeof line, "RT: the %s used (the game's healing action)", heal_name());
+        // 2026-12-05: a TAP for one item, HELD past the game's hold time for the other (see health_component above);
+        // until b059 it was a 3-poll press, which only showed the healing rows (Tefa 2026-12-04)
+        API::UObject* health = health_component(pawn);
+        bool hold = false;
+        const int ms = heal_press_ms(health, g_heal_syringe, hold);
+        buttons::press_for_game_ms(XINPUT_GAMEPAD_Y, ms);   // ActionHealing
+        g_heal_before = health_value(health);
+        g_heal_used_syringe = g_heal_syringe;
+        g_heal_check_s = (float)ms / 1000.0f + settings::HEAL_CHECK_AFTER_S;
+        std::snprintf(line, sizeof line, "RT: the %s: the game's healing action %s for %d ms (health %.0f before)", heal_name(), hold ? "HELD" : "tapped", ms, g_heal_before);
         say(line);
         gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
         g_heal = false;
     }
 
+    if (g_heal_check_s >= 0.0f && (g_heal_check_s -= delta) < 0.0f) {
+        const float after = health_value(health_component(pawn));
+        std::snprintf(line, sizeof line, "the %s's use, checked: health %.0f -> %.0f: %s", g_heal_used_syringe ? "syringe" : "drink", g_heal_before, after,
+                      after < 0.0f || g_heal_before < 0.0f ? "health not readable" : after > g_heal_before + 0.5f ? "USED (the game healed)" : "NOT used (or health was full)");
+        say(line);
+    }
     if (g_heal) heal_mesh_on(g_heal_syringe); else if (g_heal_mesh != nullptr) heal_mesh_off();
 
     // the right grip held away from every spot with a gun out: show the ammo (never the aim stance); letting go of the

@@ -263,6 +263,25 @@ constexpr const wchar_t* HEAL_SYRINGE_MESH_NAMES[] = {L"Syringe_03_A", L"Syringe
 constexpr double HEAL_MESH_LOC[3] = {4.0, 0.0, -2.0};   // on the right controller; guesses, to tune in the headset
 constexpr double HEAL_MESH_ROT[3] = {0.0, 0.0, 0.0};
 constexpr float HEAL_MESH_SEARCH_RETRY_S = 10.0f;      // a name not loaded is looked for again after this long
+// 2026-12-05 (row SH2-040, Tefa 2026-12-04, worn: the drink on RG RELEASED inside the left hip spot, the syringe only once
+// the hand LEAVES the spot with RG held; RT "goes away, the med count shows, the number stays the same"):
+constexpr bool HEAL_TAKE_ON_RELEASE = true;     // false = the 2026-12-04 rule (the drink at the press)
+// RT presses the game's healing action (Y) as a TAP for one item and HELD past the game's ActionHealingRequiredHoldTime
+// for the other (holsters.cpp, health_component); a 3-poll press only showed the healing rows
+constexpr int HEAL_TAP_MS = 150;                // the tap: long enough for several game frames, far below any hold time
+constexpr float HEAL_HOLD_DEFAULT_S = 1.0f;     // the hold time when the health component does not carry it [guess]
+constexpr float HEAL_HOLD_MARGIN_S = 0.3f;      // held this much longer than the game's hold time
+constexpr float HEAL_CHECK_AFTER_S = 4.0f;      // health read again this long after the press ended (the use animation)
+// 2026-12-05 (meleesound.cpp, row SH2-040): the melee swing's whoosh refused at the game's sound notify; hits stay
+constexpr bool MELEE_SOUND_ON = true;           // the hook and the recorder
+constexpr bool MELEE_WHOOSH_MUTED = true;       // false = only record what plays during melee
+constexpr const char* MELEE_WHOOSH_WORDS[] = {"swing", "whoosh", "woosh", "swoosh", "swish"};   // in the event's name, any case [guess until the first run names it]
+constexpr float MELEE_WHOOSH_AFTER_S = 1.5f;    // a swing's sound may start just after the combat mode changes back
+constexpr float MELEE_SOUND_CHECK_S = 0.1f;
+constexpr float MELEE_SOUND_REPORT_S = 30.0f;
+constexpr int MELEE_SOUND_LOG_MAX = 120;
+constexpr int COMBAT_MODE_MELEE_ATTACK = 10;    // ESHCombatInputModeEnum (see COMBAT_MODE_STRUGGLE below)
+constexpr int COMBAT_MODE_MELEE_COMBO_READY = 11;
 constexpr int HOLSTER_PRESS_POLLS = 3;        // how many pad polls a press the game must see lasts
 constexpr int HOLSTER_LOG_MAX = 80;
 constexpr bool HOLSTER_LOG_EMPTY_GRIPS = true;

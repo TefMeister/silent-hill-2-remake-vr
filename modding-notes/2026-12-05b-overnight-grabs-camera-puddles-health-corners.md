@@ -90,3 +90,37 @@ so it holds without this PC's `sh2vr_devcvars.txt` (where it stays, harmless: th
 measurement, no game tonight: the pretend-headset sweep of 2026-12-03 in the yard save,
 `dev-archive/recon/2026-12-03c-no-warp-72/sweep_yard.tsv`: -0.04 ms of 15.15 ms, the picture inside its own noise
 `[measured 2026-12-03, n=1]`: free. Still owed: his eyes on the look, worn.
+
+## 4. [ID SH2-040] Health items and the melee whoosh
+
+Tefa 2026-12-04 (worn): the drink comes to the hand when RG is RELEASED inside the left hip zone (not while held); the
+syringe only once the hand LEAVES the zone with RG still held; RT does not use the item (it goes away, the med count
+shows, the number stays the same); mute only the melee swing's "whoosh" (*"very annoying as it plays on many
+occasions"*; the hits on enemies and walls stay).
+
+**The take-out** (`holsters.cpp`, `HEAL_TAKE_ON_RELEASE`): RG pressed at the left hip puts the gun away and starts a
+take; nothing is in the hand yet. RG let go still inside the spot = the drink; the hand leaving the spot with RG held
+= the syringe (it stays after the let-go). RG at the spot again puts either back; a weapon spot cancels.
+
+**How the game really uses a health item** `[inferred-static 2026-12-05]`: the player's health settings hold
+`TapHealingItem`, `ActionHealingRequiredHoldTime` and `HoldHealingItem` (each an `SHHealingItemHandle`: item row +
+healing value), and the healing notification widget has a "tap" row and a "hold" row. So the healing button
+(`ActionHealing`, the pad's Y) uses one item on a TAP and the other when HELD past the hold time; a press too short to
+count as either only shows the two rows: exactly what Tefa saw with our 3-poll press. The items component has no
+"use item" function a script could call (its whole native list was read: CollectItem, GetItemCount, RemoveItem,
+SetUseItemBlocked ...), and the healing executive (`USHItemHealingUseExecutive`) is started only from the game's C++.
+So the button pressed the right way IS the game's own use call. Built: RT presses Y as a 150 ms tap for the drink and
+held for the game's hold time + 0.3 s for the syringe (the hold time read live from the health component, else 1.0 s;
+if the game's rows say the tap item is the syringe, the two swap), and proves it: health read before and 4 s after
+the press, logged "USED" / "NOT used". `[hypothesis]`: that the tap is the drink and the hold the syringe.
+
+**The whoosh** (`meleesound.cpp`, new) `[inferred-static 2026-12-05]`: the game's animation sounds are its own notify
+`AnimNotify_SHAkEvent` (fields `AudioEvent`, `EventReference`, `AttachName`, `bFollow` ...) with a callable
+`ProcessNotify`. A hook on it refuses the notify while James is in a melee attack (combat mode 10/11 or 1.5 s after)
+when its event's name holds swing / whoosh / woosh / swoosh / swish; everything else passes, enemies' swings too. Not
+known until run: whether the game calls ProcessNotify through the engine (then the hook sees it; the 30 s report line
+counts the calls) and the whoosh event's real name: the recorder logs every sound heard during James's melee.
+Not taken: `PlaySwingAudio` (a door's or physics part's swing, not the weapon's); the weapon's audio component
+`USHAkItemWeaponMeleeAudioComponent` has no callable function.
+Side-find for SH2-008: melee attacks move the camera too (`UAnimNotify_BlendOutMeleeCamera`,
+`USHCharacterPlayAttackCameraDataAsset`): not touched tonight.

@@ -69,6 +69,10 @@ int g_pause_pulse = 0, g_inv_pulse = 0;
 bool g_menu = false;               // the frame's menu-or-gameplay answer (set on the game thread)
 WORD g_queued = 0;                 // press_for_game: what the game must see next
 int g_queued_polls = 0;
+// press_for_game_ms (2026-12-05, the healing action): a press that lasts a TIME, not a count of polls (the game tells a
+// tap from a hold by time, its ActionHealingRequiredHoldTime); set on the game thread, read on the input thread
+std::atomic<unsigned long long> g_timed_until{0};
+std::atomic<WORD> g_timed_buttons{0};
 bool g_keep_lg = false;            // keep_left_grip: the map is out (holsters.cpp)
 bool g_map_showing = false;        // the map widget is visible (game thread)
 bool g_page_lt_was = false, g_page_rt_was = false;
@@ -221,11 +225,13 @@ bool sprinting() { return g_sprint; }
 bool menu_open() { return g_menu; }
 bool map_showing() { return g_map_showing; }
 void press_for_game(WORD buttons, int polls) { g_queued = buttons; g_queued_polls = polls; }
+void press_for_game_ms(WORD buttons, int ms) { g_timed_buttons.store(buttons); g_timed_until.store(GetTickCount64() + (unsigned long long)ms); }
 void keep_left_grip(bool keep) { g_keep_lg = keep; }
 void flashlight_reachable(bool yes) { g_flash_ok.store(yes); }
 
 namespace {
 void apply_queued(XINPUT_STATE& state) {
+    if (GetTickCount64() < g_timed_until.load()) state.Gamepad.wButtons |= g_timed_buttons.load();
     if (g_queued_polls <= 0) return;
     state.Gamepad.wButtons |= g_queued;
     if (--g_queued_polls == 0) g_queued = 0;
