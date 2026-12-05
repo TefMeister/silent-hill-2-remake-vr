@@ -28,6 +28,12 @@ constexpr Row ROWS[] = {
     // own Raytracing setting (the file rewrote itself to On at exit), so they sit here, where they are looked at again
     {L"r.Lumen.HardwareRayTracing", 0.0f},                                    // game: 1 (ray-traced light)
     {L"r.Lumen.Reflections.HardwareRayTracing", 0.0f},                        // game: 1 (ray-traced reflections)
+    // 2026-12-05 (row SH2-035, Tefa after wearing b059: "you said you can make the reflections all the same dark one that
+    // doesn't have all the detail on them, i would like that please"): no reflection taken from each eye's own picture,
+    // so both eyes show the same, duller puddle and it no longer changes with the head's tilt. Cost: none measured
+    // (dev-archive/recon/2026-12-03c-no-warp-72/sweep_yard.tsv: -0.04 ms of 15.15, the picture inside its noise).
+    // Was only in this PC's sh2vr_devcvars.txt (since 2026-12-05 02:5x); now in every build.
+    {L"r.Lumen.Reflections.ScreenTraces", 0.0f},                              // game: 1
 };
 float g_since = 0.0f;
 int g_said = 0;

@@ -80,3 +80,13 @@ Risks to watch in the first run: James's own camera during a vault may be where 
 cutscene (not his head): the log says who holds the view; a memory spot shown from James's eyes may show less of the
 memory; a real cutscene whose camera is the camera-animation actor would stay first person (the log line "the game
 says cutscene, but no cutscene camera holds the view").
+
+## 3. [ID SH2-035] The puddles: the same duller reflection in both eyes, in the build
+
+Tefa 2026-12-05: *"you said you can make the reflections all the same dark one that doesn't have all the detail on
+them, i would like that please"*. `r.Lumen.Reflections.ScreenTraces 0` is now a row of the plugin's own values
+(`tuning.cpp`, put back every 5 s when the game resets it; `sh2vr_notune.txt` keeps the game's own, as for every row),
+so it holds without this PC's `sh2vr_devcvars.txt` (where it stays, harmless: the same value). Cost from the existing
+measurement, no game tonight: the pretend-headset sweep of 2026-12-03 in the yard save,
+`dev-archive/recon/2026-12-03c-no-warp-72/sweep_yard.tsv`: -0.04 ms of 15.15 ms, the picture inside its own noise
+`[measured 2026-12-03, n=1]`: free. Still owed: his eyes on the look, worn.
