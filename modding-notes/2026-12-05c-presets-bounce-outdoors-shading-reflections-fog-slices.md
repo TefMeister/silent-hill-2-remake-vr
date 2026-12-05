@@ -81,3 +81,25 @@ Tefa: *"switch off the native stereo fix to start automatically"*. The launcher'
 write `VR_NativeStereoFix=false` every start (b058 wrote true); the profile's config.txt set false too. Everything else
 is b060. Watch on Ultra/Godlike: the double picture (SH2-017/042) may come back there; on Medium it was not seen.
 Undo: `bash dev-archive/native/tools/build.sh --undo "/d/SH2 builds/_backup-2026-12-05-1631-before-sh2vr-deploy"`.
+
+## What the native stereo fix does (read in the injector's own source, keton/UEVR at c40eaab = UEVR_AFW_v1.0-beta.5+7)
+
+`FFakeStereoRenderingHook.cpp`, the render module's BeginRenderingViewFamily hook (around line 3340-3460)
+`[inferred-static 2026-12-05]`:
+- Off (normal): both eyes are two views of ONE scene render into one double-wide picture; the engine shares one
+  frame's work between them.
+- On: the family is cut to one view and rendered for the left eye; then the two views are swapped, the target swapped
+  for a separate picture of its own ("scene capture"), the scene's frame counter stepped back one ("fixes motion vectors
+  in the right eye") and the WHOLE scene render is called a second time for the right eye. Its sub-option
+  `NativeStereoFixSamePass` (default on) marks both as the primary pass and hides the view count from the view's
+  constructor (UE5 crashed without it, per its comment).
+- So it is one switch with one idea, each eye a complete render of its own; there are no separable parts to keep or
+  drop. Its cost is everything done once a frame for the scene (render-thread setup, shadows, Lumen's scene updates,
+  the fog volume, culling, the upscaler) done twice.
+- Why it cures the double picture `[inferred]`: with it, each eye gets its own upscaler run with its own history and
+  motion vectors; without it DLSS works on the double-wide picture, where the fault showed as a faint copy and a hard
+  edge about seven-eighths across, and only at a cut inner size (`r.ScreenPercentage 100` also cured it, 2026-12-04).
+- Ideas that would aim at that one effect without rendering twice, not tried: DLSS per eye on the shared render; or
+  live with Medium (where the double picture was not seen) with the fix off, as b061 does.
+- Ties to SH2-035: each eye already has its own light stores either way (2026-12-05 night: "on or off: the same",
+  checked live). Worth checking once from a start with the fix off (b061), since the eye fix may be simpler in one mode.
