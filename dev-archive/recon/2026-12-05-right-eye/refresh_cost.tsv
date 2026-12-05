@@ -1,0 +1,2 @@
+r.AOGlobalDistanceFieldForceFullUpdate=1	was 0	A 13.20	B 23.30	A2 13.10	cost +10.15 ms	picture 1.4 x noise (noise 3.42)
+r.Lumen.RadianceCache.ForceFullUpdate=1	was 0	A 13.10	B 14.23	A2 13.00	cost +1.18 ms	picture 0.9 x noise (noise 6.05)

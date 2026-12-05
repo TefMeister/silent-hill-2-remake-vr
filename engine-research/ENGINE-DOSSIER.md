@@ -1393,3 +1393,31 @@ Full account and tables: `modding-notes/2026-12-03b-the-steady-measure-and-the-g
 - **Out as causes** : the velocity picture stale or wrong as a whole `[disproved, about 20 000 calls, probe velstats.cpp]` (velocity and motion vectors agree, median ratio 1.04 to 1.06); our own patch repaint of handpaste in mode 3 `[disproved, n=10 clips a setting]` (off: 9.1 bad in 100 against 3.8 on, it hides part of the fault); a guard on that repaint (10.6, worse; kept as a switch, off).
 - **The warp accepts a velocity picture of ours for a call** `[verified-live 2026-12-03, n=3 series]` (the call's velocity resource swapped for our copy and put back; no crash, no hang). A second route for a cure.
 - **The two eyes' velocity pictures are ONE picture** `[measured from the pointers]`; the depth pictures are two. handpaste's kept "made-up eye's last velocity" pointer therefore holds the drawn eye's velocity of this tick by the time it is read.
+
+## 26. Both eyes in one frame: each eye keeps its own blocking map and far-light store, and one goes stale (2026-12-05, /lm, the pretend headset)
+
+Full account, tables and scripts: `modding-notes/2026-12-05-the-right-eye-brighter-is-two-stale-light-stores-b059-refreshes-them.md`,
+`dev-archive/recon/2026-12-05-right-eye/`.
+
+- With the injector's native stereo (two views in one frame) each eye has its own scene record (the local player's
+  ViewStates array, two entries, at LocalPlayer + 0xD0 in this build) `[verified-live 2026-12-05, n=3 starts]`, and
+  with it its own global distance field and its own Lumen radiance cache.
+- After a load or a jump of the player of 60 m or more, one eye's copy is left stale and does not heal: a stale
+  distance field lights that eye as under open sky (brighter, brighter fog, sky in the puddles); a stale radiance
+  cache leaves it dark near the ground. Which eye and which way differs. `[verified-live 2026-12-05, n=8]`
+- Cure: `r.AOGlobalDistanceFieldForceFullUpdate 1` for a frame or two, then, about half a second later,
+  `r.Lumen.RadianceCache.ForceFullUpdate 1` for a frame or two; the order matters (the cache is traced against the
+  field). 8 of 8 by hand, then by the plugin (`lightfresh.cpp`, b059): 2 loads of 2, 4 jumps of 4.
+  `[verified-live 2026-12-05, simulator]` Held on they cost 10.15 ms and 1.18 ms a frame `[measured, n=1 A/B/A each]`.
+- No setting prevents it: partial updates off, the mostly-static cache off, staggered updates off, more clipmap updates
+  a frame, the cache's probes kept 0 frames, a larger probe budget `[verified-live, n=1 each]`.
+- One view a frame (`VR_RenderingMethod` 1) has the left eye's look: the left eye was the true one after the loads seen.
+- The exposure is the same in both eyes in play (0.00129 at the town start, read from both records; the scene's light
+  is in large units there). Under `r.EyeAdaptation.MethodOverride 2` each eye adapts alone. `[measured, n=1 place]`
+- The engine's reason is inferred, not read: what changed in the world is handed to one eye's update only.
+- **Dead ends, do not repeat:** a frame capture of this game (PIX attach is refused for a game it did not start;
+  Nsight's capture start hangs the game with no window, twice); `r.EyeAdaptation.PreExposureOverride` as a cure (the
+  eyes agree but the bounce light's brightness cap bites and the whole picture changes); every Lumen switch in the
+  note's "ruled out" list; `r.Lumen.ScreenProbeGather.GatherOctahedronResolutionScale 2` (3.4 times brighter).
+- Not established: the real headset; a long walk with no load; the puddles; whether the two-frame hitch is felt.
+

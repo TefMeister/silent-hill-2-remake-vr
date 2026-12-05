@@ -64,6 +64,19 @@ constexpr float BOUNCE_THIN_BELOW = 0.6f;     // the fog's VolumetricFogExtincti
 constexpr float BOUNCE_THICK_ABOVE = 0.9f;    // over this = thick fog, the bounce light stays on: off, the town's fog disappears (the town start reads 2.32)
 constexpr float BOUNCE_CHECK_S = 1.0f;        // how often the fog is looked at
 constexpr int BOUNCE_SAME_CHECKS = 2;         // checks in a row that must agree before it is switched
+// lightfresh.cpp, b059 (2026-12-05, row SH2-035): both eyes' light stores refreshed after a load, a big jump, a part of the world loading
+constexpr int LIGHTFRESH_MODE = 2;               // 0 never, 1 after loads and big jumps, 2 also when a part of the world loads or unloads; sh2vr_lightfresh.txt overrides
+constexpr float LIGHTFRESH_CHECK_S = 1.0f;       // how often the settings file, the bounce light and the loaded parts are looked at
+constexpr float LIGHTFRESH_JUMP_CM = 3000.0f;    // the player moved further than this in one frame = a jump (8 m steps left both eyes level, 60 m steps did not: measured)
+constexpr float LIGHTFRESH_AFTER_LOAD_S = 2.0f;  // the first refresh this long after the player is there again
+constexpr float LIGHTFRESH_SECOND_S = 10.0f;     // and a second one this long after (the world goes on loading after a load)
+constexpr float LIGHTFRESH_AFTER_JUMP_S = 1.0f;  // after a jump or the bounce light coming on
+constexpr float LIGHTFRESH_JUMP_SECOND_S = 7.0f; // and a second one this long after a jump (1 s alone was too early: one eye stayed behind, 3 of 3)
+constexpr float LIGHTFRESH_AFTER_STREAM_S = 1.5f;   // after a part of the world loaded
+constexpr float LIGHTFRESH_STREAM_QUIET_S = 20.0f;  // at most one refresh this often for parts loading (each is one ~10 ms frame)
+constexpr int LIGHTFRESH_MAP_FRAMES = 2;         // frames the blocking map's full rebuild is on (10 ms each, measured held on)
+constexpr float LIGHTFRESH_GAP_S = 0.5f;         // then this long, so the far-light store is traced against the fresh map
+constexpr int LIGHTFRESH_STORE_FRAMES = 2;       // frames the far-light store's full refresh is on (1.2 ms each)
 constexpr bool TUNING_ON = true;              // tuning.cpp: the cheaper rendering values Tefa could not see (2026-11-13)
 constexpr int TUNING_MAX_TRIES = 3;           // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)
