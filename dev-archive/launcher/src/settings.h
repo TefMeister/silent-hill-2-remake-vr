@@ -40,9 +40,11 @@ inline constexpr wchar_t RUNTIME_KEY[]       = L"Frontend_RequestedRuntime";
 // a few seconds into the headset's drawing (ghostfix.cpp, warp.cpp); UEVR saves the live values at a normal quit, and a
 // start with either one crashes (the ghosting fix: the start crash of 2026-11-22; method 3: Virtual Desktop refuses the
 // per-eye pictures and the game dies about 10 s after the inject).
-// b058 (Tefa 2026-12-04, worn): VR_NativeStereoFix on cures the double picture (the DLSS ghost, SH2-017/042); it takes effect
+// b058 (Tefa 2026-12-04, worn): VR_NativeStereoFix on cures the double picture (the DLSS ghost, SH2-017/042) on Godlike/Ultra.
+// b061 (Tefa 2026-12-05, on Medium: "the perfomance is great!!" with it off; "switch off the native stereo fix to start
+// automatically"): written OFF every start. It takes effect
 // only from the start, so it is written here every start
-inline constexpr const wchar_t* START_SAFE[][2] = {{L"VR_GhostingFix", L"false"}, {L"VR_RenderingMethod", L"0"}, {L"VR_NativeStereoFix", L"true"}};
+inline constexpr const wchar_t* START_SAFE[][2] = {{L"VR_GhostingFix", L"false"}, {L"VR_RenderingMethod", L"0"}, {L"VR_NativeStereoFix", L"false"}};
 
 // The OpenXR Simulator (the pretend headset), for runs with nobody's headset on
 inline constexpr wchar_t SIM_JSON_REL[]      = L"Programs\\OpenXR-Simulator\\openxr_simulator.json";  // in %LOCALAPPDATA%

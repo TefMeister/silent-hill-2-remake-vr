@@ -74,3 +74,10 @@ that is under 72.
 
 - Started the launcher from its build folder without `--uevr`: it stopped on "UEVR file missing" in a minimized console
   and the game ran flat for 4 minutes while Tefa waited (FAULTS row of 2026-12-04, seen again).
+
+## b061 (16:31, installed, unworn): the stereo fix starts OFF
+
+Tefa: *"switch off the native stereo fix to start automatically"*. The launcher's and the plugin's start-safe lists now
+write `VR_NativeStereoFix=false` every start (b058 wrote true); the profile's config.txt set false too. Everything else
+is b060. Watch on Ultra/Godlike: the double picture (SH2-017/042) may come back there; on Medium it was not seen.
+Undo: `bash dev-archive/native/tools/build.sh --undo "/d/SH2 builds/_backup-2026-12-05-1631-before-sh2vr-deploy"`.
