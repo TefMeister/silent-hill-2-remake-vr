@@ -15,6 +15,7 @@ struct Places {
     fs::path our_dir;        // %LOCALAPPDATA%\SH2VR
     fs::path uevr_dir;       // the UEVR build to inject (default launcher_dir\uevr)
     bool test = false;
+    bool uevr_remembered = false;   // uevr_dir came from the remembered --uevr (2026-12-05)
 };
 
 void log_open(const fs::path& file);

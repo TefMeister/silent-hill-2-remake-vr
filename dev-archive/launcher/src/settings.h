@@ -24,6 +24,7 @@ inline constexpr wchar_t RECORD_FILE[]       = L"install-record.tsv";
 inline constexpr wchar_t BACKUPS_DIR[]       = L"backups";
 inline constexpr wchar_t LOG_FILE[]          = L"launcher.log";
 inline constexpr wchar_t GAME_DIR_FILE[]     = L"game-folder.txt";   // remembered --game choice
+inline constexpr wchar_t UEVR_DIR_FILE[]     = L"uevr-folder.txt";   // remembered --uevr choice (2026-12-05)
 
 // Files the player may have tuned (UEVR's own overlay writes them): placed only when missing.
 inline constexpr const wchar_t* KEEP_IF_PRESENT[] = {L"config.txt", L"cameras.txt", L"imgui.ini"};

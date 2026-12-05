@@ -5,7 +5,7 @@ newest slot can stand among enemies (James dies within a minute); the prison arm
 Done by hand twice (2026-11-18, 2026-11-19), so it is a tool now.
 
     python saveswap.py start [slot=3]   game CLOSED: copies the whole save folder away, then puts slot N's file over
-                                         the newest slot's file (Continue then loads slot N's place)
+                                         every other slot (Continue loads slot N's place whichever slot it follows)
     python saveswap.py end              game CLOSED: puts every file back from the copy and proves it by hash
     python saveswap.py status           says whether a swap is in force
 
@@ -58,12 +58,20 @@ def start(slot):
     before = hashes(d)
     if hashes(copy) != before:
         sys.exit("saveswap: the copy does not match the save folder; nothing changed")
+    # 2026-12-05: Continue follows the slot the game LAST USED, not the newest file (Tefa had loaded the prison the night
+    # before, so the town save over the newest slot was never loaded, twice). Slot N now goes over EVERY slot: whichever
+    # the game takes, it is N. `end` puts every one back from the copy, checked by hash.
+    others = [x for x in slots if os.path.abspath(x) != os.path.abspath(src)]
     with open(MARK, "w") as f:
-        json.dump({"copy": copy, "before": before, "slot": slot, "over": os.path.basename(newest)}, f, indent=1)
-    if os.path.abspath(src) != os.path.abspath(newest):
-        shutil.copyfile(src, newest)   # a fresh modified time: it stays the newest
-    print("saveswap: slot %d now sits over %s (the newest); %d files copied away. Run `end` after the game closes."
-          % (slot, os.path.basename(newest), len(before)))
+        json.dump({"copy": copy, "before": before, "slot": slot, "over": sorted(os.path.basename(x) for x in others)},
+                  f, indent=1)
+    data = open(src, "rb").read()
+    for x in others:
+        with open(x, "wb") as f:
+            f.write(data)
+    os.utime(src, None)                # and slot N itself is the newest too
+    print("saveswap: slot %d now sits in every slot (%d others); %d files copied away. Run `end` after the game closes."
+          % (slot, len(others), len(before)))
 
 
 def end():

@@ -112,6 +112,22 @@ Places resolve(const Args& a) {
         while (!r.empty() && (r.back() == L'\n' || r.back() == L'\r')) r.pop_back();
         pl.game_dir = !r.empty() ? fs::path(r) : find_game_dir();
     }
+    // 2026-12-05: a launcher started from its build folder has no uevr\ beside it, so VR never started ("UEVR file
+    // missing ... openxr_loader.dll", 2026-12-04). A --uevr choice is remembered like --game, and used when the
+    // launcher's own uevr\ folder has no backend.
+    fs::path uevr_remembered = pl.our_dir / cfg::UEVR_DIR_FILE;
+    std::error_code uec;
+    if (!a.uevr.empty()) {
+        fs::create_directories(pl.our_dir, uec);
+        write_text_file(uevr_remembered, fs::absolute(a.uevr).wstring());
+    } else if (!fs::exists(pl.uevr_dir / cfg::UEVR_BACKEND, uec)) {
+        std::wstring r = read_text_file(uevr_remembered);
+        while (!r.empty() && (r.back() == L'\n' || r.back() == L'\r')) r.pop_back();
+        if (!r.empty() && fs::exists(fs::path(r) / cfg::UEVR_BACKEND, uec)) {
+            pl.uevr_dir = r;
+            pl.uevr_remembered = true;   // said in the log once it is open (run())
+        }
+    }
     return pl;
 }
 
@@ -181,9 +197,11 @@ int run(int argc, wchar_t** argv) {
     Places pl = resolve(a);
     log_open(pl.our_dir / cfg::LOG_FILE);
     logf(L"SH2VR launcher, command: %s%s", a.command.c_str(), pl.test ? L" (test root)" : L"");
+    if (pl.uevr_remembered) logf(L"(no UEVR beside the launcher: using the remembered one, %s)", pl.uevr_dir.c_str());
 
     if (a.command == L"play") return play(pl, a.inj, true, a.runtime_json, a.no_install);
-    if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, a.no_install);
+    // 2026-12-05: an attach never installs (it printed "some files were not placed" when the game was not up yet)
+    if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, true);
     if (a.command == L"status") { print_status(pl); return 0; }
     if (a.command == L"install" || a.command == L"uninstall") {
         if (find_game_pid() && !pl.test) { logf(L"! close the game first."); return 3; }
