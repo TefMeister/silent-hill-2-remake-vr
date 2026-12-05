@@ -121,3 +121,23 @@ of the world loading (the default). Every refresh is a `lightfresh:` line in the
 `eyematch.py` (one number for "do the eyes agree", anywhere; `walk N METRES`), `stalecheck.py` (the 240 m jump under
 a setting), `spot2.py`, `eyes.py`, `series.py` (both eyes over time), `viewstate.py` / `vsrange.py` / `counters.py`
 (the two eyes' scene records read raw: found through the local player's ViewStates array at +0xD0).
+
+## Worn the same night (Tefa, b059, the real headset, 2026-12-05 about 02:20 to 02:50) `[reported, n=1 session]`
+
+His answers to the five checks, word for word:
+- the same brightness and fog after the load, one eye then the other: "yes";
+- after a walk: "played for some time, still good!";
+- after a cutscene: "still ok after a cutscene";
+- a stutter while walking: "framerate is under 72 so hard to say about stutters";
+- the puddles the same in both eyes: "yes - but you said you can make the reflections all the same dark one that
+  doesn't have all the detail on them, i would like that please".
+And: "magnificent work on the eye fix and the fog looks really good, there are still faint lines to be seen but that
+is ok as it is".
+
+So the cure holds in the real headset: after a load, through play, after a cutscene. Still not known: the cost of a
+refresh as felt (the frame rate was under 72 on his preset anyway), a place where an eye falls behind.
+Done on his word: `r.Lumen.Reflections.ScreenTraces 0` switched on in this PC's `sh2vr_devcvars.txt` (the duller
+reflection, the same in both eyes); not yet in the plugin, not yet seen by him.
+New asks the same message (board rows): enemy grabs off completely; the game must never take the camera in VR;
+vaulting, squeezing through gaps and crawling through openings in first person.
+
