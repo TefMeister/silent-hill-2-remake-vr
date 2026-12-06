@@ -59,7 +59,7 @@ constexpr float ROOMSCALE_CHECK_S = 0.1f;       // how often that is asked (a va
 constexpr uint8_t ROOMSCALE_CUSTOM_MOVEMENT_MODE = 6;   // EMovementMode MOVE_Custom: the game's traversals
 constexpr bool TORCH_SHADOWS_OFF = true;      // torch.cpp, b052: the flashlight's main light casts no shadows (Tefa 2026-12-03 in the headset: "fine", "i want these shadows kept off please"; 1.2 ms measured)
 constexpr float TORCH_SHARE = 0.20f;          // torch.cpp, b058: 20% (Tefa 2026-12-04 in the headset, with the lens pattern off: "20% brightness is what i'm after"; b052 was 25% with the pattern on); sh2vr_torch.txt: share, then 1/0 for shadows off
-constexpr int BOUNCE_MODE = 1;                // bounce.cpp, b052: the bounce light (r.Lumen.DiffuseIndirect.Allow). 0 the game's own, 1 off where the fog is thin (indoors), 2 always off; sh2vr_bounce.txt overrides
+constexpr int BOUNCE_MODE = 0;                // 2026-12-06 Tefa: "bounce on everywhere" (the same look across the board; about 64 fps in the armory on the headset). bounce.cpp, b052: the bounce light (r.Lumen.DiffuseIndirect.Allow). 0 the game's own, 1 off where the fog is thin (indoors), 2 always off; sh2vr_bounce.txt overrides
 constexpr float BOUNCE_THIN_BELOW = 0.6f;     // the fog's VolumetricFogExtinctionScale under this = thin fog, the bounce light goes off (the prison gun room reads 0.29)
 constexpr float BOUNCE_THICK_ABOVE = 0.9f;    // over this = thick fog, the bounce light stays on: off, the town's fog disappears (the town start reads 2.32)
 constexpr float BOUNCE_CHECK_S = 1.0f;        // how often the fog is looked at
