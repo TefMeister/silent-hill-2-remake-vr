@@ -44,3 +44,19 @@ of the road get a traced reflection, so some cost is expected; to be read in the
 A live A/B in the headset: `r.Lumen.Reflections.SmoothBias 0.5` (then 0.35 if the road looks too wet), with and
 without `r.Lumen.Reflections.DownsampleFactor 1`, by a puddle in a street with buildings, Tefa judging the look and
 the frame time. If he keeps it: a row in `tuning.cpp`.
+
+## The armory with the bounce light ON (Tefa's ask, 19:10)
+
+b062 as installed, this PC's dev values (fog slices 96, DLSS Balanced 58 %), the pretend headset at 2048 x 2240 an
+eye (`OpenXR_ResolutionScale` 1.6 for the run; Medium is 2112 x 2304), the prison armory (save slot 3 through
+`saveswap.py`), `sh2vr_bounce.txt` 0 so `r.Lumen.DiffuseIndirect.Allow` read 1. Head still, 20 s a direction
+`[measured 2026-12-06, simulator, n=1]`:
+
+| | yaw 0 | 90 | 180 | -90 | all |
+| --- | --- | --- | --- | --- | --- |
+| bounce ON | 13.7 ms | 13.6 | 14.3 | 14.8 | **14.1 ms, 71 fps** |
+| bounce OFF (the plugin's own choice here) | 11.2 (the simulator's 90 Hz ceiling) | | | 12.2 | |
+
+The simulator read about 10 % kinder than the real headset on 2026-12-03, so the headset is probably about 15.5 ms,
+around 64 fps, with the bounce light on in the armory. The bounce light costs about 2.5 to 3 ms there. Everything put
+back after the run (config size 1.0, `sh2vr_bounce.txt` 1, the saves by hash).
