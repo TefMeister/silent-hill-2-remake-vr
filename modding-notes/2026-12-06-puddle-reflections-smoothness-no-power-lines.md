@@ -60,3 +60,17 @@ eye (`OpenXR_ResolutionScale` 1.6 for the run; Medium is 2112 x 2304), the priso
 The simulator read about 10 % kinder than the real headset on 2026-12-03, so the headset is probably about 15.5 ms,
 around 64 fps, with the bounce light on in the armory. The bounce light costs about 2.5 to 3 ms there. Everything put
 back after the run (config size 1.0, `sh2vr_bounce.txt` 1, the saves by hash).
+
+## The bounce light cheaper, kept on everywhere? No quality setting pays (Tefa's ask, 19:40)
+
+Tefa: *"i want the bounce light on everywhere, for the game to look the same across the board... is there a way to
+reduce the quality of the bounce light?"*. The armory, bounce forced on, the same setup as above, A/B/A 16 s each at
+yaw -90 (and 180 for the first three) `[measured 2026-12-06, simulator, n=1 each]` (`aba.py`). Saved, in ms:
+ScreenProbeGather.ScreenTraces 0: -0.08 / +0.07 (the 1.8 ms of 2026-12-03 does not hold); TracingOctahedronResolution 6:
+0.05; both: 0.10 / 0.17; DownsampleFactor 64 (on top of our 32): -0.08; ScreenProbeGather.TraceMeshSDFs 0: 0.00;
+Lumen.TraceMeshSDFs 0: -0.02; SpatialFilterNumPasses 1: 0.01; LumenScene.Radiosity 0: 0.10; Radiosity.ProbeSpacing 16:
+0.02; ScreenProbeGather.RadianceCache 0: 0.17; GlobalSDF.Resolution 128: 0.05; TranslucencyVolume.Enable 0 (lights the
+fog: not offered): 0.32; SurfaceCache.AtlasSize 1024: -1.03 (worse). **DiffuseIndirect.Allow 0: 2.57.**
+The card was 91 % busy with it on, 88 % off; r.ScreenPercentage 58 -> 40 saved only 0.72. So the bounce light's cost is
+a fixed block that does not shrink with its quality or the picture's size, done once per eye (each eye keeps its own
+Lumen stores, 2026-12-05). `[hypothesis]` One store shared by both eyes (SH2-035's cure) might halve that block too.
