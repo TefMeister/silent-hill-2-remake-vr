@@ -117,7 +117,7 @@ constexpr const char* WARP_MODE = "3";        // warp.cpp: the warp's mode, set 
 constexpr float WARP_AFTER_S = 10.0f;         // seconds of the headset drawing before the switch (a start with 3 crashes)
 constexpr bool START_SAFE_ON = true;          // startsafe.cpp: the two settings below put back in config.txt as the DLL loads (SH2-032)
 constexpr const char* START_SAFE[][2] = {{"VR_GhostingFix", "false"}, {"VR_RenderingMethod", "0"}, {"VR_NativeStereoFix", "false"}};   // b058 on (cured the double picture on Godlike, Tefa 2026-12-04); b061 OFF (Tefa 2026-12-05, Medium: "switch off the native stereo fix to start automatically")   // a start with either crashes
-constexpr bool GHOSTFIX_AUTO_ON = true;       // ghostfix.cpp: the injector's ghosting fix switched on after the start (on from the start = the start crash)
+constexpr bool GHOSTFIX_AUTO_ON = false;   // b075, Tefa worn 2026-12-09: "can we turn off the Ghostin Fix? i just did and it looks fine for now". Was true:      // ghostfix.cpp: the injector's ghosting fix switched on after the start (on from the start = the start crash)
 constexpr float GHOSTFIX_AFTER_S = 20.0f;     // seconds of the headset drawing before the switch (the crash came within ~2 s of the injector's first pick, at the start of drawing)
 constexpr unsigned GHOSTFIX_READBACK_MS = 1000; // how long after the switch the value is read back and logged
 constexpr bool WARP_NEAR_SCALE_ON = true;     // warpscale.cpp: stand in the injector's call to the frame warp
@@ -385,6 +385,10 @@ constexpr bool SCREEN_FX_OFF = true;
 // 2026-11-12 (cutscreen.cpp): cutscenes on a flat screen in front of the player, checked this often
 constexpr bool CUTSCENE_FLAT_SCREEN = true;
 constexpr float CUTSCENE_CHECK_S = 0.1f;
+constexpr double CUTSCENE_NEAR_CM = 80.0;           // b079: ... AND it is within this of James, sideways. Tefa worn on b077: "still see james for a few frames then it glichily gives the camera back to me"; the log: at rest 155 cm from him when the flat screen went off (first person is about 40)
+constexpr double CUTSCENE_JUMP_CM = 40.0;           // ... or it has come this much nearer to him than it was at the cutscene's end
+constexpr double CUTSCENE_SETTLE_CM = 2.0;          // b075: the game's camera moved less than this against James between two looks = at rest
+constexpr float CUTSCENE_SETTLE_MAX_S = 2.0f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // Tefa 2026-11-12: "flat screen should stay put on a floating big screen" (the injector's UI_Size / UI_Distance; play has 2 / 2)
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5
 constexpr float CUTSCENE_SCREEN_SIZE = 3.5f;
@@ -409,20 +413,22 @@ constexpr float FIRST_PERSON_TURN_PROOF_S = 1.5f;      // the turn that still to
 constexpr size_t LOOK_OPERATION_EVENTS_OFFSET = 8;     // SHViewLookOperation.OperationEvents [verified-live 2026-12-09: the type's own field list]
 constexpr size_t OPERATION_EVENTS_ONFINISHED_OFFSET = 40;   // SHOperationEvents.OnFinished, a list of {object number, serial, function name} [the offset verified-live; the entry's layout is the engine's FScriptDelegate, inferred]
 constexpr int TRAVERSAL_VIEW_MODE = 2;                 // b071, Tefa 2026-12-09 after seeing the glide (the view sat 2 m behind James through a squeeze): "let's try the head option for vaulting". 0 the game's own view, 1 glide, 2 the view between James's eyes for the move (sh2vr_traversal.txt)
-constexpr bool TRAVERSAL_VIEW_HIDE_ARMS = true;        // Tefa, the same evening: "the VR ones dissapear too late": hidden from the move's first look (20 ms), not at the Lua's 200 ms check
+constexpr bool TRAVERSAL_VIEW_HIDE_ARMS = false;   // b079, Tefa worn 2026-12-10: the body removed "and just arms left for the duration of any vault". Was true (b071-b078):       // Tefa, the same evening: "the VR ones dissapear too late": hidden from the move's first look (20 ms), not at the Lua's 200 ms check
 constexpr const wchar_t* TRAVERSAL_VIEW_EYE_L = L"eye_l";   // James's own eye bones [verified-live 2026-12-09: in the body's bone list]
 constexpr const wchar_t* TRAVERSAL_VIEW_EYE_R = L"eye_r";
 constexpr const wchar_t* TRAVERSAL_VIEW_ARM_END = L"SpringEndpoint";   // the engine's name for a camera arm's end
 constexpr double TRAVERSAL_VIEW_RETURN_NEAR_CM = 55.0; // b072: after a move the game's camera arm is still stretched (45 to 93 cm from James measured 2026-12-09); the view stays at the eyes until the arm's end is this near
 constexpr float TRAVERSAL_VIEW_RETURN_WAIT_S = 2.0f;   // ... or this long has passed
 constexpr float TRAVERSAL_VIEW_RETURN_BLEND_S = 0.35f; // then it glides from the eyes onto the arm's end in this time (0 = the old jump)
-constexpr bool TRAVERSAL_VIEW_NO_CAMERA_ANIM = true;    // b073: the spots near James lose their camera animation, so the game's camera never takes the view for the one white frame (sh2vr_traversal.txt, 4th number; a spot emptied stays so until its level loads again)
+constexpr bool TRAVERSAL_VIEW_NO_CAMERA_ANIM = false;   // OFF since b075: with the spots' camera animation taken out James went INTO the squeeze and straight back out again, 5 of 6 times (b073/b074, worn: in at yaw 180 to about 1 m, back at yaw 0; b072 with the animation crossed every time) [measured 2026-12-09/10, the watcher's trace]. The flash it was built against was ours (b074). Was true in b073/b074: b073: the spots near James lose their camera animation, so the game's camera never takes the view for the one white frame (sh2vr_traversal.txt, 4th number; a spot emptied stays so until its level loads again)
 constexpr float TRAVERSAL_VIEW_SPOTS_S = 0.25f;        // how often the spots the pawn's traversal part manages are gone over
 constexpr size_t CAMERA_ANIM_CLASS_OFFSET = 0;         // SHCameraAnimationData.CameraAnimationExeClass and .CameraAnimationAsset [verified-live 2026-12-09: the type's field list]
 constexpr size_t CAMERA_ANIM_ASSET_OFFSET = 48;
 constexpr size_t SOFT_REF_PATH_OFFSET = 16;            // inside a soft reference: 16 bytes of cache, then the package name and the asset name (8 bytes each), then an empty text [verified-live 2026-12-09: a memory read of a squeeze's two references]
+constexpr double TRAVERSAL_VIEW_SQUEEZE_CENTRE = 0.7;   // b076: in a squeeze the view sits this share of the way from the eyes to the body's middle line, sideways only (sh2vr_traversal.txt, 5th number, 0 to 100)
+constexpr float TRAVERSAL_VIEW_COOLDOWN_S = 1.5f;       // back on in b079 = what Tefa wore in b077 and called all good: with it the squeeze ended on the far side (-8082) in one go and the spot read unavailable 1 then 0 [verified-live 2026-12-10, n=2 moves]. b078 (0 s) was built and never installed. Earlier note:      // 0 = never closed. b077 closed a spot for 1.5 s after its move, built on my reading that squeezes ran back by themselves; Tefa 2026-12-10: he went through and back on purpose ("i did try it a bunch of times that is all good"). [disproved]; the code stays, unused
 constexpr double TRAVERSAL_VIEW_RIDE_OK_CM = 12.0;     // the proof line: the game's camera within this of where it was sent one frame before (a head moving 3 m/s covers 4 cm a frame)
-constexpr bool TRAVERSAL_VIEW_HIDE_BODY = false;        // traversalview.cpp (b070, Tefa 2026-12-09: "Smooth glide, body hidden"): the body out of the eyes' picture while a vault, squeeze, crawl or climb plays
+constexpr bool TRAVERSAL_VIEW_HIDE_BODY = true;    // b079, the same words. Was false (b071-b078):       // traversalview.cpp (b070, Tefa 2026-12-09: "Smooth glide, body hidden"): the body out of the eyes' picture while a vault, squeeze, crawl or climb plays
 constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;        // how often the traversal part is read (a vault's lean comes within half a second)
 constexpr float TRAVERSAL_VIEW_END_S = 0.15f;          // this long without a move playing = it is over, the body is drawn again
 constexpr int TRAVERSAL_VIEW_LOG_MAX = 200;

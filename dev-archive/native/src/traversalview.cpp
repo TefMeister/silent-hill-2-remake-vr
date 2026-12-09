@@ -35,6 +35,12 @@ bool g_riding = false, g_ride_proof = false;
 ue::Vec3 g_cam_rel{}, g_want{};
 double g_worst_cm = 0.0;
 int g_ride_frames = 0;
+// b076, Tefa worn: "when squeezing through, camera goes through the left side of the wall a little". James leans his
+// head into the wall as he shuffles; his body's middle line (the actor's place) is what the game keeps clear of the
+// walls. In a squeeze the view is drawn sideways from the eyes towards that middle line by this share (height kept).
+double g_squeeze_centre = settings::TRAVERSAL_VIEW_SQUEEZE_CENTRE;
+int g_kind = 0;
+API::UObject* g_ride_pawn = nullptr;
 // the way back: after the move the view stays at the eyes until the arm's own end is near again, then glides onto it
 bool g_returning = false;
 float g_return_wait = 0.0f, g_return_t = 0.0f;
@@ -44,12 +50,42 @@ bool say() { return g_said < settings::TRAVERSAL_VIEW_LOG_MAX && ++g_said > 0; }
 
 const char* kind_name(int k) { return k == 1 ? "crawl" : k == 2 ? "squeeze" : k == 3 ? "vault" : k == 4 ? "climb" : "a move of an unknown kind"; }
 
+// b077: a spot just used is closed for a moment. From b073 on (the pack's turn-to-the-view snap off during a move) a
+// squeeze took James through and STRAIGHT BACK: 6 of 7 squeezes on b073 to b076 ended on the side they began, the
+// second move starting 0.15 s or more after the first ended [measured 2026-12-09/10, the watcher: James's place and
+// facing, in at yaw 180, back at yaw 0]. The spot's own switch SetUnavailable closes it; it is opened again
+// TRAVERSAL_VIEW_COOLDOWN_S later. Both calls are read back and logged.
+API::UObject* g_spot = nullptr;      // the traversal part of the spot being used
+API::UObject* g_closed = nullptr;    // the spot closed now
+float g_closed_s = 0.0f;
+void close_spot(API::UObject* pawn) {
+    if (settings::TRAVERSAL_VIEW_COOLDOWN_S <= 0.0f || !ue::alive(g_spot)) return;
+    bool un = false;
+    const bool a = ue::call(g_spot, L"SetUnavailable", {true, ue::Arg(pawn)});
+    ue::call_ret(g_spot, L"IsUnavailable", {}, un);
+    g_closed = g_spot; g_closed_s = settings::TRAVERSAL_VIEW_COOLDOWN_S;
+    if (say()) LOGI("%s traversalview: the spot just used is closed for %.1f s so the move cannot start again by itself (call %s, the spot says unavailable: %d)", TAG, settings::TRAVERSAL_VIEW_COOLDOWN_S, a ? "made" : "REFUSED", un ? 1 : 0);
+}
+void reopen_spot(API::UObject* pawn, float dt) {
+    if (g_closed == nullptr) return;
+    g_closed_s -= dt;
+    if (g_closed_s > 0.0f) return;
+    if (ue::alive(g_closed)) {
+        bool un = true;
+        ue::call(g_closed, L"SetUnavailable", {false, ue::Arg(pawn)});
+        ue::call_ret(g_closed, L"IsUnavailable", {}, un);
+        if (say()) LOGI("%s traversalview: the spot is open again (it says unavailable: %d)", TAG, un ? 1 : 0);
+    }
+    g_closed = nullptr;
+}
+
 // the move playing now: 0 = none, else its kind (255 = playing, kind unread)
 int playing(API::UObject* pawn) {
     auto** t = ue::prop<API::UObject*>(pawn, L"Traversal");
     if (t == nullptr || !ue::alive(*t)) return 0;
     auto** cur = ue::prop<API::UObject*>(*t, L"CurrentlyPlayingTraversal");
     if (cur == nullptr || *cur == nullptr || !ue::alive(*cur)) return 0;
+    g_spot = *cur;
     auto* kind = ue::prop<uint8_t>(*cur, L"Type");
     return kind != nullptr && *kind != 0 ? *kind : 255;
 }
@@ -69,8 +105,9 @@ void read_file(float delta) {
     const std::wstring path = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_traversal.txt";
     FILE* f = nullptr;
     if (_wfopen_s(&f, path.c_str(), L"r") == 0 && f != nullptr) {
-        int m = -1, b = -1, a = -1, c = -1;
-        const int n = fscanf_s(f, "%d %d %d %d", &m, &b, &a, &c);
+        int m = -1, b = -1, a = -1, c = -1, sq = -1;
+        const int n = fscanf_s(f, "%d %d %d %d %d", &m, &b, &a, &c, &sq);
+        g_squeeze_centre = n >= 5 && sq >= 0 && sq <= 100 ? sq / 100.0 : settings::TRAVERSAL_VIEW_SQUEEZE_CENTRE;
         if (n >= 4 && (c == 0 || c == 1)) g_no_anim = c == 1;
         if (n >= 1 && m >= 0 && m <= 2) mode = m;
         if (n >= 2 && (b == 0 || b == 1)) body = b == 1;
@@ -163,6 +200,10 @@ void ride_frame() {
     }
     ue::Vec3 mid{};
     if (!eyes(g_body, mid)) return;
+    if (g_kind == 2 && g_squeeze_centre > 0.0 && ue::alive(g_ride_pawn)) {
+        ue::Vec3 j{};
+        if (ue::call_ret(g_ride_pawn, L"K2_GetActorLocation", {}, j)) { mid.x += (j.x - mid.x) * g_squeeze_centre; mid.y += (j.y - mid.y) * g_squeeze_centre; }
+    }
     if (g_returning) {
         ue::Vec3 end{};
         const bool got = ue::alive(g_arm) && ue::call_ret(g_arm, L"GetSocketLocation", {ue::name(settings::TRAVERSAL_VIEW_ARM_END)}, end);
@@ -201,12 +242,20 @@ void ride_end() {
     g_cam = nullptr;
 }
 
+// b079 (Tefa worn, 2026-12-10: "can James body be removed from the squeeze and just arms left for the duration of any
+// vault?"): the body is made invisible outright, not only taken out of two passes (that way left "James see through
+// outline", b070). So that it goes on moving him and its eye bones go on being placed while unseen, its animation
+// is told to tick and refresh its bones always for the move (VisibilityBasedAnimTickOption 0); the old value goes
+// back with the body.
+uint8_t g_tick_was = 255;
 void draw_body(bool draw, const char* why) {
     if (!ue::alive(g_body)) return;
-    const bool a = ue::call(g_body, L"SetRenderInMainPass", {draw});
-    const bool b = ue::call(g_body, L"SetRenderInDepthPass", {draw});
+    auto* opt = ue::prop<uint8_t>(g_body, L"VisibilityBasedAnimTickOption");
+    if (!draw && opt != nullptr) { g_tick_was = *opt; *opt = 0; }
+    const bool a = ue::call(g_body, L"SetVisibility", {draw, false});
+    if (draw && opt != nullptr && g_tick_was != 255) { *opt = g_tick_was; g_tick_was = 255; }
     g_hidden = !draw; g_check = true;
-    if (say()) LOGI("%s traversalview: %s: James's body %s (main pass call %s, depth pass call %s)", TAG, why, draw ? "is drawn to the eyes again" : "is taken out of the eyes' picture (it goes on moving him; his shadow stays)", a ? "made" : "REFUSED", b ? "made" : "REFUSED");
+    if (say()) LOGI("%s traversalview: %s: James's body %s (call %s; its animation %s)", TAG, why, draw ? "is drawn again" : "is made invisible for the move (it goes on moving him; the VR arms stay)", a ? "made" : "REFUSED", opt == nullptr ? "setting could NOT be read" : draw ? "setting put back" : "set to tick always");
 }
 } // namespace
 
@@ -225,12 +274,14 @@ void tick(float delta) {
     if (pawn == nullptr) { g_in = false; g_hidden = false; g_riding = false; g_returning = false; g_cam = nullptr; g_body = nullptr; return; }
     if (g_check && ue::alive(g_body)) {   // proof of effect: the two switches read back one look later
         g_check = false;
-        bool mp = true, dp = true;
-        const bool got = flag(g_body, L"bRenderInMainPass", mp) & flag(g_body, L"bRenderInDepthPass", dp);
-        if (say()) LOGI("%s traversalview: read back: the body in the main pass %d, in the depth pass %d (%s)", TAG, mp ? 1 : 0, dp ? 1 : 0, !got ? "could NOT be read" : (mp == !g_hidden && dp == !g_hidden) ? "as set: it held" : "NOT as set");
+        bool vis = true;
+        const bool got = ue::call_ret(g_body, L"IsVisible", {}, vis);
+        if (say()) LOGI("%s traversalview: read back: the body says visible %d (%s)", TAG, vis ? 1 : 0, !got ? "could NOT be read" : vis == !g_hidden ? "as set: it held" : "NOT as set");
     }
     quiet_spot_cameras(pawn, dt);
     const int k = playing(pawn);
+    reopen_spot(pawn, dt);
+    if (k == 0 && g_in && g_quiet == 0.0f) close_spot(pawn);   // the first look without the move
     if (k != 0) {
         g_quiet = 0.0f;
         if (!g_in) {
@@ -240,6 +291,7 @@ void tick(float delta) {
                 auto** b = ue::prop<API::UObject*>(pawn, L"Mesh");
                 g_body = b != nullptr && ue::alive(*b) ? *b : nullptr;
                 if (g_hide_body) draw_body(false, kind_name(k));
+                g_kind = k; g_ride_pawn = pawn;
                 if (g_mode == 2) { if (g_riding) g_returning = false; else ride_begin(pawn); }
             }
         }

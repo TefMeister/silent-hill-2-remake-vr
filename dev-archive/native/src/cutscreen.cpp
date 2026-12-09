@@ -5,6 +5,8 @@
 // thread of our own, never from the tick.
 #include "cutscreen.h"
 
+#include <cmath>
+
 #include <windows.h>
 
 #include <atomic>
@@ -125,10 +127,40 @@ void watch() {
 }
 } // namespace
 
+// b075: the flat screen waits for the game's camera to come to rest. When a cutscene ends the game brings its camera
+// back to James over a moment; with the flat screen already off, that glide was the wearer's own view ("i think the
+// game took over my camera again", Tefa worn, 2026-12-09; "you need to see the end of a cutscene"). Measured here each
+// look: where the game's camera is against James; at rest = it moved under CUTSCENE_SETTLE_CM against him for two
+// looks running, or CUTSCENE_SETTLE_MAX_S has passed. The log says how far it travelled and how long it took.
+bool g_settling = false;
+float g_settle_s = 0.0f;
+int g_settle_still = 0;
+double g_settle_first = -1.0, g_settle_travel = 0.0;
+ue::Vec3 g_settle_last{};
+bool camera_at_rest(float dt) {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    ue::Vec3 c{}, j{};
+    if (pawn == nullptr || cm == nullptr || !ue::alive(*cm) || !ue::call_ret(*cm, L"GetCameraLocation", {}, c) || !ue::call_ret(pawn, L"K2_GetActorLocation", {}, j)) return true;
+    const ue::Vec3 off{c.x - j.x, c.y - j.y, c.z - j.z};
+    g_settle_s += dt;
+    if (g_settle_first < 0.0) { g_settle_first = std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z); g_settle_last = off; return false; }
+    const double dx = off.x - g_settle_last.x, dy = off.y - g_settle_last.y, dz = off.z - g_settle_last.z, moved = std::sqrt(dx * dx + dy * dy + dz * dz);
+    g_settle_last = off; g_settle_travel += moved;
+    g_settle_still = moved < settings::CUTSCENE_SETTLE_CM ? g_settle_still + 1 : 0;
+    // near him, or it has made its jump back (the headset's own place in the room is part of this distance, so "near" alone may never come)
+    const bool near_him = std::sqrt(off.x * off.x + off.y * off.y) < settings::CUTSCENE_NEAR_CM || std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z) < g_settle_first - settings::CUTSCENE_JUMP_CM;
+    const bool rest = (g_settle_still >= 2 && near_him) || g_settle_s >= settings::CUTSCENE_SETTLE_MAX_S;
+    if (rest && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game's camera came to rest %.1f s after the cutscene (%.0f cm from James at its end, it travelled %.0f cm against him since, now %.0f cm from him%s): the flat screen goes off now", TAG, g_settle_s, g_settle_first, g_settle_travel, std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z), g_settle_still >= 2 && near_him ? "" : "; NOT at rest near him, the wait ran out"); }
+    return rest;
+}
+
 void tick(float delta) {
     if (!settings::CUTSCENE_FLAT_SCREEN) return;
     g_since += delta;
     if (g_since < settings::CUTSCENE_CHECK_S) return;
+    const float looked = g_since;
     g_since = 0.0f;
     watch();
     if (g_busy.load()) return;
@@ -143,6 +175,11 @@ void tick(float delta) {
         want = false;
     }
     if (!want && !in_cutscene()) said_kept = false;
+    if (!want && g_flat && settings::CUTSCENE_SETTLE_MAX_S > 0.0f) {   // the cutscene is over: wait for the camera
+        if (!g_settling) { g_settling = true; g_settle_s = 0.0f; g_settle_still = 0; g_settle_first = -1.0; g_settle_travel = 0.0; }
+        if (!camera_at_rest(looked)) return;
+    }
+    g_settling = false;
     if (want == g_flat) {
         // the pack locks the screen to the head in its own cutscene state: ours stays put
         if (g_flat && API::VR::get_mod_value<std::string>(KEY_FOLLOW).rfind("true", 0) == 0) {
