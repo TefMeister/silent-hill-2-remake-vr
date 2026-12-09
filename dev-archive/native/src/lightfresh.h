@@ -21,5 +21,6 @@
 namespace sh2vr::lightfresh {
 
 void tick(float delta);   // the game thread, every frame
+void request(float delay, const char* why);   // another part asks for one refresh in `delay` seconds (nothing in mode 0); `why` must be a literal
 
 } // namespace sh2vr::lightfresh

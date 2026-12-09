@@ -1414,7 +1414,7 @@ Full account, tables and scripts: `modding-notes/2026-12-05-the-right-eye-bright
 - One view a frame (`VR_RenderingMethod` 1) has the left eye's look: the left eye was the true one after the loads seen.
 - The exposure is the same in both eyes in play (0.00129 at the town start, read from both records; the scene's light
   is in large units there). Under `r.EyeAdaptation.MethodOverride 2` each eye adapts alone. `[measured, n=1 place]`
-- The engine's reason is inferred, not read: what changed in the world is handed to one eye's update only.
+- The engine's reason is inferred, not read: what changed in the world is handed to one eye's update only. **`[disproved as stated 2026-12-09]`: the per-view update appends the scene's change list to every view (section 28); the true reason is not known.**
 - **Dead ends, do not repeat:** a frame capture of this game (PIX attach is refused for a game it did not start;
   Nsight's capture start hangs the game with no window, twice); `r.EyeAdaptation.PreExposureOverride` as a cure (the
   eyes agree but the bounce light's brightness cap bites and the whole picture changes); every Lumen switch in the
@@ -1451,3 +1451,24 @@ story is `modding-notes/2026-12-05b-overnight-grabs-camera-puddles-health-corner
   physics audio part, not to weapons.
 - **The lens vignette:** drawn per eye by the tonemapper at `r.Tonemapper.Quality` >= 2 (the engine's own help text);
   `r.Tonemapper.Quality 0` changed the corner pattern live `[measured 2026-12-05, n=1]`.
+
+## 28. An eye's blocking map sits behind a counted pointer, and the engine can share one between views (2026-12-09, /pd, the exe on disk only)
+
+Full account and the test list: `modding-notes/2026-12-09-one-blocking-map-for-both-eyes-the-engines-own-sharing-route.md`;
+tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`). Nothing run. `[inferred-static 2026-12-09]` throughout.
+
+- Method that worked: a setting's name (UTF-16) -> its registration stub (`lea rdx, name; lea r8, variable`) -> the
+  variable's address -> every rip-relative reference to it = the routines that read it. 5 s a scan with numpy.
+- `r.AOGlobalDistanceFieldForceFullUpdate` = 0x1481A3B9C; `r.Lumen.RadianceCache.ForceFullUpdate` = 0x1481C6B8C;
+  partial updates 0x147E18860, staggered 0x147E18864, update on/off 0x147E18858, mostly-static cache 0x147E1885C.
+- The blocking map's per-view update: 0x143384D28 (view in r14; view + 0x2488 = the scene record; view + 0x10 = the
+  family, its frame number at + 0x84). The far-light store's update: 0x14350E118 (not read).
+- Scene record (`FSceneViewState`): function table image + 0x69E6538, constructor 0x1437D0440 (feature level, an
+  optional record to share with). Record + 0x25A0 = counted pointer to the map object (0x2D8 bytes; use count + 0x8;
+  frame number of its last update + 0x30; first-frame flag + 0x34; origins-set flags + 0x35, + 0x36; six clipmap
+  blocks of 0x58 from + 0x38; update counter + 0x248, wrapped at 128; a camera offset + 0x250 that Lumen reads too).
+- An object already updated in this frame is used as it is: the engine's own way for several views to share one map.
+- The scene's change list (scene + 0x35F8, count + 0x3600) is appended to every view's clipmap lists; it is emptied
+  in 0x14334B070, outside the per-view routine.
+- b063's `lightshare.cpp` gives the right eye's record the left eye's pointer (off by default, unrun).
+- Not located: where the object's frame number is written. Not read: the far-light store's layout inside the record.

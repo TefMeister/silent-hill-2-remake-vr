@@ -124,6 +124,8 @@ void run(float delta) {
 }
 } // namespace
 
+void request(float delay, const char* why) { if (g_mode != 0) ask(delay, why); }
+
 void tick(float delta) {
     API::UObject* pawn = API::get()->get_local_pawn(0);
     if (pawn == nullptr) {   // the menu, a load
