@@ -403,6 +403,19 @@ constexpr int COMBAT_MODE_SYNCHED_ACTION = 16;
 constexpr int COMBAT_MODE_STRUGGLE = 17;
 // row SH2-043's recorder: the enemy-side action classes listed at a grab (the game's names for its grab: "Struggle")
 constexpr const wchar_t* FIRST_PERSON_ACTION_CLASSES[] = {L"Class /Script/SHProto.SHAIAction_Struggle", L"Class /Script/SHProto.SHAIAction_Sync", L"Class /Script/SHProto.SHAIAction_Finisher"};
+// b066 (2026-12-09, SH2-043): enemy grabs off (grabsoff.cpp); proven on the scripted first-encounter Lying Figure
+// ---- grabsoff.cpp (row SH2-043, 2026-12-09): enemy grabs off for the ordinary enemies ----
+constexpr bool GRABS_OFF = true;
+constexpr float GRABS_OFF_CHECK_S = 0.25f;          // how often new enemies are looked for
+constexpr const wchar_t* GRABS_OFF_ENEMIES[] = {L"LyingFigure", L"Mannequin", L"Nurse"};   // enemy class names holding one of these; bosses are not in it (Tefa 2026-12-09)
+constexpr const wchar_t* GRABS_OFF_ATTACK_CLASS = L"AISynchroAttack";   // a grab attack's class or parent holds this [verified-live 2026-12-09]
+constexpr const wchar_t* GRABS_OFF_SKIP_CLASS = L"Maria";               // the grabs on Maria are left alone
+constexpr const wchar_t* GRABS_OFF_FIRST_ENCOUNTER_TAG = L"ai.anim.Attack.FirstEncounter";
+constexpr float GRABS_OFF_RANGE_MIN = -2.0f, GRABS_OFF_RANGE_MAX = -1.0f;   // a range no distance is in (the game keeps 0..-1)
+constexpr const wchar_t* GRABS_OFF_NOT_AS_SUBSTITUTE[] = {L"Vault", L"Kneel", L"Counter", L"Panic", L"Crawl", L"Skitter", L"FallBack", L"Custom", L"Maria", L"EASY_", L"HARD_"};   // attacks of special moments (or of another difficulty): never forced in a grab's place
+constexpr int GRABS_OFF_TAGS_MAX = 64;              // a tag list longer than this is not ours to touch
+constexpr int GRABS_OFF_SAVED_MAX = 400;            // kept old ranges before the dead ones are dropped
+constexpr int GRABS_OFF_LOG_MAX = 400;
 constexpr ScreenFx SCREEN_FX_CVARS[] = {
     {L"r.MotionBlurQuality", 0.0f, "motion blur"},
     {L"r.MotionBlur.Amount", 0.0f, "motion blur (amount)"},

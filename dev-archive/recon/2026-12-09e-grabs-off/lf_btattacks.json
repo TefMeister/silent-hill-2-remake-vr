@@ -1,0 +1,373 @@
+{
+ "field": "_BTAttacks",
+ "type": "ArrayProperty",
+ "value": [
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 0,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 0,
+     "_ParentNode": {
+      "address": "0x13663DC1000",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1336A4952A0",
+    "className": "AISynchroAttack_Maria_C",
+    "fullName": "AISynchroAttack_Maria_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.SkitteringGrabMaria"
+   },
+   "_Index": 0,
+   "_Name": "Maria Grab",
+   "_ParentNode": {
+    "address": "0x13663DC27C0",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_1"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 0,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC1000",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366CE51750",
+    "className": "AISynchroAttack_Maria_C",
+    "fullName": "AISynchroAttack_Maria_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.GrabPukeMaria"
+   },
+   "_Index": 0,
+   "_Name": "Maria Grab",
+   "_ParentNode": {
+    "address": "0x13663DC2680",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_3"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x136C6E8B920",
+    "className": "LF_RunningGrab_FixedDodgeRange_C",
+    "fullName": "LF_RunningGrab_FixedDodgeRange_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.RunningStruggle_FirstEncounter"
+   },
+   "_Index": 0,
+   "_Name": "First Encounter",
+   "_ParentNode": {
+    "address": "0x13663DC0F60",
+    "className": "BTComposite_Selector",
+    "fullName": "BTComposite_Selector /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.BTComposite_Selector_5"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366C91A950",
+    "className": "LF_PukeAttack_C",
+    "fullName": "LF_PukeAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.SkitteringPuke"
+   },
+   "_Index": 0,
+   "_Name": "Skittering Puke",
+   "_ParentNode": {
+    "address": "0x13663DC2860",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_0"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x136C3607630",
+    "className": "AISynchroAttack_C",
+    "fullName": "AISynchroAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.SkitteringStruggle"
+   },
+   "_Index": 1,
+   "_Name": "Skittering Strugle",
+   "_ParentNode": {
+    "address": "0x13663DC2860",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_0"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1376A34CCD0",
+    "className": "AIBaseAttack_C",
+    "fullName": "AIBaseAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.Headbutt"
+   },
+   "_Index": 0,
+   "_Name": "Headbutt",
+   "_ParentNode": {
+    "address": "0x13663DC2720",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_2"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366CE564E0",
+    "className": "LF_PukeAttack_C",
+    "fullName": "LF_PukeAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.StandingShortPuke"
+   },
+   "_Index": 1,
+   "_Name": "Short Puke",
+   "_ParentNode": {
+    "address": "0x13663DC2720",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_2"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366CE58DF0",
+    "className": "LF_PukeAttack_C",
+    "fullName": "LF_PukeAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.StandingLongPuke"
+   },
+   "_Index": 2,
+   "_Name": "Short Puke",
+   "_ParentNode": {
+    "address": "0x13663DC2720",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_2"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366CE56970",
+    "className": "LF_PukeAttack_C",
+    "fullName": "LF_PukeAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.StandingStumblePuke"
+   },
+   "_Index": 3,
+   "_Name": "Standing Stumble Puke",
+   "_ParentNode": {
+    "address": "0x13663DC2720",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_2"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x1366CE57290",
+    "className": "LF_PukeAttack_C",
+    "fullName": "LF_PukeAttack_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.FallBackPuke"
+   },
+   "_Index": 4,
+   "_Name": "Fallback",
+   "_ParentNode": {
+    "address": "0x13663DC2720",
+    "className": "MaiBTComposite_Random",
+    "fullName": "MaiBTComposite_Random /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.MaiBTComposite_Random_2"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 5,
+     "_ParentNode": {
+      "address": "0x13663DC2720",
+      "className": "MaiBTComposite_Random"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x13775056A60",
+    "className": "LF_RunningGrab_FixedDodgeRange_C",
+    "fullName": "LF_RunningGrab_FixedDodgeRange_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.RunningStruggle"
+   },
+   "_Index": 0,
+   "_Name": "Run Behavior Dynamic",
+   "_ParentNode": {
+    "address": "0x13663DC1140",
+    "className": "BTComposite_Selector",
+    "fullName": "BTComposite_Selector /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.BTComposite_Selector_0"
+   }
+  },
+  {
+   "_DerivedDecorators": [
+    {
+     "_Index": 1,
+     "_ParentNode": {
+      "address": "0x13663DC10A0",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 2,
+     "_ParentNode": {
+      "address": "0x13663DC0F60",
+      "className": "BTComposite_Selector"
+     }
+    },
+    {
+     "_Index": 5,
+     "_ParentNode": {
+      "address": "0x13663DC2720",
+      "className": "MaiBTComposite_Random"
+     }
+    }
+   ],
+   "_FirstAttack": {
+    "address": "0x13775056A60",
+    "className": "LF_RunningGrab_FixedDodgeRange_C",
+    "fullName": "LF_RunningGrab_FixedDodgeRange_C /Game/Game/Maps/Main/Main.main.PersistentLevel.LyingFigure_CH_FW_v3_C_2147470068.MaiAttacker.RunningStruggle"
+   },
+   "_Index": 1,
+   "_Name": "Run Behavior Dynamic",
+   "_ParentNode": {
+    "address": "0x13663DC1140",
+    "className": "BTComposite_Selector",
+    "fullName": "BTComposite_Selector /Game/Game/AI/Characters/LyingFigure/LyingFigure_FW/LyingFigure_Combos_FW.LyingFigure_Combos_FW.BTComposite_Selector_0"
+   }
+  }
+ ]
+}
