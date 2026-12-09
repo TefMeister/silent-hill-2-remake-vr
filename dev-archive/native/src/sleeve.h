@@ -15,15 +15,23 @@
 //
 // Numbers: sh2vr_sleeve.txt in the profile, read once a second:
 //   on(0/1)  bend_from  bend_to  bend_share  twist_from  twist_to  twist_share  log(0/1)
+//   then, for THE ELBOW VERSION (2026-12-09, sleeve_math.h; the other half of Tefa's words: "or his whole wrist turns
+//   with hand after a certain point"): past a bend of the wrist the elbow swings about the line shoulder -> hand to the
+//   side that straightens the wrist, so the forearm, and the sleeve on it, turns with the hand:
+//   elbow(0/1)  elbow_from  elbow_to  elbow_share  elbow_max
+// The two rules are switched apart (1st and 9th number), so either or both can be worn.
 #pragma once
 
 namespace sh2vr::sleeve {
 
-struct Params { bool on; double bend_from, bend_to, bend_share, twist_from, twist_to, twist_share; bool log; };
+struct Params { bool on; double bend_from, bend_to, bend_share, twist_from, twist_to, twist_share; bool log;
+                bool elbow; double elbow_from, elbow_to, elbow_share, elbow_max; };
 Params params();
 void tick(float delta);                       // reads the file once a second (the game thread)
 // a bone's own share, risen towards `share` as `amount_deg` goes from `from` to `to` (smoothly; never below its own)
 double grown(double own, double amount_deg, double from, double to, double share);
-void note(int side, double bend_deg, double twist_deg);   // for the log line (the largest seen since the last one)
+void note(int side, double bend_deg, double twist_deg);
+// the elbow version's own numbers for the log line: the bend forecast without the swing, the swing made, the forecast with it
+void note_elbow(int side, double bend_before_deg, double swivel_deg, double bend_after_deg);   // for the log line (the largest seen since the last one)
 
 } // namespace sh2vr::sleeve

@@ -1,0 +1,60 @@
+[2026-12-09 23:07:30.075]] alive: frame 35714, 14.1 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 2
+[2026-12-09 23:07:35.079]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 134 / 100, right 91 / -48
+[2026-12-09 23:07:35.079]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:07:35.080]] alive: frame 36012, 16.8 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:07:40.089]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 48, right 73 / -40
+[2026-12-09 23:07:40.089]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:07:40.090]] alive: frame 36385, 13.4 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:07:45.104]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 46, right 72 / -40
+[2026-12-09 23:07:45.104]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:07:45.106]] alive: frame 36792, 12.3 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:07:50.113]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:07:50.113]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:07:50.114]] alive: frame 37184, 12.8 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:07:55.123]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:07:55.123]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:07:55.124]] alive: frame 37585, 12.5 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:00.131]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:08:00.131]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:00.132]] alive: frame 37938, 14.2 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:05.142]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:08:05.142]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:05.142]] alive: frame 38304, 13.7 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:10.145]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 46, right 72 / -40
+[2026-12-09 23:08:10.145]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:10.146]] alive: frame 38666, 13.8 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:15.149]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 46, right 72 / -40
+[2026-12-09 23:08:15.149]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:15.149]] alive: frame 39049, 13.1 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:15.751]] cutscreen: cutscene began, flat screen going on
+[2026-12-09 23:08:20.153]] sleeve: the hand against the forearm now: left bend 89 twist 83, right bend 113 twist -115 degrees; the most since the last line: left 92 / 83, right 114 / -115
+[2026-12-09 23:08:20.153]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 89 / 0 / 89, right 113 / 0 / 113 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:20.154]] alive: frame 39414, 13.7 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:20.820]] cutscreen: cutscene ended, flat screen going off
+[2026-12-09 23:08:25.177]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 116 / 83, right 135 / -115
+[2026-12-09 23:08:25.177]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:25.178]] alive: frame 39732, 15.8 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:30.184]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 93 / 46, right 72 / -40
+[2026-12-09 23:08:30.184]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:30.185]] alive: frame 40081, 14.4 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:35.190]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 46, right 72 / -40
+[2026-12-09 23:08:35.191]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:35.191]] alive: frame 40437, 14.1 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:40.203]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:08:40.203]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:40.204]] alive: frame 40817, 13.2 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:45.213]] sleeve: the hand against the forearm now: left bend 92 twist 46, right bend 72 twist -40 degrees; the most since the last line: left 92 / 47, right 72 / -40
+[2026-12-09 23:08:45.213]] sleeve: elbow off (measured only): the bend forecast without the swing / the swing made / the forecast with it: left 92 / 0 / 92, right 72 / 0 / 72 degrees; the largest swing since the last line: left 0, right 0
+[2026-12-09 23:08:45.213]] alive: frame 41209, 12.8 ms avg, headset on, pawn yes, hands not yet, arms made, finger poses on 2 hand(s), crosshair re-hidden 4
+[2026-12-09 23:08:49.934]] firstperson: the game's turn Function /Script/SHProto.SHCharacterPlayViewComponent.LookOperationLoc on SHCharacterPlayViewComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147442783.View refused (the head keeps
+[2026-12-09 23:08:57.290]ountered for hooking
+[2026-12-09 23:08:58.291]request for D3D
+[2026-12-09 23:09:08.331]ountered for hooking
+[2026-12-09 23:09:09.331]request for D3D
+[2026-12-09 23:09:19.371]ountered for hooking
+[2026-12-09 23:09:20.372]request for D3D
+[2026-12-09 23:09:30.413]ountered for hooking
+[2026-12-09 23:09:31.415]request for D3D
+[2026-12-09 23:09:41.455]ountered for hooking
+[2026-12-09 23:09:42.456]request for D3D
+[2026-12-09 23:09:52.492]ountered for hooking

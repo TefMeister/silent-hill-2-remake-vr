@@ -30,6 +30,10 @@ bool g_pending_check = false; // re-measure at the next look: did the hand-back 
 int g_last_mode = -1;
 bool g_hooks_tried = false;
 int g_turns_refused = 0;
+API::UObject* g_look_view = nullptr;   // a look-turn was let through on this view part: cancel it at the next tick
+bool g_look_pending = false;
+float g_look_proof = -1.0f;            // counts down to the proof line
+double g_look_yaw0 = 0.0;
 
 bool say() { return g_said < settings::FIRST_PERSON_LOG_MAX && ++g_said > 0; }
 
@@ -60,8 +64,9 @@ bool on_look_turn_pre(API::UFunction* fn, API::UObject* view, void*, void*) {
     if (!on() || g_real) return true;
     ++g_turns_refused;
     if (g_turns_refused <= settings::FIRST_PERSON_TURN_LOG_MAX && say())
-        LOGI("%s firstperson: the game's turn %s on %s refused (the head keeps the view; %d so far)", TAG, ue::name_of((API::UObject*)fn).c_str(), ue::name_of(view).c_str(), g_turns_refused);
-    return false;
+        LOGI("%s firstperson: the game's turn %s on %s %s (%d so far)", TAG, ue::name_of((API::UObject*)fn).c_str(), ue::name_of(view).c_str(), settings::FIRST_PERSON_SKIP_LOOK_TURNS ? "refused (the head keeps the view)" : "seen and let through (skipping it froze the game)", g_turns_refused);
+    if (settings::FIRST_PERSON_CANCEL_LOOK_TURNS && !settings::FIRST_PERSON_SKIP_LOOK_TURNS) { g_look_view = view; g_look_pending = true; }
+    return !settings::FIRST_PERSON_SKIP_LOOK_TURNS;
 }
 
 void hook_look_turns() {
@@ -117,7 +122,62 @@ bool on() { return settings::FIRST_PERSON_IN_PLAY && !g_file_off; }
 bool real_cutscene_camera() { return g_real; }
 bool game_camera_go() { return g_go_retakes > 0 || g_go_gave_up; }
 
+// the look-turn just let through is cancelled with the view part's own ResetLookOperation, and the control turn is
+// measured before and FIRST_PERSON_TURN_PROOF_S after: the proof line says whether the view stayed
+void cancel_look_turn(float delta) {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    if (g_look_proof >= 0.0f) {
+        g_look_proof -= delta;
+        if (g_look_proof < 0.0f && pc != nullptr) {
+            ue::Rot r{};
+            if (ue::call_ret(pc, L"GetControlRotation", {}, r) && say()) {
+                double d = r.yaw - g_look_yaw0; while (d > 180.0) d -= 360.0; while (d < -180.0) d += 360.0;
+                LOGI("%s firstperson: %.1f s after the cancelled turn the game's view direction has turned %.1f degrees (%s)", TAG, settings::FIRST_PERSON_TURN_PROOF_S, d, d > -3.0 && d < 3.0 ? "it stayed: the cancel held" : "it TURNED: the cancel did not hold, or the stick turned it");
+            }
+        }
+    }
+    if (!g_look_pending) return;
+    g_look_pending = false;
+    if (!ue::alive(g_look_view) || pc == nullptr) return;
+    ue::Rot r{};
+    if (ue::call_ret(pc, L"GetControlRotation", {}, r)) g_look_yaw0 = r.yaw;
+    // Who may cancel it: ResetLookOperation answers only to the object that asked for the turn [verified-live
+    // 2026-12-09: a turn asked for as James was cancelled as James (answer 1); the game's own turn refused both
+    // "nobody" and James]. The asker is not written anywhere we can read by name, but it listens for the turn's end:
+    // the turn's handle (SHOperationEvents, the view part's LookOperation.OperationEvents) has an OnFinished list, and
+    // whoever is on it is asked with.
+    bool done = false; int tried = 0; std::string who = "nobody";
+    auto try_as = [&](API::UObject* o) { bool ok = false; ++tried; if (ue::call_ret(g_look_view, L"ResetLookOperation", {ue::Arg(o)}, ok) && ok) { done = true; who = ue::name_of(o); } };
+    if (auto* lo = ue::prop<uint8_t>(g_look_view, L"LookOperation")) {
+        API::UObject* ev = *(API::UObject**)(lo + settings::LOOK_OPERATION_EVENTS_OFFSET);
+        if (ue::alive(ev)) {
+            // the handle is made INSIDE whoever asked: its outer is the asker [verified-live 2026-12-09: asked as James, the
+            // handle sat in James; the street's own turn sat in WoodenDoorLFEvent_BP_C_1 and had no listener at all]
+            if (API::UObject* outer = ev->get_outer(); ue::alive(outer)) try_as(outer);
+            struct Arr { uint8_t* data; int32_t num; int32_t max; };
+            struct Bound { int32_t index; int32_t serial; uint64_t name; };
+            const Arr* list = (const Arr*)((uint8_t*)ev + settings::OPERATION_EVENTS_ONFINISHED_OFFSET);
+            auto* all = API::FUObjectArray::get();
+            for (int32_t k = 0; !done && list->data != nullptr && k < list->num && k < 8; ++k) {
+                const Bound* bd = (const Bound*)(list->data + (size_t)k * sizeof(Bound));
+                if (bd->index <= 0 || all == nullptr || bd->index >= all->get_object_count()) continue;
+                auto* item = all->get_item(bd->index);
+                API::UObject* o = item != nullptr ? item->object : nullptr;
+                if (ue::alive(o)) try_as(o);
+            }
+            if (!done) { if (say()) LOGI("%s firstperson: the turn's handle %s has %d listener(s)", TAG, ue::name_of(ev).c_str(), list->num); }
+        } else if (say()) LOGI("%s firstperson: the turn left no handle on the view part (already over, or it never started)", TAG);
+    }
+    if (!done) try_as(API::get()->get_local_pawn(0));
+    if (!done) try_as(nullptr);
+    g_look_proof = settings::FIRST_PERSON_TURN_PROOF_S;
+    if (say()) LOGI("%s firstperson: the turn %s (ResetLookOperation asked %d time(s); it answered yes to: %s)", TAG, done ? "CANCELLED" : "could NOT be cancelled", tried, who.c_str());
+}
+
+void tick_fast(float delta) { cancel_look_turn(delta); }
+
 void tick(float delta) {
+    tick_fast(delta);
     g_since += delta;
     if (g_since < settings::FIRST_PERSON_CHECK_S) return;
     const float dt = g_since;

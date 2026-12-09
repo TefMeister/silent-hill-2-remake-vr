@@ -35,6 +35,14 @@ constexpr double SLEEVE_BEND_SHARE = 0.85;
 constexpr double SLEEVE_TWIST_FROM_DEG = 50.0;         // the same for the hand's twist about the forearm
 constexpr double SLEEVE_TWIST_TO_DEG = 110.0;
 constexpr double SLEEVE_TWIST_SHARE = 0.9;
+constexpr bool SLEEVE_ELBOW_ON = false;                // sleeve.cpp, the elbow version ([ID SH2-034], 2026-12-09; sleeve_math.h): past a bend of the wrist the elbow swings to the side that straightens it, so the forearm turns with the hand (sh2vr_sleeve.txt, 9th number). OFF until tried on Tefa's hand
+constexpr double SLEEVE_ELBOW_FROM_DEG = 35.0;         // up to this bend of the hand against the forearm the elbow stays where the IK put it
+constexpr double SLEEVE_ELBOW_TO_DEG = 75.0;           // ... and from here on it goes SLEEVE_ELBOW_SHARE of the way to the least-bend side
+constexpr double SLEEVE_ELBOW_SHARE = 0.8;
+constexpr double SLEEVE_ELBOW_MAX_DEG = 60.0;          // the furthest the elbow swings about the line shoulder -> hand
+constexpr double SLEEVE_ELBOW_SIDE_MIN = 0.15;         // the hand pointing down the line shoulder -> hand has no side to prefer: the rule fades out between these two (the sideways part of its unit direction)
+constexpr double SLEEVE_ELBOW_SIDE_FULL = 0.35;
+constexpr double SLEEVE_ELBOW_SMOOTH_ALPHA = 0.8;      // how much of the last tick's swing is kept (the elbow glides, as the IK's own pole does)
 constexpr float SLEEVE_LOG_S = 5.0f;                   // the log line's pace when the file's 8th number asks for it
 constexpr double IK_POLE_MIN_LEN = 0.15;               // the pole projection too short to trust (the non-aggressive path)
 constexpr double IK_CTRL_POLE_MIN_LEN = 0.25;          // upProjLen > 0.25 before the controller's up steers the elbow
@@ -393,8 +401,31 @@ constexpr float FIRST_PERSON_CHECK_S = 0.05f;      // how often the view's holde
 constexpr int FIRST_PERSON_MAX_RETAKES = 6;        // hand-backs in one go before we leave it to the game and say so
 constexpr float FIRST_PERSON_GO_END_S = 1.0f;      // this long without the camera animation holding the view = its go is over
 constexpr int FIRST_PERSON_LOG_MAX = 300;
-constexpr bool FIRST_PERSON_REFUSE_LOOK_TURNS = true;
+constexpr bool FIRST_PERSON_REFUSE_LOOK_TURNS = true;   // the hooks are set (each turn is logged)
+constexpr bool FIRST_PERSON_SKIP_LOOK_TURNS = false;    // false since b068: skipping LookOperationLoc from the hook FROZE the game within 0.3 s, the first time one came (2026-12-09 23:08, after the street cutscene of the town start) [verified-live, n=1]. The turn is let through and only logged until a way that does not skip the call is found
 constexpr int FIRST_PERSON_TURN_LOG_MAX = 40;
+constexpr bool FIRST_PERSON_CANCEL_LOOK_TURNS = true;  // b070: the turn is let through (its caller gets the handle it expects), then cancelled at our next tick with the view part's own ResetLookOperation; the control turn 0.4 s later is logged as the proof
+constexpr float FIRST_PERSON_TURN_PROOF_S = 1.5f;      // the turn that still took Tefa's view on b070 had not moved at 0.4 s
+constexpr size_t LOOK_OPERATION_EVENTS_OFFSET = 8;     // SHViewLookOperation.OperationEvents [verified-live 2026-12-09: the type's own field list]
+constexpr size_t OPERATION_EVENTS_ONFINISHED_OFFSET = 40;   // SHOperationEvents.OnFinished, a list of {object number, serial, function name} [the offset verified-live; the entry's layout is the engine's FScriptDelegate, inferred]
+constexpr int TRAVERSAL_VIEW_MODE = 2;                 // b071, Tefa 2026-12-09 after seeing the glide (the view sat 2 m behind James through a squeeze): "let's try the head option for vaulting". 0 the game's own view, 1 glide, 2 the view between James's eyes for the move (sh2vr_traversal.txt)
+constexpr bool TRAVERSAL_VIEW_HIDE_ARMS = true;        // Tefa, the same evening: "the VR ones dissapear too late": hidden from the move's first look (20 ms), not at the Lua's 200 ms check
+constexpr const wchar_t* TRAVERSAL_VIEW_EYE_L = L"eye_l";   // James's own eye bones [verified-live 2026-12-09: in the body's bone list]
+constexpr const wchar_t* TRAVERSAL_VIEW_EYE_R = L"eye_r";
+constexpr const wchar_t* TRAVERSAL_VIEW_ARM_END = L"SpringEndpoint";   // the engine's name for a camera arm's end
+constexpr double TRAVERSAL_VIEW_RETURN_NEAR_CM = 55.0; // b072: after a move the game's camera arm is still stretched (45 to 93 cm from James measured 2026-12-09); the view stays at the eyes until the arm's end is this near
+constexpr float TRAVERSAL_VIEW_RETURN_WAIT_S = 2.0f;   // ... or this long has passed
+constexpr float TRAVERSAL_VIEW_RETURN_BLEND_S = 0.35f; // then it glides from the eyes onto the arm's end in this time (0 = the old jump)
+constexpr bool TRAVERSAL_VIEW_NO_CAMERA_ANIM = true;    // b073: the spots near James lose their camera animation, so the game's camera never takes the view for the one white frame (sh2vr_traversal.txt, 4th number; a spot emptied stays so until its level loads again)
+constexpr float TRAVERSAL_VIEW_SPOTS_S = 0.25f;        // how often the spots the pawn's traversal part manages are gone over
+constexpr size_t CAMERA_ANIM_CLASS_OFFSET = 0;         // SHCameraAnimationData.CameraAnimationExeClass and .CameraAnimationAsset [verified-live 2026-12-09: the type's field list]
+constexpr size_t CAMERA_ANIM_ASSET_OFFSET = 48;
+constexpr size_t SOFT_REF_PATH_OFFSET = 16;            // inside a soft reference: 16 bytes of cache, then the package name and the asset name (8 bytes each), then an empty text [verified-live 2026-12-09: a memory read of a squeeze's two references]
+constexpr double TRAVERSAL_VIEW_RIDE_OK_CM = 12.0;     // the proof line: the game's camera within this of where it was sent one frame before (a head moving 3 m/s covers 4 cm a frame)
+constexpr bool TRAVERSAL_VIEW_HIDE_BODY = false;        // traversalview.cpp (b070, Tefa 2026-12-09: "Smooth glide, body hidden"): the body out of the eyes' picture while a vault, squeeze, crawl or climb plays
+constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;        // how often the traversal part is read (a vault's lean comes within half a second)
+constexpr float TRAVERSAL_VIEW_END_S = 0.15f;          // this long without a move playing = it is over, the body is drawn again
+constexpr int TRAVERSAL_VIEW_LOG_MAX = 200;
 // the player's view component's turns (names read from the exe 2026-12-05; none has a "finished" signal)
 constexpr const wchar_t* FIRST_PERSON_LOOK_TURNS[] = {L"LookAtLocationAbsolute", L"LookAtRotationAbsolute", L"LookOperationComp", L"LookOperationLoc", L"LookOperationRot"};
 // ESHCombatInputModeEnum, counted from the exe's name list [inferred-static 2026-12-05; cross-checked: RangedAim 12 ->

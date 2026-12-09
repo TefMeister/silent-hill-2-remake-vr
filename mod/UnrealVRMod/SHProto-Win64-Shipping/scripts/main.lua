@@ -3675,7 +3675,10 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 		return
 	end
 
-	if not ui.isInputDisabled() then
+	-- sh2vr (2026-12-09, b073): not while a vault, squeeze, crawl or climb plays. This snap turns James to where the view
+	-- looks every tick; through a move it turned him off the game's own line and he went where Tefa looked, "which
+	-- means also through a wall" (worn, b072). The game lines him up with the obstacle itself when the move starts.
+	if not ui.isInputDisabled() and uevrUtils.getValid(currentPawn, {"Traversal", "CurrentlyPlayingTraversal"}) == nil then
 		applyFaceAwayFromCamera(currentPawn)
 	end
 

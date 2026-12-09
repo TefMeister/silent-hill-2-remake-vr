@@ -18,6 +18,8 @@
 #include "params.h"
 #include "settings.h"
 #include "sleeve.h"
+#include "sleeve_math.h"
+#include "traversalview.h"
 #include "smooth.h"
 #include "ue.h"
 
@@ -87,6 +89,8 @@ struct Solver {
         bool has_anchor = false; double anchor_right = 0, anchor_fwd = 0, anchor_up = 0;   // anchorPoleInBodySpace
         bool has_last_pole = false; Vec3 last_valid_pole_ws;
         bool has_sm_outward = false; Vec3 sm_outward_ws;
+        bool has_hand_axis = false; Vec3 hand_axis;   // sleeve.cpp's elbow version: the forearm's direction as the hand bone carries it (its own frame)
+        double elbow_swivel_sm = 0.0;
         bool has_ctrl_pole = false; Vec3 last_ctrl_pole_ws;
         bool lens_known = false; double upper_len = 0, lower_len = 0, upper_len_sq = 0, lower_len_sq = 0, max_reach = 0, outward_dist = 0;
         bool shoulder_axis_known = false; struct { char axis = 'Y'; int sign = 1; } shoulder_pole, joint_pole; bool joint_axis_known = false;
@@ -323,6 +327,27 @@ Vec3 mesh_outward(Rig& rig, Solver& s, Vec3 shoulder_ws, Vec3 joint_ws, Vec3 rea
     return outward;
 }
 
+// sleeve.cpp's elbow version ([ID SH2-034], sleeve_math.h): past a bend of the wrist the elbow swings about the line
+// shoulder -> hand to the side that straightens it. Which step runs last: this turns the pole the two-bone solve is
+// about to use, so the shoulder, elbow and twist bones of this same tick all follow it; nothing sets them after.
+// It proves itself in the log: the forecast bend without and with the swing here, the bend measured on the bones
+// after the solve in twist_forearm.
+Vec3 elbow_turn(Solver& s, Vec3 shoulder_ws, Vec3 effector_ws, Vec3 reach_ws, Vec3 outward_ws, const Transform& c2w, Rot hand_rot_cs, bool allowed) {
+    auto& st = s.st;
+    const sleeve::Params sl = sleeve::params();
+    if (!st.has_hand_axis || !st.lens_known || !(sl.elbow || sl.log)) { st.elbow_swivel_sm = 0.0; return outward_ws; }
+    const Vec3 hd = safe_normalize(transform_direction(c2w, rotate(st.hand_axis, hand_rot_cs)));
+    namespace sm = sleeve_math;
+    const sm::Rule rule{sl.elbow_from, sl.elbow_to, sl.elbow && allowed ? sl.elbow_share : 0.0, sl.elbow_max, settings::SLEEVE_ELBOW_SIDE_MIN, settings::SLEEVE_ELBOW_SIDE_FULL};
+    const sm::Result r = sm::elbow_swivel(sm::Arm{st.upper_len, st.lower_len}, rule, sm::V3{shoulder_ws.x, shoulder_ws.y, shoulder_ws.z},
+                                          sm::V3{effector_ws.x, effector_ws.y, effector_ws.z}, sm::V3{outward_ws.x, outward_ws.y, outward_ws.z}, sm::V3{hd.x, hd.y, hd.z});
+    st.elbow_swivel_sm = st.elbow_swivel_sm * settings::SLEEVE_ELBOW_SMOOTH_ALPHA + r.swivel_deg * (1.0 - settings::SLEEVE_ELBOW_SMOOTH_ALPHA);
+    sleeve::note_elbow(s.hand == controllers::LEFT ? 0 : 1, r.bend_deg, st.elbow_swivel_sm, r.bend_after_deg);
+    if (std::fabs(st.elbow_swivel_sm) < 0.05) return outward_ws;
+    const sm::V3 o = sm::turn_about(sm::V3{outward_ws.x, outward_ws.y, outward_ws.z}, sm::V3{reach_ws.x, reach_ws.y, reach_ws.z}, st.elbow_swivel_sm);
+    return safe_normalize(Vec3{o.x, o.y, o.z});
+}
+
 // getShoulderPoleAxis / getJointPoleAxis: which local axis of the bone should face the elbow's outward side (once)
 AxisChoice pole_axis_for(API::UObject* m, const API::FName& bone, const API::FName& child, const API::FName& root, const API::FName& joint, const API::FName& end, controllers::Side hand) {
     const Vec3 dir = bone_dir_cs(m, bone, child);
@@ -450,7 +475,10 @@ void solve_two_bone(Rig& rig, Solver& s) {
     if (reach_len < 0.0001) return;
     const Vec3 reach_dir = mul(shoulder_to_hand, 1.0 / reach_len);
     const Vec3 joint_ws = bone_loc(m, s.joint_f, WS), end_ws = bone_loc(m, s.end_f, WS);
-    const Vec3 outward_ws = mesh_outward(rig, s, shoulder_ws, joint_ws, reach_dir, c2w, ctrl_rot_cs);
+    Vec3 outward_ws = mesh_outward(rig, s, shoulder_ws, joint_ws, reach_dir, c2w, ctrl_rot_cs);
+    if (!st.lens_known) measure_arm(s, shoulder_ws, joint_ws, end_ws);
+    // the elbow version of the sleeve rule; not while the hand bone is put straight onto a gun's grip (its turn is the game's, not the controller's)
+    outward_ws = elbow_turn(s, shoulder_ws, effector_ws, reach_dir, outward_ws, c2w, compose_rotators(s.end_bone_rotation, ctrl_rot_cs), !bone_direct);
     const Vec3 target_ws = joint_target(s, shoulder_ws, joint_ws, end_ws, reach_dir, reach_len, outward_ws);
 
     Vec3 out_joint, out_end;   // K2_TwoBoneIK on KismetAnimationLibrary, the two out-parameters read back
@@ -510,6 +538,8 @@ void solve_two_bone(Rig& rig, Solver& s) {
         if (!s.wrist_bone.empty()) set_bone_rot(m, s.wrist_f, hand_rot_cs, CS);
     }
     twist_forearm(rig, s, lower_cs, elbow_rot, hand_rot_cs);
+    // the forearm's direction in the elbow bone's own frame: a hand turned exactly as the forearm (no bend) carries the same
+    if (!st.has_hand_axis) { st.hand_axis = unrotate(lower_cs, elbow_rot); st.has_hand_axis = !shorter_than(st.hand_axis, 0.5); }
 }
 
 // ---- building the rig (Rig:create, initializeRigState, updateBonesVisibility, setActive) -------------------------
@@ -696,7 +726,7 @@ void tick(float delta) {
     if (rig.since_told >= settings::IK_TELL_LUA_S) { rig.since_told = 0.0f; bridge::tell_lua("sh2vr_ik_mesh", narrow(rig.mesh->get_full_name())); }
 
     // the Lua's 200 ms hide check: the UI / montage modules answer is_hands_hidden; the bridge script publishes it
-    const bool hidden = bridge::hands_hidden();
+    const bool hidden = bridge::hands_hidden() || traversalview::arms_hidden();   // traversalview.cpp: gone from a move's first look
     if (hidden != rig.hidden) { rig.hidden = hidden; ue::call(rig.mesh, L"SetVisibility", {!hidden, true}); }
 
     // tickFn, coupling 1: the mesh rides at the pawn's capsule height
