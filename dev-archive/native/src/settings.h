@@ -77,6 +77,14 @@ constexpr float LIGHTFRESH_STREAM_QUIET_S = 20.0f;  // at most one refresh this 
 constexpr int LIGHTFRESH_MAP_FRAMES = 2;         // frames the blocking map's full rebuild is on (10 ms each, measured held on)
 constexpr float LIGHTFRESH_GAP_S = 0.5f;         // then this long, so the far-light store is traced against the fresh map
 constexpr int LIGHTFRESH_STORE_FRAMES = 2;       // frames the far-light store's full refresh is on (1.2 ms each)
+// b065 (2026-12-09, SH2-035): the after-load refreshes wait for the game's load screen to leave (it holds "PRESS ANY BUTTON TO
+// PLAY" with the player already there; three refreshes behind it left both eyes dark, 15 against 48, pretend headset b064).
+// The class read from the program file (a native class, never unloads) [inferred-static 2026-12-09]; that it IS the press
+// screen is what the next run's log shows ("lightfresh: the load screen went away after N s"; the widget list at each load).
+constexpr bool LIGHTFRESH_WAIT_FOR_LOAD_SCREEN = true;
+constexpr const wchar_t* LOAD_SCREEN_WIDGET_CLASS = L"Class /Script/SHProto.SHLoadingScreenWidget";   // its own fields: BackgroundMovie_img, HintText_lbl, LoadingHints, HintMaxTime
+constexpr float LIGHTFRESH_SCREEN_MAX_HOLD_S = 300.0f;   // held longer than this: let go by time and said in the log (a wrong class or one that stays up hidden must never stop the refreshes for good)
+constexpr int LIGHTFRESH_WIDGET_LIST_MAX = 16;   // at each load (the first 8) the on-screen widget classes are logged, at most this many: finds the right one if the class above is not it
 constexpr bool LIGHTFRESH_STORE_ONLY_WHEN_SHARED = true;   // b064: while both eyes share one blocking map, the refresh skips the map's 2 x 10 ms rebuild (pretend headset 2026-12-09: the store alone levelled both eyes after 2 of 2 loads and a 240 m jump; the map step added <1 %)
 // lightshare.cpp, b063 (2026-12-09, row SH2-035): the right eye reads the left eye's blocking map (the engine's own sharing route). Offsets read from the program file, dev-archive/recon/2026-12-09-shared-light-store/
 constexpr bool LIGHTSHARE_ON = true;                          // ON from b064 (pretend headset 2026-12-09: one map updated once a frame, eyes level through 3 jumps, 320 m, 4 loads, 2 menu trips); sh2vr_lightshare.txt (0 / 1) overrides, read live

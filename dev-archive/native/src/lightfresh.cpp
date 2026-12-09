@@ -43,6 +43,12 @@ float g_stream_quiet = 0.0f;  // seconds since the last refresh asked for by a p
 int g_bounce_on = -1;         // the bounce light as last seen (-1 not seen yet)
 int g_done = 0;
 bool g_store_only = false;   // b064: this refresh skipped the map (both eyes share one)
+// b065: the game's load screen ("PRESS ANY BUTTON TO PLAY") stays up with the player already there; refreshes behind it did
+// nothing (play began with both eyes dark). While it is up nothing waiting starts; the load's refreshes run when it goes.
+bool g_screen_held = false;   // the load screen is up
+float g_screen_s = 0.0f;      // seconds it has been up (counted at the 1 s looks)
+int g_lists = 0;              // widget lists logged this run
+bool g_class_said = false;    // "class not known" said once
 
 int read_mode() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lightfresh.txt";
@@ -81,6 +87,39 @@ int levels_now() {
     return levels != nullptr ? levels->num : -1;
 }
 
+// the game's load screen: 1 on the screen, 0 not, -1 its class is not known to the engine
+int load_screen_up() {
+    auto* cls = ue::find_class(settings::LOAD_SCREEN_WIDGET_CLASS);
+    if (cls == nullptr) return -1;
+    for (auto* w : cls->get_objects_matching<API::UObject>(false)) {
+        if (!ue::alive(w)) continue;
+        bool in = false, vis = false;   // in the viewport AND visible: a widget can linger in the viewport hidden (the pause menu did, b055)
+        if (ue::call_ret(w, L"IsInViewport", {}, in) && in && ue::call_ret(w, L"IsVisible", {}, vis) && vis) return 1;
+    }
+    return 0;
+}
+
+// one line naming the widget classes on the screen at a load (the first 8 loads of a run): the evidence for the class above
+void list_widgets() {
+    if (++g_lists > 8) return;
+    auto* cls = ue::find_class(L"Class /Script/UMG.UserWidget");
+    if (cls == nullptr) return;
+    std::string line; int n = 0, seen = 0;
+    for (auto* w : cls->get_objects_matching<API::UObject>(false)) {
+        if (!ue::alive(w)) continue;
+        bool in = false;
+        if (!ue::call_ret(w, L"IsInViewport", {}, in) || !in) continue;
+        ++seen;
+        if (n >= settings::LIGHTFRESH_WIDGET_LIST_MAX) continue;
+        std::string c = ue::name_of(reinterpret_cast<API::UObject*>(w->get_class()));
+        const size_t dot = c.rfind('.');
+        if (dot != std::string::npos) c = c.substr(dot + 1);
+        if (("," + line + ",").find("," + c + ",") != std::string::npos) continue;
+        line += (n++ ? "," : "") + c;
+    }
+    LOGI("%s lightfresh: at this load %d widget(s) on the screen: %s", TAG, seen, line.empty() ? "none" : line.c_str());
+}
+
 // a refresh in `delay` seconds; one already waiting keeps the earlier time, one running is followed by another
 void ask(float delay, const char* why) {
     if (g_phase == Phase::IDLE) { g_phase = Phase::WAIT; g_left_s = delay; g_why = why; return; }
@@ -91,12 +130,52 @@ void ask(float delay, const char* why) {
 void stand_down() {   // both switches off, nothing waiting
     put(MAP_CVAR, 0.0f); put(STORE_CVAR, 0.0f);
     g_phase = Phase::IDLE; g_again = false; g_second_in = -1.0f;
+    g_screen_held = false; g_screen_s = 0.0f;
+}
+
+// b065: a look at the load screen. Up: anything waiting is held (a refresh behind it does nothing). Gone after being up:
+// the load's two refreshes from now. Its class unknown: refreshes go by time, as up to b064.
+void screen_look(float since_last) {
+    if (g_class_said) return;   // not known at a load = never will be (a native class): a failed lookup walks every object (~85 ms, ue.cpp), so it is not asked again
+    const int s = load_screen_up();
+    if (s < 0) {
+        if (!g_class_said) { g_class_said = true; LOGI("%s lightfresh: the load screen's class is not known to the engine: the after-load refreshes go by time (as up to b064)", TAG); }
+        g_screen_held = false;
+        return;
+    }
+    if (s == 1) {
+        if (g_screen_held) {
+            g_screen_s += since_last;
+            if (g_screen_s < settings::LIGHTFRESH_SCREEN_MAX_HOLD_S) return;
+            LOGI("%s lightfresh: the load screen has been up %.0f s: let go by time (the class may not be the press screen, or it stays up hidden)", TAG, g_screen_s);
+            g_screen_s = -1e9f;   // not held again until it has gone once
+            g_screen_held = false;
+            ask(0.0f, "the load screen was held too long");
+            return;
+        }
+        if (g_screen_s < 0.0f) return;   // let go by time and still up: wait for it to go
+        g_screen_held = true; g_screen_s = 0.0f;
+        g_second_in = -1.0f;
+        if (g_phase == Phase::WAIT) g_phase = Phase::IDLE;   // asked again when the screen goes
+        g_again = false;
+        LOGI("%s lightfresh: the load screen is up with the player there: the refreshes wait for it to go", TAG);
+        return;
+    }
+    if (g_screen_s < 0.0f) { g_screen_s = 0.0f; return; }   // gone after a let-go by time: armed again, the refresh already ran
+    if (!g_screen_held) return;
+    g_screen_held = false;
+    LOGI("%s lightfresh: the load screen went away after about %.0f s: both eyes' light refreshed in %.0f s and again %.0f s later", TAG,
+         g_screen_s, settings::LIGHTFRESH_AFTER_LOAD_S, settings::LIGHTFRESH_SECOND_S);
+    if (g_phase == Phase::WAIT) g_phase = Phase::IDLE;   // whatever was held: the fresh timing below replaces it
+    ask(settings::LIGHTFRESH_AFTER_LOAD_S, "the load screen went away");
+    g_second_in = settings::LIGHTFRESH_SECOND_S; g_second_why = "the world settled after the load screen";
 }
 
 void run(float delta) {
     switch (g_phase) {
     case Phase::IDLE: break;
     case Phase::WAIT:
+        if (g_screen_held) break;   // b065: behind the load screen a refresh does nothing
         g_left_s -= delta;
         if (g_left_s > 0.0f) break;
         if (bounce_now() == 0) { g_phase = Phase::IDLE; break; }   // the bounce light is off here: nothing reads the stores; its switching on asks again
@@ -156,6 +235,7 @@ void tick(float delta) {
         g_had_pawn = true;
         ask(settings::LIGHTFRESH_AFTER_LOAD_S, "after a load");
         g_second_in = settings::LIGHTFRESH_SECOND_S; g_second_why = "the world settled after a load";
+        if (settings::LIGHTFRESH_WAIT_FOR_LOAD_SCREEN) { list_widgets(); screen_look(0.0f); }   // b065: held at once if the load screen is up
     }
     if (g_second_in >= 0.0f) {
         g_second_in -= delta;
@@ -177,6 +257,8 @@ void tick(float delta) {
     }
 
     if (check) {
+        // 2b. the load screen ("PRESS ANY BUTTON TO PLAY") up or gone (b065)
+        if (settings::LIGHTFRESH_WAIT_FOR_LOAD_SCREEN) screen_look(settings::LIGHTFRESH_CHECK_S);
         // 3. the bounce light switched on by place (bounce.cpp): its stores start from nothing
         const int b = bounce_now();
         if (b == 1 && g_bounce_on == 0) ask(settings::LIGHTFRESH_AFTER_JUMP_S, "the bounce light came on");
