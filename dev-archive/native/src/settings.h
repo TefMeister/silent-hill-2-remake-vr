@@ -77,8 +77,9 @@ constexpr float LIGHTFRESH_STREAM_QUIET_S = 20.0f;  // at most one refresh this 
 constexpr int LIGHTFRESH_MAP_FRAMES = 2;         // frames the blocking map's full rebuild is on (10 ms each, measured held on)
 constexpr float LIGHTFRESH_GAP_S = 0.5f;         // then this long, so the far-light store is traced against the fresh map
 constexpr int LIGHTFRESH_STORE_FRAMES = 2;       // frames the far-light store's full refresh is on (1.2 ms each)
+constexpr bool LIGHTFRESH_STORE_ONLY_WHEN_SHARED = true;   // b064: while both eyes share one blocking map, the refresh skips the map's 2 x 10 ms rebuild (pretend headset 2026-12-09: the store alone levelled both eyes after 2 of 2 loads and a 240 m jump; the map step added <1 %)
 // lightshare.cpp, b063 (2026-12-09, row SH2-035): the right eye reads the left eye's blocking map (the engine's own sharing route). Offsets read from the program file, dev-archive/recon/2026-12-09-shared-light-store/
-constexpr bool LIGHTSHARE_ON = false;                         // OFF until proven on the pretend headset; sh2vr_lightshare.txt (0 / 1) overrides, read live
+constexpr bool LIGHTSHARE_ON = true;                          // ON from b064 (pretend headset 2026-12-09: one map updated once a frame, eyes level through 3 jumps, 320 m, 4 loads, 2 menu trips); sh2vr_lightshare.txt (0 / 1) overrides, read live
 constexpr float LIGHTSHARE_CHECK_S = 1.0f;                    // how often the switch and the eye records are looked at
 constexpr int LIGHTSHARE_STABLE_LOOKS = 3;                    // looks in a row that must find the same two eye records before anything is written
 constexpr float LIGHTSHARE_REFRESH_AFTER_S = 1.0f;            // a light-store refresh this long after sharing starts or stops
@@ -90,6 +91,7 @@ constexpr unsigned LIGHTSHARE_MAP_OFFSET = 0x25A0;            // scene record ->
 constexpr unsigned LIGHTSHARE_COUNT_OFFSET = 0x8;             // the map object's use count (lock inc [rax+8] at 0x1437D0B65)
 constexpr unsigned LIGHTSHARE_UPDATE_INDEX_OFFSET = 0x248;    // the map object's update counter, kept 0..128 by the per-view update (0x143384D96..DB0)
 constexpr int LIGHTSHARE_MAX_USES = 8;                        // a use count above this is not a fresh per-eye map: leave it alone
+constexpr bool LIGHTSHARE_FREE_ORPHAN = false;               // new eye records: give back the right eye's old map the way the record's destructor does (0x1437D4116..4136); false = leave it (a leak, never a crash)
 constexpr bool TUNING_ON = true;              // tuning.cpp: the cheaper rendering values Tefa could not see (2026-11-13)
 constexpr int TUNING_MAX_TRIES = 3;           // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)

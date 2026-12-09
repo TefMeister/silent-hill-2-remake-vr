@@ -8,6 +8,7 @@
 #include <string>
 
 #include "common.h"
+#include "lightshare.h"
 #include "settings.h"
 #include "ue.h"
 #include "uevr/API.hpp"
@@ -41,6 +42,7 @@ int g_levels = -1;            // how many parts of the world were loaded at the 
 float g_stream_quiet = 0.0f;  // seconds since the last refresh asked for by a part loading
 int g_bounce_on = -1;         // the bounce light as last seen (-1 not seen yet)
 int g_done = 0;
+bool g_store_only = false;   // b064: this refresh skipped the map (both eyes share one)
 
 int read_mode() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lightfresh.txt";
@@ -98,6 +100,12 @@ void run(float delta) {
         g_left_s -= delta;
         if (g_left_s > 0.0f) break;
         if (bounce_now() == 0) { g_phase = Phase::IDLE; break; }   // the bounce light is off here: nothing reads the stores; its switching on asks again
+        if (settings::LIGHTFRESH_STORE_ONLY_WHEN_SHARED && lightshare::shared()) {   // one map, kept up to date once a frame: only the stores
+            if (!put(STORE_CVAR, 1.0f)) { g_phase = Phase::IDLE; break; }
+            g_phase = Phase::STORE_ON; g_left_frames = settings::LIGHTFRESH_STORE_FRAMES; g_store_only = true;
+            break;
+        }
+        g_store_only = false;
         if (!put(MAP_CVAR, 1.0f)) { g_phase = Phase::IDLE; break; }
         g_phase = Phase::MAP_ON; g_left_frames = settings::LIGHTFRESH_MAP_FRAMES;
         break;
@@ -117,7 +125,7 @@ void run(float delta) {
         put(STORE_CVAR, 0.0f);
         g_phase = Phase::IDLE;
         ++g_done;
-        if (g_done <= 400) LOGI("%s lightfresh: both eyes' light stores refreshed (%s), %d this run", TAG, g_why, g_done);
+        if (g_done <= 400) LOGI("%s lightfresh: both eyes' light stores refreshed (%s)%s, %d this run", TAG, g_why, g_store_only ? ", the store only (one shared map)" : "", g_done);
         if (g_again) { g_again = false; ask(g_again_delay, g_again_why); }
         break;
     }

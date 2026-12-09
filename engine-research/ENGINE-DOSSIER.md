@@ -1472,3 +1472,9 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
   in 0x14334B070, outside the per-view routine.
 - b063's `lightshare.cpp` gives the right eye's record the left eye's pointer (off by default, unrun).
 - Not located: where the object's frame number is written. Not read: the far-light store's layout inside the record.
+
+**28b. Live, 2026-12-09 /lm on the pretend headset (note `modding-notes/2026-12-09b-shared-blocking-map-proven-on-the-pretend-headset-b064.md`):**
+- Shared, the one map is updated exactly once a frame (update counter +30 in 30 frames) and both eyes read the same picture (eyematch 0.98 to 1.01) `[measured 2026-12-09, n=1 start + 10 starts]`. The "done this frame" mark is written at the END of the first view's update, 0x1433AE95F..982 (in 0x1433A8520, called once per view from the loop at 0x14335F373), so the second eye skips an up-to-date map `[inferred-static 2026-12-09, the reader; inbox file folded here]`.
+- The eye records keep their addresses through loads and trips to the main menu (4 loads, 2 trips) `[measured 2026-12-09]`.
+- **After a load, and after a 240 m jump, the far-light store (Lumen's radiance cache) is stale in BOTH eyes alike** (dark after loads: 14 to 19 against 49; bright after jumps: 62 against 44); `r.Lumen.RadianceCache.ForceFullUpdate` for a moment cures it, the map rebuild adds nothing `[measured 2026-12-09, 4 loads, 2 jumps]`. Sharing costs and saves nothing measurable `[measured, A/B/A x2]`.
+- lightfresh's after-load refresh can fire behind the PRESS ANY BUTTON TO PLAY screen (the pawn already exists there) and then does not hold: play starts dark `[measured 2026-12-09, n=1]`.

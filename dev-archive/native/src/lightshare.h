@@ -20,5 +20,6 @@
 namespace sh2vr::lightshare {
 
 void tick(float delta);   // the game thread, every frame
+bool shared();            // both eyes read one blocking map right now (lightfresh then refreshes the store only)
 
 } // namespace sh2vr::lightshare
