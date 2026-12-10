@@ -16,3 +16,5 @@ Verbatim record: [`inbox/2026-12-10-sh2-our-own-named-save-files.md`](../inbox/2
 _Other categories appear as they arrive — gameplay, weapons, visuals, audio, UI, level design. Nothing is missing; none of them have been needed yet._
 
 **To add one:** `[sh2] your idea` — anywhere, any time.
+
+Chosen by Tefa: 2026-12-10

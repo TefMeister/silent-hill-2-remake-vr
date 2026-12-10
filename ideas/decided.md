@@ -22,3 +22,4 @@ One line per idea, so nothing is offered twice.
 - 2026-11-22 dropped `silent-hill-2-remake--a-weapon-examine-that-plays-by-itself-when-you-pick-a-weapon-up` - A weapon examine that plays by itself when you pick a weapon up
 - 2026-11-22 chosen `silent-hill-2-remake--hand-smoothing-for-the-long-guns-with-each-arm-switched-on-or-off` - Hand smoothing for the long guns, with each arm switched on or off
 - 2026-11-22 chosen `silent-hill-2-remake--make-afw-work-perfectly-for-this-one-game-no-shimmer-around-hands-and` - Make AFW work perfectly for this one game: no shimmer around hands and objects
+- 2026-12-10 chosen `silent-hill-2-remake--our-own-named-save-files-so-a-test-always-starts-where-it-means-to` - Our own named save files, so a test always starts where it means to
