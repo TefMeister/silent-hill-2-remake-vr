@@ -110,6 +110,11 @@ constexpr int LIGHTSHARE_MAX_USES = 8;                        // a use count abo
 constexpr bool LIGHTSHARE_FREE_ORPHAN = false;               // new eye records: give back the right eye's old map the way the record's destructor does (0x1437D4116..4136); false = leave it (a leak, never a crash)
 constexpr bool TUNING_ON = true;              // tuning.cpp: the cheaper rendering values Tefa could not see (2026-11-13)
 constexpr int LESSDRAW_LEVEL = 2;             // tuning.cpp, less to draw (2026-12-10, b079): 0 off, 1, 2; sh2vr_lessdraw.txt overrides
+// shadowlamps.cpp, b080 (2026-12-10, row SH2-049): shadows on the nearest N lamps only; OFF unless sh2vr_shadowlamps.txt is in the profile
+constexpr float SHADOWLAMPS_CHECK_S = 1.0f;          // how often the switch file and the distances are looked at
+constexpr float SHADOWLAMPS_SCAN_S = 10.0f;          // how often the full list of lights is rebuilt (walks every object: slow)
+constexpr float SHADOWLAMPS_COUNT_RADIUS_M = 40.0f;  // the log counts lamps this near James
+constexpr double SHADOWLAMPS_SWAP_MARGIN_M = 2.0;    // a lit lamp stays lit this far past the cutoff (no flicker between two lamps)
 constexpr int TUNING_MAX_TRIES = 3;          // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)
 constexpr float TUNING_CHECK_S = 5.0f;        // how often they are looked at again (the game writes its own back)
