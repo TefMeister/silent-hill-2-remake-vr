@@ -1,0 +1,106 @@
+== SH2-047 edge detail, lock off (aba.py, armory, r.ScreenPercentage 100)
+bounce = 1.0
+armory47 yaw    0  vr.VRS.HMDFixedFoveationLevel=4                                             A 14.93  B 15.07  A2 14.93  saves -0.13 ms  (was {'vr.VRS.HMDFixedFoveationLevel': 0.0})
+armory47 yaw    0  vr.VRS.HMDFixedFoveationLevel=4                                             A 14.93  B 15.10  A2 15.83  saves 0.28 ms  (was {'vr.VRS.HMDFixedFoveationLevel': 0.0})
+armory47 yaw    0  vr.VRS.HMDFixedFoveationLevel=2                                             A 15.83  B 15.23  A2 14.90  saves 0.13 ms  (was {'vr.VRS.HMDFixedFoveationLevel': 0.0})
+"SHProto-Win64-Shipping.exe","31660","Console","1"
+
+
+== bounce light batch 1 (cheap.py 75)
+BASE 13.8 / 13.8 ms, picture noise 0.34, mean brightness 31.3
+r.Lumen.DiffuseIndirect.Allow=0 (was 1)                                 11.8 ms (-2.0)  picture differs 27.0 x noise, brightness 22.3
+r.Lumen.ScreenProbeGather.ScreenTraces=0 (was 1)                        14.4 ms (+0.6)  picture differs 1.7 x noise, brightness 31.4
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution=6 (was 8)         14.0 ms (+0.2)  picture differs 1.8 x noise, brightness 31.7
+r.Lumen.ScreenProbeGather.DownsampleFactor=64 (was 32)                  13.8 ms (+0.1)  picture differs 2.1 x noise, brightness 31.4
+r.Lumen.ScreenProbeGather.AdaptiveProbeAllocationFraction=0 (was 0.5)   14.0 ms (+0.2)  picture differs 2.8 x noise, brightness 31.5
+r.Lumen.ScreenProbeGather.ImportanceSample=0 (was 1)                    13.8 ms (+0.0)  picture differs 1.2 x noise, brightness 31.5
+r.Lumen.ScreenProbeGather.ScreenTraces=0,r.Lumen.ScreenProbeGather.TracingOctahedronResolution=6 (was 1,8)  13.6 ms (-0.1)  picture differs 1.9 x noise, brightness 31.6
+r.Lumen.TranslucencyVolume.Enable=0 (was 1)                             13.5 ms (-0.2)  picture differs 1.1 x noise, brightness 31.2
+BASE again 13.8 ms, picture differs 1.1 x noise
+
+
+== bounce light batch 2 (cheap.py 75)
+BASE 13.9 / 13.9 ms, picture noise 0.33, mean brightness 31.3
+r.LumenScene.SurfaceCache.Feedback=0 (was 1)                            13.7 ms (-0.2)  picture differs 1.2 x noise, brightness 31.5
+r.LumenScene.Lighting.Feedback=0 (was 1)                                13.7 ms (-0.2)  picture differs 1.0 x noise, brightness 31.3
+r.LumenScene.DirectLighting.MaxLightsPerTile=4 (was 8)                  14.0 ms (+0.0)  picture differs 1.1 x noise, brightness 31.4
+r.LumenScene.SurfaceCache.CardCaptureFactor=16 (was 64)                 13.7 ms (-0.2)  picture differs 0.5 x noise, brightness 31.4
+r.Lumen.ScreenProbeGather.MaxRoughnessToEvaluateRoughSpecular=0.4 (was 0.8)  13.7 ms (-0.2)  picture differs 5.6 x noise, brightness 33.0
+r.Lumen.TranslucencyVolume.TracingOctahedronResolution=2,r.Lumen.TranslucencyVolume.SpatialFilter.NumPasses=1 (was 3,2)  13.6 ms (-0.3)  picture differs 1.1 x noise, brightness 31.5
+r.Lumen.ScreenProbeGather.StochasticInterpolation=0 (was 1)             13.7 ms (-0.2)  picture differs 1.2 x noise, brightness 31.4
+r.Lumen.ScreenProbeGather.Temporal=0 (was 1)                            13.7 ms (-0.2)  picture differs 2.0 x noise, brightness 31.7
+BASE again 13.8 ms, picture differs 1.2 x noise
+1
+
+
+== big pieces (cheap.py 58)
+BASE 14.1 / 13.7 ms, picture noise 0.25, mean brightness 31.5
+r.ShadowQuality=0 (was 3)                                               12.1 ms (-1.8)  picture differs 7.9 x noise, brightness 33.4
+r.VolumetricFog=0 (was 1)                                               13.3 ms (-0.6)  picture differs 4.2 x noise, brightness 30.6
+r.Lumen.Reflections.Allow=0 (was 1)                                     13.3 ms (-0.6)  picture differs 1.6 x noise, brightness 31.6
+r.NGX.DLSS.Enable=0 (was 1)                                             13.4 ms (-0.5)  picture differs 2.5 x noise, brightness 32.0
+r.Shadow.Virtual.Enable=0 (was 0)                                       13.7 ms (-0.2)  picture differs 2.3 x noise, brightness 31.2
+r.AmbientOcclusionLevels=0 (was -1)                                     13.4 ms (-0.5)  picture differs 5.0 x noise, brightness 32.5
+r.DistanceFieldShadowing=0 (was 1)                                      14.1 ms (+0.2)  picture differs 2.5 x noise, brightness 31.1
+r.Shadow.MaxResolution=512 (was 1024)                                   13.8 ms (-0.1)  picture differs 3.0 x noise, brightness 31.0
+r.ContactShadows=0 (was 1)                                              13.8 ms (-0.1)  picture differs 2.1 x noise, brightness 31.2
+r.Fog=0 (was 1)                                                         13.4 ms (-0.4)  picture differs 5.0 x noise, brightness 30.4
+r.Tonemapper.Quality=0 (was 1)                                          13.6 ms (-0.3)  picture differs 2.1 x noise, brightness 31.2
+r.BloomQuality=0 (was 4)                                                13.4 ms (-0.4)  picture differs 6.9 x noise, brightness 29.9
+BASE again 13.7 ms, picture differs 2.2 x noise
+1
+
+
+== drawing-command switches (cheap.py 58)
+BASE 13.7 / 14.1 ms, picture noise 0.34, mean brightness 31.2
+vr.RoundRobinOcclusion=1 (was 0)                                        14.1 ms (+0.2)  picture differs 1.0 x noise, brightness 31.2
+r.AllowOcclusionQueries=0 (was 1)                                       16.4 ms (+2.5)  picture differs 1.0 x noise, brightness 31.1
+r.HZBOcclusion=1 (was 0)                                                18.3 ms (+4.4)  picture differs 1.0 x noise, brightness 31.2
+r.ParallelShadowsNonWholeScene=1 (was 0)                                14.2 ms (+0.3)  picture differs 0.6 x noise, brightness 31.2
+r.RHICmdMinDrawsPerParallelCmdList=16 (was 64)                          14.1 ms (+0.2)  picture differs 1.2 x noise, brightness 31.3
+r.RHICmdWidth=16 (was 8)                                                13.8 ms (-0.1)  picture differs 1.1 x noise, brightness 31.3
+r.Shadow.RadiusThreshold=0.08 (was 0.04)                                13.4 ms (-0.4)  picture differs 1.2 x noise, brightness 31.3
+r.RHICmdMergeSmallDeferredContexts=0 (was 1)                            13.6 ms (-0.2)  picture differs 1.1 x noise, brightness 31.2
+r.RDG.ParallelExecute=0 (was 1)                                         13.6 ms (-0.2)  picture differs 1.2 x noise, brightness 31.3
+r.Nanite.MaxPixelsPerEdge=2 (was 1)                                     14.3 ms (+0.4)  picture differs 1.2 x noise, brightness 31.3
+BASE again 13.6 ms, picture differs 1.0 x noise
+1
+
+
+== shadow and object-count switches (cheap.py 58)
+BASE 13.6 / 13.7 ms, picture noise 0.34, mean brightness 31.2
+r.Shadow.WholeSceneShadowCacheMb=1024 (was 150)                         13.8 ms (+0.1)  picture differs 1.1 x noise, brightness 31.1
+r.Shadow.CachedShadowsCastFromMovablePrimitives=0 (was 1)               12.6 ms (-1.1)  picture differs 1.7 x noise, brightness 31.5
+r.Shadow.MaxNumPointShadowCacheUpdatesPerFrame=1,r.Shadow.MaxNumSpotShadowCacheUpdatesPerFrame=1 (was -1,-1)  13.9 ms (+0.2)  picture differs 0.8 x noise, brightness 31.2
+r.Shadow.FadeResolution=128,r.Shadow.MinResolution=64 (was 64,32)       14.0 ms (+0.3)  picture differs 1.1 x noise, brightness 31.1
+r.Shadow.RadiusThreshold=0.06 (was 0.04)                                13.5 ms (-0.2)  picture differs 1.1 x noise, brightness 31.2
+r.Shadow.RadiusThreshold=0.1 (was 0.04)                                 13.4 ms (-0.3)  picture differs 1.1 x noise, brightness 31.3
+r.Shadow.PerObject=0 (was 1)                                            13.4 ms (-0.2)  picture differs 1.1 x noise, brightness 31.2
+r.Nanite.MaterialVisibility=1 (was 0)                                   13.5 ms (-0.2)  picture differs 1.1 x noise, brightness 31.2
+r.ViewDistanceScale=0.6 (was 1)                                         13.6 ms (-0.0)  picture differs 1.1 x noise, brightness 31.3
+r.Decal.FadeScreenSizeMult=3 (was 1)                                    13.7 ms (+0.0)  picture differs 1.1 x noise, brightness 31.2
+r.LightMaxDrawDistanceScale=0.7 (was 3)                                 12.6 ms (-1.0)  picture differs 1.2 x noise, brightness 31.1
+BASE again 13.5 ms, picture differs 1.2 x noise
+1
+
+
+== repeats: movable shadows 0 alone x2, then with RadiusThreshold 0.1 + PerObject 0 + Nanite.MaterialVisibility 1 x2 (aba.py)
+bounce = 1.0
+armoryMov yaw    0  r.Shadow.CachedShadowsCastFromMovablePrimitives=0                           A 13.53  B 12.47  A2 13.47  saves 1.03 ms  (was {'r.Shadow.CachedShadowsCastFromMovablePrimitives': 1.0})
+armoryMov yaw    0  r.Shadow.CachedShadowsCastFromMovablePrimitives=0                           A 13.47  B 12.63  A2 13.60  saves 0.90 ms  (was {'r.Shadow.CachedShadowsCastFromMovablePrimitives': 1.0})
+armoryMov yaw    0  r.Shadow.CachedShadowsCastFromMovablePrimitives=0,r.Shadow.RadiusThreshold=0.1,r.Shadow.PerObject=0,r.Nanite.MaterialVisibility=1 A 13.60  B 12.33  A2 13.57  saves 1.25 ms  (was {'r.Shadow.CachedShadowsCastFromMovablePrimitives': 
+armoryMov yaw    0  r.Shadow.CachedShadowsCastFromMovablePrimitives=0,r.Shadow.RadiusThreshold=0.1,r.Shadow.PerObject=0,r.Nanite.MaterialVisibility=1 A 13.57  B 12.27  A2 13.47  saves 1.25 ms  (was {'r.Shadow.CachedShadowsCastFromMovablePrimitives': 
+
+
+== town start, THROWN AWAY: James was being hit and died during this batch (health 100 -> 0, 11:13:30 to 11:13:53)
+BASE 14.3 / 14.2 ms, picture noise 1.76, mean brightness 5.2
+r.Lumen.DiffuseIndirect.Allow=0 (was 1)                                 11.1 ms (-3.2)  picture differs 1.0 x noise, brightness 5.3
+r.ShadowQuality=0 (was 3)                                               14.0 ms (-0.3)  picture differs 0.9 x noise, brightness 5.2
+r.VolumetricFog=0 (was 1)                                               12.0 ms (-2.3)  picture differs 15.7 x noise, brightness 30.6
+r.Shadow.CachedShadowsCastFromMovablePrimitives=0 (was 1)               15.3 ms (+1.0)  picture differs 13.3 x noise, brightness 26.0
+r.LightMaxDrawDistanceScale=0.7 (was 3)                                 16.8 ms (+2.5)  picture differs 12.6 x noise, brightness 24.8
+r.Lumen.Reflections.Allow=0 (was 1)                                     16.1 ms (+1.9)  picture differs 9.5 x noise, brightness 19.4
+r.ScreenPercentage=90 (was 110)                                         13.2 ms (-1.1)  picture differs 1.0 x noise, brightness 5.1
+BASE again 14.9 ms, picture differs 13.6 x noise
+1
+
