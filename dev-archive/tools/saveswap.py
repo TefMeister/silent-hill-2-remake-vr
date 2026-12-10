@@ -9,6 +9,18 @@ Done by hand twice (2026-11-18, 2026-11-19), so it is a tool now.
     python saveswap.py end              game CLOSED: puts every file back from the copy and proves it by hash
     python saveswap.py status           says whether a swap is in force
 
+OUR OWN NAMED SAVES (2026-12-10, Tefa: "please create your own save files you know"; slot numbers stopped meaning
+what the notes said once Tefa played on, and a run meant for the town start loaded a spot where James was killed):
+
+    python saveswap.py keep <slot> <name> "<where James stands, what is there>"
+                                         copies slot N's file into our own library under a name (from the copy
+                                         when a swap is in force, so it is always the REAL slot N)
+    python saveswap.py list             every named save with its note, date and hash
+    python saveswap.py start <name>     as `start N`, but the named save goes over every slot
+
+The library lives in Saved/sh2vr-named-saves/<name>/ (save.sav + about.json), never in the repo. A name is small
+letters, digits and dashes. `keep` never overwrites a name: pick a new one.
+
 The copy lives beside the save folder's parent (Saved/sh2vr-saveswap/), never in the repo. `end` removes files the run
 added and restores the ones it changed; it refuses to run twice. Nothing here reads or prints the Steam id.
 """
@@ -16,6 +28,7 @@ import glob, hashlib, json, os, shutil, subprocess, sys, time
 
 ROOT = os.path.join(os.environ["LOCALAPPDATA"], "SilentHill2", "Saved")
 KEEP = os.path.join(ROOT, "sh2vr-saveswap")
+NAMED = os.path.join(ROOT, "sh2vr-named-saves")
 MARK = os.path.join(KEEP, "swap.json")
 GAME_EXE = "SHProto-Win64-Shipping.exe"
 
@@ -41,15 +54,52 @@ def game_running():
     return GAME_EXE.lower() in out.lower()
 
 
-def start(slot):
+def named_file(name):
+    return os.path.join(NAMED, name, "save.sav")
+
+
+def keep(slot, name, what):
+    import re
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
+        sys.exit("saveswap: a name is small letters, digits and dashes")
+    if os.path.exists(os.path.join(NAMED, name)):
+        sys.exit("saveswap: the name %r is taken; pick a new one" % name)
+    d = save_dir()
+    if os.path.exists(MARK):           # a swap is in force: the real slot N is in the copy
+        with open(MARK) as f:
+            d = json.load(f)["copy"]
+    src = os.path.join(d, "SaveGameData_%d.sav" % slot)
+    if not os.path.exists(src):
+        sys.exit("saveswap: slot %d has no file" % slot)
+    os.makedirs(os.path.join(NAMED, name))
+    shutil.copy2(src, named_file(name))
+    about = {"name": name, "what": what, "kept": time.strftime("%Y-%m-%d %H:%M"), "from_slot": slot,
+             "sha256": sha(named_file(name)), "slot_file_date": time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(src)))}
+    with open(os.path.join(NAMED, name, "about.json"), "w", encoding="utf-8") as f:
+        json.dump(about, f, indent=1)
+    print("saveswap: kept slot %d as %r (%s)" % (slot, name, what))
+
+
+def listing():
+    names = sorted(n for n in (os.listdir(NAMED) if os.path.isdir(NAMED) else []) if os.path.exists(named_file(n)))
+    if not names:
+        print("saveswap: no named saves yet (keep <slot> <name> \"<what>\")"); return
+    for n in names:
+        with open(os.path.join(NAMED, n, "about.json"), encoding="utf-8") as f:
+            a = json.load(f)
+        ok = "ok" if sha(named_file(n)) == a["sha256"] else "CHANGED SINCE KEPT"
+        print("%-28s %s  (kept %s from slot %s, file %s)  %s" % (n, a["what"], a["kept"], a["from_slot"], ok, a["sha256"][:10]))
+
+
+def start(slot, name=None):
     if os.path.exists(MARK):
         sys.exit("saveswap: a swap is already in force (run `end` first)")
     if game_running():
         sys.exit("saveswap: the game is running; close it first")
     d = save_dir()
-    src = os.path.join(d, "SaveGameData_%d.sav" % slot)
+    src = named_file(name) if name else os.path.join(d, "SaveGameData_%d.sav" % slot)
     if not os.path.exists(src):
-        sys.exit("saveswap: slot %d has no file" % slot)
+        sys.exit("saveswap: no named save %r (see `list`)" % name if name else "saveswap: slot %d has no file" % slot)
     slots = glob.glob(os.path.join(d, "SaveGameData_*.sav"))
     newest = max(slots, key=os.path.getmtime)
     copy = os.path.join(KEEP, "saves-" + time.strftime("%Y%m%d-%H%M%S"))
@@ -69,6 +119,10 @@ def start(slot):
     for x in others:
         with open(x, "wb") as f:
             f.write(data)
+    if name:
+        print("saveswap: the named save %r now sits in every slot (%d); %d files copied away. Run `end` after the game closes."
+              % (name, len(others), len(before)))
+        return
     os.utime(src, None)                # and slot N itself is the newest too
     print("saveswap: slot %d now sits in every slot (%d others); %d files copied away. Run `end` after the game closes."
           % (slot, len(others), len(before)))
@@ -99,15 +153,23 @@ def end():
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "start":
-        slot = 3
+        slot = 3; name = None
         for a in sys.argv[2:]:
             if a.startswith("slot="):
                 slot = int(a[5:])
             elif a.isdigit():   # 2026-12-03: a bare number was silently ignored and slot 3 loaded instead
                 slot = int(a)
+            elif os.path.exists(named_file(a)):
+                name = a
             else:
-                sys.exit("saveswap: did not understand %r (use: start slot=N or start N)" % a)
-        start(slot)
+                sys.exit("saveswap: did not understand %r (use: start slot=N, start N, or start <name> from `list`)" % a)
+        start(slot, name)
+    elif cmd == "keep":
+        if len(sys.argv) != 5 or not sys.argv[2].isdigit():
+            sys.exit('saveswap: keep <slot> <name> "<where James stands, what is there>"')
+        keep(int(sys.argv[2]), sys.argv[3], sys.argv[4])
+    elif cmd == "list":
+        listing()
     elif cmd == "end":
         end()
     elif cmd == "status":

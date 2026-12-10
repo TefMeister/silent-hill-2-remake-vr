@@ -4,6 +4,7 @@
 #include <windows.h>
 
 #include <cmath>
+#include <cstdio>
 #include <string>
 
 #include "common.h"
@@ -35,6 +36,48 @@ constexpr Row ROWS[] = {
     // Was only in this PC's sh2vr_devcvars.txt (since 2026-12-05 02:5x); now in every build.
     {L"r.Lumen.Reflections.ScreenTraces", 0.0f},                              // game: 1
 };
+// 2026-12-10 (b079, rows SH2-048 / SH2-049; Tefa: "please do these"): LESS TO DRAW. At the prison armory the frame is
+// limited by the processor's RHI thread, not the card (modding-notes/2026-12-10c), so what pays there is fewer drawing
+// commands. Level 1: fixed lamps no longer redraw, every frame, the shadows of things that move (about 1.0 ms of 13.5,
+// n=3); the still world's stored shadows stay, but hands, gun, enemies and doors cast none from fixed lamps. Level 2
+// adds three small ones (1.25 ms together, n=2). Unlike ROWS these are put BACK to the game's values when the level
+// drops, so the switch file sh2vr_lessdraw.txt (one number, read at every check) flips them live for Tefa's eyes.
+struct DrawRow { const wchar_t* name; float less; float game; int level; };
+constexpr DrawRow DRAW_ROWS[] = {
+    {L"r.Shadow.CachedShadowsCastFromMovablePrimitives", 0.0f, 1.0f, 1},
+    {L"r.Shadow.RadiusThreshold", 0.1f, 0.04f, 2},        // small things stop casting shadows a little sooner
+    {L"r.Shadow.PerObject", 0.0f, 1.0f, 2},               // no extra per-object shadow pass
+    {L"r.Nanite.MaterialVisibility", 1.0f, 0.0f, 2},      // materials that are off screen are skipped
+};
+int g_draw_level = -1;   // the level last applied (-1: nothing yet)
+
+int draw_level() {
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lessdraw.txt";
+    FILE* f = nullptr; int m = settings::LESSDRAW_LEVEL;
+    if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
+        int a = 0; if (fscanf_s(f, "%d", &a) == 1 && a >= 0 && a <= 2) m = a;
+        fclose(f);
+    }
+    return m;
+}
+
+// sets each row to its cheaper value at or below the level and to the game's value above it; logs only a change
+void apply_draw_rows(API::FConsoleManager* cm) {
+    const int level = draw_level();
+    int put = 0;
+    for (const DrawRow& r : DRAW_ROWS) {
+        auto* v = cm->find_variable(r.name);
+        if (v == nullptr) continue;
+        const float want = r.level <= level ? r.less : r.game;
+        if (std::fabs(v->get_float() - want) < 0.001f) continue;
+        v->set(want);
+        ++put;
+    }
+    if (level != g_draw_level || put > 0)
+        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps, 2 + three small ones), %d value(s) put", TAG, level, put);
+    g_draw_level = level;
+}
+
 float g_since = 0.0f;
 int g_said = 0;
 // 2026-11-13: a value the engine does not keep (MaxRoughnessToTrace read back unchanged every time) was re-set every 5 s
@@ -60,6 +103,7 @@ void tick(float delta) {
     }
     auto* cm = API::get()->get_console_manager();
     if (cm == nullptr) return;
+    apply_draw_rows(cm);
     int put = 0;
     for (size_t k = 0; k < sizeof(ROWS) / sizeof(ROWS[0]); ++k) {
         const Row& r = ROWS[k];
