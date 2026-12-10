@@ -115,6 +115,14 @@ constexpr float SHADOWLAMPS_CHECK_S = 1.0f;          // how often the switch fil
 constexpr float SHADOWLAMPS_SCAN_S = 10.0f;          // how often the full list of lights is rebuilt (walks every object: slow)
 constexpr float SHADOWLAMPS_COUNT_RADIUS_M = 40.0f;  // the log counts lamps this near James
 constexpr double SHADOWLAMPS_SWAP_MARGIN_M = 2.0;    // a lit lamp stays lit this far past the cutoff (no flicker between two lamps)
+// rdgworkers.cpp, b086 (2026-12-10, row SH2-049): the render graph's pass lists replayed by worker threads; a TEST, OFF unless sh2vr_rdgworkers.txt holds 1
+constexpr float RDGWORKERS_CHECK_S = 2.0f;            // how often the switch file is looked for
+constexpr unsigned RDGWORKERS_RVA = 0x3FEA038;         // `xor r8d, r8d` before FRDGBuilder::Execute's call of QueueAsyncCommandListSubmit (found 2026-12-10, note 2026-12-10h)
+constexpr unsigned short RDGWORKERS_OFF = 0x3345;      // the game's own first two bytes there: 45 33 (c0) = xor r8d, r8d = priority Disabled
+constexpr unsigned short RDGWORKERS_ON = 0x8B44;       // ours: 44 8B (c0) = mov r8d, eax = priority Normal (eax is 1 there)
+constexpr unsigned RDGWORKERS_BEFORE = 19;             // the checked bytes start this far before the two
+constexpr unsigned char RDGWORKERS_AROUND[] = {0xB8, 0x01, 0x00, 0x00, 0x00, 0x4C, 0x89, 0x6D, 0x20, 0x89, 0x45, 0x28, 0x45, 0x33, 0xC9, 0x0F, 0x28, 0x45, 0x20,
+                                               0x45, 0x33, 0xC0, 0x66, 0x0F, 0x7F, 0x85, 0xA0, 0x00, 0x00, 0x00, 0xE8};   // mov eax,1 ... xor r9d,r9d ... [the two] ... call
 // decalhide.cpp, b085 (2026-12-10, row SH2-049): decals nobody can see are not drawn; OFF unless sh2vr_decalhide.txt is in the profile
 constexpr double DECALHIDE_EDGE_CM = 150.0;          // the neighbour lines run this far past the decal's edges (the file's 2nd number)
 constexpr double DECALHIDE_NEAR_M = 6.0;             // a decal this near the eye is always drawn (the file's 3rd number)

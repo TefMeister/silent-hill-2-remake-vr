@@ -55,6 +55,20 @@ def clear_box():
     if not box_up(): return False
     import ue
     ue.post("/api/input/key", {"key": "enter", "eventType": "tap"}); time.sleep(2.0)
+    # 2026-12-10: that Enter left the PAUSE MENU up and 5.5 minutes of readings were of a paused game. Leave it the
+    # game's way (ReturnToGame on the pause menu), else the engine's own switch; never a second Enter (in play it pauses).
+    try:
+        gs = ue.get("/api/explorer/search?query=Default__GameplayStatics&limit=1")["results"][0]["address"]
+        paused = lambda: bool(ue.call(gs, "IsGamePaused", {"WorldContextObject": ue.pawn()}).get("result"))
+        if paused():
+            d = ue.get("/api/explorer/search?query=InGameMenuWidget_BP_C%20/Engine/Transient&limit=5")
+            for r in d["results"]:
+                if r["className"] == "InGameMenuWidget_BP_C": ue.call(r["address"], "ReturnToGame")
+            time.sleep(1.0)
+            if paused(): ue.call(gs, "SetGamePaused", {"WorldContextObject": ue.pawn(), "bPaused": False}); time.sleep(0.5)
+            print("  (the game was left paused behind the box: unpaused, paused now: %s)" % paused(), flush=True)
+    except Exception:
+        pass
     print("  (the controller-disconnected box was up: dismissed with Enter%s)" % ("" if not box_up() else ", STILL UP"), flush=True)
     return True
 

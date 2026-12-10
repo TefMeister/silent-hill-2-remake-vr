@@ -1511,3 +1511,14 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
   0.15 to 0.18 ms `[measured n=5]`. Most hidden decals are already skipped by the engine for being tiny on screen.
 - The "Your controller has been disconnected" box (`/Script/GameBase.LostPadWidget`, `IsVisible`) holds the game at a
   flat 90 pictures a second: no timing with it up `[verified-live n=4]`.
+- **The render graph's pass lists CAN be replayed by worker threads (2026-12-10/11, b086).** Two bytes at
+  exe+0x3FEA038 (`45 33` -> `44 8B`: priority Disabled -> Normal at `FRDGBuilder::Execute`'s call of
+  `QueueAsyncCommandListSubmit`) `[verified-live 2026-12-10, n=1 start + 2026-12-11, n=1 start]`: no crash in 10.5 min,
+  the picture inside the noise, the RHI thread's work 13.41 -> 10.01 ms a frame, its draws 4,000 -> 49 of 4,900,
+  command lists 123 -> 178 a frame; the frame only 0.25 to 0.67 ms shorter (n=3 rounds): something else holds it
+  then, not established what. Switch file `sh2vr_rdgworkers.txt` (1 = on), off by default. Not worn.
+  Note `modding-notes/2026-12-11-the-cores-test-part-2-...b086.md`.
+- **Dead end for a test, not for play:** changing `r.ScreenPercentage` in a running game (58 -> 40) throws green
+  speckles and purple flashes into the flat window for about half a second `[measured n=4]`; Tefa saw them.
+- **Paused without knowing:** Enter at the pad box hides the box and leaves the pause menu: the game stays paused at
+  the simulator's cap. b086 writes `paused yes/no` on its `alive:` line; State-o-matiC reads it `[verified-live n=1]`.

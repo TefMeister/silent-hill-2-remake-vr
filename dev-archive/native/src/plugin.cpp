@@ -44,6 +44,7 @@
 #include "tuning.h"
 #include "torch.h"
 #include "shadowlamps.h"
+#include "rdgworkers.h"
 #include "cmdcount.h"
 #include "decalhide.h"
 #include "bounce.h"
@@ -111,7 +112,7 @@ public:
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); }
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
+        { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
@@ -149,8 +150,16 @@ private:
         const bool hmd = vr != nullptr && vr->is_hmd_active();
         const unsigned beat_frames = m_frames - m_last_report_frames;
         m_last_report_frames = m_frames;
-        LOGI("%s alive: frame %u, %.1f ms avg, headset %s, pawn %s, hands %s, arms %s, finger poses on %d hand(s), crosshair re-hidden %d", TAG, m_frames, avg_ms, hmd ? "on" : "off",
-             API::get()->get_local_pawn(0) != nullptr ? "yes" : "none", hands::exists() ? "made" : "not yet", ik::exists() ? "made" : "not yet", fingers::count(), crosshair::shown_again());
+        // b086 (2026-12-10): "paused yes/no" on this line, so State-o-matiC and every timing tool can tell a paused game
+        // from a running one (a timing tool's own Enter opened the pause menu and five minutes of times were of a
+        // paused game; Tefa: "State-o-matic is for this sort of things exactly!"). "?" = no pawn or the engine did not answer.
+        const char* paused = "?";
+        if (API::UObject* pawn = API::get()->get_local_pawn(0)) {
+            bool p = false;
+            if (ue::call_ret(ue::cdo(L"Class /Script/Engine.GameplayStatics"), L"IsGamePaused", {pawn}, p)) paused = p ? "yes" : "no";
+        }
+        LOGI("%s alive: frame %u, %.1f ms avg, headset %s, pawn %s, hands %s, arms %s, finger poses on %d hand(s), crosshair re-hidden %d, paused %s", TAG, m_frames, avg_ms, hmd ? "on" : "off",
+             API::get()->get_local_pawn(0) != nullptr ? "yes" : "none", hands::exists() ? "made" : "not yet", ik::exists() ? "made" : "not yet", fingers::count(), crosshair::shown_again(), paused);
         LOGI("%s cost: %s", TAG, selfprof::report(beat_frames).c_str());   // 2026-11-05: our own share of each frame
     }
 
