@@ -1492,3 +1492,22 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
 - Dead ends `[disproved 2026-12-09]`: a hook on `AISynchroAttack_C.StartSyncAction` is never called; impact range/angle 0 does not stop the running grab; the connector cannot write an array inside a struct (`RemoveGameplayTags` from outside fails: the tag list is edited in memory).
 - `SHDebug_Character_Health_GodMode` is a TOGGLE; `SHDebug_Character_Health_FakeHeal(Value)` heals; the game pauses itself (pause menu) when left: check `IsGamePaused` before reading "the enemy does nothing".
 - b066's `grabsoff.cpp` does the three steps for LyingFigure / Mannequin / Nurse class names; only the Lying Figure was seen live.
+
+## 29. Decals: what the game has, how to take one out, and why hiding them wins little (2026-12-10, /lm, the pretend headset; note 2026-12-10g)
+
+- 2,481 decals stand in the six levels loaded around the prison armory (plus 107 templates in no level: never touch
+  those). Every one is Movable with FadeScreenSize 0.01, half diagonal mostly 1 to 4 m `[measured 2026-12-10]`.
+- `SetFadeScreenSize(1000)` takes a decal out of both decal passes; the old value puts it back; the engine's own fade
+  test on the render thread runs last. All out: 4,950 -> 2,942 draws a frame `[measured n=1]`.
+- A mesh component's time stamps: +0x33C last drawn (shadow passes count; this is what `WasRecentlyRendered` reads),
+  +0x340 last drawn ON SCREEN, floats in world seconds, -1000 = never `[verified-live 2026-12-10, n=6 starts, 300
+  surfaces each against the engine's function]`.
+- A mesh component with every drawing pass off (`bRenderInMainPass`, `bRenderInDepthPass`, shadows) is still
+  hide-tested by the engine and stamped, at 0 draws for itself but one hide-test draw an eye `[verified-live n=1]`.
+- Levels far from James have no collision loaded: a line through the world finds nothing there.
+- Floors and instanced meshes are one object each to the engine: "on screen" when any part is.
+- **Dead end:** a test box per decal (2,481 boxes): 1,830 hide-test draws a frame for 516 decal draws saved, 0.45 ms
+  slower `[measured n=2]`. **Small win:** the per-surface test of `decalhide.cpp` (b085, off by default): 432 draws,
+  0.15 to 0.18 ms `[measured n=5]`. Most hidden decals are already skipped by the engine for being tiny on screen.
+- The "Your controller has been disconnected" box (`/Script/GameBase.LostPadWidget`, `IsVisible`) holds the game at a
+  flat 90 pictures a second: no timing with it up `[verified-live n=4]`.

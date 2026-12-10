@@ -45,6 +45,7 @@
 #include "torch.h"
 #include "shadowlamps.h"
 #include "cmdcount.h"
+#include "decalhide.h"
 #include "bounce.h"
 #include "lightfresh.h"
 #include "lightshare.h"
@@ -115,6 +116,7 @@ public:
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
+        { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); }
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
         { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
@@ -131,7 +133,7 @@ public:
 
     // after UEVR has put the held things on the controllers for this view: two hands on the long gun and the map
     void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int, float, UEVR_Vector3f* position, UEVR_Rotatorf*, bool is_double) override { if (is_double) realcam::on_pre_view((void*)device, (void*)position); }
-    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int view_index, float world_to_meters, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { selfprof::Scope sp_(selfprof::VIEW); realcam::on_post_view((void*)position); twohand::on_view(); rhbolt::on_view(); torch::on_post_view(view_index, (void*)position); drawnpose::on_view((void*)position, (void*)rotation, world_to_meters, is_double); }
+    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int view_index, float world_to_meters, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { selfprof::Scope sp_(selfprof::VIEW); realcam::on_post_view((void*)position); twohand::on_view(); rhbolt::on_view(); torch::on_post_view(view_index, (void*)position); drawnpose::on_view((void*)position, (void*)rotation, world_to_meters, is_double); decalhide::on_view((void*)position, (void*)rotation, is_double); }
 
 private:
     // one line every few seconds so a run can prove the plugin is alive and what it sees

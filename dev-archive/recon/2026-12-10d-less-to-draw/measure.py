@@ -37,10 +37,37 @@ def check(text):
             raise Hurt("JAMES IS BEING HURT: health %s (was %s)" % (now, was))
 
 
+def box_up():
+    """The game's "Your controller has been disconnected" box (LostPadWidget). While it is up the game sits at a flat
+    90 pictures a second whatever is switched (11.1 ms; Tefa saw it 2026-12-10, and three A/B/A rounds read 11.10
+    on every line the same evening), so no time taken with it up means anything."""
+    try:
+        import ue
+        for o in ue.get("/api/explorer/objects_by_class?className=/Script/GameBase.LostPadWidget&limit=10")["results"]:
+            if "Default__" not in o["fullName"] and ue.call(o["address"], "IsVisible").get("result"): return True
+    except Exception:
+        pass
+    return False
+
+
+def clear_box():
+    """Dismisses the box with Enter (the game's own way); True when one was up."""
+    if not box_up(): return False
+    import ue
+    ue.post("/api/input/key", {"key": "enter", "eventType": "tap"}); time.sleep(2.0)
+    print("  (the controller-disconnected box was up: dismissed with Enter%s)" % ("" if not box_up() else ", STILL UP"), flush=True)
+    return True
+
+
 def ms():
-    time.sleep(SETTLE_S)
-    pos = os.path.getsize(LOG)
-    time.sleep(TAKE_S)
+    for attempt in range(4):
+        clear_box()
+        time.sleep(SETTLE_S)
+        pos = os.path.getsize(LOG)
+        time.sleep(TAKE_S)
+        if not clear_box(): break      # the box came up during the reading: thrown away, taken again
+    else:
+        raise Hurt("THE CONTROLLER-DISCONNECTED BOX KEEPS COMING BACK: no clean reading in 4 tries")
     text = read_from(pos)
     check(text)
     v = [float(x) for x in re.findall(r"alive: frame \d+, ([\d.]+) ms avg, headset on, pawn yes", text)]

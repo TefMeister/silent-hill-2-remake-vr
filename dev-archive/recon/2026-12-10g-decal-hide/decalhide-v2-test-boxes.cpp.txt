@@ -1,0 +1,465 @@
+// decalhide.cpp -- see decalhide.h.
+#include "decalhide.h"
+
+#include <windows.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+#include "common.h"
+#include "settings.h"
+#include "ue.h"
+#include "uevr/API.hpp"
+
+namespace sh2vr::decalhide {
+
+namespace {
+namespace S = settings;
+
+struct Decal {
+    API::UObject* comp = nullptr;
+    int32_t name_ci = 0, name_num = 0;   // the object's name: the same address with another name is another decal
+    bool resolved = false;    // place looked up
+    bool usable = false;      // resolved, has its test box, not seen moving
+    bool moved = false;
+    bool ours_out = false;    // we faded it out
+    float in_view_s = 0.0f;   // how long its whole box has been in the middle of the view without a break
+    float game_fade = 0.0f;   // FadeScreenSize as the game had it
+    double c[3] = {0, 0, 0};  // the middle, world, cm
+    double ax[3][3] = {};     // the box's own three directions, each as long as that half side, cm
+    ue::Quat rot;
+    API::UObject* box = nullptr;     // the test box: the decal's box made wider by the edge
+    API::UObject* tight = nullptr;   // mode 2 only: a second test box of the decal's exact size, for the "late" tally
+    double made_at = 0.0;            // the world's clock when the test box was made
+};
+
+std::vector<Decal> g_decals;
+
+// the switch file
+int g_mode = -1;                    // -1 asleep, 0 count only, 1 take out, 2 take out + the exact boxes for the tally
+double g_edge_cm = S::DECALHIDE_EDGE_CM, g_near_cm = S::DECALHIDE_NEAR_M * 100.0, g_view_h_deg = S::DECALHIDE_VIEW_H_DEG, g_view_v_deg = S::DECALHIDE_VIEW_V_DEG;
+float g_quiet_s = S::DECALHIDE_QUIET_S;
+float g_file_in = 0.0f, g_scan_in = 0.0f, g_report_in = 0.0f;
+
+// the view of this frame
+double g_eye[3] = {0, 0, 0}, g_fwd[3] = {1, 0, 0}, g_right[3] = {0, 1, 0}, g_up[3] = {0, 0, 1};
+unsigned g_frame = 0, g_view_frame = 0;
+bool g_view_said = false;
+double g_now = 0.0;                 // the world's clock this frame, the one the engine's stamps are written in
+
+// counters since the last report, and last frame's breakdown
+int g_n_out_now = 0, g_hid = 0, g_back_view = 0, g_back_early = 0, g_back_late = 0, g_back_other = 0;
+int g_c_ahead = 0, g_c_near = 0, g_c_edge = 0, g_c_mid = 0, g_c_seen = 0, g_c_young = 0;
+size_t g_resolve_at = 0, g_verify_at = 0;
+std::string g_last_report, g_last_why;
+int g_templates = 0, g_boxes_made = 0, g_boxes_failed = 0;
+
+// ---- the mesh the test boxes borrow, and the canary ----
+// A test box is a StaticMeshComponent that takes part in NO drawing pass (not the main pass, not the depth pass, no
+// shadows, no bounce light, no distance field) but stands in the scene: the engine still hide-tests its bounding box
+// every frame and stamps the component with the time it was last "on screen". Seen live 2026-12-10: in the open the
+// stamp runs, 4 m under the floor it stops, and the frame has not one draw more.
+struct Donor { API::UObject* mesh = nullptr; double lc[3] = {0, 0, 0}, lh[3] = {1, 1, 1}; };
+std::vector<Donor> g_donors;        // meshes to try, in order
+size_t g_donor_at = 0;
+bool g_donor_ok = false;            // g_donors[g_donor_at] has passed the canary test
+API::UObject* g_canary = nullptr;   // a small test box held in front of the eye: while the engine does not see IT, nothing is taken out
+double g_canary_made = 0.0, g_canary_seen = -1000.0;
+bool g_canary_ok = false;
+int g_canary_said = 0;
+
+struct Fns {
+    bool tried = false, ok = false;
+    API::UFunction* fade = nullptr; int fade_size = 0, o_fade = 0;
+    API::UClass* decal_cls = nullptr; API::UClass* mesh_cls = nullptr;
+} g_fn;
+
+bool find_fns() {
+    if (g_fn.tried) return g_fn.ok;
+    g_fn.tried = true;
+    Fns& f = g_fn;
+    f.decal_cls = ue::find_class(L"Class /Script/Engine.DecalComponent");
+    f.mesh_cls = ue::find_class(L"Class /Script/Engine.StaticMeshComponent");
+    if (f.decal_cls == nullptr || f.mesh_cls == nullptr) { LOGW("%s decalhide: a class is missing, module off", TAG); return false; }
+    f.fade = f.decal_cls->find_function(L"SetFadeScreenSize");
+    auto* p_fade = f.fade != nullptr ? f.fade->find_property(L"NewFadeScreenSize") : nullptr;
+    if (p_fade == nullptr) { LOGW("%s decalhide: SetFadeScreenSize is missing, module off", TAG); return false; }
+    f.fade_size = f.fade->get_properties_size(); f.o_fade = p_fade->get_offset();
+    if (f.fade_size <= 0 || f.fade_size > 32) { LOGW("%s decalhide: unexpected parameter size %d, module off", TAG, f.fade_size); return false; }
+    f.ok = true;
+    return true;
+}
+
+// false when the decal's object is gone
+bool set_fade(Decal& d, float v) {
+    if (!ue::alive(d.comp)) return false;
+    alignas(8) uint8_t buf[32] = {};
+    std::memcpy(buf + g_fn.o_fade, &v, sizeof v);
+    d.comp->process_event(g_fn.fade, buf);
+    return true;
+}
+
+void put_back(Decal& d) {
+    if (!d.ours_out) return;
+    set_fade(d, d.game_fade);
+    d.ours_out = false;
+}
+
+void put_all_back(const char* why) {
+    int n = 0;
+    for (Decal& d : g_decals) if (d.ours_out) { put_back(d); ++n; }
+    if (n > 0) LOGI("%s decalhide: %d decal(s) put back (%s)", TAG, n, why);
+}
+
+void rotate(const ue::Quat& q, const double v[3], double out[3]) {
+    const double u[3] = {q.x, q.y, q.z};
+    const double c1[3] = {u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]};
+    const double c2[3] = {u[1] * c1[2] - u[2] * c1[1], u[2] * c1[0] - u[0] * c1[2], u[0] * c1[1] - u[1] * c1[0]};
+    for (int k = 0; k < 3; ++k) out[k] = v[k] + 2.0 * (q.w * c1[k] + c2[k]);
+}
+
+// the engine's "last drawn on screen" time inside a component (-1000 = never)
+float on_screen_stamp(API::UObject* comp) {
+    float t = 0.0f;
+    std::memcpy(&t, (const uint8_t*)comp + S::DECALHIDE_ON_SCREEN_OFFSET, 4);
+    return t;
+}
+
+void destroy(API::UObject*& comp) {
+    if (comp != nullptr && ue::alive(comp)) ue::call(comp, L"K2_DestroyComponent", {comp});
+    comp = nullptr;
+}
+
+// A test box on `owner`: the donor mesh stretched so that its own box becomes the box (middle c, directions by q, half
+// sides e). Made in two steps so that every drawing switch is off BEFORE the engine first sees it.
+API::UObject* make_box(API::UObject* owner, const Donor& dn, const double c[3], const ue::Quat& q, const double e[3]) {
+    if (owner == nullptr || dn.mesh == nullptr) return nullptr;
+    ue::Transform t;
+    t.rot = q;
+    t.scale = {e[0] / dn.lh[0], e[1] / dn.lh[1], e[2] / dn.lh[2]};
+    const double scaled[3] = {dn.lc[0] * t.scale.x, dn.lc[1] * t.scale.y, dn.lc[2] * t.scale.z};
+    double off[3];
+    rotate(q, scaled, off);
+    t.pos = {c[0] - off[0], c[1] - off[1], c[2] - off[2]};
+    API::UObject* comp = nullptr;
+    if (!ue::call_ret(owner, L"AddComponentByClass", {(API::UObject*)g_fn.mesh_cls, true, t, true}, comp) || comp == nullptr) return nullptr;
+    for (const wchar_t* off_flag : {L"bRenderInMainPass", L"bRenderInDepthPass", L"CastShadow", L"bCastDynamicShadow", L"bAffectDynamicIndirectLighting",
+                                    L"bAffectDistanceFieldLighting", L"bVisibleInReflectionCaptures", L"bVisibleInRealTimeSkyCaptures", L"bVisibleInRayTracing",
+                                    L"bUseAsOccluder", L"bCanEverAffectNavigation"})
+        comp->set_bool_property(off_flag, false);
+    ue::call(comp, L"SetCollisionEnabled", {0});   // no collision: nothing can bump into or trace against it
+    bool set = false;
+    ue::call_ret(comp, L"SetStaticMesh", {dn.mesh}, set);
+    ue::call(owner, L"FinishAddComponent", {comp, true, t});
+    return comp;
+}
+
+// ---- the donor mesh and the canary ----
+void find_donors() {
+    g_donors.clear(); g_donor_at = 0; g_donor_ok = false;
+    for (API::UObject* c : g_fn.mesh_cls->get_objects_matching(false)) {
+        if (c == nullptr || g_donors.size() >= (size_t)S::DECALHIDE_DONORS) break;
+        if (c->get_full_name().find(L"PersistentLevel") == std::wstring::npos) continue;
+        auto** mesh = ue::prop<API::UObject*>(c, L"StaticMesh");
+        if (mesh == nullptr || *mesh == nullptr) continue;
+        bool have = false;
+        for (const Donor& d : g_donors) have = have || d.mesh == *mesh;
+        if (have) continue;
+        ue::Vec3 lo{}, hi{};
+        if (!ue::call(c, L"GetLocalBounds", {&lo, &hi})) continue;
+        Donor d; d.mesh = *mesh;
+        d.lc[0] = (lo.x + hi.x) * 0.5; d.lc[1] = (lo.y + hi.y) * 0.5; d.lc[2] = (lo.z + hi.z) * 0.5;
+        d.lh[0] = (hi.x - lo.x) * 0.5; d.lh[1] = (hi.y - lo.y) * 0.5; d.lh[2] = (hi.z - lo.z) * 0.5;
+        // a box-like mesh of ordinary size: no side so thin that the stretch becomes enormous
+        if (d.lh[0] < 5.0 || d.lh[1] < 5.0 || d.lh[2] < 5.0 || d.lh[0] > 500.0 || d.lh[1] > 500.0 || d.lh[2] > 500.0) continue;
+        g_donors.push_back(d);
+    }
+    LOGI("%s decalhide: %zu mesh(es) to try for the test boxes", TAG, g_donors.size());
+}
+
+void canary_place(double out[3]) {
+    for (int k = 0; k < 3; ++k) out[k] = g_eye[k] + g_fwd[k] * S::DECALHIDE_CANARY_AHEAD_CM + g_up[k] * S::DECALHIDE_CANARY_UP_CM;
+}
+
+// The canary: a small test box kept ahead of the eye and a little up. It is in plain view by construction, so the
+// engine must stamp it every frame. It is how a mesh is accepted for the test boxes, and while its stamp is old (the
+// mechanism is in doubt: another engine state, a cutscene's own camera) every decal is drawn.
+void canary_tick(API::UObject* pawn) {
+    if (g_donors.empty() || g_donor_at >= g_donors.size()) { g_canary_ok = false; return; }
+    double at[3]; canary_place(at);
+    if (g_canary == nullptr || !ue::alive(g_canary)) {
+        const double e[3] = {S::DECALHIDE_CANARY_HALF_CM, S::DECALHIDE_CANARY_HALF_CM, S::DECALHIDE_CANARY_HALF_CM};
+        g_canary = make_box(pawn, g_donors[g_donor_at], at, ue::Quat{}, e);
+        g_canary_made = g_now; g_canary_seen = -1000.0; g_canary_ok = false;
+        if (g_canary == nullptr) { ++g_donor_at; g_donor_ok = false; }
+        return;
+    }
+    ue::call(g_canary, L"K2_SetWorldLocation", {ue::Vec3{at[0], at[1], at[2]}, false});
+    const float st = on_screen_stamp(g_canary);
+    if (st > -999.0f && g_now - (double)st <= S::DECALHIDE_CANARY_FRESH_S) g_canary_seen = g_now;
+    const bool ok = g_now - g_canary_seen <= S::DECALHIDE_CANARY_FRESH_S;
+    if (ok && !g_donor_ok) { g_donor_ok = true; LOGI("%s decalhide: test boxes work with mesh %zu of %zu (%s): the engine sees the canary", TAG, g_donor_at + 1, g_donors.size(), ue::name_of(g_donors[g_donor_at].mesh).c_str()); }
+    if (!g_donor_ok && g_now - g_canary_made > S::DECALHIDE_CANARY_TRY_S) {   // this mesh is never stamped (a Nanite mesh, an empty one): the next
+        LOGI("%s decalhide: the engine never saw a test box of mesh %zu (%s), trying the next", TAG, g_donor_at + 1, ue::name_of(g_donors[g_donor_at].mesh).c_str());
+        destroy(g_canary); ++g_donor_at;
+        return;
+    }
+    if (ok != g_canary_ok && g_donor_ok && g_canary_said < 40) { ++g_canary_said; LOGI("%s decalhide: the canary is %s", TAG, ok ? "seen by the engine: decals may go out" : "NOT seen by the engine: every decal is drawn until it is"); }
+    g_canary_ok = ok && g_donor_ok;
+}
+
+// ---- a decal's place and its test box ----
+bool read_place(Decal& d, ue::Transform& t, ue::Vec3& size) {
+    if (!ue::alive(d.comp)) return false;
+    if (!ue::call_ret(d.comp, L"K2_GetComponentToWorld", {}, t)) return false;
+    auto* sz = ue::prop<ue::Vec3>(d.comp, L"DecalSize");
+    if (sz == nullptr) return false;
+    size = *sz;
+    return true;
+}
+
+void resolve(Decal& d) {
+    d.resolved = true; d.usable = false;
+    ue::Transform t; ue::Vec3 size;
+    if (!read_place(d, t, size)) return;
+    auto* fade = ue::prop<float>(d.comp, L"FadeScreenSize");
+    if (fade == nullptr) return;
+    if (!d.ours_out) d.game_fade = *fade;
+    const double e[3] = {std::fabs(size.x * t.scale.x), std::fabs(size.y * t.scale.y), std::fabs(size.z * t.scale.z)};
+    if (!(e[0] > 0.01 && e[1] > 0.01 && e[2] > 0.01) || e[0] > 1.0e5 || e[1] > 1.0e5 || e[2] > 1.0e5) return;
+    d.c[0] = t.pos.x; d.c[1] = t.pos.y; d.c[2] = t.pos.z;
+    d.rot = t.rot;
+    const double unit[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    for (int a = 0; a < 3; ++a) { double dir[3]; rotate(t.rot, unit[a], dir); for (int k = 0; k < 3; ++k) d.ax[a][k] = dir[k] * e[a]; }
+    API::UObject* owner = nullptr;
+    if (!ue::call_ret(d.comp, L"GetOwner", {}, owner) || owner == nullptr) return;
+    destroy(d.box); destroy(d.tight);
+    const double wide[3] = {e[0] + g_edge_cm, e[1] + g_edge_cm, e[2] + g_edge_cm};
+    d.box = make_box(owner, g_donors[g_donor_at], d.c, d.rot, wide);
+    if (d.box == nullptr) { ++g_boxes_failed; return; }
+    if (g_mode == 2) d.tight = make_box(owner, g_donors[g_donor_at], d.c, d.rot, e);
+    ++g_boxes_made;
+    d.made_at = g_now;
+    d.in_view_s = 0.0f;
+    d.usable = !d.moved;
+}
+
+// a decal the game moves is never ours: a few are looked at again each frame
+void verify(Decal& d) {
+    ue::Transform t; ue::Vec3 size;
+    if (!read_place(d, t, size)) return;
+    const double dx = t.pos.x - d.c[0], dy = t.pos.y - d.c[1], dz = t.pos.z - d.c[2];
+    if (dx * dx + dy * dy + dz * dz > S::DECALHIDE_MOVED_CM * S::DECALHIDE_MOVED_CM) { d.moved = true; d.usable = false; put_back(d); destroy(d.box); destroy(d.tight); }
+}
+
+// the full list of decals: slow (walks every object), so only every DECALHIDE_SCAN_S
+void scan() {
+    LARGE_INTEGER t0, t1, fq; QueryPerformanceCounter(&t0); QueryPerformanceFrequency(&fq);
+    std::unordered_map<API::UObject*, size_t> old;
+    old.reserve(g_decals.size() * 2);
+    for (size_t i = 0; i < g_decals.size(); ++i) old[g_decals[i].comp] = i;
+    std::vector<Decal> next;
+    int fresh = 0;
+    g_templates = 0;
+    for (API::UObject* c : g_fn.decal_cls->get_objects_matching(false)) {
+        if (c == nullptr) continue;
+        auto* fn = c->get_fname();
+        const int32_t ci = fn != nullptr ? fn->comparison_index : 0, num = fn != nullptr ? fn->number : 0;
+        auto it = old.find(c);
+        if (it != old.end() && g_decals[it->second].name_ci == ci && g_decals[it->second].name_num == num) { next.push_back(g_decals[it->second]); continue; }
+        // only decals that stand in a level: the game's templates (class defaults, effect assets) are never touched,
+        // a new decal would inherit whatever we set on them
+        const std::wstring full = c->get_full_name();
+        if (full.find(L"PersistentLevel") == std::wstring::npos || full.find(L"Default__") != std::wstring::npos) { ++g_templates; continue; }
+        Decal d; d.comp = c; d.name_ci = ci; d.name_num = num;
+        next.push_back(d); ++fresh;
+    }
+    const size_t before = g_decals.size();
+    g_decals.swap(next);   // decals that are gone (a level unloaded) are dropped; their test boxes went with their actors
+    g_resolve_at = 0;
+    QueryPerformanceCounter(&t1);
+    static int said = 0;
+    if ((fresh > 0 || before != g_decals.size()) && said < 60) {
+        ++said;
+        LOGI("%s decalhide: scan: %zu decals in the levels (%d new; %d templates left alone), %.1f ms", TAG, g_decals.size(), fresh, g_templates, 1000.0 * double(t1.QuadPart - t0.QuadPart) / double(fq.QuadPart));
+    }
+}
+
+void forget_all(const char* why) {
+    put_all_back(why);
+    int n = 0;
+    for (Decal& d : g_decals) { if (d.box != nullptr) ++n; destroy(d.box); destroy(d.tight); }
+    destroy(g_canary);
+    g_decals.clear(); g_donors.clear(); g_donor_at = 0; g_donor_ok = false; g_canary_ok = false; g_last_report.clear(); g_last_why.clear();
+    if (n > 0) LOGI("%s decalhide: %d test box(es) removed (%s)", TAG, n, why);
+}
+
+void read_file() {
+    const std::wstring p = appdata_dir() + L"\\" + S::PROFILE_DIR + L"\\sh2vr_decalhide.txt";
+    FILE* f = nullptr;
+    int mode = -1; double edge = S::DECALHIDE_EDGE_CM, nearm = S::DECALHIDE_NEAR_M, vh = S::DECALHIDE_VIEW_H_DEG, vv = S::DECALHIDE_VIEW_V_DEG, quiet = S::DECALHIDE_QUIET_S;
+    if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
+        const int got = fscanf_s(f, "%d %lf %lf %lf %lf %lf", &mode, &edge, &nearm, &vh, &vv, &quiet);
+        fclose(f);
+        if (got < 1 || mode < 0) mode = 0;
+        if (mode > 2) mode = 2;
+    }
+    edge = std::clamp(edge, 0.0, 2000.0); nearm = std::clamp(nearm, 0.5, 200.0); vh = std::clamp(vh, 5.0, 60.0); vv = std::clamp(vv, 5.0, 60.0); quiet = std::clamp(quiet, 0.2, 30.0);
+    const bool changed = mode != g_mode || edge != g_edge_cm || nearm * 100.0 != g_near_cm || vh != g_view_h_deg || vv != g_view_v_deg || (float)quiet != g_quiet_s;
+    if (!changed) return;
+    const bool remake = edge != g_edge_cm || (mode == 2) != (g_mode == 2);
+    if (mode < 0) { forget_all("the switch file is gone"); LOGI("%s decalhide: switch file gone, module asleep", TAG); }
+    else LOGI("%s decalhide: mode %d (%s), test boxes %.0f cm wider than the decal, always drawn within %.1f m, the middle of the view = %.0f degrees to each side and %.0f up and down, quiet time %.1f s", TAG, mode,
+              mode == 0 ? "count only" : mode == 1 ? "decals nobody can see are taken out" : "taken out, with exact boxes for the late tally", edge, nearm, vh, vv, quiet);
+    if (mode == 0) put_all_back("count only");
+    g_mode = mode; g_edge_cm = edge; g_near_cm = nearm * 100.0; g_view_h_deg = vh; g_view_v_deg = vv; g_quiet_s = (float)quiet;
+    if (remake) { for (Decal& d : g_decals) { put_back(d); d.resolved = false; d.usable = false; } g_resolve_at = 0; }
+    g_scan_in = 0.0f;
+}
+
+void report() {
+    int usable = 0, unresolved = 0, failed = 0, moved = 0;
+    for (const Decal& d : g_decals) { if (!d.resolved) ++unresolved; else if (d.moved) ++moved; else if (!d.usable) ++failed; else ++usable; }
+    char line[400];
+    std::snprintf(line, sizeof line, "%zu decals: %d with a test box, %d without, %d moving, %d not looked up yet; canary %s; %s %d",
+                  g_decals.size(), usable, failed, moved, unresolved, g_canary_ok ? "seen" : "NOT seen", g_mode >= 1 ? "OUT now" : "would be out", g_n_out_now);
+    const int back = g_back_view + g_back_early + g_back_late + g_back_other;
+    if (line != g_last_report || g_hid + back > 0) {
+        LOGI("%s decalhide: %s | since the last line: taken out %d, put back %d (left the middle of the view or came near %d, its wider box was seen first %d, LATE its exact box was already seen %d, other %d)",
+             TAG, line, g_hid, back, g_back_view, g_back_early, g_back_late, g_back_other);
+        g_last_report = line;
+    }
+    g_hid = g_back_view = g_back_early = g_back_late = g_back_other = 0;
+    char why[400];
+    std::snprintf(why, sizeof why, "ahead of the eye (within 50 degrees): %d decals; %d near, %d at the edge of the view; in the middle and far: %d, of those %d have their test box on screen, %d a box too new to judge, %d %s",
+                  g_c_ahead, g_c_near, g_c_edge, g_c_mid, g_c_seen, g_c_young, g_n_out_now, g_mode >= 1 ? "OUT" : "would be out");
+    if (g_last_why != why) { g_last_why = why; LOGI("%s decalhide: %s", TAG, why); }
+}
+
+void frame(float delta) {
+    // new decals: a few get their test box each frame
+    int budget = S::DECALHIDE_RESOLVE_PER_FRAME;
+    while (budget > 0 && g_resolve_at < g_decals.size()) {
+        Decal& d = g_decals[g_resolve_at++];
+        if (!d.resolved) { resolve(d); --budget; }
+    }
+    for (int k = 0; k < S::DECALHIDE_VERIFY_PER_FRAME && !g_decals.empty(); ++k) {
+        Decal& d = g_decals[g_verify_at++ % g_decals.size()];
+        if (d.usable) verify(d);
+    }
+    if (g_frame - g_view_frame > 3) { put_all_back("no view this frame"); g_n_out_now = 0; return; }
+    if (!g_canary_ok) { put_all_back("the canary is not seen"); g_n_out_now = 0; }
+
+    const double tan_h = std::tan(g_view_h_deg * 0.017453292519943295), tan_v = std::tan(g_view_v_deg * 0.017453292519943295);
+    int out_now = 0, hides = 0;
+    const bool count = g_report_in <= 0.034f;   // the breakdown is counted on the frame before a report only
+    if (count) g_c_ahead = g_c_near = g_c_edge = g_c_mid = g_c_seen = g_c_young = 0;
+    for (Decal& d : g_decals) {
+        if (!d.usable) { if (d.ours_out) { put_back(d); ++g_back_other; } continue; }
+        const double v[3] = {d.c[0] - g_eye[0], d.c[1] - g_eye[1], d.c[2] - g_eye[2]};
+        const double along = v[0] * g_fwd[0] + v[1] * g_fwd[1] + v[2] * g_fwd[2];
+        const bool ahead = along > 0.0 && along * along > 0.4132 * (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);   // within 50 degrees, for the log
+        if (count && ahead) ++g_c_ahead;
+        // how far the eye is from the decal's box, and whether the WHOLE box lies in the middle of the view: all eight
+        // corners inside a pyramid that is well inside the picture (so "not on screen" can only mean "hidden behind
+        // something", never "past the picture's edge")
+        double gap2 = 0.0;
+        for (int a = 0; a < 3; ++a) {
+            const double len = std::sqrt(d.ax[a][0] * d.ax[a][0] + d.ax[a][1] * d.ax[a][1] + d.ax[a][2] * d.ax[a][2]);
+            const double t = std::fabs(v[0] * d.ax[a][0] + v[1] * d.ax[a][1] + v[2] * d.ax[a][2]) / std::max(len, 1.0e-6);
+            if (t > len) gap2 += (t - len) * (t - len);
+        }
+        bool in_view = false;
+        if (gap2 > g_near_cm * g_near_cm) {
+            in_view = along > 0.0;
+            for (int c8 = 0; c8 < 8 && in_view; ++c8) {
+                const double sx = (c8 & 1) ? 1.0 : -1.0, sy = (c8 & 2) ? 1.0 : -1.0, sz = (c8 & 4) ? 1.0 : -1.0;
+                const double p[3] = {v[0] + sx * d.ax[0][0] + sy * d.ax[1][0] + sz * d.ax[2][0], v[1] + sx * d.ax[0][1] + sy * d.ax[1][1] + sz * d.ax[2][1], v[2] + sx * d.ax[0][2] + sy * d.ax[1][2] + sz * d.ax[2][2]};
+                const double f = p[0] * g_fwd[0] + p[1] * g_fwd[1] + p[2] * g_fwd[2];
+                if (f < 10.0) { in_view = false; break; }
+                const double rr = p[0] * g_right[0] + p[1] * g_right[1] + p[2] * g_right[2], uu = p[0] * g_up[0] + p[1] * g_up[1] + p[2] * g_up[2];
+                in_view = std::fabs(rr) <= f * tan_h && std::fabs(uu) <= f * tan_v;
+            }
+            if (count && ahead && !in_view) ++g_c_edge;
+        } else if (count && ahead) ++g_c_near;
+        if (!in_view) { d.in_view_s = 0.0f; if (d.ours_out) { put_back(d); ++g_back_view; } continue; }
+        d.in_view_s += delta;
+        if (count) ++g_c_mid;
+        if (!ue::alive(d.box)) {   // its actor went (a level unloading): looked up again if the decal itself is still there
+            d.box = nullptr; d.tight = nullptr;
+            if (d.ours_out) { put_back(d); ++g_back_other; }
+            d.resolved = false; d.usable = false; g_resolve_at = 0;
+            continue;
+        }
+        const bool seen = g_now - (double)on_screen_stamp(d.box) <= (double)g_quiet_s;
+        const bool young = g_now - d.made_at < (double)g_quiet_s + S::DECALHIDE_BOX_AGE_S;   // a new box has no stamp yet whatever the truth
+        if (count) { if (seen) ++g_c_seen; else if (young) ++g_c_young; }
+        // settled: a box that only just came into the picture has a stale stamp for a frame or two (a fast head turn)
+        const bool want_out = g_canary_ok && !seen && !young && d.in_view_s >= S::DECALHIDE_SETTLE_S;
+        if (want_out) {
+            if (g_mode >= 1 && !d.ours_out && hides < S::DECALHIDE_HIDES_PER_FRAME) {
+                if (set_fade(d, S::DECALHIDE_OUT_FADE)) { d.ours_out = true; ++hides; ++g_hid; }
+            }
+            if (g_mode == 0 || d.ours_out) ++out_now;
+        } else if (d.ours_out) {
+            put_back(d);
+            // the tally: was the decal's exact box already on screen when its wider box brought it back?
+            if (d.tight != nullptr && ue::alive(d.tight) && g_now - (double)on_screen_stamp(d.tight) <= 0.5) ++g_back_late; else ++g_back_early;
+        }
+    }
+    g_n_out_now = out_now;
+}
+} // namespace
+
+void on_view(const void* position, const void* rotation, bool is_double) {
+    if (g_mode < 0 || position == nullptr || rotation == nullptr || !is_double) return;
+    std::memcpy(g_eye, position, sizeof g_eye);          // FVector, three doubles, the world
+    const double* r = (const double*)rotation;           // FRotator: pitch, yaw, roll in degrees
+    const double pitch = r[0] * 0.017453292519943295, yaw = r[1] * 0.017453292519943295, roll = r[2] * 0.017453292519943295;
+    const double cp = std::cos(pitch), sp = std::sin(pitch), cy = std::cos(yaw), sy = std::sin(yaw), cr = std::cos(roll), sr = std::sin(roll);
+    g_fwd[0] = cp * cy; g_fwd[1] = cp * sy; g_fwd[2] = sp;                                   // Unreal's rotation matrix, row by row
+    g_right[0] = sr * sp * cy - cr * sy; g_right[1] = sr * sp * sy + cr * cy; g_right[2] = -sr * cp;
+    g_up[0] = -(cr * sp * cy + sr * sy); g_up[1] = cy * sr - cr * sp * sy; g_up[2] = cr * cp;
+    g_view_frame = g_frame;
+}
+
+void tick(float delta) {
+    ++g_frame;
+    g_file_in -= delta;
+    if (g_file_in <= 0.0f) { g_file_in = S::DECALHIDE_FILE_S; read_file(); }
+    if (g_mode < 0) return;
+    if (!find_fns()) return;
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    if (pawn == nullptr) { if (!g_decals.empty()) forget_all("no player"); return; }
+    double now = 0.0;
+    if (!ue::call_ret(ue::cdo(L"Class /Script/Engine.GameplayStatics"), L"GetTimeSeconds", {pawn}, now)) return;
+    g_now = now;
+    if (g_view_frame == 0) return;
+    if (!g_view_said) {
+        g_view_said = true;
+        ue::Vec3 me{};
+        if (ue::call_ret(pawn, L"K2_GetActorLocation", {}, me))
+            LOGI("%s decalhide: the eye is %.0f cm from James's middle, looking (%.2f, %.2f, %.2f)", TAG, std::sqrt((me.x - g_eye[0]) * (me.x - g_eye[0]) + (me.y - g_eye[1]) * (me.y - g_eye[1]) + (me.z - g_eye[2]) * (me.z - g_eye[2])), g_fwd[0], g_fwd[1], g_fwd[2]);
+    }
+    if (g_donors.empty()) {
+        static double tried_at = -100.0;
+        if (g_now - tried_at < 3.0 && g_now >= tried_at) return;   // walks every object: not every frame
+        tried_at = g_now;
+        find_donors();
+        if (g_donors.empty()) return;
+    }
+    canary_tick(pawn);
+    if (!g_donor_ok) return;   // no test boxes before a mesh has proven itself on the canary
+    g_scan_in -= delta;
+    if (g_scan_in <= 0.0f) { g_scan_in = S::DECALHIDE_SCAN_S; scan(); }
+    frame(delta);
+    g_report_in -= delta;
+    if (g_report_in <= 0.0f) { g_report_in = S::DECALHIDE_REPORT_S; report(); }
+}
+
+} // namespace sh2vr::decalhide

@@ -8,7 +8,7 @@
 namespace sh2vr::selfprof {
 
 enum Slot { FIRE, BUTTONS, HOLSTERS, TWOHAND, RHBOLT, CROSSHAIR, SCREENFX, RELOAD, RACK, IK, HANDS, FINGERS, FRONTGRIP,
-            GHOSTHAND, BRIDGE, VIEW, XINPUT, SLOTS };
+            GHOSTHAND, BRIDGE, VIEW, XINPUT, DECALS, SLOTS };
 
 struct Scope {
     explicit Scope(Slot s);

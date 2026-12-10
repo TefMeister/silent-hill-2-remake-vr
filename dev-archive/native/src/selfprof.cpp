@@ -14,7 +14,7 @@ namespace sh2vr::selfprof {
 
 namespace {
 const char* const NAMES[SLOTS] = {"fire", "buttons", "holsters", "twohand", "rhbolt", "crosshair", "screenfx", "reload",
-                                  "rack", "ik", "hands", "fingers", "frontgrip", "ghosthand", "bridge", "view", "xinput"};
+                                  "rack", "ik", "hands", "fingers", "frontgrip", "ghosthand", "bridge", "view", "xinput", "decals"};
 long long g_ticks[SLOTS] = {};
 double g_per_ms = 0.0;
 
