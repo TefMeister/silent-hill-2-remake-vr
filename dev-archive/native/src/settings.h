@@ -115,6 +115,7 @@ constexpr float SHADOWLAMPS_CHECK_S = 1.0f;          // how often the switch fil
 constexpr float SHADOWLAMPS_SCAN_S = 10.0f;          // how often the full list of lights is rebuilt (walks every object: slow)
 constexpr float SHADOWLAMPS_COUNT_RADIUS_M = 40.0f;  // the log counts lamps this near James
 constexpr double SHADOWLAMPS_SWAP_MARGIN_M = 2.0;    // a lit lamp stays lit this far past the cutoff (no flicker between two lamps)
+constexpr float CMDCOUNT_REPORT_S = 1.0f;            // cmdcount.cpp (b081): how often the per-frame command counts are logged
 constexpr int TUNING_MAX_TRIES = 3;          // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)
 constexpr float TUNING_CHECK_S = 5.0f;        // how often they are looked at again (the game writes its own back)

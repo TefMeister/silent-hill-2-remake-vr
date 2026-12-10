@@ -84,7 +84,9 @@ void scan(API::UObject* pawn) {
     g_lamps.swap(next);
     QueryPerformanceCounter(&t1);
     const double ms = 1000.0 * double(t1.QuadPart - t0.QuadPart) / double(fq.QuadPart);
-    if (g_said < 40) { ++g_said; LOGI("%s shadowlamps: scan: %zu local lights in memory (%d of the flashlight or James skipped), %.1f ms", TAG, g_lamps.size(), skipped, ms); }
+    static size_t last_count = 0;
+    const bool changed = g_lamps.size() != last_count; last_count = g_lamps.size();
+    if (changed && g_said < 40) { ++g_said; LOGI("%s shadowlamps: scan: %zu local lights in memory (%d of the flashlight or James skipped), %.1f ms", TAG, g_lamps.size(), skipped, ms); }
 }
 
 void check(API::UObject* pawn) {

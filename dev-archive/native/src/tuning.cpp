@@ -45,6 +45,11 @@ constexpr Row ROWS[] = {
 struct DrawRow { const wchar_t* name; float less; float game; int level; };
 constexpr DrawRow DRAW_ROWS[] = {
     {L"r.Shadow.CachedShadowsCastFromMovablePrimitives", 0.0f, 1.0f, 1},
+    // b084 (2026-12-10 evening): the engine draws every decal that is large on screen TWICE (a mask step, then the decal),
+    // only to save the card some shading. At the armory that is 756 of 4360 draws and 1420 of 2614 pipeline changes a
+    // frame (cmdcount.cpp), on the thread that is the limit. Off: the picture of the room is the same pixel for pixel
+    // (recon/2026-12-10f-rhi-thread-profile/armory-stencil-diff-x8.png); the card shades a little more.
+    {L"r.Decal.StencilSizeThreshold", -1.0f, 0.1f, 1},
     {L"r.Shadow.RadiusThreshold", 0.1f, 0.04f, 2},        // small things stop casting shadows a little sooner
     {L"r.Shadow.PerObject", 0.0f, 1.0f, 2},               // no extra per-object shadow pass
     {L"r.Nanite.MaterialVisibility", 1.0f, 0.0f, 2},      // materials that are off screen are skipped
@@ -74,7 +79,7 @@ void apply_draw_rows(API::FConsoleManager* cm) {
         ++put;
     }
     if (level != g_draw_level || put > 0)
-        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps, 2 + three small ones), %d value(s) put", TAG, level, put);
+        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps and no decal mask step, 2 + three small ones), %d value(s) put", TAG, level, put);
     g_draw_level = level;
 }
 
