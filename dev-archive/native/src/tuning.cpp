@@ -50,7 +50,10 @@ constexpr DrawRow DRAW_ROWS[] = {
     // frame (cmdcount.cpp), on the thread that is the limit. Off: the picture of the room is the same pixel for pixel
     // (recon/2026-12-10f-rhi-thread-profile/armory-stencil-diff-x8.png); the card shades a little more.
     {L"r.Decal.StencilSizeThreshold", -1.0f, 0.1f, 1},
-    {L"r.Shadow.RadiusThreshold", 0.1f, 0.04f, 2},        // small things stop casting shadows a little sooner
+    // b087 (2026-12-11): moved from level 2 to level 3, so the build's own level (2) leaves it at the game's value.
+    // Tefa, worn on b086: "the shadows ... when i run, they do pop in front of me, sometimes when i walk too, like things
+    // load in too late". This row makes small things start casting shadows only when they are nearer: the prime suspect.
+    {L"r.Shadow.RadiusThreshold", 0.1f, 0.04f, 3},        // small things stop casting shadows a little sooner
     {L"r.Shadow.PerObject", 0.0f, 1.0f, 2},               // no extra per-object shadow pass
     {L"r.Nanite.MaterialVisibility", 1.0f, 0.0f, 2},      // materials that are off screen are skipped
 };
@@ -60,7 +63,7 @@ int draw_level() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lessdraw.txt";
     FILE* f = nullptr; int m = settings::LESSDRAW_LEVEL;
     if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
-        int a = 0; if (fscanf_s(f, "%d", &a) == 1 && a >= 0 && a <= 2) m = a;
+        int a = 0; if (fscanf_s(f, "%d", &a) == 1 && a >= 0 && a <= 3) m = a;
         fclose(f);
     }
     return m;
@@ -79,7 +82,7 @@ void apply_draw_rows(API::FConsoleManager* cm) {
         ++put;
     }
     if (level != g_draw_level || put > 0)
-        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps and no decal mask step, 2 + three small ones), %d value(s) put", TAG, level, put);
+        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps and no decal mask step, 2 + two small ones, 3 + small things' shadows start nearer), %d value(s) put", TAG, level, put);
     g_draw_level = level;
 }
 

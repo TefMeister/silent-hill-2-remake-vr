@@ -109,7 +109,7 @@ constexpr unsigned LIGHTSHARE_UPDATE_INDEX_OFFSET = 0x248;    // the map object'
 constexpr int LIGHTSHARE_MAX_USES = 8;                        // a use count above this is not a fresh per-eye map: leave it alone
 constexpr bool LIGHTSHARE_FREE_ORPHAN = false;               // new eye records: give back the right eye's old map the way the record's destructor does (0x1437D4116..4136); false = leave it (a leak, never a crash)
 constexpr bool TUNING_ON = true;              // tuning.cpp: the cheaper rendering values Tefa could not see (2026-11-13)
-constexpr int LESSDRAW_LEVEL = 2;             // tuning.cpp, less to draw (2026-12-10, b079): 0 off, 1, 2; sh2vr_lessdraw.txt overrides
+constexpr int LESSDRAW_LEVEL = 2;             // tuning.cpp, less to draw (2026-12-10, b079): 0 off, 1, 2, 3 (3 = + small things' shadows start nearer: out of the default since b087, Tefa saw shadows pop in); sh2vr_lessdraw.txt overrides
 // shadowlamps.cpp, b080 (2026-12-10, row SH2-049): shadows on the nearest N lamps only; OFF unless sh2vr_shadowlamps.txt is in the profile
 constexpr float SHADOWLAMPS_CHECK_S = 1.0f;          // how often the switch file and the distances are looked at
 constexpr float SHADOWLAMPS_SCAN_S = 10.0f;          // how often the full list of lights is rebuilt (walks every object: slow)

@@ -92,3 +92,42 @@ rate/v0.1.0-b086`. Installed, the switch file absent: b086 draws exactly as b085
 3. What holds the frame after the RHI thread: waitstacks.py on the game and render threads with the worker way on.
 4. The pad box: the mod dismisses it by itself in VR (a controller box makes no sense there) or a tool-side clear
    without Enter. `measure.py`'s `clear_box` meanwhile: check paused after its Enter.
+
+## 6. The same night, later: Tefa wore b086, then the town on the pretend headset (b087)
+
+**Worn (Tefa, Quest 3, Virtual Desktop; he loaded his own save; three starts, all clean):**
+- "draw distance needs to be higher": every draw-distance setting read at the game's own value (`r.ViewDistanceScale`
+  1, quality 3). Set to 2 live: "draw distance better thanks". Now in this PC's `sh2vr_devcvars.txt` (row SH2-064).
+- The worker way ON from the start of the third run: "it felt smoother! but maybe it's just wishful thinking and i
+  did play with ultra and SSW on just to try it, and i don't like these warp things at all"; "no flickers"
+  `[reported, Tefa, n=1]`. That run's frame times (median 27.8 ms) are Virtual Desktop Ultra with SSW: no base.
+- "the shadows and images in the puddles, when i run, they do pop in front of me, sometimes when i walk too, like
+  things load in too late."
+- "i tried it on medium too, and that works great, just needs that little more push to be a consistent 72fps."
+
+**The town start, pretend headset, b086 `[measured 2026-12-11, n=3 rounds / n=1 where said]`:**
+- **The worker way LOSES outdoors:** inline 12.20 / 12.03 / 11.80 / 11.90 against worker 12.57 / 12.53 / 12.53:
+  -0.45, -0.62, -0.68 ms. The busiest thread there (96 % busy, 11.47 ms a frame) drops to 86 % (10.83 ms) and the
+  frame still gets longer (83.9 -> 79.5 a second in threads2's own count); the two busiest workers go 4.0 -> 4.9 ms.
+  So the armory's +0.45 ms and the town's -0.6 ms: it depends on the place, and it is NOT a default. Why it loses
+  there is not established (more lists to close and submit, or the workers taking cores the other threads need:
+  `[hypothesis]`).
+- Held 10.3 min in the town: no crash, no flashes. The "walks" did not happen (James moved 22 cm: the pad box or a
+  pause came 17 times in those 10 minutes, about once per stick command) `[measured]`. A walk outdoors with the
+  worker way is still NOT done.
+- What the pop-in candidates cost, standing at the town start, A/B/A, n=1 each: small things' shadows at the game's
+  own distance (`r.Shadow.RadiusThreshold` 0.04 against our 0.1) 0.07 ms; `r.Shadow.DistanceScale` 1 against the
+  game's 0.85: 0.00; `r.LumenScene.SurfaceCache.CardCapturesPerFrame` 300 against the game's 150: 0.02 (standing
+  still: it fills the reflected scene while MOVING, so the moving cost is not in this number); `r.ViewDistanceScale` 2
+  against 1: 0.28 ms.
+
+**Done about the pop-in, all unworn:** b087 moves `r.Shadow.RadiusThreshold` out of the build's default level (it is
+level 3 of `sh2vr_lessdraw.txt` now); `sh2vr_devcvars.txt` on this PC sets `r.Shadow.DistanceScale 1` and
+`r.LumenScene.SurfaceCache.CardCapturesPerFrame 300` (a # in front undoes each). Why these: shadows that start only
+near James were our own saving; the puddles show the reflected scene alone since the eyes' own picture was taken out
+of them (2026-12-05), so a slowly filled scene shows as things arriving late `[hypothesis]`. Whether the pop-in is
+gone is Tefa's to say.
+
+**Left for "that little more push" without changing the look:** nothing found tonight that pays everywhere. The
+worker way pays indoors only. Open: what holds the frame with the RHI thread free (waitstacks.py, not run), the pad
+box (SH2-062), a newer UEVR (SH2-061).
