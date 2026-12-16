@@ -92,3 +92,8 @@ not a refusal: the with/without look (`sh2vr_lessdraw.txt` 0 against 2, live) an
 `sh2vr_devcvars.txt` restored from `sh2vr_devcvars.txt.bak-2026-12-17-before-double-picture-test` (one comment
 updated); `sh2vr_lightshare.txt` removed (the build's default is 1); `UI_Size` back at 2. The game was already
 closed when the session went to close it (Tefa switched the headset off). Logs shelved 01:28.
+
+## 6. From the run log (Gold Digger, the same night)
+
+- [ID SH2-040] The syringe from the left hip spot was used in play at 01:13: grip held, hand out of the spot, RT held 1300 ms, health 17 -> 100, the log line says USED `[verified-live 2026-12-17, real headset, n=1]`. The drink right after at full health: not used (health was full), as expected. Tefa was not asked about it.
+- Our plugin cost 0.56 to 0.69 ms a frame through the wear `[measured, n=4 lines]`.
