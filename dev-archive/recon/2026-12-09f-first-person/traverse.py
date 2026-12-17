@@ -77,6 +77,8 @@ def main(addr, side, key, secs):
     pos = p.log_len()
     t0 = time.time(); shots = [0.7, 1.5, 2.5]; rows = []; last = None
     if key == "pad": print("pad A:", ue.post("/api/input/gamepad", {"buttons": {"a": True}, "duration": 0.3}).get("buttons"))
+    elif key == "vb":   # 2026-12-17: the connector's pad does not reach the game in VR; the pretend controller's A through VR Bench
+        sys.path.insert(0, os.path.join(HERE, "..", "2026-12-17-loading-hitch")); import vbwalk; vbwalk.send(right=dict(a=True)); time.sleep(0.3); vbwalk.release(); print("VR Bench A pressed")
     elif key != "none": ue.post("/api/input/key", {"key": key, "eventType": "tap"})
     while time.time() - t0 < secs:
         t = time.time() - t0

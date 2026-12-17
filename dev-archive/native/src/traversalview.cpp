@@ -45,6 +45,9 @@ API::UObject* g_ride_pawn = nullptr;
 bool g_returning = false;
 float g_return_wait = 0.0f, g_return_t = 0.0f;
 double g_return_gap0 = 0.0;
+// b088: the glide back's length and a crawl's eye lift, both from sh2vr_traversal.txt (6th: hundredths of a second, 7th: cm)
+float g_blend_s = settings::TRAVERSAL_VIEW_RETURN_BLEND_S;
+double g_crawl_lift = settings::TRAVERSAL_VIEW_CRAWL_LIFT_CM;
 API::UObject* g_arm = nullptr;
 bool say() { return g_said < settings::TRAVERSAL_VIEW_LOG_MAX && ++g_said > 0; }
 
@@ -105,8 +108,10 @@ void read_file(float delta) {
     const std::wstring path = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_traversal.txt";
     FILE* f = nullptr;
     if (_wfopen_s(&f, path.c_str(), L"r") == 0 && f != nullptr) {
-        int m = -1, b = -1, a = -1, c = -1, sq = -1;
-        const int n = fscanf_s(f, "%d %d %d %d %d", &m, &b, &a, &c, &sq);
+        int m = -1, b = -1, a = -1, c = -1, sq = -1, bl = -1, li = -1;
+        const int n = fscanf_s(f, "%d %d %d %d %d %d %d", &m, &b, &a, &c, &sq, &bl, &li);
+        g_blend_s = n >= 6 && bl >= 0 && bl <= 500 ? bl / 100.0f : settings::TRAVERSAL_VIEW_RETURN_BLEND_S;
+        g_crawl_lift = n >= 7 && li >= -30 && li <= 30 ? (double)li : settings::TRAVERSAL_VIEW_CRAWL_LIFT_CM;
         g_squeeze_centre = n >= 5 && sq >= 0 && sq <= 100 ? sq / 100.0 : settings::TRAVERSAL_VIEW_SQUEEZE_CENTRE;
         if (n >= 4 && (c == 0 || c == 1)) g_no_anim = c == 1;
         if (n >= 1 && m >= 0 && m <= 2) mode = m;
@@ -114,8 +119,10 @@ void read_file(float delta) {
         if (n >= 3 && (a == 0 || a == 1)) arms = a == 1;
         std::fclose(f);
     }
-    if (!g_file_said || mode != g_mode || body != g_hide_body || arms != g_hide_arms) {
-        g_file_said = true; g_mode = mode; g_hide_body = body; g_hide_arms = arms;
+    static float said_blend = -1.0f; static double said_lift = -999.0;
+    if (!g_file_said || mode != g_mode || body != g_hide_body || arms != g_hide_arms || said_blend != g_blend_s || said_lift != g_crawl_lift) {
+        g_file_said = true; g_mode = mode; g_hide_body = body; g_hide_arms = arms; said_blend = g_blend_s; said_lift = g_crawl_lift;
+        LOGI("%s traversalview: the glide back after a move takes %.2f s; a crawl lifts the eye point %.0f cm (sh2vr_traversal.txt 6th: hundredths of a second, 7th: cm)", TAG, g_blend_s, g_crawl_lift);
         LOGI("%s traversalview: in a vault, squeeze, crawl or climb the view %s; James's body %s; the VR arms %s (sh2vr_traversal.txt: mode 0/1/2, body hidden 0/1, arms hidden 0/1)", TAG,
              mode == 2 ? "RIDES JAMES'S HEAD (between his eyes)" : mode == 1 ? "glides where the game's camera part is" : "is left to the game", body ? "hidden" : "drawn", arms ? "hidden" : "drawn");
     }
@@ -204,7 +211,10 @@ void ride_frame() {
         ue::Vec3 j{};
         if (ue::call_ret(g_ride_pawn, L"K2_GetActorLocation", {}, j)) { mid.x += (j.x - mid.x) * g_squeeze_centre; mid.y += (j.y - mid.y) * g_squeeze_centre; }
     }
+    const double lift = g_kind == 1 ? g_crawl_lift : 0.0;   // b088: a crawl's eye point a little higher (Tefa)
+    if (lift != 0.0 && !g_returning) mid.z += lift;
     if (g_returning) {
+        if (lift != 0.0) mid.z += lift * (1.0 - (double)(g_return_t < 1.0f ? g_return_t : 1.0f));
         ue::Vec3 end{};
         const bool got = ue::alive(g_arm) && ue::call_ret(g_arm, L"GetSocketLocation", {ue::name(settings::TRAVERSAL_VIEW_ARM_END)}, end);
         const double gap = got ? std::sqrt((end.x - mid.x) * (end.x - mid.x) + (end.y - mid.y) * (end.y - mid.y) + (end.z - mid.z) * (end.z - mid.z)) : 0.0;
@@ -212,7 +222,7 @@ void ride_frame() {
             if (g_return_wait == 0.0f) g_return_gap0 = gap;
             g_return_wait += g_frame;
             if (!got || gap < settings::TRAVERSAL_VIEW_RETURN_NEAR_CM || g_return_wait >= settings::TRAVERSAL_VIEW_RETURN_WAIT_S) g_return_t = 0.0001f;
-        } else g_return_t += g_frame / settings::TRAVERSAL_VIEW_RETURN_BLEND_S;
+        } else g_return_t += g_frame / (g_blend_s > 0.0f ? g_blend_s : 0.001f);
         if (g_return_t >= 1.0f || !got) {
             g_returning = false;
             const double gap0 = g_return_gap0, waited = g_return_wait;
@@ -237,6 +247,11 @@ void ride_end() {
     if (ue::alive(g_cam)) {
         const bool a = ue::call(g_cam, L"SetAbsolute", {false, false, false});
         ue::call(g_cam, L"K2_SetRelativeLocation", {g_cam_rel, false});
+        ue::Vec3 now{};   // b088, proof of effect: the jump left at the hand-back (the last glide point against the part's place on its arm)
+        if (ue::call_ret(g_cam, L"K2_GetComponentLocation", {}, now) && say()) {
+            const double jx = now.x - g_want.x, jy = now.y - g_want.y, jz = now.z - g_want.z;
+            LOGI("%s traversalview: the hand-back: the view moved %.1f cm in the last step (the glide's last point to the part's place on its arm)", TAG, std::sqrt(jx * jx + jy * jy + jz * jz));
+        }
         if (say()) LOGI("%s traversalview: the camera part back on its arm (call %s). Proof of the ride: over %d frames the game's own camera was at most %.1f cm from the place between the eyes it was sent to one frame before (%s)", TAG, a ? "made" : "REFUSED", g_ride_frames, g_worst_cm, g_ride_frames == 0 ? "NOT measured" : g_worst_cm < settings::TRAVERSAL_VIEW_RIDE_OK_CM ? "it rode the head" : "it did NOT follow: something else places the camera");
     }
     g_cam = nullptr;
@@ -301,7 +316,7 @@ void tick(float delta) {
     g_quiet += dt;
     if (g_quiet < settings::TRAVERSAL_VIEW_END_S) return;
     g_in = false;
-    if (g_riding && settings::TRAVERSAL_VIEW_RETURN_BLEND_S > 0.0f) { g_returning = true; g_return_wait = 0.0f; g_return_t = 0.0f; }
+    if (g_riding && g_blend_s > 0.0f) { g_returning = true; g_return_wait = 0.0f; g_return_t = 0.0f; }
     else ride_end();
     if (g_hidden) draw_body(true, "the move is over");
     else if (say()) LOGI("%s traversalview: the move is over", TAG);
