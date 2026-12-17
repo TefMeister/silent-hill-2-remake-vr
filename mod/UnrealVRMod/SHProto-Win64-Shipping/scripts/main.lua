@@ -3791,7 +3791,25 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 		local hmdRotation = kismet_math_library:Quat_Rotator(poseQuat)
 
 		status.currentHMDYaw = hmdRotation.Yaw
-		uevr.params.vr.recenter_view()
+		-- sh2vr b090 ([ID SH2-008], Tefa worn b088/b089: after every vault ONE frame of "what is in front of James").
+		-- While the view is locked (a vault, squeeze, crawl) nothing here runs, so the head's turn piles up in the
+		-- injector's own turn offset. At the first tick after the lock this block zeroed that offset at once, but the
+		-- turn it hands to the game (OverrideControlRotation below) reaches the game's camera ONE FRAME LATER
+		-- [measured 2026-12-18, b089 probe: offset 0.344 -> 0.025 in the tick where the game's camera still pointed
+		-- -90; -47.2 the tick after]: that frame was drawn at James's facing with no head turn. Which step runs last:
+		-- the zeroing must come AFTER the game's camera has turned, so at the first tick after a lock the turn is
+		-- handed over and the zeroing waits one tick; in that next tick the head's turn is not handed over again.
+		if status.viewWasLocked == true and configui.getValue("movement_type") ~= 1 then
+			status.viewWasLocked = false
+			status.recenterOwed = true
+			print(string.format("[sh2vr] the view came out of a lock with the head turned %.1f degrees: the turn handed to the game now, the injector's offset zeroed one tick later", hmdRotation.Yaw))
+		elseif status.recenterOwed == true then
+			status.recenterOwed = false
+			uevr.params.vr.recenter_view()   -- b091: and the turn handed over as always (b090 handed over zero in this tick: its own wrong frame)
+		else
+			status.viewWasLocked = false
+			uevr.params.vr.recenter_view()
+		end
 
 		if configui.getValue("movement_type") == 1 then
 			status.currentHMDYaw = 0
@@ -3813,6 +3831,8 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 			uevrUtils.rotator(hmdRotation.Pitch, deltaRotation, hmdRotation.Roll), -- Pitch required for item indicators
 			currentPawn
 		)
+	elseif currentPawn.View ~= nil then
+		status.viewWasLocked = true
 	end
 
 end)

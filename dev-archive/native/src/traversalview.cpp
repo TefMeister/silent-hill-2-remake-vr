@@ -50,6 +50,7 @@ float g_blend_s = settings::TRAVERSAL_VIEW_RETURN_BLEND_S;
 double g_crawl_lift = settings::TRAVERSAL_VIEW_CRAWL_LIFT_CM;
 API::UObject* g_arm = nullptr;
 bool say() { return g_said < settings::TRAVERSAL_VIEW_LOG_MAX && ++g_said > 0; }
+float g_frame_ms = 0.0f;   // the last tick's length, for the probe lines
 
 const char* kind_name(int k) { return k == 1 ? "crawl" : k == 2 ? "squeeze" : k == 3 ? "vault" : k == 4 ? "climb" : "a move of an unknown kind"; }
 
@@ -189,6 +190,54 @@ void ride_begin(API::UObject* pawn) {
     if (say()) LOGI("%s traversalview: the camera part cut loose from its arm for the move (call %s); it rides between James's eyes", TAG, a ? "made" : "REFUSED");
 }
 
+// b089 probe ([ID SH2-008]; Tefa worn b088: "for a frame i see the image James body is facing right after the vault
+// ends, then back to where i'm looking"; his clip: ONE frame, twice, about where the hand-back is). For a few frames
+// after the move ends and around the hand-back, every tick: where the game's own camera was and pointed, where the
+// camera part is, the control direction, James's facing, and the injector's own turn offset. Read in our tick, so each
+// line is the picture drawn one frame before.
+int g_probe_left = 0, g_probe_lines = 0, g_probe_n = 0;
+const char* g_probe_why = "";
+API::UObject* g_probe_cam = nullptr;
+void probe_start(const char* why, int frames) { g_probe_why = why; g_probe_left = frames; g_probe_n = 0; }
+// b091: the hand-over of the head's turn comes at no fixed time after a move (0.05 s to over 2 s, b089/b090 logs), so
+// the probe also starts by itself in the tick the injector's turn offset jumps, and says what the tick before held.
+float g_off_y = 0.0f, g_off_w = 1.0f; double g_cam_yaw_before = 0.0; bool g_off_known = false;
+void probe_start(const char* why, int frames);
+void offset_watch() {
+    UEVR_Quaternionf q{};
+    API::get()->param()->vr->get_rotation_offset(&q);
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    ue::Rot rot{};
+    if (cm != nullptr && ue::alive(*cm)) ue::call_ret(*cm, L"GetCameraRotation", {}, rot);
+    const float dot = q.y * g_off_y + q.w * g_off_w;   // the two offsets' likeness: 1 = the same turn
+    if (g_off_known && (dot < 0.0f ? -dot : dot) < settings::TRAVERSAL_VIEW_PROBE_JUMP_DOT && g_probe_lines < settings::TRAVERSAL_VIEW_PROBE_MAX) {
+        LOGI("%s traversalview: probe: the injector's turn offset JUMPED in one tick: it was %.3f / %.3f with the game's camera pointing yaw %.1f; now %.3f / %.3f with the camera (the frame just drawn) at yaw %.1f", TAG, g_off_y, g_off_w, g_cam_yaw_before, q.y, q.w, rot.yaw);
+        if (g_probe_left <= 0) probe_start("after the offset jumped", 4);
+    }
+    g_off_y = q.y; g_off_w = q.w; g_cam_yaw_before = rot.yaw; g_off_known = true;
+}
+void probe() {
+    offset_watch();
+    if (g_probe_left <= 0) return;
+    --g_probe_left; ++g_probe_n;
+    if (g_probe_lines >= settings::TRAVERSAL_VIEW_PROBE_MAX) return;
+    API::UObject* pc = API::get()->get_player_controller(0);
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    if (cm == nullptr || !ue::alive(*cm)) return;
+    ue::Vec3 at{}, part{}; ue::Rot rot{}, ctl{}, prot{}, jr{};
+    ue::call_ret(*cm, L"GetCameraLocation", {}, at); ue::call_ret(*cm, L"GetCameraRotation", {}, rot);
+    ue::call_ret(pc, L"GetControlRotation", {}, ctl);
+    if (ue::alive(g_probe_cam)) { ue::call_ret(g_probe_cam, L"K2_GetComponentLocation", {}, part); ue::call_ret(g_probe_cam, L"K2_GetComponentRotation", {}, prot); }
+    if (pawn != nullptr) ue::call_ret(pawn, L"K2_GetActorRotation", {}, jr);
+    UEVR_Quaternionf q{};
+    API::get()->param()->vr->get_rotation_offset(&q);
+    ++g_probe_lines;
+    LOGI("%s traversalview: probe %s #%d (%.1f ms): the game's camera at %.0f %.0f %.0f pointing pitch %.1f yaw %.1f roll %.1f; the camera part at %.0f %.0f %.0f yaw %.1f; control yaw %.1f pitch %.1f; James faces %.1f; the injector's turn offset %.3f %.3f %.3f %.3f",
+         TAG, g_probe_why, g_probe_n, g_frame_ms, at.x, at.y, at.z, rot.pitch, rot.yaw, rot.roll, part.x, part.y, part.z, prot.yaw, ctl.yaw, ctl.pitch, jr.yaw, q.x, q.y, q.z, q.w);
+}
+
 // every frame of the move: the place between the eyes; and the proof, one frame on: where the game's camera really was
 void ride_end();
 float g_frame = 0.0f;
@@ -222,7 +271,11 @@ void ride_frame() {
             if (g_return_wait == 0.0f) g_return_gap0 = gap;
             g_return_wait += g_frame;
             if (!got || gap < settings::TRAVERSAL_VIEW_RETURN_NEAR_CM || g_return_wait >= settings::TRAVERSAL_VIEW_RETURN_WAIT_S) g_return_t = 0.0001f;
-        } else g_return_t += g_frame / (g_blend_s > 0.0f ? g_blend_s : 0.001f);
+        } else {
+            const float before = g_return_t;
+            g_return_t += g_frame / (g_blend_s > 0.0f ? g_blend_s : 0.001f);
+            if (before < settings::TRAVERSAL_VIEW_PROBE_GLIDE_FROM && g_return_t >= settings::TRAVERSAL_VIEW_PROBE_GLIDE_FROM) { g_probe_cam = g_cam; probe_start("the glide's end", settings::TRAVERSAL_VIEW_PROBE_FRAMES); }
+        }
         if (g_return_t >= 1.0f || !got) {
             g_returning = false;
             const double gap0 = g_return_gap0, waited = g_return_wait;
@@ -245,8 +298,17 @@ void ride_end() {
     if (!g_riding) return;
     g_riding = false;
     if (ue::alive(g_cam)) {
+        // b089: which step runs last. Tied to the arm again, the part reads its place field as a place ON THE ARM; the
+        // field still held a place in the WORLD (the glide's last point), so for the length of the SetAbsolute call
+        // the part sat far outside the town (the same fault as b074's at the start, at the end). The field is now put
+        // back first, the tie made second, the engine's own setter third. sh2vr_oldhandback.txt in the profile = the
+        // b088 order (A/B).
+        const bool old_order = GetFileAttributesW((appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_oldhandback.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
+        if (!old_order) if (auto* rel = ue::prop<ue::Vec3>(g_cam, L"RelativeLocation")) *rel = g_cam_rel;
         const bool a = ue::call(g_cam, L"SetAbsolute", {false, false, false});
         ue::call(g_cam, L"K2_SetRelativeLocation", {g_cam_rel, false});
+        if (say()) LOGI("%s traversalview: the hand-back's order: %s", TAG, old_order ? "the b088 one (sh2vr_oldhandback.txt found): tie first, place second" : "place first, tie second (b089)");
+        g_probe_cam = g_cam; probe_start("after the hand-back", settings::TRAVERSAL_VIEW_PROBE_FRAMES);
         ue::Vec3 now{};   // b088, proof of effect: the jump left at the hand-back (the last glide point against the part's place on its arm)
         if (ue::call_ret(g_cam, L"K2_GetComponentLocation", {}, now) && say()) {
             const double jx = now.x - g_want.x, jy = now.y - g_want.y, jz = now.z - g_want.z;
@@ -279,8 +341,9 @@ bool arms_hidden() { return (g_in || g_returning) && g_hide_arms && g_mode != 0 
 
 void tick(float delta) {
     read_file(delta);
-    g_frame = delta;
+    g_frame = delta; g_frame_ms = delta * 1000.0f;
     ride_frame();
+    probe();
     g_since += delta;
     if (g_since < settings::TRAVERSAL_VIEW_CHECK_S) return;
     const float dt = g_since;
@@ -316,6 +379,7 @@ void tick(float delta) {
     g_quiet += dt;
     if (g_quiet < settings::TRAVERSAL_VIEW_END_S) return;
     g_in = false;
+    g_probe_cam = g_cam; probe_start("after the move ended", settings::TRAVERSAL_VIEW_PROBE_FRAMES);
     if (g_riding && g_blend_s > 0.0f) { g_returning = true; g_return_wait = 0.0f; g_return_t = 0.0f; }
     else ride_end();
     if (g_hidden) draw_body(true, "the move is over");

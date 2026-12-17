@@ -473,6 +473,10 @@ constexpr bool TRAVERSAL_VIEW_HIDE_BODY = true;    // b079, the same words. Was 
 constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;        // how often the traversal part is read (a vault's lean comes within half a second)
 constexpr float TRAVERSAL_VIEW_END_S = 0.15f;          // this long without a move playing = it is over, the body is drawn again
 constexpr int TRAVERSAL_VIEW_LOG_MAX = 200;
+constexpr int TRAVERSAL_VIEW_PROBE_FRAMES = 12;        // b089 probe: this many ticks logged after a move ends, at the glide's end and after the hand-back
+constexpr int TRAVERSAL_VIEW_PROBE_MAX = 600;          // ... and no more lines than this in one run
+constexpr float TRAVERSAL_VIEW_PROBE_GLIDE_FROM = 0.9f; // ... the glide's last tenth
+constexpr float TRAVERSAL_VIEW_PROBE_JUMP_DOT = 0.9962f; // b091: the turn offset counts as jumped when one tick turns it more than about 10 degrees (cos of half of it)
 // the player's view component's turns (names read from the exe 2026-12-05; none has a "finished" signal)
 constexpr const wchar_t* FIRST_PERSON_LOOK_TURNS[] = {L"LookAtLocationAbsolute", L"LookAtRotationAbsolute", L"LookOperationComp", L"LookOperationLoc", L"LookOperationRot"};
 // ESHCombatInputModeEnum, counted from the exe's name list [inferred-static 2026-12-05; cross-checked: RangedAim 12 ->
