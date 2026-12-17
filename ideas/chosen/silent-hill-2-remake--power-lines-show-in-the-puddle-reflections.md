@@ -12,3 +12,5 @@ Tefa, 2026-12-17, after wearing build 87: *"the puddle reflection quality, any c
 Verbatim record: [`inbox/2026-12-17-sh2-power-lines-in-puddle-reflections.md`](../inbox/2026-12-17-sh2-power-lines-in-puddle-reflections.md)
 
 ---
+
+Chosen by Tefa: 2026-12-18

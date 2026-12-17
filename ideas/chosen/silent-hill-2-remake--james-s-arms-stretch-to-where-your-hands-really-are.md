@@ -12,3 +12,5 @@ Tefa, 2026-12-11, in the headset: *"James hands must stretch if at all possible"
 Verbatim record: [`inbox/2026-12-11-sh2-james-hands-must-stretch.md`](../inbox/2026-12-11-sh2-james-hands-must-stretch.md)
 
 ---
+
+Chosen by Tefa: 2026-12-18

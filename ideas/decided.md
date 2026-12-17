@@ -23,3 +23,5 @@ One line per idea, so nothing is offered twice.
 - 2026-11-22 chosen `silent-hill-2-remake--hand-smoothing-for-the-long-guns-with-each-arm-switched-on-or-off` - Hand smoothing for the long guns, with each arm switched on or off
 - 2026-11-22 chosen `silent-hill-2-remake--make-afw-work-perfectly-for-this-one-game-no-shimmer-around-hands-and` - Make AFW work perfectly for this one game: no shimmer around hands and objects
 - 2026-12-10 chosen `silent-hill-2-remake--our-own-named-save-files-so-a-test-always-starts-where-it-means-to` - Our own named save files, so a test always starts where it means to
+- 2026-12-18 chosen `silent-hill-2-remake--james-s-arms-stretch-to-where-your-hands-really-are` - James's arms stretch to where your hands really are
+- 2026-12-18 chosen `silent-hill-2-remake--power-lines-show-in-the-puddle-reflections` - Power lines show in the puddle reflections
