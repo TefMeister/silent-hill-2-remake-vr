@@ -35,6 +35,12 @@ constexpr Row ROWS[] = {
     // (dev-archive/recon/2026-12-03c-no-warp-72/sweep_yard.tsv: -0.04 ms of 15.15, the picture inside its noise).
     // Was only in this PC's sh2vr_devcvars.txt (since 2026-12-05 02:5x); now in every build.
     {L"r.Lumen.Reflections.ScreenTraces", 0.0f},                              // game: 1
+    // 2026-12-18 (row SH2-045, Tefa worn on b097: "yes, simple reflections now and keep hunting the real fault"): the
+    // Lumen reflections off; the engine's screen reflections take over. With an inner picture below 100 % the right
+    // eye's Lumen reflections carry a second picture over the whole eye and a coloured mess left of the column where
+    // the left eye's FULL-size picture would end (modding-notes/2026-12-18d). Off: both gone, power lines show in the
+    // puddles, reflections fade when what they mirror leaves the view. Comes out again when the fault is cured.
+    {L"r.Lumen.Reflections.Allow", 0.0f},                                     // game: 1
 };
 // 2026-12-10 (b079, rows SH2-048 / SH2-049; Tefa: "please do these"): LESS TO DRAW. At the prison armory the frame is
 // limited by the processor's RHI thread, not the card (modding-notes/2026-12-10c), so what pays there is fewer drawing
@@ -44,7 +50,10 @@ constexpr Row ROWS[] = {
 // drops, so the switch file sh2vr_lessdraw.txt (one number, read at every check) flips them live for Tefa's eyes.
 struct DrawRow { const wchar_t* name; float less; float game; int level; };
 constexpr DrawRow DRAW_ROWS[] = {
-    {L"r.Shadow.CachedShadowsCastFromMovablePrimitives", 0.0f, 1.0f, 1},
+    // 2026-12-18 (Tefa: "i think the game has to have those shadows, but, this is one setting that we need for the launcher
+    // to be ticked on or off for weaker pc's"): moved from level 1 to level 2, with r.Shadow.PerObject. The build's own level is
+    // now 1 = only the savings nobody can see; level 2 is the weaker-PC setting (SH2-070), to become a launcher tick box.
+    {L"r.Shadow.CachedShadowsCastFromMovablePrimitives", 0.0f, 1.0f, 2},
     // b084 (2026-12-10 evening): the engine draws every decal that is large on screen TWICE (a mask step, then the decal),
     // only to save the card some shading. At the armory that is 756 of 4360 draws and 1420 of 2614 pipeline changes a
     // frame (cmdcount.cpp), on the thread that is the limit. Off: the picture of the room is the same pixel for pixel
@@ -55,7 +64,7 @@ constexpr DrawRow DRAW_ROWS[] = {
     // load in too late". This row makes small things start casting shadows only when they are nearer: the prime suspect.
     {L"r.Shadow.RadiusThreshold", 0.1f, 0.04f, 3},        // small things stop casting shadows a little sooner
     {L"r.Shadow.PerObject", 0.0f, 1.0f, 2},               // no extra per-object shadow pass
-    {L"r.Nanite.MaterialVisibility", 1.0f, 0.0f, 2},      // materials that are off screen are skipped
+    {L"r.Nanite.MaterialVisibility", 1.0f, 0.0f, 1},      // materials that are off screen are skipped
 };
 int g_draw_level = -1;   // the level last applied (-1: nothing yet)
 
@@ -82,7 +91,7 @@ void apply_draw_rows(API::FConsoleManager* cm) {
         ++put;
     }
     if (level != g_draw_level || put > 0)
-        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 no moving-thing shadows from fixed lamps and no decal mask step, 2 + two small ones, 3 + small things' shadows start nearer), %d value(s) put", TAG, level, put);
+        LOGI("%s tuning: less to draw, level %d (0 the game's own, 1 the savings nobody sees (no decal mask step, off-screen materials skipped), 2 the weaker-PC setting: + no moving-thing shadows from fixed lamps and no per-object shadow pass, 3 + small things' shadows start nearer), %d value(s) put", TAG, level, put);
     g_draw_level = level;
 }
 
