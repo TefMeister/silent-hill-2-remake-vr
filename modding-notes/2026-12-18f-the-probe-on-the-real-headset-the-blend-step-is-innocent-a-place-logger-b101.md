@@ -64,3 +64,53 @@ No file: nothing.
   texture on it, so not about the double picture". Not chased.
 - The flat black rectangle in several shots is NOT a fault: Tefa, "it's quest 3 notification being cencored in
   screenshots" (the headset hides its own notifications in captures). Fault F-484, filed for it, marked gone.
+
+## 6. Run 3: the mess comes with the PAUSE
+
+Run 3 (from about 19:34, the logger also reading `ScreenTraces` and `r.ScreenPercentage`; that logger update was
+installed without a build number of its own, b102 contains it). Tefa: "now - it seems - that the messy double picture
+only comes back when the game is paused! i played the game and did not encounter it", and the screenshots are from
+"1, the main menu 2 from the forest road when i long pressed menu button to have the main menu on screen 3 the colourful
+one is from when i alt tab to write in here and the game pauses becuase of it on the background. 4 the last screenshot is
+from the vault - sqeeze through the gap, maybe the game counts that as paused too?"
+
+Against the log's `alive ... paused` word `[verified-live 2026-12-18, n=1 run, 4 screenshots]`:
+
+| Screenshot | Log says |
+| --- | --- |
+| 19:37:11, 19:37:27, 19:38:23, 19:39:27 | paused yes |
+| 19:42:06 (the squeeze through the gap) | paused no |
+| 19:04:12 (run 1, the mess while the probe read clean) | paused no; Tefa: "possibly yes typing in the Claude session" |
+
+The probe stayed clean through the pauses (both eyes as drawn, history used, read-only 0). How the mess goes, Tefa: it
+"comes instantly but when it's colourful if fades out when it coes, like a bright room lit with green light gets a
+lightbulb turned off with a dimmer not a switch".
+
+Tefa, on the history: "whatever you have done, it is progress because before, like way before we started working on
+this game, the double picture and colours just came on at normal gameplay". So in play it is now gone or rare, and what
+is left is tied to pauses (and the squeeze, which the game does not report as a pause).
+
+Offered: switching to simple reflections by itself while paused. Tefa: **"no we need a cure not a bandage"**. Not built.
+
+## 7. The idea being tested, and what it does not explain
+
+`[hypothesis]` While paused the engine treats the camera as standing still (last frame's camera = this frame's, the frame
+counter frozen). True on a flat screen, false in VR where the head keeps moving. The reflections then blend with history
+that was not moved to match (the flat second copy) and with noise that no longer changes (the sparkle). A cure would be to
+keep the renderer from seeing the pause.
+
+NOT explained by it: why only the right eye, why clean at 100 %, the squeeze (not a pause by the game's word), and the
+sharp vertical line (the mess covers the right eye's columns whose buffer column is below 3072).
+
+## 8. b102: the pause differ (installed, never run)
+
+`pausediff.cpp`: from the probe's hook, for the right eye only, copies the first 0xA600 bytes of the view and 0x400 bytes
+of its view family on every look, keeps per byte "first value" and "varies" for not-paused and paused apart (0.5 s settle
+after each change), and every 10 s, once each state has 120 looks, logs the bytes that are steady in each state and
+different between them (`pausediff:` lines, one for the view, one for the family). Those bytes are the candidates for
+"what a pause changes in the renderer". `[compile-verified]`, saved as `reflections/v0.1.0-b102`. The test is the next
+session's prompt (`claude-memory/next/silent-hill-2-remake-vr.md`, prompt L).
+
+The profile is left in test dress: full Lumen reflections on (the `#` in `sh2vr_devcvars.txt`), `sh2vr_reflprobe.txt`,
+`sh2vr_lumenrefl.txt`, `sh2vr_placelog.txt` present. After the test, unless the cure is in: the three files out, the `#`
+away.
