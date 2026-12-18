@@ -119,6 +119,40 @@ bool lumen_reflections_wanted() {
 }
 bool g_lumen_said = false;
 
+// ⚠ b110: NOT A CURE, SWITCHED OFF IN THE BUILD (settings::BENTNORMAL_OFF false). b109's second start showed the faint
+// second picture at 7 of 7 pauses with this step at 0: switching it only moves which leftovers the unfilled read picks
+// up (modding-notes/2026-12-19b). Kept as a test lever; what follows is what b109 believed.
+// b109 (2026-12-19, row SH2-045): THE RIGHT EYE'S COLOUR MESS / DOUBLE PICTURE, NAMED. With the world paused (the
+// engine's own pause is enough, no menu needed) the right eye's "bent normal" picture (the bounce light's close-range
+// shadowing, r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal, made new every frame) is read without having been
+// filled: what shows is whatever lay in that graphics memory before, as shading: other pictures' colours, or, with
+// each picture in its own memory, the left eye's finished full-size picture read pixel for pixel. Off = clean,
+// on = mess, 5 switches in a row with the game paused, both ways of sharing memory [verified-live 2026-12-19, real
+// headset, eyeshot]. In play the step changes the picture by 0.1 to 0.2 of 255 in each eye, inside the noise.
+// WHY the paused right eye's picture is not filled is NOT known (the step is the stock engine's and has no pause
+// branch; a pause removes all see-through drawing, 22 pieces a frame, which moves every one-frame picture's memory).
+// So the step is off from the first frame, main menu included (ROWS wait for the player's character), looked at
+// every BENTNORMAL_CHECK_S because the game writes its own values back at loads.
+// sh2vr_bentnormal.txt in the profile = the game's own 1 (to compare, and to bring the mess back for a test).
+float g_bent_since = 1000.0f;
+int g_bent_said = 0;
+void apply_bent_normal(float delta) {
+    if (!settings::BENTNORMAL_OFF) return;
+    g_bent_since += delta;
+    if (g_bent_since < settings::BENTNORMAL_CHECK_S) return;
+    g_bent_since = 0.0f;
+    auto* cm = API::get()->get_console_manager();
+    if (cm == nullptr) return;
+    auto* v = cm->find_variable(L"r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal");
+    if (v == nullptr) return;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_bentnormal.txt";
+    const float want = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES ? 1.0f : 0.0f;
+    const float before = v->get_float();
+    if (std::fabs(before - want) < 0.001f) return;
+    v->set(want);
+    if (g_bent_said < settings::BENTNORMAL_MAX_SAID) { ++g_bent_said; LOGI("%s tuning: the bent-normal step %g -> %g (%s)", TAG, before, v->get_float(), want == 0.0f ? "off: the paused right eye stays clean" : "sh2vr_bentnormal.txt says the game's own"); }
+}
+
 bool kept_off() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_notune.txt";
     return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -126,6 +160,7 @@ bool kept_off() {
 } // namespace
 
 void tick(float delta) {
+    apply_bent_normal(delta);   // before everything else: it must hold at the main menu too
     if (!settings::TUNING_ON) return;
     g_since += delta;
     if (g_since < settings::TUNING_CHECK_S) return;
