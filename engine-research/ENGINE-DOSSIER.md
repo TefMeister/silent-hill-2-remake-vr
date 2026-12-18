@@ -1522,3 +1522,20 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
   speckles and purple flashes into the flat window for about half a second `[measured n=4]`; Tefa saw them.
 - **Paused without knowing:** Enter at the pad box hides the box and leaves the pause menu: the game stays paused at
   the simulator's cap. b086 writes `paused yes/no` on its `alive:` line; State-o-matiC reads it `[verified-live n=1]`.
+
+## 30. The pack's scripts: where the head's turn is handed over, and the half of main.lua that never runs (2026-12-18, /lm + /pd; notes 2026-12-18b, 2026-12-18c)
+
+- `scripts/main.lua` stops at line 3755 on every start (`reticule.registerCustomTargetCallback` is not in
+  `libs/reticule.lua`); nothing below it has run in this install `[verified-live 2026-12-18, n=1 start with line markers]`.
+  That includes `configui.create(configDefinition)`: the pack's own settings menu is never made, so every
+  `configui.getValue(...)` in main.lua's live part reads nothing (33 settings) `[inferred-static 2026-12-18]`.
+  `data/sh2_config.json` holds `enable_raytracing` true: making the menu would switch ray tracing on. The C++ reads
+  that file itself (`hands.cpp`) and is not affected. Part-by-part table: note 2026-12-18c section 2.
+- A script's `print()` and `io.open` reach nothing; scripts do not share plain globals; `require`d libraries are
+  shared; `uevr.params.functions.dispatch_custom_event("sh2vr_say", text)` reaches our log `[verified-live 2026-12-18]`.
+- At a move's end (vault, squeeze, crawl) `libs/input.lua` `updateIsDisabled()` fires the `recenter_view` callbacks
+  (the injector's `recenter_view` and the input library's `resetView`) in the tick the input comes back; the game's
+  camera manager shows the new view direction one tick later `[measured b089/b091, n=5]`. b097 holds the injector's
+  recentre one tick (`RECENTER_HOLD_TICKS`) `[compile-verified, not worn]`. With this install's input settings
+  (pawnRotationMode LOCKED, `pawnRotationModeDisableRotation` true) the input library never writes the eyes' yaw: the
+  eyes see the game's camera plus the head's turn since the last recentre `[inferred-static]`.

@@ -1326,12 +1326,35 @@ function M.setWeaponRotation(leftRotation, rightRotation)
 	--print("Weapon Rotation Set", weaponRotation.left.Pitch, weaponRotation.left.Yaw, weaponRotation.left.Roll, weaponRotation.right.Pitch, weaponRotation.right.Yaw, weaponRotation.right.Roll)
 end
 
+-- sh2vr b097 [ID SH2-008] (Tefa worn b088: "for a frame i see the image James body is facing right after the vault
+-- ends, then back to where i'm looking"). At a move's end the head's turn is handed from the injector's turn offset to
+-- the game's view direction. Measured on b089/b091 (n=5 vaults): the offset changed in one tick, the game's camera
+-- (PlayerCameraManager) took the new direction one tick LATER; the frame between was drawn with the camera still at
+-- the vault's own yaw and the head's turn already gone: James's facing. The control direction set in the same tick
+-- (resetView + updateAim below) reaches the camera manager one frame on, so the injector's own recentre is now held
+-- back by RECENTER_HOLD_TICKS ticks and both land in the same frame. Which step runs last: the camera manager reads
+-- the camera part one frame late; this hold is placed after that, not before. Proof: the plugin's offset watch line
+-- "the injector's turn offset JUMPED ... the camera (the frame just drawn) at yaw X" must now show the NEW yaw in the
+-- tick the offset jumps, not +-90.0. 0 = the old behaviour (the recentre in the same tick).
+local RECENTER_HOLD_TICKS = 1
+local heldRecenter = nil   -- ticks still to wait before the injector's recentre, while one is held
+local function say(text)
+	pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", text) end)
+end
+
 local function updateIsDisabled()
 	local disabled = getParameter("isDisabledOverride") or executeIsDisabledCallback() or false
 	if isDisabled ~= disabled then
 		isDisabled = disabled
 		--uevr.params.vr.recenter_view()
-		uevrUtils.executeUEVRCallbacks("recenter_view")
+		if disabled == false and RECENTER_HOLD_TICKS > 0 then
+			-- the input library's own part of "recenter_view" now; the injector's part RECENTER_HOLD_TICKS ticks later
+			M.resetView()
+			heldRecenter = RECENTER_HOLD_TICKS
+		else
+			heldRecenter = nil
+			uevrUtils.executeUEVRCallbacks("recenter_view")
+		end
 		if preventPawnSettingsResetOnDisable == false then
 			resetPawnSettings()
 		end
@@ -1344,6 +1367,20 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 
 	--calculate the controller rotation here so it is available for updateBodyYaw and updateAim?
 
+	-- sh2vr b097: the held recentre (see updateIsDisabled), before this tick's own change, so a hold that runs out
+	-- and a new move's end in the same tick cannot both fire
+	if heldRecenter ~= nil then
+		if isDisabled then
+			heldRecenter = nil   -- a new move began: its own end recentres again
+		else
+			heldRecenter = heldRecenter - 1
+			if heldRecenter <= 0 then
+				heldRecenter = nil
+				uevr.params.vr.recenter_view()
+				say("input: the move's end: the injector's recentre made " .. RECENTER_HOLD_TICKS .. " tick(s) after the input came back (b097)")
+			end
+		end
+	end
 	updateIsDisabled()
 	if not isDisabled then --and getParameter("aimMethod") ~= M.AimMethod.UEVR then
 		getRootComponent()
@@ -1528,6 +1565,7 @@ end)
 -- end)
 
 local function reset()
+	heldRecenter = nil
 	status = {}
 	decoupledYaw = nil
 	bodyRotationOffset = 0
@@ -1544,6 +1582,7 @@ function M.reset()
 end
 
 uevrUtils.registerPreLevelChangeCallback(function(level)
+	heldRecenter = nil
 	decoupledYaw = nil
 	bodyRotationOffset = 0
 	lastBodyYawUpdateTime = nil
