@@ -1,6 +1,6 @@
 # 2026-12-18c (/pd, Opus, nothing launched; b096 -> b097): the vault's recentre held one tick; what main.lua's dead section would change; the power-line stand-in designed
 
-02:33 to 03:xx, Tefa asleep. Follows `2026-12-18b-main-lua-stops-loading-before-its-last-section-and-three-other-finds.md`.
+02:33 to 02:50, Tefa asleep. Follows `2026-12-18b-main-lua-stops-loading-before-its-last-section-and-three-other-finds.md`.
 **The game was not launched and nothing here has been run.** Installed at the end: **b097** = b096 + the new
 `scripts/libs/input.lua` (the C++ plugin is b096's, unchanged).
 
