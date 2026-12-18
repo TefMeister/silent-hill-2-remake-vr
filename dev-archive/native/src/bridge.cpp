@@ -36,6 +36,8 @@ std::string text_of(const std::string& data, const char* key, const std::string&
 
 void on_custom_event(const char* name, const char* data) {
     if (name == nullptr || data == nullptr) return;
+    // b093: the script's own lines for the log (its print() does not reach it, and it has no file access)
+    if (std::strcmp(name, "sh2vr_say") == 0) { static int said = 0; if (data != nullptr && said < 800) { ++said; LOGI("%s lua: %s", TAG, data); } return; }
     if (std::strcmp(name, "sh2vr_gate") == 0) {
         const bool g = value_of(std::string(data), "gate");
         if (g != g_gate) LOGI("%s bridge: the pack's pump / bolt gate %s", TAG, g ? "SHUT (a pump or bolt is owed)" : "open");
