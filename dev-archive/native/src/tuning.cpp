@@ -42,6 +42,11 @@ constexpr Row ROWS[] = {
     // the left eye's FULL-size picture would end (modding-notes/2026-12-18d). Off: both gone, power lines show in the
     // puddles, reflections fade when what they mirror leaves the view. Comes out again when the fault is cured.
     {L"r.Lumen.Reflections.Allow", 0.0f},                                     // game: 1
+    // THE RIGHT EYE'S COLOUR MESS (SH2-045, found 2026-12-18 with eyeshot on the real headset): for the first minutes
+    // after the game starts, with a menu screen up, the right eye's reflections showed another picture's leftovers. The
+    // engine lets pictures that live for one frame share the same graphics memory; switched off, each has its own and
+    // the mess is gone (off -> clean, on -> mess, 3 switches in a row while it showed). Engine: 1.
+    {L"r.RDG.TransientAllocator", 0.0f},                                      // game: 1
 };
 // 2026-12-10 (b079, rows SH2-048 / SH2-049; Tefa: "please do these"): LESS TO DRAW. At the prison armory the frame is
 // limited by the processor's RHI thread, not the card (modding-notes/2026-12-10c), so what pays there is fewer drawing

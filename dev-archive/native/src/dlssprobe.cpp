@@ -1,5 +1,6 @@
 // dlssprobe.cpp -- see dlssprobe.h.
 #include "dlssprobe.h"
+#include "eyeshot.h"
 
 #include <windows.h>
 #include <d3d12.h>
@@ -127,6 +128,11 @@ NgxResult hooked_release(NgxHandle* h) {
 
 NgxResult hooked_evaluate(ID3D12GraphicsCommandList* list, const NgxHandle* h, NgxParameter* p, void* cb) {
     const long long n = g_calls.fetch_add(1) + 1;
+    if (p != nullptr) { ID3D12Resource* color = nullptr; if (ngx_ok(p->Get("Color", &color))) {
+        unsigned bx = 0, by = 0, w = 0, h = 0;
+        p->Get("DLSS.Input.Color.Subrect.Base.X", &bx); p->Get("DLSS.Input.Color.Subrect.Base.Y", &by);
+        p->Get("DLSS.Render.Subrect.Dimensions.Width", &w); p->Get("DLSS.Render.Subrect.Dimensions.Height", &h);
+        eyeshot::on_evaluate(list, color, bx, by, w, h); } }   // a picture of both eyes on ask (eyeshot.h)
     if (g_on.load()) {
         count(h);
         if (p != nullptr && g_detail_left.load() > 0 && g_detail_left.fetch_sub(1) > 0) {
@@ -197,6 +203,8 @@ std::wstring file_path() { return appdata_dir() + L"\\" + settings::PROFILE_DIR 
 } // namespace
 
 void tick(float delta) {
+    static bool g_eyeshot_wanted = false;
+    if (eyeshot::tick(delta)) g_eyeshot_wanted = true;
     static float acc = 0.0f;
     acc += delta;
     if (acc < 1.0f) return;
@@ -204,6 +212,7 @@ void tick(float delta) {
 
     WIN32_FILE_ATTRIBUTE_DATA a{};
     const bool exists = GetFileAttributesExW(file_path().c_str(), GetFileExInfoStandard, &a) != 0;
+    if (g_eyeshot_wanted && !g_installed && !g_gave_up) install();   // the eye picture rides in the same stand-in
     if (!exists) { g_on = false; return; }
     if (!g_installed && !g_gave_up) install();
     if (!g_installed) return;

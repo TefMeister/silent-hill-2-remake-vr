@@ -85,7 +85,7 @@ void observe(void* /*graph*/, addr view, addr scene_textures, void* /*tiles*/) {
         !rd(view + settings::REFLPROBE_VIEW_CAMERA_CUT, cut) || !rd(view + settings::REFLPROBE_VIEW_FLAGS, flags) ||
         !rd(scene_textures + settings::REFLPROBE_SCENE_EXTENT, n.buffer_x) || !rd(scene_textures + settings::REFLPROBE_SCENE_EXTENT + 4, n.buffer_y)) return;
     if (n.state == 0) return;   // a view without a record keeps no history: nothing to look at
-    if (n.now.min_x > 0) pausediff::sample(view);   // the right eye: what does a pause change in its view? (pausediff.h)
+    pausediff::sample(view, n.now.min_x > 0 ? 1 : 0);   // the right eye: what does a pause change in its view? (pausediff.h)
     n.camera_cut = cut != 0;
     n.read_only = (flags & settings::REFLPROBE_FLAG_READ_ONLY) != 0;
     n.transforms_reset = (flags & settings::REFLPROBE_FLAG_TRANSFORMS_RESET) != 0;

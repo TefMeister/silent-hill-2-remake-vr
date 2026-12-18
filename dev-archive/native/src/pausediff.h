@@ -11,7 +11,7 @@
 
 namespace sh2vr::pausediff {
 
-void sample(uintptr_t view);              // render thread, from reflprobe's look, the right eye only
+void sample(uintptr_t view, int eye = 1);              // render thread, from reflprobe's look, the right eye only
 void tick(float delta, bool probe_on);    // game thread
 
 } // namespace sh2vr::pausediff
