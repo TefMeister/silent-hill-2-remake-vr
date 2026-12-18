@@ -5,6 +5,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cwchar>
 #include <string>
 
 #include "common.h"
@@ -102,6 +103,15 @@ int g_said = 0;
 int g_tries[sizeof(ROWS) / sizeof(ROWS[0])] = {};   // one counter per row (2026-11-22: was a bare 6)
 bool g_off_said = false;
 
+// b100 (2026-12-18, rows SH2-045 / SH2-065): sh2vr_lumenrefl.txt in the profile = the Lumen reflections stay ON for
+// this run (the reflections probe's test, the power-line stand-in): the Allow row then asks for 1, not 0. Looked for
+// at every check, so it flips live. No file = the build's own (simple reflections).
+bool lumen_reflections_wanted() {
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lumenrefl.txt";
+    return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+}
+bool g_lumen_said = false;
+
 bool kept_off() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_notune.txt";
     return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -127,12 +137,18 @@ void tick(float delta) {
         if (g_tries[k] >= settings::TUNING_MAX_TRIES) continue;   // given up on: never set again this run
         auto* v = cm->find_variable(r.name);
         if (v == nullptr) continue;
+        const bool lumen_on = wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0 && lumen_reflections_wanted();
+        const float want = lumen_on ? 1.0f : r.value;
+        if (lumen_on != g_lumen_said && wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0) {
+            g_lumen_said = lumen_on; g_tries[k] = 0;
+            LOGI("%s tuning: %s", TAG, lumen_on ? "sh2vr_lumenrefl.txt is in the profile: the Lumen reflections stay ON for this run (the double picture comes with them)" : "sh2vr_lumenrefl.txt is gone: simple reflections again");
+        }
         const float before = v->get_float();
-        if (std::fabs(before - r.value) < 0.001f) { g_tries[k] = 0; continue; }
-        v->set(r.value);
+        if (std::fabs(before - want) < 0.001f) { g_tries[k] = 0; continue; }
+        v->set(want);
         ++put;
-        if (std::fabs(v->get_float() - r.value) >= 0.001f && ++g_tries[k] >= settings::TUNING_MAX_TRIES)
-            LOGI("%s tuning: %ls does not take (%g after setting %g), left alone from now on", TAG, r.name, v->get_float(), r.value);
+        if (std::fabs(v->get_float() - want) >= 0.001f && ++g_tries[k] >= settings::TUNING_MAX_TRIES)
+            LOGI("%s tuning: %ls does not take (%g after setting %g), left alone from now on", TAG, r.name, v->get_float(), want);
         if (g_said < 30) { ++g_said; LOGI("%s tuning: %ls %g -> %g", TAG, r.name, before, v->get_float()); }
     }
     if (put > 0 && g_said < 30) LOGI("%s tuning: %d value(s) put (the game had its own back)", TAG, put);

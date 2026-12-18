@@ -4,7 +4,7 @@ H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H)
 sys.path.insert(0, os.path.join(R, "2026-12-09d-b065-load-screen")); sys.path.insert(0, os.path.join(R, "2026-12-09f-first-person"))
 import pressrun as p
 if p.running(p.EXE): sys.exit("the game is already running")
-r = subprocess.run([sys.executable, os.path.join(R, "2026-12-09f-first-person", "launch.py")], capture_output=True, text=True)
+r = subprocess.run([sys.executable, os.path.join(R, "2026-12-09f-first-person", "launch.py"), "sim"], capture_output=True, text=True)
 print(r.stdout.strip()[-200:], flush=True)
 if "main menu: True" not in r.stdout: sys.exit("no main menu")
 time.sleep(10.0); p.key("enter", 2.0)

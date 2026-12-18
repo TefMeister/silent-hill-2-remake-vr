@@ -8,3 +8,6 @@ bool install_all(const Places& pl);    // safe to run every launch: copies only 
 bool reset_vanilla(const Places& pl);  // the player's own button changes -> backed up, removed
 bool uninstall_all(const Places& pl);
 void print_status(const Places& pl);
+// A small setting file of ours in the profile (2026-12-18, the weaker-PC setting): written, and put in the install
+// record first so uninstall takes it out again; a file already there that is not ours is backed up first.
+bool write_setting_file(const Places& pl, const fs::path& dest, const std::wstring& text);

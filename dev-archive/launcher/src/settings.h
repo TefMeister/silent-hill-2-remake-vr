@@ -25,6 +25,8 @@ inline constexpr wchar_t BACKUPS_DIR[]       = L"backups";
 inline constexpr wchar_t LOG_FILE[]          = L"launcher.log";
 inline constexpr wchar_t GAME_DIR_FILE[]     = L"game-folder.txt";   // remembered --game choice
 inline constexpr wchar_t UEVR_DIR_FILE[]     = L"uevr-folder.txt";   // remembered --uevr choice (2026-12-05)
+inline constexpr wchar_t WEAKER_PC_FILE[]    = L"weaker-pc.txt";     // remembered --weaker-pc choice: on / off (2026-12-18, SH2-070)
+inline constexpr wchar_t LESSDRAW_FILE[]     = L"sh2vr_lessdraw.txt"; // the plugin's "less to draw" switch in the profile: one number, read every few seconds
 
 // Files the player may have tuned (UEVR's own overlay writes them): placed only when missing.
 inline constexpr const wchar_t* KEEP_IF_PRESENT[] = {L"config.txt", L"cameras.txt", L"imgui.ini"};

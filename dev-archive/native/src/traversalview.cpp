@@ -339,6 +339,17 @@ void draw_body(bool draw, const char* why) {
 bool in_traversal() { return g_in; }
 bool arms_hidden() { return (g_in || g_returning) && g_hide_arms && g_mode != 0 && firstperson::on(); }
 
+// b099 (2026-12-18, row SH2-071, Tefa on b097: "i'm going through the left side of the wall again"): where the head stands
+// against the room's centre point when a move begins. In a move the view is the place between James's eyes PLUS this:
+// a head 25 cm off the centre point puts the view 25 cm to that side, into the wall of a tight gap. Measured only.
+void say_head_offset(const char* kind) {
+    const auto o = API::VR::get_standing_origin();
+    const auto h = API::VR::get_pose(API::VR::get_hmd_index()).position;
+    const double dx = (h.x - o.x) * 100.0, dy = (h.y - o.y) * 100.0, dz = (h.z - o.z) * 100.0;
+    LOGI("%s traversalview: %s begins with the head %.0f cm from the room's centre point on the level (%.0f across, %.0f along, the room's own axes; %.0f up): the view sits that far from the place between James's eyes",
+         TAG, kind, std::sqrt(dx * dx + dz * dz), dx, dz, dy);
+}
+
 void tick(float delta) {
     read_file(delta);
     g_frame = delta; g_frame_ms = delta * 1000.0f;
@@ -365,6 +376,7 @@ void tick(float delta) {
         if (!g_in) {
             g_in = true;
             if (say()) LOGI("%s traversalview: James began a %s", TAG, kind_name(k));
+            say_head_offset(kind_name(k));
             if (g_mode != 0 && firstperson::on()) {
                 auto** b = ue::prop<API::UObject*>(pawn, L"Mesh");
                 g_body = b != nullptr && ue::alive(*b) ? *b : nullptr;

@@ -9,6 +9,7 @@
 // Options: --game <folder>  (remembered)   --uevr <folder> (another UEVR build, e.g. PureDark's AFW)
 //          --sim (the OpenXR Simulator plays the headset)   --runtime-json <file> (any OpenXR runtime file): both
 //          start the game's exe directly instead of through Steam, since Steam's start passes no environment
+//          --weaker-pc on|off  (remembered: fewer shadows for a weaker PC; given alone it only sets it and exits)
 //          --no-install (start and load VR only: for a test run with a freshly built plugin, which `play` would
 //          otherwise replace with the package's own)   --openvr   --nullify   --delay <ms>   --test-root <folder> (every destination goes there; nothing real
 //          is touched and nothing is launched)
@@ -18,6 +19,7 @@
 #include "settings.h"
 #include "steam.h"
 #include "upscaler.h"
+#include "weakerpc.h"
 
 #include <windows.h>
 
@@ -62,6 +64,8 @@ struct Args {
     InjectOptions inj{false, false, cfg::INJECT_DELAY_MS};
     bool no_install = false;
     bool bad = false;
+    std::wstring weaker_pc;        // --weaker-pc on|off (empty: not given)
+    bool command_given = false;    // a command word was typed (with --weaker-pc alone nothing is started)
 };
 
 Args parse(int argc, wchar_t** argv) {
@@ -76,10 +80,11 @@ Args parse(int argc, wchar_t** argv) {
         else if (s == L"--sim") a.runtime_json = known_folder_local() / cfg::SIM_JSON_REL;
         else if (s == L"--openvr") a.inj.openvr = true;
         else if (s == L"--no-install") a.no_install = true;
+        else if (s == L"--weaker-pc") a.weaker_pc = next();
         else if (s == L"--nullify") a.inj.nullify = true;
         else if (s == L"--delay") a.inj.delay_ms = (uint32_t)wcstoul(next().c_str(), nullptr, 10);
         else if (s.rfind(L"--", 0) == 0) a.bad = true;
-        else a.command = s;
+        else { a.command = s; a.command_given = true; }
     }
     return a;
 }
@@ -144,6 +149,7 @@ int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path
         reset_vanilla(pl);
     }
     if (!pid) keep_last_log(pl);   // 2026-12-04: the injector starts a fresh log.txt at every start; the last run's is kept first
+    if (!pid) apply_weaker_pc(pl);  // 2026-12-18 (SH2-070): the remembered weaker-PC choice into the plugin's switch file
     if (!pid) check_upscaler(pl);   // 2026-11-15: the game switches DLSS off by itself now and then; also on --no-install runs
     if (pl.test) { logf(L"(test root: not launching anything)"); return 0; }
 
@@ -199,10 +205,16 @@ int run(int argc, wchar_t** argv) {
     logf(L"SH2VR launcher, command: %s%s", a.command.c_str(), pl.test ? L" (test root)" : L"");
     if (pl.uevr_remembered) logf(L"(no UEVR beside the launcher: using the remembered one, %s)", pl.uevr_dir.c_str());
 
+    if (!a.weaker_pc.empty()) {
+        const auto want = weakerpc_text::parse_choice(a.weaker_pc);
+        if (!want.has_value()) { logf(L"! --weaker-pc takes on or off."); return 1; }
+        if (!set_weaker_pc(pl, *want)) return 8;
+        if (!a.command_given) return 0;   // only the setting was asked for: nothing is started
+    }
     if (a.command == L"play") return play(pl, a.inj, true, a.runtime_json, a.no_install);
     // 2026-12-05: an attach never installs (it printed "some files were not placed" when the game was not up yet)
     if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, true);
-    if (a.command == L"status") { print_status(pl); return 0; }
+    if (a.command == L"status") { print_status(pl); say_weaker_pc(pl); return 0; }
     if (a.command == L"install" || a.command == L"uninstall") {
         if (find_game_pid() && !pl.test) { logf(L"! close the game first."); return 3; }
         if (a.command == L"uninstall") return uninstall_all(pl) ? 0 : 8;

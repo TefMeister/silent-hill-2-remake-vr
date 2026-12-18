@@ -137,6 +137,25 @@ void install_tree(const fs::path& src_root, const fs::path& dest_root, bool use_
 
 }  // namespace
 
+bool write_setting_file(const Places& pl, const fs::path& dest, const std::wstring& text) {
+    auto rec = load_record(pl);
+    bool ours = false;
+    for (const auto& e : rec) if ((e.kind == L'A' || e.kind == L'R') && e.dest == dest) ours = true;
+    std::error_code ec;
+    if (!ours) {
+        if (fs::exists(dest, ec)) {   // put there by hand (a test value): keep a copy, as for any file that is not ours
+            const fs::path bk = backup_target(pl.our_dir / cfg::BACKUPS_DIR / now_stamp(), dest);
+            if (!copy_file_over(dest, bk)) return false;
+            rec.push_back({L'R', dest, bk});
+        } else {
+            make_dirs(dest.parent_path(), rec);
+            rec.push_back({L'A', dest, {}});
+        }
+        if (!save_record(pl, rec)) return false;
+    }
+    return write_text_file(dest, text);
+}
+
 bool install_all(const Places& pl) {
     auto rec = load_record(pl);
     fs::path backups = pl.our_dir / cfg::BACKUPS_DIR / now_stamp();

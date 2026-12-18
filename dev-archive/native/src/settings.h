@@ -123,6 +123,29 @@ constexpr unsigned short RDGWORKERS_ON = 0x8B44;       // ours: 44 8B (c0) = mov
 constexpr unsigned RDGWORKERS_BEFORE = 19;             // the checked bytes start this far before the two
 constexpr unsigned char RDGWORKERS_AROUND[] = {0xB8, 0x01, 0x00, 0x00, 0x00, 0x4C, 0x89, 0x6D, 0x20, 0x89, 0x45, 0x28, 0x45, 0x33, 0xC9, 0x0F, 0x28, 0x45, 0x20,
                                                0x45, 0x33, 0xC0, 0x66, 0x0F, 0x7F, 0x85, 0xA0, 0x00, 0x00, 0x00, 0xE8};   // mov eax,1 ... xor r9d,r9d ... [the two] ... call
+// reflprobe.cpp, b099 (2026-12-18, row SH2-045): what the Lumen reflections' blend step is handed for each eye; a MEASURING switch, OFF unless sh2vr_reflprobe.txt holds 1 or 2.
+// Every number read from the program file with nothing running (dev-archive/tools/exexref, modding-notes/2026-12-18e); the exe's SHA-1 then: d1c47e0f56925cfbbdfaf5b1ccd4fa9cca0a670e
+constexpr float REFLPROBE_CHECK_S = 2.0f;                 // how often the switch file is looked for, and a full line per eye record printed
+constexpr int REFLPROBE_SLOTS = 4;                        // eye records kept apart (two eyes; room for a scene capture's)
+constexpr unsigned REFLPROBE_STEP_RVA = 0x350C3D0;        // UpdateHistoryReflections (names the texture "Lumen.Reflections.NumHistoryFramesAccumulated" at 0x350C44C)
+constexpr unsigned REFLPROBE_CALL_RVA = 0x3505B95;        // its ONE caller: E8 36 68 00 00, inside RenderLumenReflections (0x3504590)
+constexpr unsigned char REFLPROBE_STEP_HEAD[] = {0x48, 0x8B, 0xC4, 0x4C, 0x89, 0x48, 0x20, 0x4C, 0x89, 0x40, 0x18, 0x55, 0x53, 0x41, 0x56, 0x41};   // the step's first 16 bytes
+constexpr unsigned REFLPROBE_VIEW_RECT = 0x2478;          // the view: the rectangle it is drawn with this frame (4 whole numbers; copied to the eye record at 0x350CF89..CFBC)
+constexpr unsigned REFLPROBE_VIEW_STATE = 0x2488;         // the view: its eye record (0x350C4CA)
+constexpr unsigned REFLPROBE_VIEW_CAMERA_CUT = 0x199C;    // the view: camera cut this frame (0x350C4FC: history not used)
+constexpr unsigned REFLPROBE_VIEW_FLAGS = 0xA490;         // the view: a byte of flags
+constexpr unsigned char REFLPROBE_FLAG_READ_ONLY = 0x01;  //   bit 0: the eye record must not be written this frame (0x350CF77: the step stores nothing)
+constexpr unsigned char REFLPROBE_FLAG_TRANSFORMS_RESET = 0x08;   // bit 3: last frame's camera is not valid (0x350C509: history not used)
+constexpr unsigned REFLPROBE_SCENE_EXTENT = 0x10;         // the scene textures: the buffers' size, two whole numbers (0x350C8D3)
+constexpr unsigned REFLPROBE_STATE_RECT = 0x12F0;         // the eye record: the reflections' stored rectangle (read 0x350C8DD..8FC, written 0x350CF97..CFBC; no other writer in the renderer)
+constexpr unsigned REFLPROBE_STATE_SCALE = 0x1300;        // the eye record: the stored four scale numbers (read 0x350C872, written 0x350CFDE from the engine's function at 0x4F0AC20)
+constexpr unsigned REFLPROBE_STATE_HISTORY = 0x1310;      // the eye record: the stored reflection picture (0x350C4DA)
+constexpr unsigned REFLPROBE_DESC_SLOT = 2;               // that picture's "describe yourself" call: function table +0x10 (0x350C51A)
+constexpr unsigned REFLPROBE_DESC_EXTENT = 0x34;          // the size inside what it returns (0x350C521, 0x350C52E)
+constexpr unsigned REFLPROBE_TEMPORAL_RVA = 0x7E190BC;    // r.Lumen.Reflections.Temporal's number as the step reads it (0x350C4B5); 1 in the file
+constexpr unsigned long long REFLPROBE_IMAGE_SPAN = 0x8B6B000;   // the program's size in memory: a function address outside it is never called
+constexpr unsigned long long REFLPROBE_REACH = 0x70000000;       // how far from the call our 44-byte stub may sit (a 32-bit call reaches 0x7FFFFFFF)
+constexpr float REFLPROBE_SCALE_TOLERANCE = 0.00002f;     // two scale numbers this near count as the same
 // decalhide.cpp, b085 (2026-12-10, row SH2-049): decals nobody can see are not drawn; OFF unless sh2vr_decalhide.txt is in the profile
 constexpr double DECALHIDE_EDGE_CM = 150.0;          // the neighbour lines run this far past the decal's edges (the file's 2nd number)
 constexpr double DECALHIDE_NEAR_M = 6.0;             // a decal this near the eye is always drawn (the file's 3rd number)
