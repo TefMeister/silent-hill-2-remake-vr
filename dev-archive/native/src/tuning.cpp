@@ -46,7 +46,9 @@ constexpr Row ROWS[] = {
     // after the game starts, with a menu screen up, the right eye's reflections showed another picture's leftovers. The
     // engine lets pictures that live for one frame share the same graphics memory; switched off, each has its own and
     // the mess is gone (off -> clean, on -> mess, 3 switches in a row while it showed). Engine: 1.
-    {L"r.RDG.TransientAllocator", 0.0f},                                      // game: 1
+    // b108: NOT set any more. b107 set r.RDG.TransientAllocator 0 here: the colour junk went, but a faint zoomed second
+    // picture stayed (the wrong read is still made, it just reads a sane picture), and 2 of 6 starts crashed about 40 s
+    // into play at the same address (0 of about 10 starts before it). Kept as a finding, not as a setting.
 };
 // 2026-12-10 (b079, rows SH2-048 / SH2-049; Tefa: "please do these"): LESS TO DRAW. At the prison armory the frame is
 // limited by the processor's RHI thread, not the card (modding-notes/2026-12-10c), so what pays there is fewer drawing

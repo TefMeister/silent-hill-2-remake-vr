@@ -24,9 +24,16 @@ def dump():
             break
     return out
 
+def dump_quick():
+    """the Lumen variables and the first 3000 of the rest: a few seconds, for use inside a short time window"""
+    global QUERIES
+    keep = QUERIES; QUERIES = ["", "Lumen"]
+    try: return dump()
+    finally: QUERIES = keep
+
 if __name__ == "__main__":
     if sys.argv[1] == "save":
-        d = dump(); json.dump(d, open(path(sys.argv[2]), "w")); print("saved %d variables as %s" % (len(d), sys.argv[2]))
+        d = dump_quick() if "--quick" in sys.argv else dump(); json.dump(d, open(path(sys.argv[2]), "w")); print("saved %d variables as %s" % (len(d), sys.argv[2]))
     else:
         a, b = json.load(open(path(sys.argv[2]))), json.load(open(path(sys.argv[3])))
         n = 0

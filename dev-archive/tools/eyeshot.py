@@ -52,6 +52,21 @@ def numbers(path=BMP):
     return out
 
 
+def small_right(path=BMP):
+    """the right eye as a small grey picture: for comparing two moments of the same view (the faint second picture
+    of SH2-045 is not loud, so the colour count misses it; a difference against the in-play picture does not)"""
+    from PIL import Image
+    im = Image.open(path).convert("L")
+    w, h = im.size
+    return list(im.crop((w // 2, 0, w, h)).resize((178, 190)).getdata())
+
+
+def differ(a, b):
+    """mean absolute difference of two small_right() pictures, of 255, and the share of pixels differing by over 6"""
+    n = len(a)
+    return sum(abs(x - y) for x, y in zip(a, b)) / n, sum(1 for x, y in zip(a, b) if abs(x - y) > 6) / n
+
+
 def verdict(nums):
     l, r = nums[0][4], nums[1][4]
     return "MESS" if r > 0.30 and r > 3 * max(l, 0.01) else ("clean" if r < 0.10 else "unclear")

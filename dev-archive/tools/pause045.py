@@ -13,11 +13,30 @@ import unpause
 import eyeshot
 
 
+REF_FILE = os.path.join(os.environ.get("TEMP", "."), "sh2-045-inplay-right-eye.json")   # kept between calls of this script
+try:
+    import json
+    REF = json.load(open(REF_FILE)) if os.path.exists(REF_FILE) and time.time() - os.path.getmtime(REF_FILE) < 1200 else None
+except Exception:
+    REF = None   # the right eye in play, to compare the menu picture against
+
+
 def shot(tag):
     if not eyeshot.take():
         print("%-50s no picture" % tag, flush=True); return
+    global REF
     n = eyeshot.numbers()
-    print("%-50s %-7s right eye loud %.0f %% (red %.0f green %.0f blue %.0f)" % (tag, eyeshot.verdict(n), n[1][4] * 100, n[1][1], n[1][2], n[1][3]), flush=True)
+    small = eyeshot.small_right()
+    v = eyeshot.verdict(n)
+    extra = ""
+    if tag == "in play" and v == "clean":
+        REF = small
+        json.dump(REF, open(REF_FILE, "w"))
+    elif REF is not None:
+        d, share = eyeshot.differ(REF, small)
+        extra = " | against the in-play picture: %.1f of 255, %.0f %% of the eye changed" % (d, share * 100)
+        if v == "clean" and share > 0.05: v = "GHOST"
+    print("%-46s %-7s loud %.0f %%%s" % (tag, v, n[1][4] * 100, extra), flush=True)
 
 
 def pause(on):
@@ -41,6 +60,11 @@ if __name__ == "__main__":
         elif s == "play": pause(False); shot("in play")
         elif s == "shot": shot("shot")
         elif s.startswith("wait="): time.sleep(float(s[5:])); shot(s)
+        elif s.startswith("off:") or s.startswith("on:"):   # a switch file of the mod's out of / back into the profile
+            name = s.split(":", 1)[1]; f = os.path.join(eyeshot.PROFILE, name)
+            if s.startswith("off:") and os.path.exists(f): os.replace(f, f + ".off")
+            if s.startswith("on:") and os.path.exists(f + ".off"): os.replace(f + ".off", f)
+            time.sleep(8); shot(s)
         elif s.startswith("jpg="):
             eyeshot.take()
             from PIL import Image
