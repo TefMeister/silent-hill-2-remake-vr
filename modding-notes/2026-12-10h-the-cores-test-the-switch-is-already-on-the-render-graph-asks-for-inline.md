@@ -4,7 +4,7 @@
 program file, `dev-archive/recon/2026-12-10h-cores-test/xs.py`), then ONE start on the pretend headset from
 `prison-armory-all-weapons`, read only. Closed by the window's own close; saves put back, 14 files the same by hash;
 `sh2vr_cmdcount.txt` removed. The background reader (Opus, static, no ghidrust) classified the callers:
-`inbox/2026-12-10-reader-queue-submit-callers.md`.
+`engine-research/readers/2026-12-10-reader-queue-submit-callers.md`.
 
 **In one line:** Unreal's "hand the drawing commands to worker threads" switch is ON in this game. The busy thread
 still replays more than half of its work alone because the render graph (the part of the engine that draws nearly

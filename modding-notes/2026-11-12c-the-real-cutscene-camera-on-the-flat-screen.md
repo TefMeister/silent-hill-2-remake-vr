@@ -21,7 +21,7 @@ Supersedes: the "Next for the mirror" and "The mirror feed" sections of `2026-11
 - The injector's "VR off" key (`VR_DisableVRKey`) flips a plain variable, not a setting; with it the engine would draw
   plain mono into the game window, and on OpenXR the headset would most likely keep the last VR frame, never the flat
   game `[inferred from the source, NOT tried live: not needed once the camera fix worked]`.
-- Full reading: `inbox/2026-11-12-mod-uevr-2d-mode-source-reading.md`.
+- Full reading: `engine-research/readers/2026-11-12-mod-uevr-2d-mode-source-reading.md`.
 
 ## Shot by shot: plain game against VR-flat (`dev-archive/recon/2026-11-12-real-flat-cutscenes/`)
 

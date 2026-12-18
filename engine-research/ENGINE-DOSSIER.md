@@ -238,7 +238,7 @@ it off; the fault (and the fix) is Lanes'.
   | 02:03:18 flat off | 02:03:20 |
 
   "Flat on" = the eye picture swapchain replaced by a 1920x1080 one (the burst `1920x1080, 1920x1080, 4x4`); in 2D
-  mode UEVR sizes the eye pictures from the game window (`inbox/2026-11-12-mod-uevr-2d-mode-source-reading.md`,
+  mode UEVR sizes the eye pictures from the game window (`engine-research/readers/2026-11-12-mod-uevr-2d-mode-source-reading.md`,
   `VR.cpp:2840-2870`). The earlier breaks (11-13 12:39, 12:51, 12:55, 12:57, 12:58, crash reports already rotated
   out) each follow a flat on/off rebuild by 11-16 s, the guard's polling plus its restart `[measured]`. Changes of
   size between the two headset sizes (the warp switch, 5376x2880 <-> 2688x2880; 13:49-13:56, four times) did NOT
@@ -409,7 +409,7 @@ to do with which release folder starts the game. ride.log for today: `17:46:54 C
 
 ### 3. What the offsets say `[inferred / hypothesis]`
 
-- `UEVRBackend +1685bf` is UEVR's `engine_tick_hook` (read 2026-11-12, `inbox/2026-11-12-mod-dlss-cutscene-crash-reading.md`).
+- `UEVRBackend +1685bf` is UEVR's `engine_tick_hook` (read 2026-11-12, `engine-research/readers/2026-11-12-mod-dlss-cutscene-crash-reading.md`).
 - `S +507f5a1` is reached both from the game's tick and from UEVR's own code (21:33 variant). The next frames are a
   UEVR detour (`+169811`) that calls back into the game (`+14cac3` -> `S +4b281cd`). That is the shape of **a
   UFunction whose native pointer UEVR replaced (`hook_ptr`), called through UObject::ProcessEvent**, with UEVR
@@ -1539,3 +1539,26 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
   recentre one tick (`RECENTER_HOLD_TICKS`) `[compile-verified, not worn]`. With this install's input settings
   (pawnRotationMode LOCKED, `pawnRotationModeDisableRotation` true) the input library never writes the eyes' yaw: the
   eyes see the game's camera plus the head's turn since the last recentre `[inferred-static]`.
+
+## 31. Reader studies kept whole (drained from `inbox/` 2026-12-18 by /pd; each in `engine-research/readers/`)
+
+Each was written by a background reader or Gold Digger and has been in use since; kept whole rather than cut down.
+Tags inside each file are the reader's own.
+- `2026-11-12-mod-dlss-cutscene-crash-reading.md`: the DLSS-on crash at a cutscene's first frame (stopped early; it was
+  our plugin's head-material put-back, solved live).
+- `2026-11-12-mod-uevr-2d-mode-source-reading.md`: UEVR's 2D screen mode read from PureDark/UEVR AFW `fc8de10`
+  (cutscenes on a flat screen).
+- `2026-11-22-mod-start-crash-without-window-view.md`: the start crash without Window View: the same RenderThread crash
+  in all dumps; UEVR's extra scene state.
+- `2026-11-22-mod-uevr-scene-state-race.md`: UEVR's Ghosting Fix hands the second eye a dead scene state (read in the
+  AFW beta.6 binary).
+- `2026-11-22-mod-window-view-layer-reading.md`: Window View's OpenXR layer against the empty meters and start crashes.
+- `2026-11-25-gd-crashes-21-to-22-november.md`: Gold Digger, crashes of 2026-11-21/22 (one in The Optimizer's meter
+  layer, one in the C runtime).
+- `2026-12-09-reader-traversal-spots.md`: vaults, squeezes, crawls, memory spots, cutscenes: the game's own names and
+  the saves (row SH2-008).
+- `2026-12-10-reader-lamp-shadows.md` and `-2.md`: switching lamp shadows by distance; the per-lamp
+  `SetForceCachedShadowsForMovablePrimitives` switch.
+- `2026-12-10-reader-queue-submit-callers.md`: the render graph's submit is in `FRDGBuilder::Execute` (0x3fea043),
+  translate priority 0.
+- `2026-12-10-reader-rhi-functions.md`: the RHI thread's functions (partial) and the decal passes.
