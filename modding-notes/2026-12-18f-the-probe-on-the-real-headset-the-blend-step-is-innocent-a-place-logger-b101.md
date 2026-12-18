@@ -57,3 +57,10 @@ screenshot marks a place. Works `[verified-live 2026-12-18, n=1]`; the volume co
 game's volumes are likely unbounded or its per-area settings live elsewhere; the count is not informative yet).
 Saved as `reflections/v0.1.0-b101`, installed (backup `D:\SH2 builds\_backup-2026-12-18-1910-before-sh2vr-deploy`).
 No file: nothing.
+
+## 5. What the screenshots are
+
+- `...191827.jpg` to `...191830.jpg` (run 2): Tefa: "the only screenshots there are of a pole that had a bit of glitchy
+  texture on it, so not about the double picture". Not chased.
+- The flat black rectangle in several shots is NOT a fault: Tefa, "it's quest 3 notification being cencored in
+  screenshots" (the headset hides its own notifications in captures). Fault F-484, filed for it, marked gone.
