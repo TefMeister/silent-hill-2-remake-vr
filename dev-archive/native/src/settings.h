@@ -495,7 +495,13 @@ constexpr float CUTSCENE_SETTLE_MAX_S = 2.0f;
 // view, then back. sh2vr_nofade.txt in the profile = no fade (to compare).
 constexpr bool CUTSCENE_FADE = true;
 constexpr float CUTSCENE_FADE_OUT_S = 0.25f;
-constexpr float CUTSCENE_FADE_HOLD_S = 0.3f;         // black this long after our switch thread has finished
+constexpr float CUTSCENE_FADE_HOLD_S = 0.6f;         // black this long after our switch thread has finished (b119: 0.3 -> 0.6, Tefa: "it is ok to extend the fade")
+// b119 (Tefa on b118, the monitor: "the camera got handed back about a second or less before the fade"): the game's flag drops
+// exactly at the cutscene sequence's last frame (the opening: 6561 frames at 30 = 218.7 s, the flag 218.7 s), but the
+// camera comes back during its last second. So the black comes this long before the sequence's end, and holds until
+// the game lets go (at most CUTSCENE_EARLY_MAX_S, then it fades back in anyway).
+constexpr double CUTSCENE_FADE_LEAD_S = 1.5;
+constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
 constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // Tefa 2026-11-12: "flat screen should stay put on a floating big screen" (the injector's UI_Size / UI_Distance; play has 2 / 2)
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5

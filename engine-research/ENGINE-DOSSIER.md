@@ -1637,3 +1637,11 @@ b116 ends both on the view (`sh2vr_cutover` plugin -> Lua). An Escape tap during
 a moment. The connector's key "press" is a tap (no holds). The cutscene skip widget: `BaseSkipWidget_BP_C`
 (`/Script/Cutscenes.CutsceneSkipWidget`), with a keyboard face. b116 crashed once at a camera cut of the opening
 (exe + 0x2AE8984, read of 0xA0, game thread; fault F-487, n=1).
+- (later the same day, note 2026-12-19i sections 8-9) The view goes to James 25 s before the opening's end: the scene's
+  last part plays through James's own camera. The flag, the input mode, `CutscenePlayer.IsPlaying` and the controller's
+  `IsMoveInputIgnored` all drop in one tick, at the sequence's last frame: `SHCutscenePlayer.LevelSequenceActor` ->
+  `SequencePlayer` (`LevelSequencePlayer`), `GetCurrentTime` / `GetEndTime` (`FQualifiedFrameTime`, 16 bytes: frame,
+  sub-frame, rate numerator, denominator; the opening is 6561 frames at 30). The camera comes back to the player about a
+  second before that tick (Tefa, the monitor). `SHCutscenePlayer` also has `UseCustomCharacterBlendOutTime` /
+  `CustomCharacterBlendOutTime` (true / 2.0 on the opening). F-487 hypothesis: the crash comes with connector questions
+  during a cutscene.

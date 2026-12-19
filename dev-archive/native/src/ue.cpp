@@ -77,6 +77,8 @@ size_t size_of(API::FProperty* p) {
         if (s == L"Vector" || s == L"Rotator") return 24;
         if (s == L"Quat") return 32;
         if (s == L"Transform") return 96;
+        if (s == L"QualifiedFrameTime") return 16;   // b119: FFrameTime (frame, sub-frame) + FFrameRate (cutscreen.cpp's sequence clock)
+        if (s == L"FrameRate") return 8;
     }
     return 0;
 }

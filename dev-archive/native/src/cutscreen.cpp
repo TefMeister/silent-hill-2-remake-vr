@@ -159,11 +159,65 @@ bool camera_at_rest(float dt) {
     return rest;
 }
 
+// b118 (SH2-078, Tefa 2026-12-19 on b117: "judging by what i saw on the monitor, the 2d view to VR starts more than 5
+// seconds too early"): James gets the view back before the cutscene's picture ends, so the view alone is not the end.
+// The game's own cutscene players (class /Script/Cutscenes.CutscenePlayer) say IsPlaying: any of them = still on.
+// -1 = none found.
+API::UObject* g_playing_cp = nullptr;   // the last cutscene player found playing
+int cutscene_playing() {
+    static API::UClass* cls = nullptr;
+    if (cls == nullptr) cls = ue::find_class(L"Class /Script/Cutscenes.CutscenePlayer");
+    if (cls == nullptr) return -1;
+    int found = 0;
+    for (auto* o : cls->get_objects_matching<API::UObject>(false)) {
+        if (!ue::alive(o)) continue;
+        bool on = false;
+        if (!ue::call_ret(o, L"IsPlaying", {}, on)) continue;
+        ++found;
+        if (on) { g_playing_cp = o; return 1; }
+    }
+    return found > 0 ? 0 : -1;
+}
+
+// b119: seconds left in the playing cutscene's sequence (its LevelSequenceActor's SequencePlayer: GetEndTime minus
+// GetCurrentTime, each an FQualifiedFrameTime = frame, sub-frame, rate). False when it cannot be read.
+struct QualifiedFrameTime { int32_t frame; float sub; int32_t num; int32_t den; };
+static_assert(sizeof(QualifiedFrameTime) == 16);
+bool sequence_left(double& left) {
+    if (cutscene_playing() != 1 || !ue::alive(g_playing_cp)) return false;
+    auto** actor = ue::prop<API::UObject*>(g_playing_cp, L"LevelSequenceActor");
+    if (actor == nullptr || !ue::alive(*actor)) return false;
+    auto** sp = ue::prop<API::UObject*>(*actor, L"SequencePlayer");
+    if (sp == nullptr || !ue::alive(*sp)) return false;
+    QualifiedFrameTime now{}, end{};
+    if (!ue::call_ret(*sp, L"GetCurrentTime", {}, now) || !ue::call_ret(*sp, L"GetEndTime", {}, end)) return false;
+    if (now.num <= 0 || now.den <= 0) return false;
+    left = ((double)end.frame - (double)now.frame - (double)now.sub) * (double)now.den / (double)now.num;
+    return true;
+}
+
+// b118: two more answers for the trace: the controller's IsMoveInputIgnored, and whether James's own mesh plays a
+// scripted move (AnimInstance.IsAnyMontagePlaying). -1 = could not ask.
+int move_ignored() {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    bool v = false;
+    return pc != nullptr && ue::call_ret(pc, L"IsMoveInputIgnored", {}, v) ? (v ? 1 : 0) : -1;
+}
+int james_montage() {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    auto** mesh = pawn != nullptr ? ue::prop<API::UObject*>(pawn, L"Mesh") : nullptr;
+    if (mesh == nullptr || !ue::alive(*mesh)) return -1;
+    API::UObject* ai = nullptr;
+    if (!ue::call_ret(*mesh, L"GetAnimInstance", {}, ai) || !ue::alive(ai)) return -1;
+    bool v = false;
+    return ue::call_ret(ai, L"IsAnyMontagePlaying", {}, v) ? (v ? 1 : 0) : -1;
+}
+
 // b115 (row SH2-078, Tefa 2026-12-19: "the cutscene end also ends with the game playing in 2d for a few seconds, with
 // default weapon holding like in flat game"): a line whenever one of these changes, from a cutscene's start until
 // CUTSCENE_TRACE_AFTER_S after the game's flag drops: the game's flag, who holds the view, James's own input mode
 // (the pack's second cutscene switch reads it), the injector's flat screen, ours. The time is from the flag's last change.
-int g_t_flag = -1, g_t_mode = -2, g_t_ours = -1, g_t_said = 0;
+int g_t_flag = -1, g_t_mode = -2, g_t_ours = -1, g_t_said = 0, g_t_play = -2, g_t_ign = -2, g_t_mont = -2;
 std::string g_t_holder, g_t_flat;
 float g_t_since = 0.0f, g_t_after = -1.0f;
 void trace(float dt, bool flag) {
@@ -180,18 +234,20 @@ void trace(float dt, bool flag) {
     const std::string holder = firstperson::view_holder();
     const std::string flat = API::VR::get_mod_value<std::string>(KEY_FLAT);
     const int ours = g_flat ? 1 : 0;
-    if (f == g_t_flag && mode == g_t_mode && holder == g_t_holder && flat == g_t_flat && ours == g_t_ours) return;
+    const int play = cutscene_playing(), ign = move_ignored(), mont = james_montage();
+    if (f == g_t_flag && mode == g_t_mode && holder == g_t_holder && flat == g_t_flat && ours == g_t_ours && play == g_t_play && ign == g_t_ign && mont == g_t_mont) return;
     ++g_t_said;
-    LOGI("%s cuttrace: +%.2f s since the flag became %d | the game's cutscene flag %d | the view held by %s%s | James's input mode %d | the injector's flat screen %s | ours %d%s",
-         TAG, g_t_since, f, f, holder.c_str(), firstperson::view_is_player() ? " (James)" : "", mode, flat.substr(0, 5).c_str(), ours, g_busy.load() ? " (switching)" : "");
-    g_t_flag = f; g_t_mode = mode; g_t_holder = holder; g_t_flat = flat; g_t_ours = ours;
+    LOGI("%s cuttrace: +%.2f s since the flag became %d | the game's cutscene flag %d | the view held by %s%s | James's input mode %d | the injector's flat screen %s | ours %d | a cutscene player playing %d | move input ignored %d | James in a scripted move %d%s",
+         TAG, g_t_since, f, f, holder.c_str(), firstperson::view_is_player() ? " (James)" : "", mode, flat.substr(0, 5).c_str(), ours, play, ign, mont, g_busy.load() ? " (switching)" : "");
+    g_t_flag = f; g_t_mode = mode; g_t_holder = holder; g_t_flat = flat; g_t_ours = ours; g_t_play = play; g_t_ign = ign; g_t_mont = mont;
 }
 int g_player_looks = 0;
 bool g_lag_said = false;
 
 // b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
 // pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
-enum class Fade { Idle, ToBlack, Holding };
+enum class Fade { Idle, ToBlack, Holding, Early };   // Early (b119): black before the sequence's end, waiting for the game
+bool g_early_used = false;   // one early black per cutscene
 Fade g_fade = Fade::Idle;
 float g_fade_t = 0.0f;
 bool g_fade_to = false;   // the switch waiting for the black: true = flat on
@@ -256,14 +312,31 @@ void tick(float delta) {
         g_fade = Fade::Idle;
         return;
     }
+    // b119: black ahead of the sequence's end while flat; held until the game lets go (below), or given up
+    if (!want) g_early_used = g_early_used && g_flat;
+    if (g_fade == Fade::Early) {
+        g_fade_t += looked;
+        if (want && g_fade_t > settings::CUTSCENE_EARLY_MAX_S) {
+            camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
+            if (g_said < 40) { ++g_said; LOGI("%s cutscreen: black for %.1f s before the end and the game did not let go: fading back in", TAG, g_fade_t); }
+            g_fade = Fade::Idle;
+        }
+    } else if (g_fade == Fade::Idle && g_flat && want && !g_early_used && fade_wanted() && !g_busy.load()) {
+        double left = 0.0;
+        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && camera_fade(0.0f, 1.0f, settings::CUTSCENE_FADE_OUT_S, true)) {
+            if (g_said < 40) { ++g_said; LOGI("%s cutscreen: %.2f s left in the cutscene: black now, held until the game lets go", TAG, left); }
+            g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true;
+        }
+    }
     if (g_busy.load()) return;
     // b115 (SH2-078): the game's flag can outlast the cutscene; once James has held the view for
     // CUTSCENE_PLAYER_VIEW_LOOKS looks running, the cutscene is over for the flat screen (the start rule below keeps
     // it first person while the flag lingers; a real cutscene camera coming back puts it flat again).
-    g_player_looks = (want && firstperson::view_is_player() && !dev_forced()) ? g_player_looks + 1 : 0;
+    // b118: James holding the view counts only once no cutscene player is playing any more
+    g_player_looks = (want && firstperson::view_is_player() && cutscene_playing() != 1 && !dev_forced()) ? g_player_looks + 1 : 0;
     tell_over(looked, want && !dev_forced());
     if (want && g_flat && g_player_looks >= settings::CUTSCENE_PLAYER_VIEW_LOOKS) {
-        if (!g_lag_said && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game still says cutscene, but James has held the view for %.1f s: the cutscene is over for the flat screen", TAG, g_player_looks * settings::CUTSCENE_CHECK_S); }
+        if (!g_lag_said && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game still says cutscene, but no cutscene player plays and James has held the view for %.1f s: the cutscene is over for the flat screen", TAG, g_player_looks * settings::CUTSCENE_CHECK_S); }
         g_lag_said = true;
         want = false;
     }
@@ -296,6 +369,11 @@ void tick(float delta) {
         g_follow = API::VR::get_mod_value<std::string>(KEY_FOLLOW);
         g_size = API::VR::get_mod_value<std::string>(KEY_SIZE);
         g_distance = API::VR::get_mod_value<std::string>(KEY_DISTANCE);
+    }
+    if (g_fade == Fade::Early) {   // b119: already black: switch now, then the hold and the fade back
+        switch_now(want);
+        g_fade = Fade::Holding; g_fade_t = 0.0f;
+        return;
     }
     if (fade_wanted() && camera_fade(0.0f, 1.0f, settings::CUTSCENE_FADE_OUT_S, true)) {
         if (g_said < 40) { ++g_said; LOGI("%s cutscreen: fading to black before the flat screen goes %s", TAG, want ? "on" : "off"); }

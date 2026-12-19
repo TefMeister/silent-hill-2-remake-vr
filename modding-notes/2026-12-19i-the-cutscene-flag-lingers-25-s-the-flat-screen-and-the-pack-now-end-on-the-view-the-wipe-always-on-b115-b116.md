@@ -74,7 +74,39 @@ Live, the opening cutscene on the real headset `[verified-live 2026-12-19, n=1, 
 switch 36.64, back in from 37.04; end: black at 49.95, switch 50.29, back in from 50.63; no crash this run. Whether
 the black covers the injector's rebuild in the headset: Tefa's eyes.
 
-## 8. Left as found
+## 8. b118: the black comes 1.5 s before the cutscene's last frame (Tefa watching the monitor)
+
+Tefa on b117 (the monitor): *"judging by what i saw on the monitor, the 2d view to VR starts more than 5 seconds too
+early"*. Pictures every second after the view went to James (the mod's own eyeshot, no connector): the opening's
+last 25 s are James's own over-the-shoulder camera playing the end of the scene (he leans on the rail, straightens,
+turns; about 17 s), then he stands. So "James holds the view" is NOT the end. Everything the game says ends together,
+in one tick, 25.6 s after the view change: the cutscene flag, James's input mode, the cutscene player's IsPlaying,
+the controller's IsMoveInputIgnored; James's montage 2 s later `[verified-live 2026-12-19, n=1, the cuttrace line]`.
+And that tick is the sequence's last frame: the opening's LevelSequencePlayer is 6561 frames at 30 = 218.7 s, the flag
+dropped at 218.7 s. Tefa on the flag-timed run: *"the camera got handed back about a second or less before the fade"*,
+*"on the monitor"*, *"it is ok to extend the fade"*.
+
+b118 (the build library's number; its title wrongly says b119; the in-between test build with the cutscene player in
+the trace was not saved on its own):
+- the trace line also says whether a cutscene player plays, whether movement is blocked, and whether James plays a
+  scripted move;
+- James holding the view counts toward the early end only once no cutscene player plays (so in practice the flag);
+- **the sequence's clock** (the playing `SHCutscenePlayer` -> `LevelSequenceActor` -> `SequencePlayer`,
+  `GetEndTime` minus `GetCurrentTime`, each an `FQualifiedFrameTime` of 16 bytes; `ue.cpp` taught that size): **black
+  1.5 s before the last frame** (`CUTSCENE_FADE_LEAD_S`), held until the game lets go (at most 5 s, then back in
+  anyway), the switch in black, 0.6 s hold (was 0.3), 0.4 s back. A skip still gets the quick 0.25 s fade.
+- Live, the opening `[verified-live 2026-12-19, real headset on the desk, n=1, the log]`: black 1.50 s before; the
+  flag dropped 1.57 s later; the switch 0.22 s after that; back in from 0.9 s after the flag. About 3 s of black.
+
+## 9. The crash again, and a likely cause (F-487)
+
+A second crash at the same spot (exe + 0x2AE8984, read of 0xA0, game thread), again in the opening cutscene, this time
+while a script of mine questioned the game through the connector every 0.25 s. The first crash came while I searched
+the game's objects through the connector, too; the four runs with no connector questions during the cutscene went
+through. `[hypothesis, n=2 each way]`: the connector (our UEVR MCP plugin) walking or calling objects during a cutscene's
+camera cuts, not sh2vr. Measuring scripts in cutscenes now read the plugin's own log instead.
+
+## 10. Left as found
 
 Saves: New Game run twice and the town-start swap; all put back, the save folder identical to the copy taken before.
 Profile: still in test dress (reflprobe 1, the empty lumenrefl file, placelog, the # in devcvars, eyeshot), no
