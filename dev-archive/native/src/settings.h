@@ -513,6 +513,7 @@ constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen 
 constexpr bool CUTSCENE_EVENTS = true;
 constexpr float CUTSCENE_START_BLACK_MAX_S = 1.5f;   // a camera cut's black gives up (fades back in) if the flat screen has not come on by then
 constexpr float CUTSCENE_HEAD_WAIT_MAX_S = 3.0f;     // the fade back in at a cutscene's start waits for James's head (shadows.cpp) at most this long
+constexpr float CUTSCENE_FROZEN_GRACE_S = 2.0f;     // b120: after the frozen first frame plays on, it counts as a cutscene this long while the game's own flag is still off
 // b119, THE FROZEN FIRST FRAME (Tefa 2026-12-19, during the /pd: "maybe there is a way to just hold the 1st and the last
 // frame of a cutscene, like freeze it. it is ok to have like a up to 5 second gap of fade to black going in and coming
 // out of a cutscene if it makes it nice and smoothe experience"): the cutscene's sequence is paused at its first camera

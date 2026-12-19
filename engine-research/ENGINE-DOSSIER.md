@@ -1662,3 +1662,15 @@ a moment. The connector's key "press" is a tap (no holds). The cutscene skip wid
 - **The 1 s head wait in cutscenes is a leftover guard**: the first-frame crash it was added against was the game
   animating our invisible material in the eyeball slot (found 2026-11-13, cured b012 by hiding the eyes by bone).
 - F-487's spot (exe + 0x2AE8984, read 0xA0) also crashed on 2026-11-12 (b008, the opening cutscene): at least a month old.
+- (2026-12-19 /lm, note 2026-12-19k) **The game's cutscene flag rises only once the sequence PLAYS** `[verified-live
+  2026-12-19, n=1]`: frozen on its first frame (Pause at the first camera cut), `IsCharacterInCutscene` stays false; so
+  anything that waits for the flag must not wait while it is frozen (b120 counts the frozen first frame as a cutscene
+  by itself, then 2 s of grace after Play). The camera cut and Play events come in the same tick; at the end Stop and
+  Finished come together, the flag already down.
+- **A held Space skips a cutscene** `[verified-live 2026-12-19, n=1]` (3 s, PostMessage down with repeats, then up;
+  taps never did). The skip runs the sequence through its remaining camera cuts in one tick, then Stop / Finished;
+  `OnSkipedFadeOutAnim` did not fire.
+- **A mesh the eyes never see can still be in the Lumen reflection** `[measured 2026-12-19, pretend headset, one spot]`:
+  a StaticMeshComponent with `bRenderInMainPass` AND `bRenderInDepthPass` off (main pass alone left a dark bar the fog
+  treats as solid), distance-field lighting on, `r.Lumen.TraceMeshSDFs.TraceDistance` raised to 3000: a 30 cm cylinder
+  4 m up shows as a streak in a road puddle; 20 cm thinner, 10 cm faint. The road for the power lines (SH2-065).

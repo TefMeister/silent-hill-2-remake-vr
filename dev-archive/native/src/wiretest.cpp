@@ -121,7 +121,17 @@ void build(const std::wstring& p) {
     ue::call(comp, L"SetRelativeScale3D", {ue::Vec3{thick / 100.0, thick / 100.0, len}});
     ue::call(comp, L"SetVisibility", {true});
     ue::call(comp, L"SetHiddenInGame", {false});
-    if (hidden) ue::call(comp, L"SetRenderInMainPass", {false});
+    // b121 (2026-12-19 live, pretend headset): main pass off alone still left a dark bar in the sky (the depth pass
+    // drew it and the fog took it for solid); depth pass off too and the eyes see nothing, the reflection still shows it
+    // (set by hand through the connector: bRenderInDepthPass false, then SetRenderInMainPass true/false to redo the
+    // render state). The depth flag has no setter function: written as the property, then the main-pass call redoes it.
+    if (hidden) {
+        auto* dp = ue::alive(comp) ? comp->get_class()->find_property(L"bRenderInDepthPass") : nullptr;   // a bitfield bool: through its own mask
+        if (dp != nullptr) static_cast<API::FBoolProperty*>(dp)->set_value_in_object(comp, false);
+        else LOGW("%s wiretest: bRenderInDepthPass not found: the piece may show as a dark bar", TAG);
+        ue::call(comp, L"SetRenderInMainPass", {true});
+        ue::call(comp, L"SetRenderInMainPass", {false});
+    }
     g_piece = comp;
     trace_distance(true);
     ue::Vec3 got{};

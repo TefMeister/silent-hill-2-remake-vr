@@ -376,6 +376,7 @@ void hook_events() {
 // The frozen first frame (settings::CUTSCENE_NOPAUSE_FILE turns it off): the sequence held from its first camera cut
 // until the fade back in.
 API::UObject* g_paused_sp = nullptr;
+float g_frozen_grace = 0.0f;   // b120: seconds after the frozen sequence plays on in which the game's flag may still be off
 bool pause_wanted() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_NOPAUSE_FILE;
     return GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES;
@@ -406,6 +407,7 @@ void resume_sequence() {
     const bool ok = ue::call(g_paused_sp, L"Play", {});
     LOGI("%s cutevent: %.2f s, the sequence plays on%s", TAG, g_ev_clock, ok ? "" : " (the Play call was REFUSED or the player is gone)");
     g_paused_sp = nullptr;
+    if (ok) g_frozen_grace = settings::CUTSCENE_FROZEN_GRACE_S;   // b120: the game's flag follows the Play a moment later
 }
 // b116 (SH2-078): the pack's own cutscene state (main.lua: the flat game's arms, no VR hands) reads the same lingering
 // flag. "sh2vr_cutover" = 1 tells it the cutscene is over: the flag still on, a real cutscene camera held the view in
@@ -437,6 +439,13 @@ void tick(float delta) {
     watch();
     bool want = in_cutscene();
     trace(looked, want && !dev_forced());
+    // b120 (SH2-078, the first live run of b119): the game raises its cutscene flag only once the sequence PLAYS, so the
+    // freeze held the flag back and the switch waited for it until the 1.5 s give-up; the cutscene's first 1.5 s then
+    // went by in the black. While frozen after a cutscene camera cut, it is a cutscene by our own word, and for a moment
+    // after it plays on, until the game's flag comes on.
+    if (want) g_frozen_grace = 0.0f;
+    else if (g_paused_sp != nullptr && (g_fade == Fade::StartBlack || g_fade == Fade::Holding)) want = true;
+    else if (g_frozen_grace > 0.0f) { g_frozen_grace -= looked; want = true; }
     // b119: what the cutscene player's events did since the last look (on_event_pre)
     if (g_ev_stopped) { g_ev_stopped = false; if (g_paused_sp != nullptr) { LOGI("%s cutevent: the frozen sequence was stopped: it will not be played on", TAG); g_paused_sp = nullptr; } }
     if (g_ev_start_black) {
