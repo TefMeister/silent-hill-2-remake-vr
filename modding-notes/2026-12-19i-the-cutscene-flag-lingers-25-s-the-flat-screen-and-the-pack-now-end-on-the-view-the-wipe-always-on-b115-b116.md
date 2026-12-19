@@ -110,4 +110,34 @@ camera cuts, not sh2vr. Measuring scripts in cutscenes now read the plugin's own
 
 Saves: New Game run twice and the town-start swap; all put back, the save folder identical to the copy taken before.
 Profile: still in test dress (reflprobe 1, the empty lumenrefl file, placelog, the # in devcvars, eyeshot), no
-`sh2vr_reflwipe.txt` (level 2 by default now).
+`sh2vr_reflwipe.txt` (level 2 by default now). New Game was run 5 more times for b117 to b118 (saves unchanged after,
+checked against the copy).
+
+## 11. Tefa's wear of b118 (the same evening), word for word
+
+*"5 clean, this is amazing 6 they are still the blocky reflections all the way with no power lines showing 7 cutscenes
+start by showing the beginning of a cutscene for a second or less where James is without a head, then fade to black and
+into the cutscene - we have to figure out how to change camera from frame 1 on start and end when exactly when it ends,
+as it's the same thing with cutscene end, i could see the game already in 2d and move my head. the beginning of a
+cutscene still starts with a short flicker and ends with one as well."*
+
+- **[ID SH2-045] closed on Tefa's word** ("5 clean, this is amazing"): the paused right eye is clean with the full Lumen
+  reflections and the wipe always on `[verified-live 2026-12-19, Tefa worn, n=1 wear]`.
+- **The puddles** with the full reflections: blocky all the way, no power lines. By Tefa's rule of the same day
+  (*"otjerwise we HAVE to figure out a way to make power lines visible with the blocky reflections"*): the power-line
+  stand-in (SH2-065) is the job.
+- **[ID SH2-078] not done.** Start: about a second of the cutscene's first frames in VR with James headless (our
+  first-person head hiding; shadows.cpp brings the head back only 1 s into a cutscene because a change on the first
+  frames once crashed the game), then our 0.25 s fade, then the cutscene. End: the flat 2D picture was still up while
+  Tefa could move his head (why the black did not cover it in his cutscene, a skip or a clock not read, is not known:
+  the log of his wear is to be read). Both switches still flicker: the injector's view and swapchain rebuild is outside
+  the game's picture, so the game's camera fade cannot hide it `[inferred from Tefa's report]`.
+- What it needs (desk): the switch on the cutscene's own first frame (an event, not our 0.1 s look: the cutscene
+  player's `OnLevelSequencePlay`, the controller's `ClientSetCinematicMode`, or a hook on the sequence player's play),
+  the head shown on that same frame without the old crash, the switch back on the exact end, and a switch that does
+  not make the injector rebuild (the 2D mode's picture size equal to the VR one, or our own screen in 3D mode).
+- **His wear's log** (the profile's log.txt, 16:35 on): in his cutscenes the flag dropped while a cine camera still held
+  the view and James had it 0.1 s later (16:47:13.42 / 13.53); our camera-settle wait then held the flat screen
+  **1.0 s** before the fade began (14.42), the switch at 14.76: that second is "the game already in 2d and move my head".
+  No "s left" line: the early black did not fire (the cutscene of 16:47:01 lasted 12 s, likely skipped). So for the end:
+  no settle wait once James holds the view at the flag's drop, and the black on the skip itself.
