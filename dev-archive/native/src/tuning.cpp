@@ -41,7 +41,10 @@ constexpr Row ROWS[] = {
     // eye's Lumen reflections carry a second picture over the whole eye and a coloured mess left of the column where
     // the left eye's FULL-size picture would end (modding-notes/2026-12-18d). Off: both gone, power lines show in the
     // puddles, reflections fade when what they mirror leaves the view. Comes out again when the fault is cured.
-    {L"r.Lumen.Reflections.Allow", 0.0f},                                     // game: 1
+    // b119 (2026-12-19, rows SH2-045 / SH2-065): the fault is cured (the wipe, always on since b115; Tefa worn on b118:
+    // "5 clean, this is amazing") and Tefa chose the full reflections: "1 the blocky ones and figure out power lines".
+    // So the Lumen reflections are ON again by default; sh2vr_simplerefl.txt in the profile = the simple ones (to compare).
+    {L"r.Lumen.Reflections.Allow", 1.0f},                                     // game: 1
     // THE RIGHT EYE'S COLOUR MESS (SH2-045, found 2026-12-18 with eyeshot on the real headset): for the first minutes
     // after the game starts, with a menu screen up, the right eye's reflections showed another picture's leftovers. The
     // engine lets pictures that live for one frame share the same graphics memory; switched off, each has its own and
@@ -111,10 +114,11 @@ int g_tries[sizeof(ROWS) / sizeof(ROWS[0])] = {};   // one counter per row (2026
 bool g_off_said = false;
 
 // b100 (2026-12-18, rows SH2-045 / SH2-065): sh2vr_lumenrefl.txt in the profile = the Lumen reflections stay ON for
-// this run (the reflections probe's test, the power-line stand-in): the Allow row then asks for 1, not 0. Looked for
-// at every check, so it flips live. No file = the build's own (simple reflections).
-bool lumen_reflections_wanted() {
-    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lumenrefl.txt";
+// this run. b119: ON is the build's own now; the file switch is turned round: sh2vr_simplerefl.txt = the simple
+// reflections for this run (the Allow row then asks for 0). Looked for at every check, so it flips live. A
+// sh2vr_lumenrefl.txt left in a profile does nothing any more.
+bool simple_reflections_wanted() {
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_simplerefl.txt";
     return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 bool g_lumen_said = false;
@@ -179,11 +183,11 @@ void tick(float delta) {
         if (g_tries[k] >= settings::TUNING_MAX_TRIES) continue;   // given up on: never set again this run
         auto* v = cm->find_variable(r.name);
         if (v == nullptr) continue;
-        const bool lumen_on = wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0 && lumen_reflections_wanted();
-        const float want = lumen_on ? 1.0f : r.value;
-        if (lumen_on != g_lumen_said && wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0) {
-            g_lumen_said = lumen_on; g_tries[k] = 0;
-            LOGI("%s tuning: %s", TAG, lumen_on ? "sh2vr_lumenrefl.txt is in the profile: the Lumen reflections stay ON for this run (the double picture comes with them)" : "sh2vr_lumenrefl.txt is gone: simple reflections again");
+        const bool simple = wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0 && simple_reflections_wanted();
+        const float want = simple ? 0.0f : r.value;
+        if (simple != g_lumen_said && wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0) {
+            g_lumen_said = simple; g_tries[k] = 0;
+            LOGI("%s tuning: %s", TAG, simple ? "sh2vr_simplerefl.txt is in the profile: the simple reflections for this run" : "sh2vr_simplerefl.txt is gone: the full Lumen reflections again");
         }
         const float before = v->get_float();
         if (std::fabs(before - want) < 0.001f) { g_tries[k] = 0; continue; }

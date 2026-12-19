@@ -503,11 +503,41 @@ constexpr float CUTSCENE_FADE_HOLD_S = 0.6f;         // black this long after ou
 constexpr double CUTSCENE_FADE_LEAD_S = 1.5;
 constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
 constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
+// b119 (the build library's b119; SH2-078, Tefa on b118: "we have to figure out how to change camera from frame 1 on start
+// and end when exactly when it ends"): the game's cutscene player says it itself. Its own handlers of the sequence's
+// events (ACutscenePlayer::OnLevelSequenceCameraCut / Play / Pause / Stop / Finished, bound with AddDynamic, so called
+// through the engine's ProcessEvent: hookable) are hooked. The first camera cut to a camera that is not James's puts the
+// picture black at once, in that same frame (SetManualCameraFade), and the flat screen switches at the next tick with no
+// fade-out before it. Stop / Finished (the last frame, or a skip) and the skip widget's end of its own fade-out put it
+// black at once too, while the flat screen is on. CUTSCENE_EVENTS false = b118's behaviour.
+constexpr bool CUTSCENE_EVENTS = true;
+constexpr float CUTSCENE_START_BLACK_MAX_S = 1.5f;   // a camera cut's black gives up (fades back in) if the flat screen has not come on by then
+constexpr float CUTSCENE_HEAD_WAIT_MAX_S = 3.0f;     // the fade back in at a cutscene's start waits for James's head (shadows.cpp) at most this long
+// b119, THE FROZEN FIRST FRAME (Tefa 2026-12-19, during the /pd: "maybe there is a way to just hold the 1st and the last
+// frame of a cutscene, like freeze it. it is ok to have like a up to 5 second gap of fade to black going in and coming
+// out of a cutscene if it makes it nice and smoothe experience"): the cutscene's sequence is paused at its first camera
+// cut, in black, and plays on only when the fade back in begins, so it is seen from its first frame. ON by default (his
+// ask); sh2vr_nocutpause.txt in the profile = off. Risks, none tried: the game's own handler of the pause runs too, and
+// sound the sequence started on its own may run on (lips out of step) [hypothesis]; the log's "cutevent" lines say.
+// The last frame needs no freeze: the black comes on it (Finished), and the game is past the cutscene after it.
+constexpr const wchar_t* CUTSCENE_NOPAUSE_FILE = L"sh2vr_nocutpause.txt";
+// With the sequence frozen (start) or the cutscene over (end), the black is held this long after our switch: the
+// injector rebuilds its pictures and, on the frame-warp method, runs 90 frames in its fallback mode after every flat
+// screen change (UEVR AFW source, VR.cpp:2777-2780) [inferred-static 2026-12-19]: that settling happens in the dark.
+// Without the freeze (the off file) the start keeps CUTSCENE_FADE_HOLD_S, which costs less of the cutscene.
+constexpr float CUTSCENE_SETTLE_HOLD_S = 1.5f;
 // Tefa 2026-11-12: "flat screen should stay put on a floating big screen" (the injector's UI_Size / UI_Distance; play has 2 / 2)
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5
 constexpr float CUTSCENE_SCREEN_SIZE = 3.5f;
 constexpr float CUTSCENE_SCREEN_DISTANCE = 5.5f;
 // shadows.cpp: the head and the game's own shadow come back this long after a cutscene began (a change on its first frames crashed the game)
+// b119 (SH2-078, "why it crashed"): the crash was found the next night (modding-notes/2026-11-12c, section 2026-11-13):
+// at a cutscene's start the game builds an animated copy of the material in James's EYEBALL slot; with our invisible
+// material there it animated that (black eyes) and crashed (2 in 3 runs; 4 of 4 clean with the eyeballs left alone).
+// b012 cured it: the eyeball slot is never touched, the eyes are hidden by bone. This 1 s wait was put in the night
+// before, against a cause then not known, and is a leftover guard. Kept: whether the game builds such copies for the
+// other head slots too is not known, and from b119 it is not seen (the start is black and frozen for
+// CUTSCENE_SETTLE_HOLD_S = 1.5 s, and the fade back in waits for the head).
 constexpr float CUTSCENE_BODY_DELAY_S = 1.0f;
 // 2026-11-12 (realcam.cpp): while flat, the cutscene camera's own view angle and one picture for both eyes
 constexpr bool CUTSCENE_REAL_CAMERA = true;

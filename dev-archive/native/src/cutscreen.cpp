@@ -18,6 +18,7 @@
 #include "firstperson.h"
 #include "realcam.h"
 #include "settings.h"
+#include "shadows.h"
 #include "ue.h"
 #include "uevr/API.hpp"
 
@@ -246,7 +247,7 @@ bool g_lag_said = false;
 
 // b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
 // pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
-enum class Fade { Idle, ToBlack, Holding, Early };   // Early (b119): black before the sequence's end, waiting for the game
+enum class Fade { Idle, ToBlack, Holding, Early, StartBlack };   // Early (b118): black before the sequence's end, waiting for the game; StartBlack (b119): black from the camera cut, waiting for the flat screen
 bool g_early_used = false;   // one early black per cutscene
 Fade g_fade = Fade::Idle;
 float g_fade_t = 0.0f;
@@ -267,6 +268,144 @@ void switch_now(bool want) {
     g_flat = want;
     g_busy.store(true);
     write(want, g_follow, g_size, g_distance);
+}
+
+// ---- b119 (SH2-078): the cutscene player's own events --------------------------------------------------------------
+// ACutscenePlayer binds its own native handlers to its sequence player's events with AddDynamic (the exe names them:
+// "&ACutscenePlayer::OnLevelSequenceCameraCut", ...Play, ...Pause, ...Stop, ...Finished; and the skip widget's
+// "&UCutsceneSkipWidget::OnSkipedFadeOutAnim") [inferred-static 2026-12-19, the exe's strings]. A dynamic delegate calls
+// its handlers through ProcessEvent, so UEVR's function hook sees each one on the game thread, in the tick where it
+// happens, before that frame is drawn. The hooks only set black and note the time; the switch itself stays in tick()
+// and on our own thread (setting the flat screen from the game thread killed the game, 2026-11-12).
+struct Ev { const wchar_t* cls; const wchar_t* fn; const char* say; };
+const Ev EVENTS[] = {
+    {L"Class /Script/Cutscenes.CutscenePlayer", L"OnLevelSequenceCameraCut", "camera cut"},
+    {L"Class /Script/Cutscenes.CutscenePlayer", L"OnLevelSequencePlay", "play"},
+    {L"Class /Script/Cutscenes.CutscenePlayer", L"OnLevelSequencePause", "pause"},
+    {L"Class /Script/Cutscenes.CutscenePlayer", L"OnLevelSequenceStop", "stop"},
+    {L"Class /Script/Cutscenes.CutscenePlayer", L"OnLevelSequenceFinished", "finished"},
+    {L"Class /Script/Cutscenes.CutsceneSkipWidget", L"OnSkipedFadeOutAnim", "the skip's fade-out ended"},
+};
+constexpr size_t N_EVENTS = sizeof(EVENTS) / sizeof(EVENTS[0]);
+bool g_ev_hooked[N_EVENTS] = {};
+int g_ev_tries = 0, g_ev_said = 0;
+bool g_ev_start_black = false;   // a camera cut put the picture black and waits for the flat screen (tick: Fade::StartBlack)
+bool g_ev_end_black = false;     // Stop / Finished / the skip put it black while flat (tick: Fade::Early)
+bool g_ev_now = false;           // something happened: the next tick looks at once, not after CUTSCENE_CHECK_S
+bool g_ev_stopped = false;       // Stop / Finished came: a frozen sequence is not to be played on
+bool g_ev_goes_on = false;       // a cutscene camera cut or a play while flat: a black before an end is lifted (the cutscene goes on: a sequence after a sequence)
+API::UObject* g_ev_player = nullptr;   // the cutscene player of the last camera cut (for the pause switch)
+double g_ev_clock = 0.0;               // seconds since the plugin started looking (the event lines' own clock)
+
+bool manual_black() {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    if (cm == nullptr || !ue::alive(*cm)) return false;
+    // SetManualCameraFade(FadeAmount, Color, bFadeAudio): black now, no animation, held until the next StartCameraFade
+    return ue::call(*cm, L"SetManualCameraFade", {ue::Arg(1.0f), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false)});
+}
+
+// The first parameter of a hooked function called through ProcessEvent. The hook is handed the FFrame (UE5: the
+// FOutputDevice part 0x10, Node 0x10, Object 0x18, Code 0x20, Locals 0x28), and Locals holds the parameters. Node and
+// Object are checked against what the hook was handed, so a different layout reads nothing rather than garbage.
+API::UObject* first_object_param(API::UFunction* fn, API::UObject* obj, void* frame) {
+    if (frame == nullptr) return nullptr;
+    auto* f = static_cast<uint8_t*>(frame);
+    if (*reinterpret_cast<void**>(f + 0x10) != (void*)fn || *reinterpret_cast<void**>(f + 0x18) != (void*)obj) return nullptr;
+    uint8_t* locals = *reinterpret_cast<uint8_t**>(f + 0x28);
+    if (locals == nullptr) return nullptr;
+    API::UObject* o = *reinterpret_cast<API::UObject**>(locals);
+    return ue::alive(o) ? o : nullptr;
+}
+
+size_t event_index(API::UFunction* fn) {
+    for (size_t k = 0; k < N_EVENTS; ++k) {
+        auto* cls = ue::find_class(EVENTS[k].cls);
+        if (cls != nullptr && cls->find_function(EVENTS[k].fn) == fn) return k;
+    }
+    return N_EVENTS;
+}
+
+bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
+    const size_t k = event_index(fn);
+    if (k >= N_EVENTS) return true;
+    g_ev_now = true;
+    std::string extra;
+    if (k == 0) {   // the camera cut: black at once when it cuts to a camera that is not James's, and the flat screen is not on yet
+        API::UObject* cam = first_object_param(fn, obj, frame);
+        API::UObject* owner = nullptr;
+        if (cam != nullptr) ue::call_ret(cam, L"GetOwner", {}, owner);
+        API::UObject* pawn = API::get()->get_local_pawn(0);
+        const bool cine = cam != nullptr && owner != nullptr && owner != pawn;
+        extra = cam == nullptr ? " (the camera could not be read: nothing done)" : (" to " + ue::name_of(owner != nullptr ? owner : cam) + (cine ? "" : " (James: nothing done)"));
+        if (cine && g_flat) g_ev_goes_on = true;
+        if (cine && !g_flat && !g_ev_start_black && fade_wanted() && !dev_forced() && manual_black()) {
+            g_ev_start_black = true;
+            g_ev_player = obj;
+            extra += ": BLACK NOW, the flat screen follows";
+        }
+    } else if (k == 1) {
+        if (g_flat) g_ev_goes_on = true;
+    } else if (k == 3 || k == 4 || k == 5) {
+        if (k != 5) g_ev_stopped = true;   // a frozen sequence is not played on after this
+        if (g_flat && !g_ev_end_black && g_fade != Fade::Holding && g_fade != Fade::ToBlack && fade_wanted() && manual_black()) {
+            g_ev_end_black = true;   // the last frame, a stop or a skip, while flat: black at once
+            extra = ": BLACK NOW, the flat screen goes off in it";
+        }
+    }
+    if (g_ev_said < 200) { ++g_ev_said; LOGI("%s cutevent: %.2f s, %s (%s)%s | the game's flag %d | ours %d", TAG, g_ev_clock, EVENTS[k].say, ue::name_of(obj).c_str(), extra.c_str(), in_cutscene() ? 1 : 0, g_flat ? 1 : 0); }
+    return true;   // the game's own handler runs as always
+}
+
+void hook_events() {
+    if (!settings::CUTSCENE_EVENTS || g_ev_tries >= 600) return;   // looked for once a check for a minute, then left
+    bool all = true;
+    for (size_t k = 0; k < N_EVENTS; ++k) {
+        if (g_ev_hooked[k]) continue;
+        auto* cls = ue::find_class(EVENTS[k].cls);
+        auto* fn = cls != nullptr ? cls->find_function(EVENTS[k].fn) : nullptr;
+        if (fn == nullptr) { all = false; continue; }
+        g_ev_hooked[k] = fn->hook_ptr(on_event_pre, nullptr);
+        LOGI("%s cutevent: hook on %ls::%ls %s", TAG, EVENTS[k].cls, EVENTS[k].fn, g_ev_hooked[k] ? "set" : "FAILED");
+        if (!g_ev_hooked[k]) g_ev_tries = 600;   // a refused hook is not retried
+        all = all && g_ev_hooked[k];
+    }
+    if (!all && ++g_ev_tries == 600) LOGW("%s cutevent: not every cutscene event could be hooked (see the lines above): the 0.1 s look does those", TAG);
+}
+
+// The frozen first frame (settings::CUTSCENE_NOPAUSE_FILE turns it off): the sequence held from its first camera cut
+// until the fade back in.
+API::UObject* g_paused_sp = nullptr;
+bool pause_wanted() {
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_NOPAUSE_FILE;
+    return GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES;
+}
+API::UObject* sequence_player_of(API::UObject* cp) {
+    if (!ue::alive(cp)) return nullptr;
+    auto** actor = ue::prop<API::UObject*>(cp, L"LevelSequenceActor");
+    if (actor == nullptr || !ue::alive(*actor)) return nullptr;
+    auto** sp = ue::prop<API::UObject*>(*actor, L"SequencePlayer");
+    return sp != nullptr && ue::alive(*sp) ? *sp : nullptr;
+}
+void pause_sequence() {
+    if (g_paused_sp != nullptr || !pause_wanted()) return;
+    API::UObject* sp = sequence_player_of(g_ev_player);
+    if (sp == nullptr || !ue::call(sp, L"Pause", {})) { LOGI("%s cutevent: the sequence could not be paused (it plays on in the black)", TAG); return; }
+    g_paused_sp = sp;
+    LOGI("%s cutevent: %.2f s, the sequence frozen on its first frame while the flat screen comes on", TAG, g_ev_clock);
+}
+void resume_sequence() {
+    if (g_paused_sp == nullptr) return;
+    // only a sequence still paused plays on: Play on one that was stopped or skipped meanwhile would start it again
+    bool paused = false;
+    if (!ue::alive(g_paused_sp) || !ue::call_ret(g_paused_sp, L"IsPaused", {}, paused) || !paused) {
+        LOGI("%s cutevent: %.2f s, the frozen sequence is no longer paused (stopped or skipped): left alone", TAG, g_ev_clock);
+        g_paused_sp = nullptr;
+        return;
+    }
+    const bool ok = ue::call(g_paused_sp, L"Play", {});
+    LOGI("%s cutevent: %.2f s, the sequence plays on%s", TAG, g_ev_clock, ok ? "" : " (the Play call was REFUSED or the player is gone)");
+    g_paused_sp = nullptr;
 }
 // b116 (SH2-078): the pack's own cutscene state (main.lua: the flat game's arms, no VR hands) reads the same lingering
 // flag. "sh2vr_cutover" = 1 tells it the cutscene is over: the flag still on, a real cutscene camera held the view in
@@ -289,12 +428,43 @@ void tell_over(float dt, bool flag) {
 void tick(float delta) {
     if (!settings::CUTSCENE_FLAT_SCREEN) return;
     g_since += delta;
-    if (g_since < settings::CUTSCENE_CHECK_S) return;
+    g_ev_clock += delta;
+    if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now) return;   // b119: an event of the cutscene player = look now
+    g_ev_now = false;
     const float looked = g_since;
     g_since = 0.0f;
+    hook_events();
     watch();
     bool want = in_cutscene();
     trace(looked, want && !dev_forced());
+    // b119: what the cutscene player's events did since the last look (on_event_pre)
+    if (g_ev_stopped) { g_ev_stopped = false; if (g_paused_sp != nullptr) { LOGI("%s cutevent: the frozen sequence was stopped: it will not be played on", TAG); g_paused_sp = nullptr; } }
+    if (g_ev_start_black) {
+        g_ev_start_black = false;
+        if (!g_flat && g_fade != Fade::Holding) { g_fade = Fade::StartBlack; g_fade_t = 0.0f; pause_sequence(); }
+    }
+    if (g_ev_end_black) {
+        g_ev_end_black = false;
+        g_ev_goes_on = false;
+        if (g_flat && (g_fade == Fade::Idle || g_fade == Fade::Early)) { g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true; }
+    }
+    if (g_ev_goes_on) {
+        g_ev_goes_on = false;
+        if (g_flat && g_fade == Fade::Early && want) {
+            camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
+            if (g_said < 40) { ++g_said; LOGI("%s cutscreen: a cutscene camera came back while black before an end: the cutscene goes on, fading back in", TAG); }
+            g_fade = Fade::Idle; g_early_used = false;
+        }
+    }
+    if (g_fade == Fade::StartBlack) {
+        g_fade_t += looked;
+        if (!g_flat && g_fade_t > settings::CUTSCENE_START_BLACK_MAX_S) {
+            camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
+            resume_sequence();
+            if (g_said < 40) { ++g_said; LOGI("%s cutscreen: black for %.1f s from a camera cut and the flat screen did not come on (the game's flag %d): fading back in", TAG, g_fade_t, want ? 1 : 0); }
+            g_fade = Fade::Idle;
+        }
+    }
     // b117: a switch under way in black: first the fade out, then the switch, then the hold and the fade back
     if (g_fade == Fade::ToBlack) {
         g_fade_t += looked;
@@ -306,9 +476,15 @@ void tick(float delta) {
     if (g_fade == Fade::Holding) {
         if (g_busy.load()) return;
         g_fade_t += looked;
-        if (g_fade_t < settings::CUTSCENE_FADE_HOLD_S) return;
+        // b119: a long hold when nothing of the cutscene is lost by it (frozen, or the cutscene over); else b117's short one
+        const float hold = (g_flat && g_paused_sp == nullptr) ? settings::CUTSCENE_FADE_HOLD_S : settings::CUTSCENE_SETTLE_HOLD_S;
+        if (g_fade_t < hold) return;
+        // b119 (SH2-078, Tefa on b118: "James is without a head"): at a cutscene's start the black stays until his head is shown
+        const bool head = !g_flat || shadows::head_shown();
+        if (!head && g_fade_t < settings::CUTSCENE_HEAD_WAIT_MAX_S) return;
         const bool ok = camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
-        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in (%s)", TAG, ok ? "the game's camera fade" : "the fade call was REFUSED"); }
+        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in after %.2f s of black since the switch (%s%s)", TAG, g_fade_t, ok ? "the game's camera fade" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
+        resume_sequence();
         g_fade = Fade::Idle;
         return;
     }
@@ -345,13 +521,17 @@ void tick(float delta) {
     // puts the picture on the flat screen; while James or the camera-animation actor holds the view it stays first
     // person. Once flat, flat to the cutscene's end, as before.
     static bool said_kept = false;
-    if (want && !g_flat && firstperson::on() && !firstperson::real_cutscene_camera() && !dev_forced()) {
+    if (want && !g_flat && firstperson::on() && !firstperson::real_cutscene_camera() && g_fade != Fade::StartBlack && !dev_forced()) {
         if (!said_kept && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game says cutscene, but no cutscene camera holds the view: first person (a vault or an interaction)", TAG); }
         said_kept = true;
         want = false;
     }
     if (!want && !in_cutscene()) said_kept = false;
-    if (!want && g_flat && settings::CUTSCENE_SETTLE_MAX_S > 0.0f) {   // the cutscene is over: wait for the camera
+    // b119 (SH2-078, Tefa's wear of b118: "i could see the game already in 2d and move my head"; the log: the flag dropped,
+    // James had the view 0.1 s later, this wait then held the flat screen 1.0 s): no wait once James holds the view, and
+    // none in black (nothing of the camera's way back is seen)
+    const bool no_settle = firstperson::view_is_player() || g_fade == Fade::Early;
+    if (!want && g_flat && !no_settle && settings::CUTSCENE_SETTLE_MAX_S > 0.0f) {   // the cutscene is over: wait for the camera
         if (!g_settling) { g_settling = true; g_settle_s = 0.0f; g_settle_still = 0; g_settle_first = -1.0; g_settle_travel = 0.0; }
         if (!camera_at_rest(looked)) return;
     }
@@ -370,7 +550,7 @@ void tick(float delta) {
         g_size = API::VR::get_mod_value<std::string>(KEY_SIZE);
         g_distance = API::VR::get_mod_value<std::string>(KEY_DISTANCE);
     }
-    if (g_fade == Fade::Early) {   // b119: already black: switch now, then the hold and the fade back
+    if (g_fade == Fade::Early || g_fade == Fade::StartBlack) {   // already black (b118: before the end; b119: from the camera cut): switch now, then the hold and the fade back
         switch_now(want);
         g_fade = Fade::Holding; g_fade_t = 0.0f;
         return;

@@ -201,6 +201,11 @@ void make_copy() {
 
 } // namespace
 
+bool head_shown() {
+    if (!settings::SHADOWS_ON || !settings::SHADOWS_HEAD_IN_SHADOW || !g_head_slots_known) return true;
+    return g_head_shown;
+}
+
 void tick(float delta) {
     if (!settings::SHADOWS_ON) return;
     g_since += delta;

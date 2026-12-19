@@ -23,5 +23,8 @@
 namespace sh2vr::shadows {
 
 void tick(float delta);   // once a frame on the game thread; does its work about once a second
+// b119 (SH2-078): true when James's head is on show for a cutscene, or when this part does not hide the head at all
+// (switched off, or the head's slots not found): cutscreen.cpp holds the black at a cutscene's start until then.
+bool head_shown();
 
 } // namespace sh2vr::shadows

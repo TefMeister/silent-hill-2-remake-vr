@@ -1645,3 +1645,20 @@ a moment. The connector's key "press" is a tap (no holds). The cutscene skip wid
   second before that tick (Tefa, the monitor). `SHCutscenePlayer` also has `UseCustomCharacterBlendOutTime` /
   `CustomCharacterBlendOutTime` (true / 2.0 on the opening). F-487 hypothesis: the crash comes with connector questions
   during a cutscene.
+- (2026-12-19 /pd, note 2026-12-19j) **The cutscene player's own events** `[inferred-static, the exe's strings]`:
+  `ACutscenePlayer` binds native handlers to its sequence with AddDynamic: `OnLevelSequenceCameraCut` (one parameter,
+  the camera component), `...Play`, `...Pause`, `...Stop`, `...Finished`, `...PlayReverse`; the skip widget
+  `UCutsceneSkipWidget::OnSkipedFadeOutAnim` (sic). Called through ProcessEvent, so UEVR's `hook_ptr` sees them on the
+  game thread before the frame is drawn. b119 hooks them (black at the camera cut, the sequence frozen until the flat
+  screen is up; black at Stop / Finished / the skip) `[compile-verified; not run]`. Also named: `OnCutscenePreStart`,
+  `OnCutscenePreFinished`, `K2_OnSkip`, `ClientSetCinematicMode`, `AudioState_In_Cutscene`.
+- **Why the injector rebuilds at every flat-screen change** `[read, PureDark/UEVR AFW fc8de10]`: in 2D mode
+  `get_hmd_width/height` return the game window's size x the OpenXR resolution scale, in VR the eye size
+  (`VR.cpp:2840-2870`); a size change reallocates the view and depth targets (`FFakeStereoRenderingHook.cpp:6300`), makes
+  every OpenXR swapchain again (`D3D12Component.cpp:1282-1290`) and the DLSS feature; on the frame-warp method each 2D
+  change also sets 90 frames of the synchronized fallback (`VR.cpp:2777-2780`). No setting avoids it. Ways out: the
+  same size both ways (a near-square game window), our own backend build keeping the eye size in 2D, or our own
+  cutscene screen in 3D mode (note 2026-12-19j section 4).
+- **The 1 s head wait in cutscenes is a leftover guard**: the first-frame crash it was added against was the game
+  animating our invisible material in the eyeball slot (found 2026-11-13, cured b012 by hiding the eyes by bone).
+- F-487's spot (exe + 0x2AE8984, read 0xA0) also crashed on 2026-11-12 (b008, the opening cutscene): at least a month old.
