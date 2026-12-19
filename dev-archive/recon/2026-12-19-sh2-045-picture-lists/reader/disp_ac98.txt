@@ -1,0 +1,13 @@
+1412a1859 lea    eax, [rdi + 0xac98]                      fn=0x1412a1520
+1412b3c80 lea    eax, [rdi + 0xac98]                      fn=0x1412b3a60
+14200a3a9 add    byte ptr [rcx + 0xac98], cl              fn=0x14200a120
+142123776 cmp    dword ptr [rbp + 0xac98], 0              fn=0x142123610
+1436cc314 lea    ecx, [rbx + 0xac98]                      fn=0x1436cc290
+14374c114 lea    eax, [rsi + 0xac98]                      fn=0x14374bf20
+143877620 cmp    dword ptr [rdx + 0xac98], 0              fn=0x143877500
+1438b0ae1 lea    edx, [rsi + 0xac98]                      fn=0x1438b0740
+1438b4a36 lea    edx, [rcx + 0xac98]                      fn=0x1438b49a0
+14393271c lea    edx, [rsi + 0xac98]                      fn=0x143932520
+143932a50 mov    ecx, dword ptr [rsi + 0xac98]            fn=0x143932520
+143c30dec dec    dword ptr [rcx + 0xac98]                 fn=0x143c30840
+1457a33bb or     cl, byte ptr [rbx + 0xac98]              fn=0x1457a2e50
