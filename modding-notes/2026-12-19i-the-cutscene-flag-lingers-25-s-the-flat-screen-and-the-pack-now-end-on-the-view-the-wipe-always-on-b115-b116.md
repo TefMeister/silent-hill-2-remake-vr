@@ -63,7 +63,7 @@ traces off, as in every build since b060): the wet road keeps the same reflectio
 tilt; nothing swaps. The simple reflections at 0 and -45 for reference: the road much duller. NOT tested: the small
 puddles close to the feet (James was moved the wrong way, into a fence). On 2026-12-17 Tefa saw "the smudged black
 ones" come when lowering his view with this same setup, so his eyes on his own puddles decide it. Pictures:
-`dev-archive/recon/2026-12-06-puddles/pud/` p0..p-60, s0, s-45.
+`dev-archive/recon/2026-12-19i-puddle-tilts/` (two sheets; the full-size originals kept off the repo).
 
 ## 7. Left as found
 
