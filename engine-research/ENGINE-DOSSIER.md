@@ -1566,3 +1566,11 @@ Tags inside each file are the reader's own.
   (`SetupHZBScreenTraceParameters` 0x355B560: View + 0xAE28, else + 0xAC78 with the rectangle at + 0xA4A0, else this
   frame's picture), the see-through reflections' reader 0x3932520 (prefers + 0xAC98 = the DLSS sheet, rectangle + 0xACB0),
   the paused "read-only" gate on the kept pictures (View + 0xA490 bit 0). Live use: note 2026-12-19d.
+
+## 32. The right eye's paused mess with full Lumen reflections (SH2-045): where it is made (2026-12-19, /lm, the real headset on the desk; note 2026-12-19f)
+
+- **The magenta and green noise is spread by the Lumen reflections' bilateral (smoothing) filter**: `r.Lumen.Reflections.BilateralFilter 0` takes the paused right eye from 77 to 5 of 255, with or without the screen-trace switch A `[verified-live 2026-12-19, n=3 toggles, one start]`. Under it a faint zoomed second picture of the room in the eye's top-left rectangle (about 72 % x 90 %): the reflections read a scene picture with the wrong size while paused.
+- **None of the static readers of the kept pictures (View + 0xAC78 / + 0xAC98: C, E, F, G, H, I of note 2026-12-19e) changes the leftover** `[verified-live 2026-12-19, n=1 each]`; `r.Lumen.Reflections.Allow 0` cleans it; Temporal, ScreenTraces, RadianceCache, DownsampleFactor, SSR, Distortion do not.
+- Nothing in View + 0xA400 .. 0xB100 is one steady value in play and another paused `[measured, b112 pausediff]`.
+- Today both starts were messy at every pause for 9+ minutes: the 1.5-3 minute window of earlier notes did not show `[measured, n=2 starts]`.
+- Static names (reader report `engine-research/readers/2026-12-19-lm-reader-names-e-to-i.md`): C = SSGI colour reduction, H = the indirect-light dispatcher, I = the SSGI yes/no (all three idle under Lumen GI), E/F = classic SSR (water only), G = FSR3 (idle under DLSS) `[inferred-static]`. The leftover's right edge 0.720 = (3072 - 1784) / 1784: the right eye's render rectangle read from a 3568-wide picture holding the DLSS sheet `[inferred from a measured picture]`.
