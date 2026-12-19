@@ -522,6 +522,17 @@ constexpr float CUTSCENE_FROZEN_GRACE_S = 2.0f;     // b120: after the frozen fi
 // sound the sequence started on its own may run on (lips out of step) [hypothesis]; the log's "cutevent" lines say.
 // The last frame needs no freeze: the black comes on it (Finished), and the game is past the cutscene after it.
 constexpr const wchar_t* CUTSCENE_NOPAUSE_FILE = L"sh2vr_nocutpause.txt";
+// b122 (SH2-081, Tefa 2026-12-19: "can the last frame of gameplay be frozen when going in to a cutscene, instead of the
+// first frame of the cutscene"; "it has to be one i can look around in, otherwise a frozen still would cause motion
+// sickness"; a switch beside b120's first-frame freeze: "7 ok"). The file in the profile = at a cutscene's first camera
+// cut the view stays where it was on the last gameplay frame (James's camera part cut loose and pinned there, the view
+// handed back to James for that frame), the world paused, the head still free; a fade to black over the frozen world,
+// then b120's way on (the switch in black, the cutscene's first frame, the fade in). "2" in the file = the world keeps
+// moving (no pause), the view still pinned.
+constexpr const wchar_t* CUTSCENE_LASTFRAME_FILE = L"sh2vr_cutlastframe.txt";
+constexpr float CUTSCENE_FREEZE_HOLD_S = 0.2f;   // frozen and clear this long before the fade begins
+constexpr float CUTSCENE_FREEZE_FADE_S = 0.6f;   // the fade to black over the frozen world
+constexpr float CUTSCENE_FREEZE_MAX_S = 3.0f;    // a freeze still on after this is ended whatever happened (a guard)
 // With the sequence frozen (start) or the cutscene over (end), the black is held this long after our switch: the
 // injector rebuilds its pictures and, on the frame-warp method, runs 90 frames in its fallback mode after every flat
 // screen change (UEVR AFW source, VR.cpp:2777-2780) [inferred-static 2026-12-19]: that settling happens in the dark.

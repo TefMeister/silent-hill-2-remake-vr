@@ -1,4 +1,4 @@
-# 2026-12-19, /lm (Opus): b119 live, the freeze held the game's flag back; b120 fixes the start; a held Space skips; the wire piece is in the reflection, hidden too (b121)
+# 2026-12-19, /lm (Opus): b119 live, the freeze held the game's flag back; b120 fixes the start; a held Space skips; the wire piece is in the reflection, hidden too (b121); the last gameplay frame frozen, a switch (b122, not run)
 
 [ID SH2-078], [ID SH2-065]. After note 2026-12-19j. Real headset lying on the desk for the cutscenes (nobody wearing
 it), the pretend headset for the wire piece. Installed at the end: **b121** (b120's cutscene start + the hidden piece
@@ -74,3 +74,32 @@ b121 installed and recorded. Game, injector and simulator closed by the game's o
   freeze? If the flicker stays: his choice of the three ways out (note 2026-12-19j section 4).
 - SH2-065, /pd: the wire table: where the game's power lines run (their meshes or splines read from the level), and one
   hidden piece along each, made and removed with the level; the trace distance only while pieces stand.
+
+## 8. b122: the last gameplay frame frozen, a world to look around in (SH2-081) `[compile-verified 2026-12-19; NOT run]`
+
+Tefa after the session, word for word: *"can the last frame of gameplay be frozen when going in to a cutscene, instead of
+the first frame of the cutscene, not sure if it is possible to have either when a button press takes me to a cutscene to
+freeze the last frame right at the button press, and the last frame before a cutscene triggers when just walking in to
+one"*; then *"6 yeah it has to be one i can look around in, otherwise a frozen still would cause motion sickness 7 ok"*
+(7 = a switch beside b120's first-frame freeze). Built at the desk (the PC busy with another game).
+
+- **`sh2vr_cutlastframe.txt`** in the profile turns it on (`2` in it = the world keeps moving). Without it b122 = b121.
+- At the cutscene's first camera cut, in the hook (before that frame is drawn): the camera manager's last place and
+  direction are read (the last gameplay frame's, `[inferred, UE 5.1]`: the camera cache is written at the end of the
+  world's tick); James's camera part is cut loose (`SetAbsolute`, the vaults' way) and pinned there; the view is handed
+  back to James. A hook AFTER the game's own camera-cut handler puts the view back on James if the handler gave it to
+  the cutscene's camera again. One catch covers a button press and walking in: whatever leads in is still gameplay
+  until the cut.
+- Next tick: the sequence frozen (b120's pause), the world paused (`SetGamePaused`, no menu), the head free (the
+  injector turns the view by the headset). 0.2 s clear, then a 0.6 s fade to black, frame by frame by
+  `SetManualCameraFade` (the engine's own timed fade would not run in a paused world `[inferred]`).
+- In black: the world on again, the camera part back on its arm (place first, tie second: b089's lesson), the view to
+  the cutscene's camera, then b120's way: the switch, 1.5 s, the fade in on the cutscene's first frame, play.
+- Guards: a stop or skip while frozen ends the freeze where it is and fades back; a freeze is ended after 3 s whatever
+  happened; anything unreadable = b120's black at once.
+- Not known `[hypothesis]`, the log says (`cutfreeze:` lines): whether the game's handler re-takes the view (the line
+  "gave the view to ... back to James"); whether the cutscene moves James on the cut tick (the line gives his distance
+  from the pinned spot); whether the camera part's pinned direction fights the headset's turn; sound (a paused world
+  pauses the game's sounds for the 0.8 s); a cutscene starting in the middle of a vault (both parts move the camera).
+- Freezing at the button press itself (earlier than the cut) is not built: it needs the game's interaction start found;
+  the cut is the last gameplay frame either way.

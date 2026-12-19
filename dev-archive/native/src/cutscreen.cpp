@@ -247,7 +247,7 @@ bool g_lag_said = false;
 
 // b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
 // pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
-enum class Fade { Idle, ToBlack, Holding, Early, StartBlack };   // Early (b118): black before the sequence's end, waiting for the game; StartBlack (b119): black from the camera cut, waiting for the flat screen
+enum class Fade { Idle, ToBlack, Holding, Early, StartBlack, Freeze };   // Freeze (b122): the last gameplay frame held, fading to black; Early (b118): black before the sequence's end, waiting for the game; StartBlack (b119): black from the camera cut, waiting for the flat screen
 bool g_early_used = false;   // one early black per cutscene
 Fade g_fade = Fade::Idle;
 float g_fade_t = 0.0f;
@@ -290,6 +290,7 @@ constexpr size_t N_EVENTS = sizeof(EVENTS) / sizeof(EVENTS[0]);
 bool g_ev_hooked[N_EVENTS] = {};
 int g_ev_tries = 0, g_ev_said = 0;
 bool g_ev_start_black = false;   // a camera cut put the picture black and waits for the flat screen (tick: Fade::StartBlack)
+bool g_ev_freeze = false;        // b122: a camera cut pinned the view on the last gameplay frame (tick: Fade::Freeze)
 bool g_ev_end_black = false;     // Stop / Finished / the skip put it black while flat (tick: Fade::Early)
 bool g_ev_now = false;           // something happened: the next tick looks at once, not after CUTSCENE_CHECK_S
 bool g_ev_stopped = false;       // Stop / Finished came: a frozen sequence is not to be played on
@@ -297,12 +298,92 @@ bool g_ev_goes_on = false;       // a cutscene camera cut or a play while flat: 
 API::UObject* g_ev_player = nullptr;   // the cutscene player of the last camera cut (for the pause switch)
 double g_ev_clock = 0.0;               // seconds since the plugin started looking (the event lines' own clock)
 
-bool manual_black() {
+bool manual_fade(float amount) {
     API::UObject* pc = API::get()->get_player_controller(0);
     auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
     if (cm == nullptr || !ue::alive(*cm)) return false;
-    // SetManualCameraFade(FadeAmount, Color, bFadeAudio): black now, no animation, held until the next StartCameraFade
-    return ue::call(*cm, L"SetManualCameraFade", {ue::Arg(1.0f), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false)});
+    // SetManualCameraFade(FadeAmount, Color, bFadeAudio): set now, no animation, held until the next StartCameraFade.
+    // b122: it writes the amount the view reads each frame, so it also works with the world paused (the engine's own
+    // timed fade is moved on by the camera update, which a paused world skips [inferred, UE 5.1 source])
+    return ue::call(*cm, L"SetManualCameraFade", {ue::Arg(amount), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false)});
+}
+bool manual_black() { return manual_fade(1.0f); }
+
+// ---- b122 (SH2-081): the last gameplay frame, frozen, a world to look around in --------------------------------------
+// At the cutscene's first camera cut (before that frame is drawn) the camera manager still holds the last gameplay
+// frame's place and direction [inferred, UE 5.1: the camera cache is written at the end of the world's tick, the cut
+// comes in the sequence's evaluation before it]. James's own camera part is cut loose (the vaults' way, traversalview)
+// and pinned there, and the view is handed back to James, so this frame and the following ones are drawn from the last
+// gameplay spot whatever the cutscene does to him; the head stays free (the injector turns the view by the headset).
+API::UObject* g_fz_cam = nullptr;      // James's camera part, cut loose
+API::UObject* g_fz_cine = nullptr;     // the cutscene's camera actor, handed the view in the black
+ue::Vec3 g_fz_rel{}; ue::Rot g_fz_relrot{};
+bool g_fz_world_paused = false;
+float g_fz_t = 0.0f;
+int g_fz_said = 0;
+bool fz_say() { return g_fz_said < 40 && ++g_fz_said > 0; }
+int lastframe_wanted() {   // 0 off, 1 frozen world, 2 the world moving on; read at each call (only camera cuts call it)
+    int mode = 0;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_LASTFRAME_FILE;
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, p.c_str(), L"r") != 0 || f == nullptr) { mode = 0; return mode; }
+    int v = 1; if (fscanf_s(f, "%d", &v) != 1) v = 1;
+    std::fclose(f);
+    mode = v == 2 ? 2 : 1;
+    return mode;
+}
+bool view_to(API::UObject* target) {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    return pc != nullptr && ue::alive(target) && ue::call(pc, L"SetViewTargetWithBlend", {ue::Arg(target), ue::Arg(0.0f), ue::Arg((int32_t)0), ue::Arg(0.0f), ue::Arg(false)});
+}
+bool world_pause(bool on) {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* gs = ue::cdo(L"Class /Script/Engine.GameplayStatics");
+    bool ok = false;
+    if (pawn == nullptr || gs == nullptr || !ue::call_ret(gs, L"SetGamePaused", {ue::Arg(pawn), ue::Arg(on)}, ok)) return false;
+    return ok;
+}
+// in the hook: pin the view; false = nothing done (the caller goes the b120 way: black at once)
+bool freeze_begin(API::UObject* cine) {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    auto** c = pawn != nullptr ? ue::prop<API::UObject*>(pawn, L"Camera") : nullptr;
+    ue::Vec3 at{}; ue::Rot rot{}; ue::Vec3 james{};
+    if (cm == nullptr || !ue::alive(*cm) || c == nullptr || !ue::alive(*c) ||
+        !ue::call_ret(*cm, L"GetCameraLocation", {}, at) || !ue::call_ret(*cm, L"GetCameraRotation", {}, rot)) {
+        if (fz_say()) LOGW("%s cutfreeze: the last frame's camera or James's camera part could not be read: black at once instead", TAG);
+        return false;
+    }
+    g_fz_cam = *c;
+    if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) g_fz_rel = *rel;
+    if (auto* rr = ue::prop<ue::Rot>(g_fz_cam, L"RelativeRotation")) g_fz_relrot = *rr;
+    const bool a = ue::call(g_fz_cam, L"SetAbsolute", {true, true, false});
+    if (a) ue::call(g_fz_cam, L"K2_SetWorldLocationAndRotation", {at, rot, false});   // at once, in this tick (b074's lesson: never a frame at the origin)
+    const bool v = a && view_to(pawn);
+    ue::call_ret(pawn, L"K2_GetActorLocation", {}, james);
+    const double dx = james.x - at.x, dy = james.y - at.y;
+    if (fz_say()) LOGI("%s cutfreeze: the view pinned on the last gameplay frame at %.0f %.0f %.0f (pitch %.1f yaw %.1f; James now %.0f cm away across the ground: more than a step = the cutscene moved him); camera part cut loose %s, view handed back to James %s", TAG,
+                       at.x, at.y, at.z, rot.pitch, rot.yaw, std::sqrt(dx * dx + dy * dy), a ? "made" : "REFUSED", v ? "made" : "REFUSED");
+    if (!a || !v) { if (a) { if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) *rel = g_fz_rel; ue::call(g_fz_cam, L"SetAbsolute", {false, false, false}); ue::call(g_fz_cam, L"K2_SetRelativeLocationAndRotation", {g_fz_rel, g_fz_relrot, false}); } g_fz_cam = nullptr; return false; }
+    g_fz_cine = cine;
+    return true;
+}
+// in black (or given up): the world on again, the camera part back on its arm (place first, tie second: b089), the
+// view to the cutscene's camera
+void freeze_end(bool to_cutscene) {
+    if (g_fz_world_paused) { const bool ok = world_pause(false); g_fz_world_paused = false; if (fz_say()) LOGI("%s cutfreeze: the world on again (%s)", TAG, ok ? "made" : "REFUSED"); }
+    if (ue::alive(g_fz_cam)) {
+        if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) *rel = g_fz_rel;
+        if (auto* rr = ue::prop<ue::Rot>(g_fz_cam, L"RelativeRotation")) *rr = g_fz_relrot;
+        ue::call(g_fz_cam, L"SetAbsolute", {false, false, false});
+        ue::call(g_fz_cam, L"K2_SetRelativeLocationAndRotation", {g_fz_rel, g_fz_relrot, false});
+    }
+    g_fz_cam = nullptr;
+    const bool v = to_cutscene && view_to(g_fz_cine);
+    if (fz_say()) LOGI("%s cutfreeze: %.2f s, the freeze ended (%s); the camera part back on its arm%s", TAG, g_fz_t, to_cutscene ? "in black" : "GIVEN UP or the cutscene stopped",
+                       to_cutscene ? (v ? ", the view to the cutscene's camera" : ", the view to the cutscene's camera REFUSED (the camera is gone?)") : "");
+    g_fz_cine = nullptr;
 }
 
 // The first parameter of a hooked function called through ProcessEvent. The hook is handed the FFrame (UE5: the
@@ -339,10 +420,16 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
         const bool cine = cam != nullptr && owner != nullptr && owner != pawn;
         extra = cam == nullptr ? " (the camera could not be read: nothing done)" : (" to " + ue::name_of(owner != nullptr ? owner : cam) + (cine ? "" : " (James: nothing done)"));
         if (cine && g_flat) g_ev_goes_on = true;
-        if (cine && !g_flat && !g_ev_start_black && fade_wanted() && !dev_forced() && manual_black()) {
-            g_ev_start_black = true;
-            g_ev_player = obj;
-            extra += ": BLACK NOW, the flat screen follows";
+        if (cine && !g_flat && !g_ev_start_black && !g_ev_freeze && g_fade != Fade::Freeze && fade_wanted() && !dev_forced()) {
+            if (lastframe_wanted() != 0 && freeze_begin(owner)) {   // b122: the last gameplay frame, frozen
+                g_ev_freeze = true;
+                g_ev_player = obj;
+                extra += ": THE LAST GAMEPLAY FRAME HELD, a fade to black over it follows";
+            } else if (manual_black()) {
+                g_ev_start_black = true;
+                g_ev_player = obj;
+                extra += ": BLACK NOW, the flat screen follows";
+            }
         }
     } else if (k == 1) {
         if (g_flat) g_ev_goes_on = true;
@@ -357,6 +444,18 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
     return true;   // the game's own handler runs as always
 }
 
+// b122: after the game's own camera-cut handler. If it handed the view to the cutscene's camera again while the last
+// gameplay frame is to be held, the view goes back to James before this frame is drawn (else one cutscene frame shows).
+void on_event_post(API::UFunction* fn, API::UObject*, void*, void*) {
+    if (!g_ev_freeze || event_index(fn) != 0) return;
+    API::UObject* pc = API::get()->get_player_controller(0);
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* vt = nullptr;
+    if (pc == nullptr || pawn == nullptr || !ue::call_ret(pc, L"GetViewTarget", {}, vt) || vt == pawn) return;
+    const bool v = view_to(pawn);
+    if (fz_say()) LOGI("%s cutfreeze: the game's own camera-cut handler gave the view to %s: back to James (%s)", TAG, ue::name_of(vt).c_str(), v ? "made" : "REFUSED");
+}
+
 void hook_events() {
     if (!settings::CUTSCENE_EVENTS || g_ev_tries >= 600) return;   // looked for once a check for a minute, then left
     bool all = true;
@@ -365,7 +464,7 @@ void hook_events() {
         auto* cls = ue::find_class(EVENTS[k].cls);
         auto* fn = cls != nullptr ? cls->find_function(EVENTS[k].fn) : nullptr;
         if (fn == nullptr) { all = false; continue; }
-        g_ev_hooked[k] = fn->hook_ptr(on_event_pre, nullptr);
+        g_ev_hooked[k] = fn->hook_ptr(on_event_pre, on_event_post);
         LOGI("%s cutevent: hook on %ls::%ls %s", TAG, EVENTS[k].cls, EVENTS[k].fn, g_ev_hooked[k] ? "set" : "FAILED");
         if (!g_ev_hooked[k]) g_ev_tries = 600;   // a refused hook is not retried
         all = all && g_ev_hooked[k];
@@ -431,6 +530,30 @@ void tick(float delta) {
     if (!settings::CUTSCENE_FLAT_SCREEN) return;
     g_since += delta;
     g_ev_clock += delta;
+    // b122 (SH2-081): the freeze, every frame (the fade over the frozen world must be smooth)
+    if (g_ev_freeze) {
+        g_ev_freeze = false;
+        g_fade = Fade::Freeze; g_fz_t = 0.0f;
+        pause_sequence();
+        if (lastframe_wanted() != 2) { g_fz_world_paused = world_pause(true); if (fz_say()) LOGI("%s cutfreeze: the world paused (%s)", TAG, g_fz_world_paused ? "made" : "REFUSED: it moves on"); }
+    }
+    if (g_fade == Fade::Freeze) {
+        g_fz_t += delta;
+        if (g_ev_stopped) {   // stopped or skipped while frozen: the freeze ends where it is and the picture comes back
+            g_ev_stopped = false; g_paused_sp = nullptr;
+            freeze_end(false);
+            camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
+            g_fade = Fade::Idle;
+            return;
+        }
+        const float a = (g_fz_t - settings::CUTSCENE_FREEZE_HOLD_S) / settings::CUTSCENE_FREEZE_FADE_S;
+        manual_fade(a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a);
+        if (a < 1.0f && g_fz_t < settings::CUTSCENE_FREEZE_MAX_S) return;
+        manual_fade(1.0f);
+        freeze_end(true);
+        g_fade = Fade::StartBlack; g_fade_t = 0.0f;   // from here b120's way: frozen sequence, the switch in black, the hold, the fade in
+        g_ev_now = true;
+    }
     if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now) return;   // b119: an event of the cutscene player = look now
     g_ev_now = false;
     const float looked = g_since;
