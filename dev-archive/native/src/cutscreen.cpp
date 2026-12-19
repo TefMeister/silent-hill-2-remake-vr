@@ -318,8 +318,22 @@ bool manual_black() { return manual_fade(1.0f); }
 API::UObject* g_fz_cam = nullptr;      // James's camera part, cut loose
 API::UObject* g_fz_cine = nullptr;     // the cutscene's camera actor, handed the view in the black
 ue::Vec3 g_fz_rel{}; ue::Rot g_fz_relrot{};
+ue::Vec3 g_fz_pin{};
 bool g_fz_world_paused = false;
 float g_fz_t = 0.0f;
+// b123 (the reader's review of b122, 2026-12-19l): the view is checked every frame of the freeze, not only after the
+// camera-cut handler; a proof line says who held the view and how far the drawn view was from the pin; the guard runs
+// on the wall clock; an unpause that failed is retried; the camera part's return is read back.
+int g_fz_retakes = 0;
+ULONGLONG g_fz_start_ms = 0;
+float g_fz_unpause_retry = 0.0f;   // seconds left to retry an unpause that was refused
+bool g_fz_proof[2] = {false, false};
+bool in_move(API::UObject* pawn) {   // a vault, squeeze or crawl under way (traversalview.cpp's playing())
+    auto** t = pawn != nullptr ? ue::prop<API::UObject*>(pawn, L"Traversal") : nullptr;
+    if (t == nullptr || !ue::alive(*t)) return false;
+    auto** cur = ue::prop<API::UObject*>(*t, L"CurrentlyPlayingTraversal");
+    return cur != nullptr && *cur != nullptr && ue::alive(*cur);
+}
 int g_fz_said = 0;
 bool fz_say() { return g_fz_said < 40 && ++g_fz_said > 0; }
 int lastframe_wanted() {   // 0 off, 1 frozen world, 2 the world moving on; read at each call (only camera cuts call it)
@@ -350,6 +364,10 @@ bool freeze_begin(API::UObject* cine) {
     auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
     auto** c = pawn != nullptr ? ue::prop<API::UObject*>(pawn, L"Camera") : nullptr;
     ue::Vec3 at{}; ue::Rot rot{}; ue::Vec3 james{};
+    if (in_move(pawn)) {   // the move's ride rewrites the camera part every frame, and its arm offset would be wrong after
+        if (fz_say()) LOGI("%s cutfreeze: a vault, squeeze or crawl is under way: no freeze, black at once instead", TAG);
+        return false;
+    }
     if (cm == nullptr || !ue::alive(*cm) || c == nullptr || !ue::alive(*c) ||
         !ue::call_ret(*cm, L"GetCameraLocation", {}, at) || !ue::call_ret(*cm, L"GetCameraRotation", {}, rot)) {
         if (fz_say()) LOGW("%s cutfreeze: the last frame's camera or James's camera part could not be read: black at once instead", TAG);
@@ -367,18 +385,51 @@ bool freeze_begin(API::UObject* cine) {
                        at.x, at.y, at.z, rot.pitch, rot.yaw, std::sqrt(dx * dx + dy * dy), a ? "made" : "REFUSED", v ? "made" : "REFUSED");
     if (!a || !v) { if (a) { if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) *rel = g_fz_rel; ue::call(g_fz_cam, L"SetAbsolute", {false, false, false}); ue::call(g_fz_cam, L"K2_SetRelativeLocationAndRotation", {g_fz_rel, g_fz_relrot, false}); } g_fz_cam = nullptr; return false; }
     g_fz_cine = cine;
+    g_fz_pin = at;
+    g_fz_retakes = 0; g_fz_proof[0] = g_fz_proof[1] = false;
+    g_fz_start_ms = GetTickCount64();
     return true;
+}
+// b123: every frame of the freeze. The view back to James if anything took it (the play handler, a sequence track, a
+// later tick), and twice a proof line: who holds the view, and how far the camera manager's view is from the pin.
+void freeze_hold() {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    API::UObject* vt = nullptr;
+    if (pc == nullptr || pawn == nullptr || !ue::call_ret(pc, L"GetViewTarget", {}, vt)) return;
+    if (vt != pawn) {
+        const bool v = view_to(pawn);
+        if (++g_fz_retakes <= 3 && fz_say()) LOGI("%s cutfreeze: %.2f s, the view had gone to %s: back to James (%s; re-take %d)", TAG, g_fz_t, ue::name_of(vt).c_str(), v ? "made" : "REFUSED", g_fz_retakes);
+    }
+    const int k = g_fz_t < 0.1f ? -1 : (g_fz_t < 0.4f ? 0 : 1);
+    if (k < 0 || g_fz_proof[k]) return;
+    g_fz_proof[k] = true;
+    auto** cm = ue::prop<API::UObject*>(pc, L"PlayerCameraManager");
+    ue::Vec3 at{};
+    if (cm == nullptr || !ue::alive(*cm) || !ue::call_ret(*cm, L"GetCameraLocation", {}, at)) return;
+    const double dx = at.x - g_fz_pin.x, dy = at.y - g_fz_pin.y, dz = at.z - g_fz_pin.z;
+    if (fz_say()) LOGI("%s cutfreeze: %.2f s PROOF: the view held by %s, the camera manager's view %.0f cm from the pin (%d re-take(s) so far)", TAG, g_fz_t, ue::name_of(vt == pawn ? pawn : vt).c_str(), std::sqrt(dx * dx + dy * dy + dz * dz), g_fz_retakes);
 }
 // in black (or given up): the world on again, the camera part back on its arm (place first, tie second: b089), the
 // view to the cutscene's camera
 void freeze_end(bool to_cutscene) {
-    if (g_fz_world_paused) { const bool ok = world_pause(false); g_fz_world_paused = false; if (fz_say()) LOGI("%s cutfreeze: the world on again (%s)", TAG, ok ? "made" : "REFUSED"); }
+    if (g_fz_world_paused) {
+        const bool ok = world_pause(false); g_fz_world_paused = false;
+        if (!ok) g_fz_unpause_retry = settings::CUTSCENE_FREEZE_UNPAUSE_RETRY_S;   // b123: retried every frame (tick)
+        if (fz_say()) LOGI("%s cutfreeze: the world on again (%s)", TAG, ok ? "made" : "REFUSED: retried every frame");
+    }
+    double off = -1.0;
     if (ue::alive(g_fz_cam)) {
         if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) *rel = g_fz_rel;
         if (auto* rr = ue::prop<ue::Rot>(g_fz_cam, L"RelativeRotation")) *rr = g_fz_relrot;
         ue::call(g_fz_cam, L"SetAbsolute", {false, false, false});
         ue::call(g_fz_cam, L"K2_SetRelativeLocationAndRotation", {g_fz_rel, g_fz_relrot, false});
+        if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) {   // b123: read back
+            const double dx = rel->x - g_fz_rel.x, dy = rel->y - g_fz_rel.y, dz = rel->z - g_fz_rel.z;
+            off = std::sqrt(dx * dx + dy * dy + dz * dz);
+        }
     }
+    if (fz_say()) LOGI("%s cutfreeze: the camera part's arm offset read back %s (%.0f cm from the one it had before the freeze)", TAG, off < 0.0 ? "UNREADABLE" : off < 1.0 ? "right" : "WRONG", off);
     g_fz_cam = nullptr;
     const bool v = to_cutscene && view_to(g_fz_cine);
     if (fz_say()) LOGI("%s cutfreeze: %.2f s, the freeze ended (%s); the camera part back on its arm%s", TAG, g_fz_t, to_cutscene ? "in black" : "GIVEN UP or the cutscene stopped",
@@ -421,7 +472,7 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
         extra = cam == nullptr ? " (the camera could not be read: nothing done)" : (" to " + ue::name_of(owner != nullptr ? owner : cam) + (cine ? "" : " (James: nothing done)"));
         if (cine && g_flat) g_ev_goes_on = true;
         if (cine && !g_flat && !g_ev_start_black && !g_ev_freeze && g_fade != Fade::Freeze && fade_wanted() && !dev_forced()) {
-            if (lastframe_wanted() != 0 && freeze_begin(owner)) {   // b122: the last gameplay frame, frozen
+            if (g_fade == Fade::Idle && lastframe_wanted() != 0 && freeze_begin(owner)) {   // b123: only from idle   // b122: the last gameplay frame, frozen
                 g_ev_freeze = true;
                 g_ev_player = obj;
                 extra += ": THE LAST GAMEPLAY FRAME HELD, a fade to black over it follows";
@@ -537,8 +588,15 @@ void tick(float delta) {
         pause_sequence();
         if (lastframe_wanted() != 2) { g_fz_world_paused = world_pause(true); if (fz_say()) LOGI("%s cutfreeze: the world paused (%s)", TAG, g_fz_world_paused ? "made" : "REFUSED: it moves on"); }
     }
+    if (g_fz_unpause_retry > 0.0f) {   // b123: an unpause that was refused, again every frame for a while
+        g_fz_unpause_retry -= delta;
+        if (world_pause(false)) { g_fz_unpause_retry = 0.0f; if (fz_say()) LOGI("%s cutfreeze: the world on again on a retry (made)", TAG); }
+        else if (g_fz_unpause_retry <= 0.0f && fz_say()) LOGW("%s cutfreeze: the world could NOT be put on again: the game may stay paused", TAG);
+    }
     if (g_fade == Fade::Freeze) {
         g_fz_t += delta;
+        freeze_hold();
+        const float wall = (float)(GetTickCount64() - g_fz_start_ms) / 1000.0f;   // b123: the guard on the wall clock
         if (g_ev_stopped) {   // stopped or skipped while frozen: the freeze ends where it is and the picture comes back
             g_ev_stopped = false; g_paused_sp = nullptr;
             freeze_end(false);
@@ -548,7 +606,8 @@ void tick(float delta) {
         }
         const float a = (g_fz_t - settings::CUTSCENE_FREEZE_HOLD_S) / settings::CUTSCENE_FREEZE_FADE_S;
         manual_fade(a < 0.0f ? 0.0f : a > 1.0f ? 1.0f : a);
-        if (a < 1.0f && g_fz_t < settings::CUTSCENE_FREEZE_MAX_S) return;
+        if (a < 1.0f && wall < settings::CUTSCENE_FREEZE_MAX_S) return;
+        if (a < 1.0f && fz_say()) LOGW("%s cutfreeze: the 3 s guard ended the freeze (the fade was at %.2f)", TAG, a);
         manual_fade(1.0f);
         freeze_end(true);
         g_fade = Fade::StartBlack; g_fade_t = 0.0f;   // from here b120's way: frozen sequence, the switch in black, the hold, the fade in

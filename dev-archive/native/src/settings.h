@@ -533,6 +533,7 @@ constexpr const wchar_t* CUTSCENE_LASTFRAME_FILE = L"sh2vr_cutlastframe.txt";
 constexpr float CUTSCENE_FREEZE_HOLD_S = 0.2f;   // frozen and clear this long before the fade begins
 constexpr float CUTSCENE_FREEZE_FADE_S = 0.6f;   // the fade to black over the frozen world
 constexpr float CUTSCENE_FREEZE_MAX_S = 3.0f;    // a freeze still on after this is ended whatever happened (a guard)
+constexpr float CUTSCENE_FREEZE_UNPAUSE_RETRY_S = 5.0f;   // b123: an unpause the game refused is tried again every frame this long
 // With the sequence frozen (start) or the cutscene over (end), the black is held this long after our switch: the
 // injector rebuilds its pictures and, on the frame-warp method, runs 90 frames in its fallback mode after every flat
 // screen change (UEVR AFW source, VR.cpp:2777-2780) [inferred-static 2026-12-19]: that settling happens in the dark.

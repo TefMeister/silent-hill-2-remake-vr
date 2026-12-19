@@ -1,0 +1,44 @@
+ 54.7 s  newgame:   54 s  the main menu is up
+ 66.5 s  newgame:   66 s  START GAME pressed
+ 79.9 s  cutfreeze: the view pinned on the last gameplay frame at 57035 48554 3270 (pitch 0.0 yaw 0.0; James now 954 cm away across the ground: more than a step = the cutscene moved him); camera part cut loose made, view handed b
+ 79.9 s  cutevent: 88.99 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.mai
+ 79.9 s  cutevent: 88.99 s, play (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 79.9 s  cutevent: 89.02 s, the sequence frozen on its first frame while the flat screen comes on
+ 79.9 s  cutfreeze: the world paused (made)
+ 79.9 s  cutevent: 89.02 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.mai
+ 79.9 s  cutevent: 89.02 s, pause (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 80.7 s  cutfreeze: the world on again (made)
+ 80.7 s  cutfreeze: 0.82 s, the freeze ended (in black); the camera part back on its arm, the view to the cutscene's camera
+ 80.7 s  cutscreen: cutscene began, flat screen going on
+ 81.1 s  picture fz-0
+ 81.1 s  head yaw 0.80 rad
+ 81.3 s  picture cut-frozen
+ 81.3 s  picture fz-1
+ 81.3 s  head yaw -0.80 rad
+ 81.6 s  picture fz-2
+ 81.6 s  head yaw 0.00 rad
+ 82.3 s  cutscreen: the switch is done, fading back in after 1.59 s of black since the switch (the game's camera fade, James's head shown)
+ 82.3 s  cutevent: 91.40 s, play (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 1
+ 82.3 s  cutevent: 91.40 s, the sequence plays on
+ 83.1 s  picture cut-in-0
+ 84.3 s  picture cut-in-1
+ 86.9 s  picture cut-in-2
+ 87.6 s  newgame:   87 s  the opening cutscene began
+100.3 s  cutevent: 109.28 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+109.0 s  cutevent: 118.14 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+116.5 s  cutevent: 125.62 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+138.5 s  cutevent: 147.58 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+148.7 s  cutevent: 157.81 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+158.0 s  cutevent: 167.15 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+240.8 s  cutevent: 245.01 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+278.0 s  cutevent: 282.17 s, camera cut (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.ma
+302.1 s  cutscreen: 1.50 s left in the cutscene: black now, held until the game lets go
+303.5 s  cutevent: 307.74 s, stop (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0): BLACK NOW, the flat screen goes off in it | the game's
+303.5 s  cutevent: 307.74 s, finished (SHCutscenePlayer /Game/Game/Maps/ObservationDeck/Lv_ObservationDeck_01_Cine.Lv_ObservationDeck_01_Cine.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 1
+303.6 s  cutscreen: cutscene ended, flat screen going off
+305.1 s  cutscreen: the switch is done, fading back in after 1.54 s of black since the switch (the game's camera fade)
+307.6 s  picture cut-black NOT saved
+308.6 s  newgame:  308 s  the cutscene ended: in play
+309.5 s  picture end-in-0 NOT saved
+311.2 s  done
+311.2 s  picture end-in-1 NOT saved

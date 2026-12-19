@@ -1,0 +1,29 @@
+ 22.3 s  cutfreeze: the view pinned on the last gameplay frame at -2913 40874 152 (pitch 0.0 yaw 0.0; James now 727 cm away across the ground: more than a step = the cutscene moved him); camera part cut loose made, view handed ba
+ 22.3 s  cutevent: 130.17 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.
+ 22.3 s  cutevent: 130.17 s, play (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 22.3 s  cutevent: 130.19 s, the sequence frozen on its first frame while the flat screen comes on
+ 22.3 s  cutfreeze: the world paused (made)
+ 22.3 s  cutevent: 130.19 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.
+ 22.3 s  cutevent: 130.19 s, pause (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 22.4 s  cutfreeze: 0.04 s, the view had gone to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147467951: back to James (made; re-take 1)
+ 22.4 s  cutfreeze: 0.10 s PROOF: the view held by SHCharacterPlay_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475422, the camera manager's view 0 cm from the pin (1 re-take(s) so far)
+ 22.7 s  sim picture fz-0 (head straight) 0.37604665756225586 s
+ 22.7 s  head yaw 0.80 rad
+ 22.7 s  cutfreeze: 0.41 s PROOF: the view held by SHCharacterPlay_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475422, the camera manager's view 0 cm from the pin (1 re-take(s) so far)
+ 23.1 s  sim picture fz-1 (head 46 deg left) 0.359083890914917 s, 0.77 s after the pin
+ 23.3 s  cutfreeze: the world on again (made)
+ 23.3 s  cutfreeze: the camera part's arm offset read back right (0 cm from the one it had before the freeze)
+ 23.3 s  cutfreeze: 0.81 s, the freeze ended (in black); the camera part back on its arm, the view to the cutscene's camera
+ 23.3 s  cutscreen: cutscene began, flat screen going on
+ 23.6 s  picture cut-frozen
+ 23.8 s  head yaw 0.00 rad
+ 24.7 s  cutscreen: the switch is done, fading back in after 1.53 s of black since the switch (the game's camera fade, James's head shown)
+ 24.7 s  cutevent: 132.50 s, play (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 1
+ 24.7 s  cutevent: 132.50 s, the sequence plays on
+ 25.6 s  picture cut-in-0
+ 25.6 s  picture end-in-0
+ 26.7 s  picture cut-in-1
+ 27.2 s  picture end-in-1
+ 29.2 s  picture cut-in-2
+ 30.3 s  cutevent: 138.14 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.
+ 30.7 s  done
