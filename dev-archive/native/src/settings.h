@@ -185,7 +185,11 @@ constexpr float BENTNORMAL_CHECK_S = 1.0f;        // how often it is looked at (
 constexpr int BENTNORMAL_MAX_SAID = 40;           // log lines about it per run
 // b110: NOT a cure after all (start 1 of b109 clean at 5 pauses, start 2 the faint second picture at 7 of 7 with the step off): each switch only moves which leftovers the unfilled read picks up. Off again; the code stays for the next test.
 constexpr unsigned RDGLIST_CREATE_RVA = 0x1071CA0;   // rdglist.cpp: FRDGBuilder::CreateTexture (found from the call at exe + 0x35A1940 that makes "Lumen.ScreenProbeGather.ScreenBentNormal")
-constexpr size_t RDGLIST_DESC_BYTES = 48;            // of the picture's description kept per line (the size sits at + 0x20)
+constexpr size_t RDGLIST_DESC_BYTES = 48;            // of a MADE picture's description kept per line (the size sits at + 0x20)
+constexpr unsigned RDGLIST_REGISTER_RVA = 0x3FFF360; // rdglist.cpp: FRDGBuilder::RegisterExternalTexture(kept picture, name, flags) (found 2026-12-19 from the two callers that fall back on the name L"External": exe + 0x3FFF650 jumps here)
+constexpr unsigned RDGLIST_EVERY_RVA = 0x1069160;    // rdglist.cpp: the frame-picture record's own constructor (this, name, description, flags): EVERY picture of a frame passes here, also the ones whose making is built into the caller (the DLSS output "DLSSOutputSceneColor" at exe + 0x12A0AA0, which the making function never sees)
+constexpr size_t RDGLIST_KEPT_BYTES = 72;            // of a HANDED-IN picture's own description kept per line (name pointer at + 0, size at + 0x34, read at exe + 0x3FFF3F2)
+constexpr size_t RDGLIST_KEPT_EXTENT_OFFSET = 0x34;  // width then height in a kept picture's description
 constexpr size_t RDGLIST_EXTENT_OFFSET = 0x20;       // width then height, two 32-bit numbers (read at exe + 0x1071CB8)
 constexpr size_t RDGLIST_NAME_CHARS = 64;            // of the picture's name kept per line
 constexpr int RDGLIST_DEFAULT = 6000;                // pictures listed per ask when the file names no number
