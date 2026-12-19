@@ -1,6 +1,12 @@
 // reflwipe.h -- A CURE TO TRY (2026-12-19, b113, row SH2-045): THE LUMEN REFLECTIONS' TWO UNWIPED PICTURES ARE WIPED
 // AT THEIR MAKING. OFF unless asked: with no switch file not one byte of the game is touched.
 //
+// b114 LIVE (2026-12-19, real headset, note 2026-12-19h): THE CURE IS LEVEL 2. The number in the switch file is how far
+// the wipe reaches: 1 (or anything else) = the two pictures below (b113: the paused right eye's noise goes, 77 -> 4.6
+// of 255, a faint zoomed ghost stays); 2 = also the two half-size trace pictures "Lumen.Reflections.TraceRadiance" and
+// "...TraceHit" (exe + 0x350528E / + 0x3505368: the ghost goes too, 0.5 of 255, the same as the simple reflections);
+// 3 = also the time blend's "NumHistoryFramesAccumulated" (exe + 0x350C4B0: no change seen). Cost about 0.08 ms.
+//
 // Why: in the engine's Lumen reflections function (exe + 0x3504590) four pictures are made for each eye:
 //   "Lumen.Reflections.ResolvedSpecularIndirect" and "...ResolveVariance"       made at exe + 0x350553A / + 0x35055BD, NEVER wiped,
 //   "Lumen.Reflections.SpecularIndirect" and "...AccumulatedResolveVariance"    made at exe + 0x3505B03 / + 0x3505B2B, wiped at once

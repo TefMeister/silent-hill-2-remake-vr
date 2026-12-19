@@ -39,14 +39,25 @@ void* make_and_wipe(void* builder, uint64_t* description, const wchar_t* name, u
 struct Site { unsigned rva; const uint8_t* before; size_t before_n; const char* what; int32_t original; bool patched; };
 const uint8_t BEFORE_COLOUR[10] = {0xC7, 0x85, 0xBC, 0x01, 0x00, 0x00, 0x01, 0x01, 0x0A, 0x00};     // mov dword ptr [rbp + 0x1BC], 0xA0101
 const uint8_t BEFORE_VARIANCE[10] = {0xC7, 0x85, 0xF4, 0x01, 0x00, 0x00, 0x01, 0x01, 0x15, 0x00};   // mov dword ptr [rbp + 0x1F4], 0x150101
+const uint8_t BEFORE_RADIANCE[10] = {0xC7, 0x85, 0x84, 0x02, 0x00, 0x00, 0x01, 0x01, 0x09, 0x00};   // mov dword ptr [rbp + 0x284], 0x90101 (3 floats)
+const uint8_t BEFORE_HIT[10] = {0xC7, 0x85, 0xBC, 0x02, 0x00, 0x00, 0x01, 0x01, 0x15, 0x00};        // mov dword ptr [rbp + 0x2BC], 0x150101 (a half float)
+const uint8_t BEFORE_COUNT[7] = {0xC7, 0x45, 0xAC, 0x01, 0x01, 0x03, 0x00};                          // mov dword ptr [rbp - 0x54], 0x30101 (one byte 0..1)
+// b114: the switch file's number says how far the wipe reaches (a level): 1 (or anything else) = the first two, as b113;
+// 2 = also the two half-size trace pictures; 3 = also the time blend's count of frames. g_reach[level] = sites patched.
 Site g_sites[] = {
     {settings::REFLWIPE_COLOUR_CALL_RVA, BEFORE_COLOUR, sizeof BEFORE_COLOUR, "the resolved reflections picture", 0, false},
     {settings::REFLWIPE_VARIANCE_CALL_RVA, BEFORE_VARIANCE, sizeof BEFORE_VARIANCE, "its variance picture", 0, false},
+    {settings::REFLWIPE_RADIANCE_CALL_RVA, BEFORE_RADIANCE, sizeof BEFORE_RADIANCE, "the trace colour picture", 0, false},
+    {settings::REFLWIPE_HIT_CALL_RVA, BEFORE_HIT, sizeof BEFORE_HIT, "the trace distance picture", 0, false},
+    {settings::REFLWIPE_COUNT_CALL_RVA, BEFORE_COUNT, sizeof BEFORE_COUNT, "the time blend's frame count", 0, false},
 };
+constexpr int SITES = sizeof g_sites / sizeof g_sites[0];
+const int g_reach[4] = {0, 2, 4, 5};
 const uint8_t KNOWN_WIPE[11] = {0x48, 0x83, 0xEC, 0x68, 0x48, 0x8B, 0x05, 0xB5, 0x7B, 0xEF, 0x03};   // sub rsp, 0x68; mov rax, [the stack cookie]
 
 uint8_t* g_stub = nullptr;   // jmp [rip + 0]; the address of make_and_wipe
-bool g_gave_up = false, g_on = false;
+bool g_gave_up = false;
+int g_level = 0;   // 0 = off
 float g_since = 0.0f, g_say_in = 0.0f;
 unsigned g_said = 0;
 
@@ -102,13 +113,14 @@ bool known() {
     return copy_guarded(now, exe() + settings::REFLWIPE_WIPE_RVA, sizeof KNOWN_WIPE) && std::memcmp(now, KNOWN_WIPE, sizeof KNOWN_WIPE) == 0;
 }
 
-// the four bytes after each E8 written with every other thread stopped and none of them standing on those calls
-bool write_all(bool on) {
-    int32_t rel[2] = {};
-    for (int i = 0; i < 2; ++i) {
+// the four bytes after each E8 written with every other thread stopped and none of them standing on those calls;
+// the first `n` sites go to the stand-in, the rest back to the making function. Half done cannot stay: undone.
+bool write_all(int n) {
+    int32_t rel[SITES] = {};
+    for (int i = 0; i < SITES; ++i) {
         const int64_t far_ = g_stub - (exe() + g_sites[i].rva + 5);
         if (far_ > INT32_MAX || far_ < INT32_MIN) return false;
-        rel[i] = on ? static_cast<int32_t>(far_) : g_sites[i].original;
+        rel[i] = i < n ? static_cast<int32_t>(far_) : g_sites[i].original;
     }
     const DWORD me = GetCurrentThreadId(), pid = GetCurrentProcessId();
     std::vector<HANDLE> stopped;
@@ -132,37 +144,47 @@ bool write_all(bool on) {
     CloseHandle(snap);
     bool done = false;
     if (!inside) {
+        int32_t before[SITES] = {};
+        int written = 0;
         done = true;
-        for (int i = 0; i < 2; ++i) {
+        for (int i = 0; i < SITES; ++i) {
             uint8_t* at = exe() + g_sites[i].rva + 1;
+            std::memcpy(&before[i], at, 4);
             DWORD old = 0;
             if (!VirtualProtect(at, 4, PAGE_EXECUTE_READWRITE, &old)) { done = false; break; }
             std::memcpy(at, &rel[i], 4);
             VirtualProtect(at, 4, old, &old);
             FlushInstructionCache(GetCurrentProcess(), at, 4);
-            g_sites[i].patched = on;
+            ++written;
         }
-        // half done cannot stay: the first spot goes back to what it was
-        if (!done && g_sites[0].patched == on && g_sites[1].patched != on) {
-            uint8_t* at = exe() + g_sites[0].rva + 1;
-            const int32_t back = on ? g_sites[0].original : static_cast<int32_t>(g_stub - (exe() + g_sites[0].rva + 5));
+        for (int i = 0; i < written && !done; ++i) {   // undo what was written
+            uint8_t* at = exe() + g_sites[i].rva + 1;
             DWORD old = 0;
-            if (VirtualProtect(at, 4, PAGE_EXECUTE_READWRITE, &old)) { std::memcpy(at, &back, 4); VirtualProtect(at, 4, old, &old); FlushInstructionCache(GetCurrentProcess(), at, 4); g_sites[0].patched = !on; }
+            if (VirtualProtect(at, 4, PAGE_EXECUTE_READWRITE, &old)) { std::memcpy(at, &before[i], 4); VirtualProtect(at, 4, old, &old); FlushInstructionCache(GetCurrentProcess(), at, 4); }
         }
+        if (done) for (int i = 0; i < SITES; ++i) g_sites[i].patched = i < n;
     }
     for (HANDLE t : stopped) { ResumeThread(t); CloseHandle(t); }
     return done;
 }
 
-bool asked() {
+// 0 = no file; else the number in it (2 or 3), anything else 1
+int asked() {
     const std::wstring file = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_reflwipe.txt";
-    return GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) return 0;
+    HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return 1;
+    char buf[8] = {}; DWORD got = 0;
+    ReadFile(h, buf, sizeof buf - 1, &got, nullptr);
+    CloseHandle(h);
+    for (DWORD i = 0; i < got; ++i) { if (buf[i] == '2') return 2; if (buf[i] == '3') return 3; if (buf[i] > ' ') break; }
+    return 1;
 }
 } // namespace
 
 void tick(float delta) {
     if (g_gave_up) return;
-    if (g_on) {
+    if (g_level > 0) {
         g_say_in -= delta;
         if (g_say_in <= 0.0f) {
             g_say_in = settings::REFLWIPE_SAY_S;
@@ -173,19 +195,21 @@ void tick(float delta) {
     g_since += delta;
     if (g_since < settings::REFLWIPE_LOOK_S) return;
     g_since = 0.0f;
-    const bool want = asked();
-    if (want == g_on) return;
-    if (want && g_stub == nullptr) {
-        if (!known()) { g_gave_up = true; LOGW("%s reflwipe: the two making calls are not the bytes this was found in (another game version): nothing touched", TAG); return; }
+    const int want = asked();
+    if (want == g_level) return;
+    if (want > 0 && g_stub == nullptr) {
+        if (!known()) { g_gave_up = true; LOGW("%s reflwipe: the making calls are not the bytes this was found in (another game version): nothing touched", TAG); return; }
         g_make = reinterpret_cast<MakeFn>(exe() + settings::RDGLIST_CREATE_RVA);
         g_wipe = reinterpret_cast<WipeFn>(exe() + settings::REFLWIPE_WIPE_RVA);
         if (!make_stub()) { g_gave_up = true; LOGW("%s reflwipe: no memory within reach of the two calls: nothing touched", TAG); return; }
     }
-    if (!write_all(want)) { LOGI("%s reflwipe: the two calls were not written this time (a thread stood on one), trying again at the next look", TAG); return; }
-    g_on = want;
+    if (!write_all(g_reach[want])) { LOGI("%s reflwipe: the calls were not written this time (a thread stood on one), trying again at the next look", TAG); return; }
+    g_level = want;
     g_say_in = settings::REFLWIPE_SAY_S;
-    if (want) LOGI("%s reflwipe: ON (sh2vr_reflwipe.txt): the Lumen reflections' resolved picture and its variance picture are wiped at their making (exe + 0x%X, + 0x%X), stand-in at %p", TAG, g_sites[0].rva, g_sites[1].rva, (void*)g_stub);
-    else LOGI("%s reflwipe: OFF (the switch file is gone): both making calls put back as they were, %u pictures were wiped", TAG, g_wiped.load(std::memory_order_relaxed));
+    if (want == 1) LOGI("%s reflwipe: ON, level 1 (sh2vr_reflwipe.txt): the Lumen reflections' resolved picture and its variance picture are wiped at their making (exe + 0x%X, + 0x%X), stand-in at %p", TAG, g_sites[0].rva, g_sites[1].rva, (void*)g_stub);
+    else if (want == 2) LOGI("%s reflwipe: ON, level 2: the resolved and variance pictures and the two trace pictures (exe + 0x%X, + 0x%X) are wiped at their making", TAG, g_sites[2].rva, g_sites[3].rva);
+    else if (want == 3) LOGI("%s reflwipe: ON, level 3: level 2 and the time blend's frame count (exe + 0x%X) are wiped at their making", TAG, g_sites[4].rva);
+    else LOGI("%s reflwipe: OFF (the switch file is gone): every making call put back as it was, %u pictures were wiped", TAG, g_wiped.load(std::memory_order_relaxed));
 }
 
 } // namespace sh2vr::reflwipe

@@ -1593,3 +1593,36 @@ making `[compile-verified]`. Also: a picture description's first 8 bytes are its
 Six reader reports of 2026-12-19 moved whole from `inbox/` to `engine-research/readers/` (ghosting fix and paused
 histories; the bent-normal pass; what ends at 170 s; who makes the RayTracingReflections pictures; who reads the view
 mask; why the paused right eye's bent normal is unfilled): their findings are in notes 2026-12-19b to 19g.
+
+## 34. THE CURE: four of the Lumen reflections' pictures wiped at their making; the trace pictures were the ghost (2026-12-19, /lm, the real headset on the desk; note 2026-12-19h)
+
+`[verified-live 2026-12-19, real headset lying still, eyeshot]` unless said. With full Lumen reflections on and the game
+paused, the right eye's mess has two layers, each from pictures the engine makes and never wipes:
+- **The noise** (77 of 255): `ResolvedSpecularIndirect` and `ResolveVariance` (section 33). Wiping them (b113, level 1)
+  takes it to 4.6 at once, 10 of 10 pauses over 2 starts, A/B/A while paused.
+- **The faint zoomed ghost** (4.6 of 255, 27 % of the eye): `Lumen.Reflections.TraceRadiance` (made at 0x14350528E,
+  3 floats) and `Lumen.Reflections.TraceHit` (0x143505368, a half float), half size, read by the resolve's neighbour
+  step (reader, `engine-research/readers/2026-12-19-lm-reader-reflection-tiles-and-composite.md`). Wiping these as well
+  (b114, level 2) takes the paused right eye to 0.5 of 255, the same as with the simple reflections (0.7); back to the
+  ghost at level 1, clean again at 2, while paused.
+- `NumHistoryFramesAccumulated` (0x14350C4B0, one byte 0..1, in the time blend 0x14350C3D0): wiping it too (level 3)
+  changes nothing measurable.
+- All are made through `FRDGBuilder::CreateTexture` (exe + 0x1071CA0) right after a `mov dword [rbp+X], 0x__0101`
+  whose third byte is the format (0x0A four floats, 0x09 three, 0x15 half float, 0x03 one byte).
+- Cost of the wipes in play: about 0.05 ms (level 1) and 0.08 ms (level 2) a frame, n=2-3 A/B/A rounds; the frame time
+  sits at 19.7 ms whatever is changed here, so a small GPU cost could hide `[measured]`.
+- **Settings that do nothing live in this test dress:** `r.Lumen.Reflections.Allow` (the mod's tuning puts it back every
+  few seconds while `sh2vr_lumenrefl.txt` is in the profile: switch the file instead); `r.Lumen.Reflections.Temporal 0`
+  and `DownsampleFactor 1` leave the ghost exactly as it is.
+- The reader also found `[inferred-static]`: `[rbp-0x10]` in 0x143504590 is the resolve tiles' dispatch-count buffer, not
+  the list; the tile list is rebuilt per eye every call and family-sized (it cannot run out of room); the composite
+  (`DiffuseIndirectComposite`, 0x14346C960) is a full-screen pass over the eye's rectangle reading the reflection as its
+  4th denoiser output (+0x58); the time blend keeps the wiped picture as history, so leftovers cannot enter the kept
+  reflections; `r.Lumen.Reflections.AsyncCompute` and `r.Lumen.DiffuseIndirect.AsyncCompute` are 0 unless an ini sets them.
+- View + 0xAC18 and + 0xAC78 are not on pausediff's "moving in play, still through the pause" list in either eye: the
+  kept pictures there keep changing while paused (or never moved) `[measured, n=1 run]`.
+- Reader of the same day, read only (SH2-078, `engine-research/readers/2026-12-19-lm-reader-cutscene-end-switch.md`): a
+  cutscene's end is decided by two switches, ours (`cutscreen.cpp`: the game's `IsCharacterInCutscene` flag, then a
+  camera-at-rest guess or 2 s) and the pack's (main.lua 3695-3736, which may switch itself back on when the input mode
+  lags `[hypothesis]`); the messy switch is the injector rebuilding its view and swapchains at the 2D-mode change
+  `[verified-live 2026-12-18]`. Note 2026-12-19h section 5.
