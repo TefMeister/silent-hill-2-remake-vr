@@ -65,7 +65,16 @@ puddles close to the feet (James was moved the wrong way, into a fence). On 2026
 ones" come when lowering his view with this same setup, so his eyes on his own puddles decide it. Pictures:
 `dev-archive/recon/2026-12-19i-puddle-tilts/` (two sheets; the full-size originals kept off the repo).
 
-## 7. Left as found
+## 7. b117: a fade to black around the switch (Tefa: "10 yes, add the fade to black around the switch, then i'll check everything in one go")
+
+The switch between the flat screen and VR, both ways, now happens in black: the game's own camera fade
+(`PlayerCameraManager.StartCameraFade`, as the pack's fadeCamera does) to black over 0.25 s, the switch, a 0.3 s hold
+after our switch thread has finished, then 0.4 s back. `sh2vr_nofade.txt` in the profile = no fade (to compare).
+Live, the opening cutscene on the real headset `[verified-live 2026-12-19, n=1, the log]`: start: black at 36.38,
+switch 36.64, back in from 37.04; end: black at 49.95, switch 50.29, back in from 50.63; no crash this run. Whether
+the black covers the injector's rebuild in the headset: Tefa's eyes.
+
+## 8. Left as found
 
 Saves: New Game run twice and the town-start swap; all put back, the save folder identical to the copy taken before.
 Profile: still in test dress (reflprobe 1, the empty lumenrefl file, placelog, the # in devcvars, eyeshot), no

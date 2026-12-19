@@ -489,7 +489,14 @@ constexpr double CUTSCENE_JUMP_CM = 40.0;           // ... or it has come this m
 constexpr double CUTSCENE_SETTLE_CM = 2.0;          // b075: the game's camera moved less than this against James between two looks = at rest
 constexpr int CUTSCENE_PLAYER_VIEW_LOOKS = 3;        // b115 (SH2-078): the game still says cutscene but James has held the view this many looks running (CUTSCENE_CHECK_S each): the cutscene is over for the flat screen
 constexpr float CUTSCENE_TRACE_AFTER_S = 10.0f;      // b115 (SH2-078): the cuttrace lines run from a cutscene's start until this long after the game's flag drops
-constexpr float CUTSCENE_SETTLE_MAX_S = 2.0f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
+constexpr float CUTSCENE_SETTLE_MAX_S = 2.0f;
+// b117 (SH2-078, Tefa 2026-12-19: "yes, add the fade to black around the switch"): the switch between the flat screen and VR
+// (both ways) happens in black: the game's own camera fade to black, the switch, a hold while the injector rebuilds its
+// view, then back. sh2vr_nofade.txt in the profile = no fade (to compare).
+constexpr bool CUTSCENE_FADE = true;
+constexpr float CUTSCENE_FADE_OUT_S = 0.25f;
+constexpr float CUTSCENE_FADE_HOLD_S = 0.3f;         // black this long after our switch thread has finished
+constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // Tefa 2026-11-12: "flat screen should stay put on a floating big screen" (the injector's UI_Size / UI_Distance; play has 2 / 2)
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5
 constexpr float CUTSCENE_SCREEN_SIZE = 3.5f;

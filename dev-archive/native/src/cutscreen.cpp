@@ -188,6 +188,30 @@ void trace(float dt, bool flag) {
 }
 int g_player_looks = 0;
 bool g_lag_said = false;
+
+// b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
+// pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
+enum class Fade { Idle, ToBlack, Holding };
+Fade g_fade = Fade::Idle;
+float g_fade_t = 0.0f;
+bool g_fade_to = false;   // the switch waiting for the black: true = flat on
+bool fade_wanted() {
+    if (!settings::CUTSCENE_FADE) return false;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_nofade.txt";
+    return GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES;
+}
+bool camera_fade(float from, float to, float seconds, bool hold) {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    if (cm == nullptr || !ue::alive(*cm)) return false;
+    return ue::call(*cm, L"StartCameraFade", {ue::Arg(from), ue::Arg(to), ue::Arg(seconds), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false), ue::Arg(hold)});
+}
+void switch_now(bool want) {
+    if (g_said < 40) { ++g_said; LOGI("%s cutscreen: cutscene %s, flat screen going %s", TAG, want ? "began" : "ended", want ? "on" : "off"); }
+    g_flat = want;
+    g_busy.store(true);
+    write(want, g_follow, g_size, g_distance);
+}
 // b116 (SH2-078): the pack's own cutscene state (main.lua: the flat game's arms, no VR hands) reads the same lingering
 // flag. "sh2vr_cutover" = 1 tells it the cutscene is over: the flag still on, a real cutscene camera held the view in
 // this flag's time (so never a vault), and James has held the view CUTSCENE_PLAYER_VIEW_LOOKS looks running.
@@ -215,6 +239,23 @@ void tick(float delta) {
     watch();
     bool want = in_cutscene();
     trace(looked, want && !dev_forced());
+    // b117: a switch under way in black: first the fade out, then the switch, then the hold and the fade back
+    if (g_fade == Fade::ToBlack) {
+        g_fade_t += looked;
+        if (g_fade_t < settings::CUTSCENE_FADE_OUT_S) return;
+        switch_now(g_fade_to);
+        g_fade = Fade::Holding; g_fade_t = 0.0f;
+        return;
+    }
+    if (g_fade == Fade::Holding) {
+        if (g_busy.load()) return;
+        g_fade_t += looked;
+        if (g_fade_t < settings::CUTSCENE_FADE_HOLD_S) return;
+        const bool ok = camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
+        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in (%s)", TAG, ok ? "the game's camera fade" : "the fade call was REFUSED"); }
+        g_fade = Fade::Idle;
+        return;
+    }
     if (g_busy.load()) return;
     // b115 (SH2-078): the game's flag can outlast the cutscene; once James has held the view for
     // CUTSCENE_PLAYER_VIEW_LOOKS looks running, the cutscene is over for the flat screen (the start rule below keeps
@@ -256,10 +297,12 @@ void tick(float delta) {
         g_size = API::VR::get_mod_value<std::string>(KEY_SIZE);
         g_distance = API::VR::get_mod_value<std::string>(KEY_DISTANCE);
     }
-    if (g_said < 40) { ++g_said; LOGI("%s cutscreen: cutscene %s, flat screen going %s", TAG, want ? "began" : "ended", want ? "on" : "off"); }
-    g_flat = want;
-    g_busy.store(true);
-    write(want, g_follow, g_size, g_distance);
+    if (fade_wanted() && camera_fade(0.0f, 1.0f, settings::CUTSCENE_FADE_OUT_S, true)) {
+        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: fading to black before the flat screen goes %s", TAG, want ? "on" : "off"); }
+        g_fade = Fade::ToBlack; g_fade_t = 0.0f; g_fade_to = want;
+        return;
+    }
+    switch_now(want);
 }
 
 } // namespace sh2vr::cutscreen
