@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "common.h"
 #include "settings.h"
@@ -56,38 +57,44 @@ int g_last = -1;
 unsigned g_said_at[2] = {0, 0};
 
 void say(const Track& t, const char* what) {
-    std::string out;
-    int found = 0;
-    for (size_t i = 0; i < t.n && found < settings::PAUSEDIFF_MAX_SAID; ++i) {
+    std::vector<std::string> lines(1);
+    int found = 0, total = 0;
+    for (size_t i = 0; i < t.n; ++i) {
         if (t.varies[0][i] || t.varies[1][i] || t.value[0][i] == t.value[1][i]) continue;
+        ++total;
+        if (found >= settings::PAUSEDIFF_MAX_SAID) continue;
+        if (found > 0 && found % settings::PAUSEDIFF_PER_LINE == 0) lines.emplace_back();
         char b[40];
-        sprintf_s(b, "%s+0x%zX %02X>%02X", found ? ", " : "", i, t.value[0][i], t.value[1][i]);
-        out += b; ++found;
+        sprintf_s(b, "%s+0x%zX %02X>%02X", lines.back().empty() ? "" : ", ", i, t.value[0][i], t.value[1][i]);
+        lines.back() += b; ++found;
     }
-    LOGI("%s pausediff: %s, %u looks not paused and %u paused: %d byte(s) steady in each and different between (offset not-paused>paused): %s",
-         TAG, what, t.samples[0], t.samples[1], found, found ? out.c_str() : "none");
+    LOGI("%s pausediff: %s, %u looks not paused and %u paused: %d byte(s) steady in each and different between (offset not-paused>paused), %d listed over %zu line(s)%s",
+         TAG, what, t.samples[0], t.samples[1], total, found, found ? lines.size() : size_t{0}, found ? ":" : ": none");
+    if (found) for (size_t k = 0; k < lines.size(); ++k) LOGI("%s pausediff: %s, different %zu/%zu: %s", TAG, what, k + 1, lines.size(), lines[k].c_str());
 }
 
 // b103: the bytes that MOVE in play and stand STILL through one whole pause (a stopped clock, a frame counter, a
 // last-frame camera that is no longer brought up to date). The first report cannot see these: it wants a byte steady in both.
 void say_frozen(const Track& t, const char* what) {
-    std::string out;
-    int ranges = 0; size_t bytes = 0;
+    std::vector<std::string> lines(1);
+    int ranges = 0, listed = 0; size_t bytes = 0;
     for (size_t i = 0; i < t.n; ) {
         if (!(t.varies[0][i] && !t.varies[1][i])) { ++i; continue; }
         size_t j = i;
         while (j + 1 < t.n && t.varies[0][j + 1] && !t.varies[1][j + 1]) ++j;
         bytes += j - i + 1;
         if (ranges < settings::PAUSEDIFF_MAX_SAID) {
+            if (listed > 0 && listed % settings::PAUSEDIFF_PER_LINE == 0) lines.emplace_back();
             char b[48];
-            if (j == i) sprintf_s(b, "%s+0x%zX", ranges ? ", " : "", i);
-            else sprintf_s(b, "%s+0x%zX..0x%zX", ranges ? ", " : "", i, j);
-            out += b;
+            if (j == i) sprintf_s(b, "%s+0x%zX", lines.back().empty() ? "" : ", ", i);
+            else sprintf_s(b, "%s+0x%zX..0x%zX", lines.back().empty() ? "" : ", ", i, j);
+            lines.back() += b; ++listed;
         }
         ++ranges; i = j + 1;
     }
-    LOGI("%s pausediff: %s, moving in play and still through this pause (%u looks): %zu byte(s) in %d run(s): %s",
-         TAG, what, t.samples[1], bytes, ranges, ranges ? out.c_str() : "none");
+    LOGI("%s pausediff: %s, moving in play and still through this pause (%u looks): %zu byte(s) in %d run(s), %d listed over %zu line(s)%s",
+         TAG, what, t.samples[1], bytes, ranges, listed, listed ? lines.size() : size_t{0}, listed ? ":" : ": none");
+    if (listed) for (size_t k = 0; k < lines.size(); ++k) LOGI("%s pausediff: %s, still %zu/%zu: %s", TAG, what, k + 1, lines.size(), lines[k].c_str());
 }
 
 } // namespace

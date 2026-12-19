@@ -1574,3 +1574,22 @@ Tags inside each file are the reader's own.
 - Nothing in View + 0xA400 .. 0xB100 is one steady value in play and another paused `[measured, b112 pausediff]`.
 - Today both starts were messy at every pause for 9+ minutes: the 1.5-3 minute window of earlier notes did not show `[measured, n=2 starts]`.
 - Static names (reader report `engine-research/readers/2026-12-19-lm-reader-names-e-to-i.md`): C = SSGI colour reduction, H = the indirect-light dispatcher, I = the SSGI yes/no (all three idle under Lumen GI), E/F = classic SSR (water only), G = FSR3 (idle under DLSS) `[inferred-static]`. The leftover's right edge 0.720 = (3072 - 1784) / 1784: the right eye's render rectangle read from a 3568-wide picture holding the DLSS sheet `[inferred from a measured picture]`.
+
+## 33. The Lumen reflections' two unwiped pictures (SH2-045): the smoothing filter hands back one of them (2026-12-19, /pd, the exe on disk only; note 2026-12-19g)
+
+`[inferred-static]` unless said. In the Lumen reflections function (exe 0x143504590, once per eye, again for the front
+layer and water) `Lumen.Reflections.ResolvedSpecularIndirect` (made at 0x14350553A) and `...ResolveVariance`
+(0x1435055BD) are never wiped; `...SpecularIndirect` and `...AccumulatedResolveVariance` are wiped at once
+(0x143505B44, 0x143505B56, the engine's whole-picture wipe 0x1440290C0 = builder, picture, colour). The resolve step and
+the smoothing (bilateral) step write tile by tile over the list of reflecting tiles. **With the smoothing filter on the
+function hands back the unwiped resolved picture (the filter writes into it; 0x143505F10); with it off, the wiped
+one; the front-layer and water forms and "no time blend" always the unwiped one (0x143505AE1).** So the paused right
+eye's mess is leftover memory shown where no tile wrote, which is why `r.Lumen.Reflections.BilateralFilter 0` removed
+the noise live (note 19f) and why every switch only moved which leftovers showed. The filter itself reads nothing sized
+per eye. Not established: who shows pixels outside the tiles (the composite, or a short tile list for the right eye).
+The cure to try: b113's `reflwipe` (switch file `sh2vr_reflwipe.txt`, off by default) wipes both pictures at their
+making `[compile-verified]`. Also: a picture description's first 8 bytes are its flags; bit 0 = "can be drawn to"
+(the engine sets it before each wipe); `FRDGBuilder::CreateTexture` = exe + 0x1071CA0 (this, description, name, flags).
+Six reader reports of 2026-12-19 moved whole from `inbox/` to `engine-research/readers/` (ghosting fix and paused
+histories; the bent-normal pass; what ends at 170 s; who makes the RayTracingReflections pictures; who reads the view
+mask; why the paused right eye's bent normal is unfilled): their findings are in notes 2026-12-19b to 19g.
