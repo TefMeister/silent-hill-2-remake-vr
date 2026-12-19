@@ -9,5 +9,10 @@ namespace sh2vr::cutscreen {
 
 void tick(float delta);
 bool active();   // a cutscene is on the flat screen right now (the head is shown for it: shadows.cpp)
+// b124 (SH2-081, Tefa's clip "cutscene start 1"): the eye's base place and turn before UEVR adds the head, every view.
+// Outside a freeze it is kept (the last gameplay eye); during a freeze the kept one is written back, so the frozen world
+// is seen from exactly where the player was, whatever the cutscene does to James or the game's camera (the pack puts
+// the eye at James's body, not at the game's camera, which stands about 1.45 m behind him). Doubles only (UE5).
+void on_pre_view(int view_index, void* position, void* rotation, bool is_double);
 
 } // namespace sh2vr::cutscreen

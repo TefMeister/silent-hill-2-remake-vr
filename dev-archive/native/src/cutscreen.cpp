@@ -87,6 +87,7 @@ void write(bool on, std::string follow, std::string size, std::string distance) 
 
 bool active() { return g_flat; }
 
+
 namespace {
 // 2026-12-04, b057 (Tefa's two pictures of 2026-12-04 01:17: "double vision comes back with some flickering neon
 // lights"): in them a flat, darker copy of the game's picture lies over the menu layer's rectangle (it ends in a
@@ -324,6 +325,11 @@ float g_fz_t = 0.0f;
 // b123 (the reader's review of b122, 2026-12-19l): the view is checked every frame of the freeze, not only after the
 // camera-cut handler; a proof line says who held the view and how far the drawn view was from the pin; the guard runs
 // on the wall clock; an unpause that failed is retried; the camera part's return is read back.
+// b124: the eye's base (before the head) kept every view outside a freeze, written back during one (on_pre_view)
+std::atomic<bool> g_eye_hold{false};
+double g_eye_pos[2][3] = {}, g_eye_rot[2][3] = {};
+bool g_eye_have[2] = {false, false};
+std::atomic<float> g_eye_moved{-1.0f};   // how far the eye would have gone without the hold (view 0, the first held view)
 int g_fz_retakes = 0;
 ULONGLONG g_fz_start_ms = 0;
 float g_fz_unpause_retry = 0.0f;   // seconds left to retry an unpause that was refused
@@ -386,6 +392,10 @@ bool freeze_begin(API::UObject* cine) {
     if (!a || !v) { if (a) { if (auto* rel = ue::prop<ue::Vec3>(g_fz_cam, L"RelativeLocation")) *rel = g_fz_rel; ue::call(g_fz_cam, L"SetAbsolute", {false, false, false}); ue::call(g_fz_cam, L"K2_SetRelativeLocationAndRotation", {g_fz_rel, g_fz_relrot, false}); } g_fz_cam = nullptr; return false; }
     g_fz_cine = cine;
     g_fz_pin = at;
+    g_eye_moved.store(-1.0f);
+    g_eye_hold.store(g_eye_have[0]);   // b124: from the next view on, the eye stays where the player last saw from
+    bridge::tell_lua("sh2vr_freeze", "1");   // b124: the pack takes it as a cutscene from this frame: the VR hands go at once
+    if (fz_say()) LOGI("%s cutfreeze: the eye held where the player last saw from (%s)", TAG, g_eye_have[0] ? "kept" : "NOTHING KEPT: the eye follows the game");
     g_fz_retakes = 0; g_fz_proof[0] = g_fz_proof[1] = false;
     g_fz_start_ms = GetTickCount64();
     return true;
@@ -408,7 +418,8 @@ void freeze_hold() {
     ue::Vec3 at{};
     if (cm == nullptr || !ue::alive(*cm) || !ue::call_ret(*cm, L"GetCameraLocation", {}, at)) return;
     const double dx = at.x - g_fz_pin.x, dy = at.y - g_fz_pin.y, dz = at.z - g_fz_pin.z;
-    if (fz_say()) LOGI("%s cutfreeze: %.2f s PROOF: the view held by %s, the camera manager's view %.0f cm from the pin (%d re-take(s) so far)", TAG, g_fz_t, ue::name_of(vt == pawn ? pawn : vt).c_str(), std::sqrt(dx * dx + dy * dy + dz * dz), g_fz_retakes);
+    const float em = g_eye_moved.load();
+    if (fz_say()) LOGI("%s cutfreeze: %.2f s PROOF: the view held by %s, the camera manager's view %.0f cm from the pin (%d re-take(s) so far); the eye held: %s, it would have jumped %.0f cm without the hold", TAG, g_fz_t, ue::name_of(vt == pawn ? pawn : vt).c_str(), std::sqrt(dx * dx + dy * dy + dz * dz), g_fz_retakes, g_eye_hold.load() ? "yes" : "NO", em < 0.0f ? -1.0 : (double)em);
 }
 // in black (or given up): the world on again, the camera part back on its arm (place first, tie second: b089), the
 // view to the cutscene's camera
@@ -431,6 +442,8 @@ void freeze_end(bool to_cutscene) {
     }
     if (fz_say()) LOGI("%s cutfreeze: the camera part's arm offset read back %s (%.0f cm from the one it had before the freeze)", TAG, off < 0.0 ? "UNREADABLE" : off < 1.0 ? "right" : "WRONG", off);
     g_fz_cam = nullptr;
+    g_eye_hold.store(false);   // b124
+    bridge::tell_lua("sh2vr_freeze", "0");
     const bool v = to_cutscene && view_to(g_fz_cine);
     if (fz_say()) LOGI("%s cutfreeze: %.2f s, the freeze ended (%s); the camera part back on its arm%s", TAG, g_fz_t, to_cutscene ? "in black" : "GIVEN UP or the cutscene stopped",
                        to_cutscene ? (v ? ", the view to the cutscene's camera" : ", the view to the cutscene's camera REFUSED (the camera is gone?)") : "");
@@ -498,7 +511,10 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
 // b122: after the game's own camera-cut handler. If it handed the view to the cutscene's camera again while the last
 // gameplay frame is to be held, the view goes back to James before this frame is drawn (else one cutscene frame shows).
 void on_event_post(API::UFunction* fn, API::UObject*, void*, void*) {
-    if (!g_ev_freeze || event_index(fn) != 0) return;
+    const size_t k = event_index(fn);
+    // b124: the game's own handler of a stop, the finish or a skip may lift the black we set just before it (pre)
+    if ((k == 3 || k == 4 || k == 5) && (g_ev_end_black || g_fade == Fade::Early || g_fade == Fade::Holding)) { manual_black(); return; }
+    if (!g_ev_freeze || k != 0) return;
     API::UObject* pc = API::get()->get_player_controller(0);
     API::UObject* pawn = API::get()->get_local_pawn(0);
     API::UObject* vt = nullptr;
@@ -588,6 +604,10 @@ void tick(float delta) {
         pause_sequence();
         if (lastframe_wanted() != 2) { g_fz_world_paused = world_pause(true); if (fz_say()) LOGI("%s cutfreeze: the world paused (%s)", TAG, g_fz_world_paused ? "made" : "REFUSED: it moves on"); }
     }
+    // b124 (SH2-078, Tefa's clip "cutscene end 1", frames 42-129): the game lifts the camera's black itself when its
+    // cutscene finishes, so the hold showed the play view for 1.45 s and then our fade-in dipped it to black again. The
+    // black of a hold and of a start is set again every frame until our own fade-in.
+    if (g_fade == Fade::Holding || g_fade == Fade::StartBlack) manual_black();
     if (g_fz_unpause_retry > 0.0f) {   // b123: an unpause that was refused, again every frame for a while
         g_fz_unpause_retry -= delta;
         if (world_pause(false)) { g_fz_unpause_retry = 0.0f; if (fz_say()) LOGI("%s cutfreeze: the world on again on a retry (made)", TAG); }
@@ -752,6 +772,23 @@ void tick(float delta) {
         return;
     }
     switch_now(want);
+}
+
+void on_pre_view(int view_index, void* position, void* rotation, bool is_double) {
+    if (!is_double || position == nullptr || rotation == nullptr || view_index < 0 || view_index > 1) return;
+    auto* p = static_cast<double*>(position);   // FVector: x, y, z
+    auto* r = static_cast<double*>(rotation);   // FRotator: pitch, yaw, roll
+    if (!g_eye_hold.load()) {
+        for (int k = 0; k < 3; ++k) { g_eye_pos[view_index][k] = p[k]; g_eye_rot[view_index][k] = r[k]; }
+        g_eye_have[view_index] = true;
+        return;
+    }
+    if (!g_eye_have[view_index]) return;
+    if (view_index == 0 && g_eye_moved.load() < 0.0f) {
+        const double dx = p[0] - g_eye_pos[0][0], dy = p[1] - g_eye_pos[0][1], dz = p[2] - g_eye_pos[0][2];
+        g_eye_moved.store((float)std::sqrt(dx * dx + dy * dy + dz * dz));
+    }
+    for (int k = 0; k < 3; ++k) { p[k] = g_eye_pos[view_index][k]; r[k] = g_eye_rot[view_index][k]; }
 }
 
 } // namespace sh2vr::cutscreen

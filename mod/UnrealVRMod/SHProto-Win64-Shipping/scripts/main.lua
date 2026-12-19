@@ -3701,6 +3701,8 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 		-- sh2vr b116 (SH2-078): the game's flag can linger for many seconds after a cutscene (25 s after the opening); the plugin
 		-- says when James holds the view again after a real cutscene camera (sh2vr_bridge.lua, SH2VR_CUT_OVER)
 		if isInCutscene == true and SH2VR_CUT_OVER == true then isInCutscene = false end
+		-- sh2vr b124 (SH2-081): the plugin's frozen last gameplay frame counts as the cutscene already (sh2vr_bridge.lua, SH2VR_FREEZE)
+		if SH2VR_FREEZE == true then isInCutscene = true end
 		if status.isInCutscene ~= isInCutscene then
 			local skipNotify = status.isInCutscene == nil and isInCutscene == false --dont trigger cutscene state change on first tick if not in cutscene, in case another system thinks we are in a cutscene
 			status.isInCutscene = isInCutscene
