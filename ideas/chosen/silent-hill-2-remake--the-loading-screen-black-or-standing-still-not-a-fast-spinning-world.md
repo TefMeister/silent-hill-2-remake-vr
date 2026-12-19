@@ -12,3 +12,5 @@ Tefa, 2026-12-18, after a reload in the headset: *"world behind the loading scre
 Verbatim record: [`inbox/2026-12-18-sh2-loading-screen-black-or-still.md`](../inbox/2026-12-18-sh2-loading-screen-black-or-still.md)
 
 ---
+
+Chosen by Tefa: 2026-12-19

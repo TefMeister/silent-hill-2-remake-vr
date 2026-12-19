@@ -25,3 +25,4 @@ One line per idea, so nothing is offered twice.
 - 2026-12-10 chosen `silent-hill-2-remake--our-own-named-save-files-so-a-test-always-starts-where-it-means-to` - Our own named save files, so a test always starts where it means to
 - 2026-12-18 chosen `silent-hill-2-remake--james-s-arms-stretch-to-where-your-hands-really-are` - James's arms stretch to where your hands really are
 - 2026-12-18 chosen `silent-hill-2-remake--power-lines-show-in-the-puddle-reflections` - Power lines show in the puddle reflections
+- 2026-12-19 chosen `silent-hill-2-remake--the-loading-screen-black-or-standing-still-not-a-fast-spinning-world` - The loading screen: black or standing still, not a fast-spinning world
