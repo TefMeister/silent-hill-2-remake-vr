@@ -31,6 +31,8 @@ namespace sh2vr::firstperson {
 void tick(float delta);
 bool on();                     // 1 to 3 are working (no sh2vr_gamecam.txt, the setting on)
 bool real_cutscene_camera();   // the view is held by something that is neither James nor the camera-animation actor
+bool view_is_player();         // b115: the last look: James himself holds the view
+const char* view_holder();     // b115: the last look's holder of the view, by name (for the cuttrace lines)
 bool game_camera_go();         // the camera-animation actor wanted the view in the last second (roomscale steps aside)
 
 } // namespace sh2vr::firstperson

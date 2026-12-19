@@ -3698,6 +3698,9 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 	end
 	if status.characterStatics ~= nil then
 		local isInCutscene = status.characterStatics:IsCharacterInCutscene(currentPawn)
+		-- sh2vr b116 (SH2-078): the game's flag can linger for many seconds after a cutscene (25 s after the opening); the plugin
+		-- says when James holds the view again after a real cutscene camera (sh2vr_bridge.lua, SH2VR_CUT_OVER)
+		if isInCutscene == true and SH2VR_CUT_OVER == true then isInCutscene = false end
 		if status.isInCutscene ~= isInCutscene then
 			local skipNotify = status.isInCutscene == nil and isInCutscene == false --dont trigger cutscene state change on first tick if not in cutscene, in case another system thinks we are in a cutscene
 			status.isInCutscene = isInCutscene
@@ -3705,7 +3708,9 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 				--print("Cutscene state changed from characterStatics", status.isInCutscene)
 				uevrUtils.setIsInCutsceneOverride(status.isInCutscene)
 				if status.isInCutscene == false then
-					status.currentGameplayInputMode = 0
+					-- sh2vr b115 (SH2-078): keep James's real input mode, not 0, so a mode still at 1 for a moment does not switch the
+					-- cutscene state straight back on (flat-game arms, no VR hands) after the cutscene has ended
+					status.currentGameplayInputMode = (currentPawn.GetGameplayInputMode ~= nil) and currentPawn:GetGameplayInputMode() or 0
 					if not ui.isFadeCameraEnabled() then
 						uevrUtils.stopFadeCamera()
 					end
@@ -3722,7 +3727,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 			status.currentGameplayInputMode = currentGameplayInputMode
 			if uevrUtils.getValid(currentPawn, {"Items", "ItemExecutive"}) == nil and status.isPushing ~= true and status.isTraversing ~= true then
 				--print("Cutscene state changed from GetGameplayInputMode", currentGameplayInputMode == 1, currentGameplayInputMode)
-				uevrUtils.setIsInCutsceneOverride(currentGameplayInputMode == 1)
+				uevrUtils.setIsInCutsceneOverride(currentGameplayInputMode == 1 and SH2VR_CUT_OVER ~= true) -- sh2vr b116: not while the plugin says the cutscene is over
 			end
 		end
 	end

@@ -168,16 +168,16 @@ bool write_all(int n) {
     return done;
 }
 
-// 0 = no file; else the number in it (2 or 3), anything else 1
+// b115: no file = settings::REFLWIPE_DEFAULT_LEVEL (2, always on); else the number in it: 0 off, 2, 3, anything else 1
 int asked() {
     const std::wstring file = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_reflwipe.txt";
-    if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) return 0;
+    if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES) return settings::REFLWIPE_DEFAULT_LEVEL;
     HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (h == INVALID_HANDLE_VALUE) return 1;
+    if (h == INVALID_HANDLE_VALUE) return settings::REFLWIPE_DEFAULT_LEVEL;
     char buf[8] = {}; DWORD got = 0;
     ReadFile(h, buf, sizeof buf - 1, &got, nullptr);
     CloseHandle(h);
-    for (DWORD i = 0; i < got; ++i) { if (buf[i] == '2') return 2; if (buf[i] == '3') return 3; if (buf[i] > ' ') break; }
+    for (DWORD i = 0; i < got; ++i) { if (buf[i] == '0') return 0; if (buf[i] == '2') return 2; if (buf[i] == '3') return 3; if (buf[i] > ' ') break; }
     return 1;
 }
 } // namespace
@@ -206,10 +206,10 @@ void tick(float delta) {
     if (!write_all(g_reach[want])) { LOGI("%s reflwipe: the calls were not written this time (a thread stood on one), trying again at the next look", TAG); return; }
     g_level = want;
     g_say_in = settings::REFLWIPE_SAY_S;
-    if (want == 1) LOGI("%s reflwipe: ON, level 1 (sh2vr_reflwipe.txt): the Lumen reflections' resolved picture and its variance picture are wiped at their making (exe + 0x%X, + 0x%X), stand-in at %p", TAG, g_sites[0].rva, g_sites[1].rva, (void*)g_stub);
+    if (want == 1) LOGI("%s reflwipe: ON, level 1: the Lumen reflections' resolved picture and its variance picture are wiped at their making (exe + 0x%X, + 0x%X), stand-in at %p", TAG, g_sites[0].rva, g_sites[1].rva, (void*)g_stub);
     else if (want == 2) LOGI("%s reflwipe: ON, level 2: the resolved and variance pictures and the two trace pictures (exe + 0x%X, + 0x%X) are wiped at their making", TAG, g_sites[2].rva, g_sites[3].rva);
     else if (want == 3) LOGI("%s reflwipe: ON, level 3: level 2 and the time blend's frame count (exe + 0x%X) are wiped at their making", TAG, g_sites[4].rva);
-    else LOGI("%s reflwipe: OFF (the switch file is gone): every making call put back as it was, %u pictures were wiped", TAG, g_wiped.load(std::memory_order_relaxed));
+    else LOGI("%s reflwipe: OFF (sh2vr_reflwipe.txt says 0): every making call put back as it was, %u pictures were wiped", TAG, g_wiped.load(std::memory_order_relaxed));
 }
 
 } // namespace sh2vr::reflwipe

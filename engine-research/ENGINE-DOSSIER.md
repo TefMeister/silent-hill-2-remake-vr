@@ -1626,3 +1626,14 @@ paused, the right eye's mess has two layers, each from pictures the engine makes
   camera-at-rest guess or 2 s) and the pack's (main.lua 3695-3736, which may switch itself back on when the input mode
   lags `[hypothesis]`); the messy switch is the injector rebuilding its view and swapchains at the 2D-mode change
   `[verified-live 2026-12-18]`. Note 2026-12-19h section 5.
+
+## 35. A cutscene's end: the game's flag lingers 25 s after James has the view (2026-12-19, /lm, the real headset; note 2026-12-19i)
+
+`[verified-live 2026-12-19, the opening cutscene's natural end, n=2]`: during a cutscene the view is a
+`SHCineCameraActor_*` and `SHCharacterPlay_BP_C::GetGameplayInputMode()` is 1; at the end the view goes to James at
+once, but `SHCharacterStatics::IsCharacterInCutscene` and the input mode stay 1 for about 25 s with no input. Anything
+that waits for the flag (our flat screen until b115, the pack's main.lua cutscene state) keeps the flat look that long.
+b116 ends both on the view (`sh2vr_cutover` plugin -> Lua). An Escape tap during a cutscene sets the input mode to 4 for
+a moment. The connector's key "press" is a tap (no holds). The cutscene skip widget: `BaseSkipWidget_BP_C`
+(`/Script/Cutscenes.CutsceneSkipWidget`), with a keyboard face. b116 crashed once at a camera cut of the opening
+(exe + 0x2AE8984, read of 0xA0, game thread; fault F-487, n=1).

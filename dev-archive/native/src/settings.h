@@ -204,6 +204,7 @@ constexpr unsigned REFLWIPE_HIT_CALL_RVA = 0x3505368;       // reflwipe.cpp (b11
 constexpr unsigned REFLWIPE_COUNT_CALL_RVA = 0x350C4B0;     // reflwipe.cpp (b114, level 3): the call that makes "Lumen.Reflections.NumHistoryFramesAccumulated" (in the time blend exe + 0x350C3D0)
 constexpr unsigned REFLWIPE_WIPE_RVA = 0x40290C0;           // reflwipe.cpp: the engine's whole-picture wipe (builder, picture, colour), the one it uses on the two sister pictures at exe + 0x3505B44 / + 0x3505B56
 constexpr unsigned long long REFLWIPE_DRAWABLE_BIT = 1;     // reflwipe.cpp: "can be drawn to" in a picture description's first 8 bytes (the engine sets the same bit on the same two descriptions at exe + 0x3505AE7 / + 0x3505B08)
+constexpr int REFLWIPE_DEFAULT_LEVEL = 2;                   // reflwipe.cpp (b115, Tefa 2026-12-19: "full Lumen reflections with the wipe always on"): the level with NO switch file; a file with 0 = off, 1 / 3 = that level
 constexpr float REFLWIPE_LOOK_S = 0.5f;                     // reflwipe.cpp: how often the switch file is looked for
 constexpr float REFLWIPE_SAY_S = 30.0f;                     // reflwipe.cpp: a count line at most this often while on
 constexpr unsigned long long RDGLIST_REACH = 0x70000000ull;   // how far from the function a stub page is looked for (a 32-bit jump)
@@ -486,6 +487,8 @@ constexpr float CUTSCENE_CHECK_S = 0.1f;
 constexpr double CUTSCENE_NEAR_CM = 80.0;           // b079: ... AND it is within this of James, sideways. Tefa worn on b077: "still see james for a few frames then it glichily gives the camera back to me"; the log: at rest 155 cm from him when the flat screen went off (first person is about 40)
 constexpr double CUTSCENE_JUMP_CM = 40.0;           // ... or it has come this much nearer to him than it was at the cutscene's end
 constexpr double CUTSCENE_SETTLE_CM = 2.0;          // b075: the game's camera moved less than this against James between two looks = at rest
+constexpr int CUTSCENE_PLAYER_VIEW_LOOKS = 3;        // b115 (SH2-078): the game still says cutscene but James has held the view this many looks running (CUTSCENE_CHECK_S each): the cutscene is over for the flat screen
+constexpr float CUTSCENE_TRACE_AFTER_S = 10.0f;      // b115 (SH2-078): the cuttrace lines run from a cutscene's start until this long after the game's flag drops
 constexpr float CUTSCENE_SETTLE_MAX_S = 2.0f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // Tefa 2026-11-12: "flat screen should stay put on a floating big screen" (the injector's UI_Size / UI_Distance; play has 2 / 2)
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5

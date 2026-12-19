@@ -13,6 +13,7 @@
 #include <string>
 #include <thread>
 
+#include "bridge.h"
 #include "common.h"
 #include "firstperson.h"
 #include "realcam.h"
@@ -151,9 +152,58 @@ bool camera_at_rest(float dt) {
     g_settle_still = moved < settings::CUTSCENE_SETTLE_CM ? g_settle_still + 1 : 0;
     // near him, or it has made its jump back (the headset's own place in the room is part of this distance, so "near" alone may never come)
     const bool near_him = std::sqrt(off.x * off.x + off.y * off.y) < settings::CUTSCENE_NEAR_CM || std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z) < g_settle_first - settings::CUTSCENE_JUMP_CM;
-    const bool rest = (g_settle_still >= 2 && near_him) || g_settle_s >= settings::CUTSCENE_SETTLE_MAX_S;
-    if (rest && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game's camera came to rest %.1f s after the cutscene (%.0f cm from James at its end, it travelled %.0f cm against him since, now %.0f cm from him%s): the flat screen goes off now", TAG, g_settle_s, g_settle_first, g_settle_travel, std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z), g_settle_still >= 2 && near_him ? "" : "; NOT at rest near him, the wait ran out"); }
+    // b116 (SH2-078): with James holding the view a still camera is at rest wherever it stands (the opening's end:
+    // 140 cm behind him and still, the 2 s wait ran out every time) [verified-live 2026-12-19, n=1]
+    const bool rest = (g_settle_still >= 2 && (near_him || firstperson::view_is_player())) || g_settle_s >= settings::CUTSCENE_SETTLE_MAX_S;
+    if (rest && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game's camera came to rest %.1f s after the cutscene (%.0f cm from James at its end, it travelled %.0f cm against him since, now %.0f cm from him%s): the flat screen goes off now", TAG, g_settle_s, g_settle_first, g_settle_travel, std::sqrt(off.x * off.x + off.y * off.y + off.z * off.z), g_settle_still >= 2 && near_him ? "" : g_settle_still >= 2 ? "; still, James holds the view" : "; NOT at rest near him, the wait ran out"); }
     return rest;
+}
+
+// b115 (row SH2-078, Tefa 2026-12-19: "the cutscene end also ends with the game playing in 2d for a few seconds, with
+// default weapon holding like in flat game"): a line whenever one of these changes, from a cutscene's start until
+// CUTSCENE_TRACE_AFTER_S after the game's flag drops: the game's flag, who holds the view, James's own input mode
+// (the pack's second cutscene switch reads it), the injector's flat screen, ours. The time is from the flag's last change.
+int g_t_flag = -1, g_t_mode = -2, g_t_ours = -1, g_t_said = 0;
+std::string g_t_holder, g_t_flat;
+float g_t_since = 0.0f, g_t_after = -1.0f;
+void trace(float dt, bool flag) {
+    if (g_t_said >= 600) return;
+    g_t_since += dt;
+    if (flag) g_t_after = 0.0f;
+    else if (g_t_after >= 0.0f) { g_t_after += dt; if (g_t_after > settings::CUTSCENE_TRACE_AFTER_S) g_t_after = -1.0f; }
+    const int f = flag ? 1 : 0;
+    if (f != g_t_flag) g_t_since = 0.0f;
+    if (g_t_after < 0.0f && f == g_t_flag) return;   // not around a cutscene
+    int mode = -1;
+    uint8_t m = 0;
+    if (API::UObject* pawn = API::get()->get_local_pawn(0); pawn != nullptr && ue::call_ret(pawn, L"GetGameplayInputMode", {}, m)) mode = m;
+    const std::string holder = firstperson::view_holder();
+    const std::string flat = API::VR::get_mod_value<std::string>(KEY_FLAT);
+    const int ours = g_flat ? 1 : 0;
+    if (f == g_t_flag && mode == g_t_mode && holder == g_t_holder && flat == g_t_flat && ours == g_t_ours) return;
+    ++g_t_said;
+    LOGI("%s cuttrace: +%.2f s since the flag became %d | the game's cutscene flag %d | the view held by %s%s | James's input mode %d | the injector's flat screen %s | ours %d%s",
+         TAG, g_t_since, f, f, holder.c_str(), firstperson::view_is_player() ? " (James)" : "", mode, flat.substr(0, 5).c_str(), ours, g_busy.load() ? " (switching)" : "");
+    g_t_flag = f; g_t_mode = mode; g_t_holder = holder; g_t_flat = flat; g_t_ours = ours;
+}
+int g_player_looks = 0;
+bool g_lag_said = false;
+// b116 (SH2-078): the pack's own cutscene state (main.lua: the flat game's arms, no VR hands) reads the same lingering
+// flag. "sh2vr_cutover" = 1 tells it the cutscene is over: the flag still on, a real cutscene camera held the view in
+// this flag's time (so never a vault), and James has held the view CUTSCENE_PLAYER_VIEW_LOOKS looks running.
+// Sent on a change and once a second.
+bool g_saw_real = false;
+int g_over_sent = -1;
+float g_over_tell = 0.0f;
+void tell_over(float dt, bool flag) {
+    if (!flag) g_saw_real = false;
+    else if (firstperson::real_cutscene_camera()) g_saw_real = true;
+    const int over = (flag && g_saw_real && g_player_looks >= settings::CUTSCENE_PLAYER_VIEW_LOOKS) ? 1 : 0;
+    g_over_tell -= dt;
+    if (over == g_over_sent && g_over_tell > 0.0f) return;
+    if (over != g_over_sent && g_said < 40) { ++g_said; LOGI("%s cutscreen: told the pack the cutscene is %s", TAG, over ? "OVER (the game's flag lingers, James holds the view)" : "not over by the view"); }
+    g_over_sent = over; g_over_tell = 1.0f;
+    bridge::tell_lua("sh2vr_cutover", over ? "1" : "0");
 }
 
 void tick(float delta) {
@@ -163,8 +213,20 @@ void tick(float delta) {
     const float looked = g_since;
     g_since = 0.0f;
     watch();
-    if (g_busy.load()) return;
     bool want = in_cutscene();
+    trace(looked, want && !dev_forced());
+    if (g_busy.load()) return;
+    // b115 (SH2-078): the game's flag can outlast the cutscene; once James has held the view for
+    // CUTSCENE_PLAYER_VIEW_LOOKS looks running, the cutscene is over for the flat screen (the start rule below keeps
+    // it first person while the flag lingers; a real cutscene camera coming back puts it flat again).
+    g_player_looks = (want && firstperson::view_is_player() && !dev_forced()) ? g_player_looks + 1 : 0;
+    tell_over(looked, want && !dev_forced());
+    if (want && g_flat && g_player_looks >= settings::CUTSCENE_PLAYER_VIEW_LOOKS) {
+        if (!g_lag_said && g_said < 40) { ++g_said; LOGI("%s cutscreen: the game still says cutscene, but James has held the view for %.1f s: the cutscene is over for the flat screen", TAG, g_player_looks * settings::CUTSCENE_CHECK_S); }
+        g_lag_said = true;
+        want = false;
+    }
+    if (!in_cutscene()) g_lag_said = false;
     // 2026-12-05 (row SH2-008, firstperson.cpp): the game calls a vault a cutscene too. Only a real cutscene's camera
     // puts the picture on the flat screen; while James or the camera-animation actor holds the view it stays first
     // person. Once flat, flat to the cutscene's end, as before.

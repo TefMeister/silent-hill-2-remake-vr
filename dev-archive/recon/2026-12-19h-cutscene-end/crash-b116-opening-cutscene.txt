@@ -1,0 +1,33 @@
+Crash of 2026-12-19 (b116, opening cutscene, real headset), trimmed from the game's CrashContext (machine and login ids left out).
+
+Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x00000000000000a0
+Thread: GameThread
+
+Call stack (module, offset from its base):
+ntdll base + 0x166474
+KERNELBASE base + 0x1427f
+SHProto-Win64-Shipping base + 0x2d23eac
+SHProto-Win64-Shipping base + 0x5d354be
+VCRUNTIME140 base + 0x19350
+ntdll base + 0x16ab4f
+ntdll base + 0xc6995
+ntdll base + 0x16a48e
+SHProto-Win64-Shipping base + 0x2ae8984
+SHProto-Win64-Shipping base + 0x2ad1f22
+SHProto-Win64-Shipping base + 0x2afcf52
+SHProto-Win64-Shipping base + 0x494608b
+SHProto-Win64-Shipping base + 0x5085344
+SHProto-Win64-Shipping base + 0x2be1f5f
+SHProto-Win64-Shipping base + 0x509978d
+SHProto-Win64-Shipping base + 0x509e7f7
+SHProto-Win64-Shipping base + 0x4c64105
+SHProto-Win64-Shipping base + 0x4ad780c
+UEVRBackend base + 0x1685bf
+SHProto-Win64-Shipping base + 0xb61124
+SHProto-Win64-Shipping base + 0xb6b3cc
+SHProto-Win64-Shipping base + 0xb6b44a
+SHProto-Win64-Shipping base + 0xb6c240
+SHProto-Win64-Shipping base + 0xb74ed4
+SHProto-Win64-Shipping base + 0x5cbc362
+KERNEL32 base + 0x2dda7
+ntdll base + 0xc9c6c

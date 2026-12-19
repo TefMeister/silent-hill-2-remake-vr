@@ -94,6 +94,9 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 				print("[sh2vr_bridge] the flashlight: Light Location set to " .. (want == 2 and "OffHand (in the left hand)" or "Head"))
 			end
 		end)
+	elseif eventName == "sh2vr_cutover" then
+		-- 2026-12-19, b116 (SH2-078): the plugin says a cutscene is over (James holds the view again) while the game's flag lingers
+		SH2VR_CUT_OVER = (eventData == "1")
 	elseif eventName == "sh2vr_ik_mesh" then
 		if eventData ~= nil and eventData ~= "" then SH2VR_IK_MESH_NAME = eventData else SH2VR_IK_MESH_NAME = nil end
 	end

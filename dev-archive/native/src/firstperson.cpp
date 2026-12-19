@@ -120,6 +120,10 @@ void record_mode(API::UObject* pawn, API::UObject* vt) {
 
 bool on() { return settings::FIRST_PERSON_IN_PLAY && !g_file_off; }
 bool real_cutscene_camera() { return g_real; }
+bool g_player_view = false;
+std::string g_holder = "none";
+bool view_is_player() { return g_player_view; }
+const char* view_holder() { return g_holder.c_str(); }
 bool game_camera_go() { return g_go_retakes > 0 || g_go_gave_up; }
 
 // the look-turn just let through is cancelled with the view part's own ResetLookOperation, and the control turn is
@@ -185,13 +189,19 @@ void tick(float delta) {
     check_file(dt);
     API::UObject* pawn = API::get()->get_local_pawn(0);
     API::UObject* pc = API::get()->get_player_controller(0);
-    if (pawn == nullptr || pc == nullptr) { g_real = false; return; }
+    if (pawn == nullptr || pc == nullptr) { g_real = false; g_player_view = false; return; }
     hook_look_turns();
     API::UObject* vt = nullptr;
     if (!ue::call_ret(pc, L"GetViewTarget", {}, vt)) return;
     auto* exec_cls = ue::find_class(L"Class /Script/SHProto.SHCameraAnimationExecutive");
     const bool by_exec = vt != nullptr && exec_cls != nullptr && vt != pawn && vt->is_a(exec_cls);
     g_real = vt != nullptr && vt != pawn && !by_exec;
+    g_player_view = vt != nullptr && vt == pawn;
+    {
+        std::string n = ue::name_of(vt);
+        const size_t dot = n.rfind('.');
+        g_holder = dot == std::string::npos ? n : n.substr(dot + 1);
+    }
     record_mode(pawn, vt);
 
     // proof of effect: the hand-back of the last look, re-measured
