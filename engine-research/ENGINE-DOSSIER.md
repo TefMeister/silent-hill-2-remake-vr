@@ -1562,3 +1562,7 @@ Tags inside each file are the reader's own.
 - `2026-12-10-reader-queue-submit-callers.md`: the render graph's submit is in `FRDGBuilder::Execute` (0x3fea043),
   translate priority 0.
 - `2026-12-10-reader-rhi-functions.md`: the RHI thread's functions (partial) and the decal passes.
+- `2026-12-19-reader-who-picks-the-previous-picture.md`: the screen traces' choice of "the picture of the frame before"
+  (`SetupHZBScreenTraceParameters` 0x355B560: View + 0xAE28, else + 0xAC78 with the rectangle at + 0xA4A0, else this
+  frame's picture), the see-through reflections' reader 0x3932520 (prefers + 0xAC98 = the DLSS sheet, rectangle + 0xACB0),
+  the paused "read-only" gate on the kept pictures (View + 0xA490 bit 0). Live use: note 2026-12-19d.

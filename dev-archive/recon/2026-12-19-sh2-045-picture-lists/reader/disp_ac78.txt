@@ -1,0 +1,10 @@
+14348361a cmp    dword ptr [rdi + 0xac78], 0              fn=0x1434832c0
+14355b65f lea    edx, [rax + 0xac78]                      fn=0x14355b560
+1435a83ff cmp    dword ptr [rsi + 0xac78], esp            fn=0x1435a7f10
+1438a8efa cmp    dword ptr [rbx + 0xac78], 0              fn=0x1438a8ec0
+1438b07b8 cmp    dword ptr [rsi + 0xac78], 0              fn=0x1438b0740
+1438b0a52 mov    ecx, dword ptr [rsi + 0xac78]            fn=0x1438b0740
+1438b0a66 lea    edx, [rsi + 0xac78]                      fn=0x1438b0740
+143932758 cmp    dword ptr [rsi + 0xac78], edx            fn=0x143932520
+143932764 lea    edx, [rsi + 0xac78]                      fn=0x143932520
+143932a78 mov    ecx, dword ptr [rsi + 0xac78]            fn=0x143932520

@@ -1,0 +1,11 @@
+chunk 143360f00-143360f2a  primary 143360f00
+143360f00: 4055                   push rbp <<<
+143360f02: 53                     push rbx
+143360f03: 57                     push rdi
+143360f04: 488dac2470c5ffff       lea rbp, [rsp - 0x3a90]
+143360f0c: b8903b0000             mov eax, 0x3b90
+143360f11: e8daa79502             call 0x145cbb6f0 ; fn
+143360f16: 482be0                 sub rsp, rax
+143360f19: 488b0560fdbb04         mov rax, qword ptr [rip + 0x4bbfd60] ; [147f20c80]
+143360f20: 4833c4                 xor rax, rsp
+143360f23: 488985003a0000         mov qword ptr [rbp + 0x3a00], rax

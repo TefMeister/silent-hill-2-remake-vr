@@ -1,0 +1,6 @@
+141bf7a05 lea    eax, [rsp + 0xae28]                      fn=0x141bcccf0
+14355b5a1 lea    edx, [rax + 0xae28]                      fn=0x14355b560
+1438775dc cmp    dword ptr [rdx + 0xae28], 0              fn=0x143877500
+1438b4a13 lea    edx, [rcx + 0xae28]                      fn=0x1438b49a0
+1439326e9 lea    edx, [rsi + 0xae28]                      fn=0x143932520
+143932a03 mov    ecx, dword ptr [rsi + 0xae28]            fn=0x143932520

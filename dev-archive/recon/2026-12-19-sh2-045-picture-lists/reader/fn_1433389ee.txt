@@ -1,0 +1,38 @@
+chunk 1433389e0-143338a86  primary 1433389e0
+1433389e0: 48895c2408             mov qword ptr [rsp + 8], rbx
+1433389e5: 57                     push rdi
+1433389e6: 4883ec50               sub rsp, 0x50
+1433389ea: 48637a08               movsxd rdi, dword ptr [rdx + 8]
+1433389ee: 488d05939e5e03         lea rax, [rip + 0x35e9e93] ; [146922888] L"PrevSceneColor" <<<
+1433389f5: 4889442420             mov qword ptr [rsp + 0x20], rax
+1433389fa: 488bda                 mov rbx, rdx
+1433389fd: 488d05bc67c202         lea rax, [rip + 0x2c267bc] ; [145f5f1c0] L"Texture2D"
+143338a04: c74424306d000000       mov dword ptr [rsp + 0x30], 0x6d
+143338a0c: 4889442428             mov qword ptr [rsp + 0x28], rax
+143338a11: 33c0                   xor eax, eax
+143338a13: 4889442448             mov qword ptr [rsp + 0x48], rax
+143338a18: 8d4701                 lea eax, [rdi + 1]
+143338a1b: c7442434e8090000       mov dword ptr [rsp + 0x34], 0x9e8
+143338a23: 66c74424380900         mov word ptr [rsp + 0x38], 9
+143338a2a: c744243c01000000       mov dword ptr [rsp + 0x3c], 1
+143338a32: 48c744244001000000     mov qword ptr [rsp + 0x40], 1
+143338a3b: 894208                 mov dword ptr [rdx + 8], eax
+143338a3e: 3b420c                 cmp eax, dword ptr [rdx + 0xc]
+143338a41: 760a                   jbe 0x143338a4d
+143338a43: 8bd7                   mov edx, edi
+143338a45: 488bcb                 mov rcx, rbx
+143338a48: e8e3a786fd             call 0x140ba3230 ; fn
+143338a4d: 488b03                 mov rax, qword ptr [rbx]
+143338a50: 488d0c7f               lea rcx, [rdi + rdi*2]
+143338a54: 0f10442420             movups xmm0, xmmword ptr [rsp + 0x20]
+143338a59: 488b5c2460             mov rbx, qword ptr [rsp + 0x60]
+143338a5e: 4803c9                 add rcx, rcx
+143338a61: 0f104c2430             movups xmm1, xmmword ptr [rsp + 0x30]
+143338a66: 0f1104c8               movups xmmword ptr [rax + rcx*8], xmm0
+143338a6a: 0f10442440             movups xmm0, xmmword ptr [rsp + 0x40]
+143338a6f: 0f114cc810             movups xmmword ptr [rax + rcx*8 + 0x10], xmm1
+143338a74: 0f1144c820             movups xmmword ptr [rax + rcx*8 + 0x20], xmm0
+143338a79: 488d05d0f8ffff         lea rax, [rip - 0x730] ; [143338350]
+143338a80: 4883c450               add rsp, 0x50
+143338a84: 5f                     pop rdi
+143338a85: c3                     ret 
