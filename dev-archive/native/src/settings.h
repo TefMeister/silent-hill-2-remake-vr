@@ -513,6 +513,10 @@ constexpr float CUTSCENE_END_FADE_OUT_S = 1.2f;
 // early and the picture comes back. The game's camera fade, so it is in the flat picture. sh2vr_noskipdim.txt = off.
 constexpr bool CUTSCENE_SKIP_DIM = true;
 constexpr float CUTSCENE_SKIP_DIM_FROM = 0.01f;
+// b135: the ring's Percent never moved on b134 (no "skip held" line in Tefa's skip). So the hold is also timed here: the
+// skip button held (Quest X or the right stick's click while it is the game's B) for this share of the game's own
+// SkipHoldTime (read from the CutsceneSkipWidget; CUTSCENE_SKIP_HOLD_DEFAULT_S when none is found).
+constexpr float CUTSCENE_SKIP_HOLD_DEFAULT_S = 2.0f;
 constexpr float CUTSCENE_SKIP_DIM_FULL = 0.95f;
 constexpr const wchar_t* CUTSCENE_SKIP_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/Menu/MenuSkip/BaseSkipWidget_BP.BaseSkipWidget_BP_C";
 constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
@@ -543,8 +547,12 @@ constexpr const wchar_t* CUTSCENE_NOPAUSE_FILE = L"sh2vr_nocutpause.txt";
 // then b120's way on (the switch in black, the cutscene's first frame, the fade in). "2" in the file = the world keeps
 // moving (no pause), the view still pinned.
 constexpr const wchar_t* CUTSCENE_LASTFRAME_FILE = L"sh2vr_cutlastframe.txt";
-constexpr float CUTSCENE_FREEZE_HOLD_S = 0.2f;   // frozen and clear this long before the fade begins
-constexpr float CUTSCENE_FREEZE_FADE_S = 1.5f;   // the fade to black over the frozen world (b134 [ID SH2-092], Tefa: "fades to black slowly": 0.6 -> 1.5)
+// b135 [ID SH2-092] (Tefa worn b134: "when the picture freezes it freezes everything and everyone in it, so we have to
+// make just the last frozen frame fade to black in the first 0.1 seconds, not a flash but a very quick fade ... keep
+// the sound going"): no clear hold, a 0.1 s fade. The sound: sh2vr_cutlastframe.txt "2" (the world runs on) and
+// sh2vr_nocutpause.txt (the cutscene plays on behind the fade), both in the profile since 2026-12-20 23:2x.
+constexpr float CUTSCENE_FREEZE_HOLD_S = 0.0f;   // frozen and clear this long before the fade begins
+constexpr float CUTSCENE_FREEZE_FADE_S = 0.1f;   // the fade to black over the frozen world
 constexpr float CUTSCENE_FREEZE_MAX_S = 3.0f;    // a freeze still on after this is ended whatever happened (a guard)
 constexpr float CUTSCENE_FREEZE_UNPAUSE_RETRY_S = 5.0f;   // b123: an unpause the game refused is tried again every frame this long
 // With the sequence frozen (start) or the cutscene over (end), the black is held this long after our switch: the
@@ -603,6 +611,12 @@ constexpr size_t SOFT_REF_PATH_OFFSET = 16;            // inside a soft referenc
 constexpr double TRAVERSAL_VIEW_SQUEEZE_CENTRE = 0.7;   // b076: in a squeeze the view sits this share of the way from the eyes to the body's middle line, sideways only (sh2vr_traversal.txt, 5th number, 0 to 100)
 // b135 (Tefa 2026-12-20, worn b133: "can you raise the camera for crawl another 8 cm and for squeeze 10 cm?"): 7 -> 15; squeeze 0 -> 10
 constexpr double TRAVERSAL_VIEW_SQUEEZE_LIFT_CM = 10.0;
+// b135 (Tefa worn b134: "if you can make the squeeze camera move forward about 10cm gradually and then midway through
+// ... move it back i think that would cure it"): in a squeeze the view moves this far along James's way through the
+// gap (his velocity), out and back on a half sine over TRAVERSAL_VIEW_SQUEEZE_S (a squeeze is about 2.0 s, 8 of 8 on
+// 2026-12-20). Live: sh2vr_squeeze.txt "forward_cm lift_cm" in the profile.
+constexpr double TRAVERSAL_VIEW_SQUEEZE_FORWARD_CM = 10.0;
+constexpr double TRAVERSAL_VIEW_SQUEEZE_S = 2.0;
 constexpr double TRAVERSAL_VIEW_CRAWL_LIFT_CM = 15.0;     // b088, Tefa worn b078: "when crawling, camera should be about 7 cm higher"; the eye point lifted in a crawl, faded out on the way back (sh2vr_traversal.txt 7th number, cm)
 constexpr float TRAVERSAL_VIEW_COOLDOWN_S = 1.5f;       // back on in b079 = what Tefa wore in b077 and called all good: with it the squeeze ended on the far side (-8082) in one go and the spot read unavailable 1 then 0 [verified-live 2026-12-10, n=2 moves]. b078 (0 s) was built and never installed. Earlier note:      // 0 = never closed. b077 closed a spot for 1.5 s after its move, built on my reading that squeezes ran back by themselves; Tefa 2026-12-10: he went through and back on purpose ("i did try it a bunch of times that is all good"). [disproved]; the code stays, unused
 constexpr double TRAVERSAL_VIEW_RIDE_OK_CM = 12.0;     // the proof line: the game's camera within this of where it was sent one frame before (a head moving 3 m/s covers 4 cm a frame)

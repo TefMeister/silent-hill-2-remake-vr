@@ -53,6 +53,9 @@ double g_return_gap0 = 0.0;
 // b088: the glide back's length and a crawl's eye lift, both from sh2vr_traversal.txt (6th: hundredths of a second, 7th: cm)
 float g_blend_s = settings::TRAVERSAL_VIEW_RETURN_BLEND_S;
 double g_crawl_lift = settings::TRAVERSAL_VIEW_CRAWL_LIFT_CM;
+double g_sq_fwd = settings::TRAVERSAL_VIEW_SQUEEZE_FORWARD_CM, g_sq_lift = settings::TRAVERSAL_VIEW_SQUEEZE_LIFT_CM;   // b135, live: sh2vr_squeeze.txt
+double g_move_t = 0.0;            // b135: seconds since this move began
+ue::Vec3 g_sq_dir{0.0, 0.0, 0.0};  // b135: James's way through the squeeze (his velocity, flat, the last one that moved)
 API::UObject* g_arm = nullptr;
 bool say() { return g_said < settings::TRAVERSAL_VIEW_LOG_MAX && ++g_said > 0; }
 float g_frame_ms = 0.0f;   // the last tick's length, for the probe lines
@@ -124,6 +127,19 @@ void read_file(float delta) {
         if (n >= 2 && (b == 0 || b == 1)) body = b == 1;
         if (n >= 3 && (a == 0 || a == 1)) arms = a == 1;
         std::fclose(f);
+    }
+    {   // b135: the squeeze's glide forward and its height, live
+        double fw = settings::TRAVERSAL_VIEW_SQUEEZE_FORWARD_CM, lf = settings::TRAVERSAL_VIEW_SQUEEZE_LIFT_CM;
+        FILE* g = nullptr;
+        if (_wfopen_s(&g, (appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_squeeze.txt").c_str(), L"r") == 0 && g != nullptr) {
+            int a = -999, b = -999;
+            const int n = fscanf_s(g, "%d %d", &a, &b);
+            if (n >= 1 && a >= -30 && a <= 40) fw = a;
+            if (n >= 2 && b >= -30 && b <= 30) lf = b;
+            std::fclose(g);
+        }
+        if (fw != g_sq_fwd || lf != g_sq_lift) LOGI("%s traversalview: a squeeze now glides the view %.0f cm along the way out and back, %.0f cm up (sh2vr_squeeze.txt)", TAG, fw, lf);
+        g_sq_fwd = fw; g_sq_lift = lf;
     }
     const bool own = settings::TRAVERSAL_VIEW_OWN_BODY_IN_VAULTS && GetFileAttributesW((appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_vaultbody_off.txt").c_str()) == INVALID_FILE_ATTRIBUTES;
     if (own != g_own_on || !g_file_said) {
@@ -270,7 +286,18 @@ void ride_frame() {
         ue::Vec3 j{};
         if (ue::call_ret(g_ride_pawn, L"K2_GetActorLocation", {}, j)) { mid.x += (j.x - mid.x) * g_squeeze_centre; mid.y += (j.y - mid.y) * g_squeeze_centre; }
     }
-    const double lift = g_kind == 1 ? g_crawl_lift : g_kind == 2 ? settings::TRAVERSAL_VIEW_SQUEEZE_LIFT_CM : 0.0;   // b088: a crawl's eye point a little higher (Tefa); b135: a squeeze's too
+    if (g_in) g_move_t += g_frame;
+    if (g_kind == 2 && !g_returning && g_sq_fwd != 0.0 && ue::alive(g_ride_pawn)) {   // b135: forward out and back through a squeeze
+        ue::Vec3 v{};
+        if (ue::call_ret(g_ride_pawn, L"GetVelocity", {}, v)) {
+            const double sp = std::sqrt(v.x * v.x + v.y * v.y);
+            if (sp > 5.0) g_sq_dir = ue::Vec3{v.x / sp, v.y / sp, 0.0};
+        }
+        const double T = settings::TRAVERSAL_VIEW_SQUEEZE_S, t = g_move_t < T ? g_move_t : T;
+        const double k = std::sin(3.14159265358979 * t / T);
+        if (k > 0.0) { mid.x += g_sq_dir.x * g_sq_fwd * k; mid.y += g_sq_dir.y * g_sq_fwd * k; }
+    }
+    const double lift = g_kind == 1 ? g_crawl_lift : g_kind == 2 ? g_sq_lift : 0.0;   // b088: a crawl's eye point a little higher (Tefa); b135: a squeeze's too
     if (lift != 0.0 && !g_returning) mid.z += lift;
     if (g_returning) {
         if (lift != 0.0) mid.z += lift * (1.0 - (double)(g_return_t < 1.0f ? g_return_t : 1.0f));
@@ -422,7 +449,7 @@ void tick(float delta) {
     if (k != 0) {
         g_quiet = 0.0f;
         if (!g_in) {
-            g_in = true;
+            g_in = true; g_move_t = 0.0; g_sq_dir = ue::Vec3{0.0, 0.0, 0.0};
             if (say()) LOGI("%s traversalview: James began a %s", TAG, kind_name(k));
             say_head_offset(kind_name(k));
             if (g_mode != 0 && firstperson::on()) {

@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "bridge.h"
+#include "buttons.h"
 #include "common.h"
 #include "firstperson.h"
 #include "realcam.h"
@@ -141,6 +142,8 @@ bool g_lag_said = false;
 std::vector<API::UObject*> g_skip_w;
 float g_skip_look = 1000.0f, g_skip_last = 0.0f, g_skip_file_t = 1000.0f;
 bool g_skip_dim = false, g_skip_off = false;
+float g_skip_held = 0.0f, g_skip_hold_s = 0.0f;
+bool g_skip_said_press = false;
 int g_skip_said = 0;
 bool camera_fade(float from, float to, float seconds, bool hold);
 void skip_dim(float delta) {
@@ -155,19 +158,33 @@ void skip_dim(float delta) {
             for (auto* o : cls->get_objects_matching<API::UObject>(false))
                 if (ue::alive(o) && ue::name_of(o).find("Default__") == std::string::npos && g_skip_w.size() < 8) g_skip_w.push_back(o);
     }
-    float p = 0.0f;
+    // b135: the hold timed here too (the ring's Percent never moved on b134)
+    if (g_skip_hold_s <= 0.0f || g_skip_look == 0.0f) {
+        g_skip_hold_s = settings::CUTSCENE_SKIP_HOLD_DEFAULT_S;
+        if (auto* sc = ue::find_class(L"Class /Script/Cutscenes.CutsceneSkipWidget"))
+            for (auto* o : sc->get_objects_matching<API::UObject>(false)) {
+                if (!ue::alive(o) || ue::name_of(o).find("Default__") != std::string::npos) continue;
+                const float* h = ue::prop<float>(o, L"SkipHoldTime");
+                if (h != nullptr && *h > 0.2f && *h < 10.0f) { g_skip_hold_s = *h; break; }
+            }
+    }
+    const bool held = buttons::skip_button_down();
+    g_skip_held = held ? g_skip_held + delta : 0.0f;
+    float p = held ? g_skip_held / g_skip_hold_s : 0.0f;
     API::UObject* who = nullptr;
+    if (held && !g_skip_said_press && g_skip_said < 40) { ++g_skip_said; g_skip_said_press = true; LOGI("%s cutscreen: skip button down: timed against the game's hold of %.2f s; %zu ring widget(s) found", TAG, g_skip_hold_s, g_skip_w.size()); }
+    if (!held) g_skip_said_press = false;
     for (auto* w : g_skip_w) {
         if (!ue::alive(w)) continue;
         const float* v = ue::prop<float>(w, L"Percent");
-        if (v != nullptr && *v > p) { p = *v; who = w; }
+        if (v != nullptr && *v > p) { p = *v; who = w; if (g_skip_said < 40 && !g_skip_dim) { ++g_skip_said; LOGI("%s cutscreen: the ring widget %s says %.2f", TAG, ue::name_of(w).c_str(), *v); } }
     }
     if (p > 1.0f) p = 1.0f;
     if (p > settings::CUTSCENE_SKIP_DIM_FROM) {
         float a = p / settings::CUTSCENE_SKIP_DIM_FULL;
         if (a > 1.0f) a = 1.0f;
         if (manual_fade(a)) {
-            if (!g_skip_dim && g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip held: the ring at %.2f (%s), the picture darkened to %.2f (black at %.2f)", TAG, p, ue::name_of(who).c_str(), a, settings::CUTSCENE_SKIP_DIM_FULL); }
+            if (!g_skip_dim && g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip held: at %.2f (%s), the picture darkened to %.2f (black at %.2f)", TAG, p, who != nullptr ? ue::name_of(who).c_str() : "timed hold", a, settings::CUTSCENE_SKIP_DIM_FULL); }
             g_skip_dim = true; g_skip_last = a;
         }
     } else if (g_skip_dim) {
@@ -296,6 +313,7 @@ void tick(float delta) {
         manual_fade(1.0f);
         freeze_end(true);
         g_fade = Fade::StartBlack; g_fade_t = 0.0f;   // from here b120's way: frozen sequence, the switch in black, the hold, the fade in
+        g_since = 0.0f;   // b135: the freeze's own time is not the black's (b134's 1.7 s freeze ran the 1.5 s black give-up at once)
         g_ev_now = true;
     }
     skip_dim(delta);   // b134 [ID SH2-092], every frame

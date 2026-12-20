@@ -238,6 +238,8 @@ void apply_queued(XINPUT_STATE& state) {
 }
 } // namespace
 
+std::atomic<bool> g_skip_down{false};
+bool skip_button_down() { return g_skip_down.load(); }
 void on_input(XINPUT_STATE& state) {
     ++g_polls;
     if (!settings::BUTTONS_LAYER_ON) return;
@@ -264,6 +266,7 @@ void on_input(XINPUT_STATE& state) {
         // the menus: the game's own buttons, with Tefa's two (in QUEST letters, settings.h): Quest X = back (it IS the pad's
         // B, the game's Cancel, so it passes as it is), Quest Y = inventory; Quest B (the pad's X) kept out
         set(state, XINPUT_GAMEPAD_B, down(raw, settings::QUEST_X));
+        g_skip_down.store(down(raw, settings::QUEST_X));
         set(state, XINPUT_GAMEPAD_X, false);
         set(state, XINPUT_GAMEPAD_BACK, down(raw, XINPUT_GAMEPAD_BACK) || down(raw, XINPUT_GAMEPAD_Y));
         set(state, XINPUT_GAMEPAD_Y, false);
@@ -315,6 +318,7 @@ void on_input(XINPUT_STATE& state) {
     set(state, XINPUT_GAMEPAD_B, x_back && qx);
     if (x_back && qx && !g_qx_was) say("Quest X -> back / skip (the game's B: a cutscene, or the player has no movement control)");
     g_qx_was = qx;
+    g_skip_down.store((x_back && qx) || rs_click);
     set(state, XINPUT_GAMEPAD_X, false);                 // Quest B: the magazine (reload.cpp reads it); never the game's reload
     set(state, XINPUT_GAMEPAD_BACK, down(raw, XINPUT_GAMEPAD_BACK) || down(raw, XINPUT_GAMEPAD_Y));   // Y = inventory
     set(state, XINPUT_GAMEPAD_Y, false);
