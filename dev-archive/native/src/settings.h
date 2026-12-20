@@ -505,8 +505,10 @@ constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
 // b134 [ID SH2-092] (Tefa 2026-12-20, worn b131: "this way we can always have the cutscene end be black and fade the game
 // world in over like 3 seconds, longer if needed"): at a cutscene's END the world fades in over this long; the flat
 // screen fades out over CUTSCENE_END_FADE_OUT_S when the sequence has CUTSCENE_FADE_LEAD_S left (was 0.25 s, a cut).
-constexpr float CUTSCENE_END_FADE_IN_S = 3.0f;
-constexpr float CUTSCENE_END_FADE_OUT_S = 1.2f;
+// b136 (Tefa worn b135: "for cutscene end ... just a quick 0.1 second fade out for the last frame ... and then after the
+// 0.1s fade out of cutscene fade the game world in in 1 second"): 3.0 -> 1.0 in, 1.2 -> 0.1 out.
+constexpr float CUTSCENE_END_FADE_IN_S = 1.0f;
+constexpr float CUTSCENE_END_FADE_OUT_S = 0.1f;
 // b134 [ID SH2-092] (Tefa: "for skip a cutscene ... can we make this skip button dim the 2d screen as it gets full and go
 // completely to 0 at 95%?"): the skip button's ring (BaseSkipWidget_BP_C, a UCWProgressWidget: its float Percent 0..1,
 // read live 2026-12-20 through the connector) darkens the picture as it fills: black at CUTSCENE_SKIP_DIM_FULL. Let go
@@ -519,7 +521,8 @@ constexpr float CUTSCENE_SKIP_DIM_FROM = 0.01f;
 constexpr float CUTSCENE_SKIP_HOLD_DEFAULT_S = 2.0f;
 constexpr float CUTSCENE_SKIP_DIM_FULL = 0.95f;
 constexpr const wchar_t* CUTSCENE_SKIP_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/Menu/MenuSkip/BaseSkipWidget_BP.BaseSkipWidget_BP_C";
-constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
+// b136 (Tefa worn b135: "the cutscene started with a flicker, can you make the cutscene fade in over one second from black?"): 0.4 -> 1.0
+constexpr float CUTSCENE_FADE_IN_S = 1.0f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // b119 (the build library's b119; SH2-078, Tefa on b118: "we have to figure out how to change camera from frame 1 on start
 // and end when exactly when it ends"): the game's cutscene player says it itself. Its own handlers of the sequence's
 // events (ACutscenePlayer::OnLevelSequenceCameraCut / Play / Pause / Stop / Finished, bound with AddDynamic, so called
