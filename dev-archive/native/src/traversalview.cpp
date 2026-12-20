@@ -32,6 +32,7 @@ bool g_file_said = false;
 // b131 [ID SH2-088]: this move shows James's own body and arms instead of our VR arms (a vault or a climb)
 bool g_own_on = settings::TRAVERSAL_VIEW_OWN_BODY_IN_VAULTS;   // the setting, after the switch file
 bool g_own = false;                                           // this move uses it
+float g_own_body_wait = 0.0f;                                 // b132: the body stays invisible this much longer at the start
 int g_own_reshown = 0;                                        // times something hid his arms again during the move
 // riding the head: James's own camera part is cut loose from its arm for the move and put between his eyes each frame
 API::UObject* g_cam = nullptr;
@@ -364,15 +365,18 @@ int james_arms(bool show, bool only_if_needed) {
 }
 void own_begin(const char* kind) {
     g_own = true; g_own_reshown = 0;
+    if (settings::TRAVERSAL_VIEW_OWN_BODY_DELAY_S > 0.0f) { g_own_body_wait = settings::TRAVERSAL_VIEW_OWN_BODY_DELAY_S; draw_body(false, "vault start (b132: hidden for the first tenth of a second, the coat flash)"); }
     james_arms(true, false);
     bool l = true, r = true;
     ue::call_ret(g_body, L"IsBoneHiddenByName", {ue::name(settings::TRAVERSAL_VIEW_JAMES_ARM_BONES[0])}, l);
     ue::call_ret(g_body, L"IsBoneHiddenByName", {ue::name(settings::TRAVERSAL_VIEW_JAMES_ARM_BONES[1])}, r);
     if (say()) LOGI("%s traversalview: %s: James's own body stays drawn and his own arms are shown (read back hidden: left %d, right %d); the VR arms are hidden", TAG, kind, l ? 1 : 0, r ? 1 : 0);
 }
-void own_tick() {
+void own_tick(float dt) {
     if (!g_own) return;
-    if (g_in || g_returning) { if (james_arms(true, true) > 0) ++g_own_reshown; return; }
+    if (g_own_body_wait > 0.0f && g_in) { g_own_body_wait -= dt; if (g_own_body_wait <= 0.0f && g_hidden) draw_body(true, "b132: the first tenth of a second is over"); }
+    if (g_in) { if (james_arms(true, true) > 0) ++g_own_reshown; return; }   // b132: not through the glide back any more
+    g_own_body_wait = 0.0f;
     g_own = false;
     james_arms(false, false);
     if (say()) LOGI("%s traversalview: the VR arms are back: James's own arms hidden again (something hid them %d time(s) during the move and they were shown again)", TAG, g_own_reshown);
@@ -380,7 +384,7 @@ void own_tick() {
 } // namespace
 
 bool in_traversal() { return g_in; }
-bool arms_hidden() { return (g_in || g_returning) && (g_hide_arms || g_own) && g_mode != 0 && firstperson::on(); }
+bool arms_hidden() { return ((g_in && g_own) || ((g_in || g_returning) && g_hide_arms)) && g_mode != 0 && firstperson::on(); }   // b132: own-body moves give the VR arms back when the move is over
 
 // b099 (2026-12-18, row SH2-071, Tefa on b097: "i'm going through the left side of the wall again"): where the head stands
 // against the room's centre point when a move begins. In a move the view is the place between James's eyes PLUS this:
@@ -413,7 +417,7 @@ void tick(float delta) {
     quiet_spot_cameras(pawn, dt);
     const int k = playing(pawn);
     reopen_spot(pawn, dt);
-    own_tick();
+    own_tick(dt);
     if (k == 0 && g_in && g_quiet == 0.0f) close_spot(pawn);   // the first look without the move
     if (k != 0) {
         g_quiet = 0.0f;

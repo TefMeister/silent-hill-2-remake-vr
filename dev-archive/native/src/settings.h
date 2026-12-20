@@ -598,6 +598,11 @@ constexpr bool TRAVERSAL_VIEW_HIDE_BODY = true;    // b079, the same words. Was 
 // back, and our VR arms are hidden. His head stays invisible by material (shadows.cpp). Squeezes and crawls keep b079's
 // way (body hidden, VR arms kept). sh2vr_vaultbody_off.txt in the profile = the b130 way (nothing of either shown), live.
 constexpr bool TRAVERSAL_VIEW_OWN_BODY_IN_VAULTS = true;
+// b132 [ID SH2-088], Tefa worn b131 2026-12-20 (a window sill): "it looks good when body is visible, but after pressing the
+// interact button, i can see James coat for just a frame or 2". The body is kept invisible this long at the move's start,
+// then drawn. And: "after i get control of the camera again, i only have his left hand visible ... about 2-3 seconds
+// later hands pop in to correct": the VR arms now come back when the move is over, not after the view's glide back.
+constexpr float TRAVERSAL_VIEW_OWN_BODY_DELAY_S = 0.10f;
 constexpr const wchar_t* TRAVERSAL_VIEW_JAMES_ARM_BONES[] = {L"upperarm_l_bn", L"upperarm_r_bn"};   // the pack's pawnUpperArmLeft/Right (data/pawn_parameters.json)
 constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;       // how often the traversal part is read (a vault's lean comes within half a second)
 constexpr float TRAVERSAL_VIEW_END_S = 0.15f;          // this long without a move playing = it is over, the body is drawn again
