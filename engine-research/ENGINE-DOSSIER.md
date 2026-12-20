@@ -1669,6 +1669,7 @@ a moment. The connector's key "press" is a tap (no holds). The cutscene skip wid
 - **The 1 s head wait in cutscenes is a leftover guard**: the first-frame crash it was added against was the game
   animating our invisible material in the eyeball slot (found 2026-11-13, cured b012 by hiding the eyes by bone).
 - F-487's spot (exe + 0x2AE8984, read 0xA0) also crashed on 2026-11-12 (b008, the opening cutscene): at least a month old.
+- Gold Digger 2026-12-20: the game's own crash folder holds TEN crashes at that spot (2026-10-31 to 12-19, four on 12-19) `[measured 2026-12-20]`: frequent, not rare.
 - (2026-12-19 /lm, note 2026-12-19k) **The game's cutscene flag rises only once the sequence PLAYS** `[verified-live
   2026-12-19, n=1]`: frozen on its first frame (Pause at the first camera cut), `IsCharacterInCutscene` stays false; so
   anything that waits for the flag must not wait while it is frozen (b120 counts the frozen first frame as a cutscene
