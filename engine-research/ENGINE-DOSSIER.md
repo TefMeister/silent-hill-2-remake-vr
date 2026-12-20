@@ -1731,3 +1731,14 @@ Drained from `inbox/` 2026-12-20 by /lm; the two reader studies are kept whole i
   MaxCommandsPerTranslate `[measured: strings + registration code]`. Double doors: no native link between the leaves
   (`ASHDoubleDoorSD` only combines the two leaves' states for its sound/portal part) `[inferred-static]`; live, a pushed
   right leaf bounces off its open stop and swings shut by itself, the other leaf untouched `[measured, n=2]`.
+
+## 2026-12-20 /ms (note 2026-12-20h): cutscene skip, the glass ghost, the curtains
+- The cutscene skip's ring `BaseSkipWidget_BP_C` (UCWProgressWidget) has a float `Percent`, but it never moved during
+  a held skip (no read above 0 in any run) `[measured 2026-12-20/21]`. The game's skip lands 3.0 s after the press that
+  works; two holds of 3.0 and 3.4 s on Martin Street did not skip at all `[measured, n=3 holds]`.
+  `CutsceneSkipWidget.SkipHoldTime` was not found on a live instance.
+- A beam behind frosted glass in one eye only: NOT cured by simple reflections, `r.DisableDistortion 1`,
+  `VR_NativeStereoFix` (live), `r.Lumen.ScreenProbeGather.ScreenTraces 0`, `r.ContactShadows 0`
+  `[verified-live 2026-12-20, Tefa's word, n=1 each]`.
+- The start area's curtains step at about 30 fps; `a.URO.Enable 0` did not change it `[verified-live 2026-12-21, n=1]`.
+- The game pauses when its window loses focus (Alt-Tab): a 36 s pause at a cutscene's end on 2026-12-20.
