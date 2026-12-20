@@ -52,3 +52,11 @@ findings and the ideas, each re-done against our exe. (A lookalike repo under an
 ## 4. Credit
 
 Everything above is LTSharpe's research (MIT); anything we port is credited in our credits file and the commit.
+
+## 5. Permissions (added 2026-12-20 /ms, Tefa pasted the mod's Nexus permissions)
+
+The GitHub repo says MIT, but the author's Nexus page asks people to ask first before modifying the files, converting
+them to other games, using them with generative AI, or making forks. The two disagree, so we follow the stricter one:
+**the findings and ideas (which engine switches to try, why the worker way loses) are ours to use, with credit; none of
+their code is ported, and none of their files uploaded, until the author says yes.** Checked: nothing of theirs is in our
+mod today. Their three zips stay on this PC, never in a repo.
