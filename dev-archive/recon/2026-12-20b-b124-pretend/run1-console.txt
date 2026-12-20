@@ -1,0 +1,130 @@
+  1.61 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+  1.61 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+  3.60 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+  3.60 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+  5.62 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+  5.62 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+  7.63 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+  7.63 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+  8.78 s  watch: the menu layer changed: flat screen false -> false, follows the head false -> true, size 2.000000 -> 2.000000, distance 2.000000 -> 2.000000 (our cutscene screen was not at work)
+  9.63 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+  9.63 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 11.64 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 11.64 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 13.66 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 13.66 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 15.66 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 15.66 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 17.66 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 17.66 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 19.66 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 19.66 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 21.64 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 21.64 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 23.63 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 23.63 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 25.67 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 25.67 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 27.65 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 27.65 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 29.68 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 29.68 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 31.66 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 31.66 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 33.68 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 33.68 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 35.68 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 35.68 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 37.69 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 37.69 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 38.84 s  cutfreeze: the view pinned on the last gameplay frame at -2913 40873 152 (pitch 0.0 yaw 0.0; James now 727 cm away across the ground: more than a step = the cutscene moved him); camera part cut loose made, view handed back to James made
+ 38.84 s  cutfreeze: the eye held where the player last saw from (kept)
+ 38.84 s  cutevent: 165.28 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147464637: THE LAST G
+ 38.84 s  cutevent: 165.28 s, play (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 38.88 s  cutevent: 165.30 s, the sequence frozen on its first frame while the flat screen comes on
+ 38.88 s  cutfreeze: the world paused (made)
+ 38.88 s  cutevent: 165.30 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147464637 | the game'
+ 38.88 s  cutevent: 165.30 s, pause (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 0
+ 38.88 s  cutfreeze: 0.03 s, the view had gone to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147464637: back to James (made; re-take 1)
+ 38.95 s  cutfreeze: 0.11 s PROOF: the view held by SHCharacterPlay_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418, the camera manager's view 0 cm from the pin (1 re-take(s) so far); the eye held: yes, it would have jumped 714 cm wit
+ 39.26 s  sim fz-0 (head straight) 0.42 s after the pin, took 0.41872262954711914
+ 39.26 s  head yaw 0.80 rad
+ 39.41 s  cutfreeze: 0.41 s PROOF: the view held by SHCharacterPlay_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418, the camera manager's view 0 cm from the pin (1 re-take(s) so far); the eye held: yes, it would have jumped 714 cm wit
+ 39.63 s  sim fz-1 (head 46 deg left) 0.79 s after the pin
+ 39.63 s  head yaw 0.00 rad
+ 39.64 s  cutfreeze: the world on again (made)
+ 39.64 s  cutfreeze: the camera part's arm offset read back right (0 cm from the one it had before the freeze)
+ 39.64 s  cutfreeze: 0.80 s, the freeze ended (in black); the camera part back on its arm, the view to the cutscene's camera
+ 39.64 s  watch: the menu layer changed: flat screen false -> false, follows the head true -> false, size 2.000000 -> 2.000000, distance 2.000000 -> 2.000000 (our cutscene screen was not at work)
+ 39.64 s  cutscreen: cutscene began, flat screen going on
+ 39.64 s  realcam: ON (the cutscene camera's own angle, one picture for both eyes)
+ 39.72 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 1116 x 628 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.25000 -0.499
+ 39.72 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 1116 x 628 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.25000 -0.
+ 39.80 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale numbers 0
+ 39.80 s  watch: the menu layer changed: flat screen false -> true, follows the head false -> false, size 2.000000 -> 3.500000, distance 2.000000 -> 5.500000 (our cutscene screen was not at work)
+ 40.01 s  sim fz-2 (head straight again) 1.17 s after the pin
+ 41.43 s  cutscreen: the switch is done, fading back in after 1.55 s of black since the switch (the game's camera fade, James's head shown)
+ 41.43 s  cutevent: 167.63 s, play (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 1
+ 41.43 s  cutevent: 167.63 s, the sequence plays on
+ 41.43 s  buttons: Quest X is back / skip now (a cutscene)
+ 41.43 s  watch: the game says the player is IN a cutscene
+ 41.43 s  cuttrace: +0.00 s since the flag became 1 | the game's cutscene flag 1 | the view held by SHCineCameraActor_2147464637 | James's input mode 1 | the injector's flat screen true | ours 1 | a cutscene player playing 1 | move input ignored 0 | James in a scripted 
+ 41.72 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 41.72 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 42.27 s  cuttrace: +1.08 s since the flag became 1 | the game's cutscene flag 1 | the view held by SHCineCameraActor_2147464637 | James's input mode 1 | the injector's flat screen true | ours 1 | a cutscene player playing 1 | move input ignored 0 | James in a scripted 
+ 43.74 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 43.74 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 45.73 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 45.73 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 46.85 s  cutevent: 173.27 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147464639 | the game'
+ 46.96 s  cuttrace: +5.76 s since the flag became 1 | the game's cutscene flag 1 | the view held by SHCineCameraActor_2147464639 | James's input mode 1 | the injector's flat screen true | ours 1 | a cutscene player playing 1 | move input ignored 0 | James in a scripted 
+ 47.74 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 47.74 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 49.70 s  cutevent: 176.14 s, camera cut (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) to SHCineCameraActor /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCineCameraActor_2147464638 | the game'
+ 49.77 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 49.77 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 49.81 s  cuttrace: +8.60 s since the flag became 1 | the game's cutscene flag 1 | the view held by SHCineCameraActor_2147464638 | James's input mode 1 | the injector's flat screen true | ours 1 | a cutscene player playing 1 | move input ignored 0 | James in a scripted 
+ 51.77 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 51.77 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 53.41 s  cutscreen: 1.50 s left in the cutscene: black now, held until the game lets go
+ 53.76 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 1114,627 in a 2232 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 1114,627 the call before); its scale numbers 0.24955 -0.49
+ 53.76 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 1116,0 to 2230,627 in a 2232 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 1116,0 to 2230,627 the call before); its scale number
+ 53.78 s  end-00 0.35 s after black now: brightness 15.8
+ 54.11 s  end-01 0.69 s after black now: brightness 15.9
+ 54.47 s  end-02 1.04 s after black now: brightness 16.0
+ 54.80 s  end-03 1.37 s after black now: brightness 16.1
+ 54.91 s  cutevent: 181.33 s, stop (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0): BLACK NOW, the flat screen goes off in it | the game's flag 0 | ours 1
+ 54.91 s  cutevent: 181.33 s, finished (SHCutscenePlayer /Game/Game/Maps/EastCity/Lv_EastCity_06_Logic.Lv_EastCity_06_Logic.PersistentLevel.SHCutscenePlayer_0) | the game's flag 0 | ours 1
+ 54.91 s  watch: the game says the player is out of a cutscene
+ 54.91 s  cuttrace: +0.00 s since the flag became 0 | the game's cutscene flag 0 | the view held by SHCharacterPlay_BP_C_2147475418 (James) | James's input mode 0 | the injector's flat screen true | ours 1 | a cutscene player playing 0 | move input ignored 0 | James in 
+ 54.91 s  cutscreen: cutscene ended, flat screen going off
+ 54.95 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,627 in a 836 x 628 buffer; the step's stored rectangle 0,0 to 1114,627 (AS DRAWN; this record drew 0,0 to 836,627 the call before); its scale numbers 0.24955 -0.49920
+ 54.95 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts at column 0): drawn now at 0,0 to 836,627 in a 836 x 628 buffer; the step's stored rectangle 1116,0 to 2230,627 (AS DRAWN; this record drew 0,0 to 836,627 the call before); its scale numbers 0.24955 -0.49
+ 55.02 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,627 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.50000 -0.49920
+ 55.02 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,627 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0.50
+ 55.02 s  watch: the menu layer changed: flat screen true -> false, follows the head false -> true, size 3.500000 -> 2.000000, distance 5.500000 -> 2.000000 (our cutscene screen was not at work)
+ 55.02 s  cuttrace: +0.11 s since the flag became 0 | the game's cutscene flag 0 | the view held by SHCharacterPlay_BP_C_2147475418 (James) | James's input mode 0 | the injector's flat screen false | ours 0 | a cutscene player playing 0 | move input ignored 0 | James in
+ 55.15 s  end-04 1.73 s after black now: brightness 16.1
+ 55.49 s  end-05 2.07 s after black now: brightness 32.5
+ 55.76 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 55.76 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 55.83 s  end-06 2.40 s after black now: brightness 10.7
+ 56.16 s  end-07 2.74 s after black now: brightness 0.3
+ 56.51 s  end-08 3.08 s after black now: brightness 0.3
+ 56.53 s  cutscreen: the switch is done, fading back in after 1.61 s of black since the switch (the game's camera fade)
+ 56.90 s  end-09 3.47 s after black now: brightness 36.6
+ 57.32 s  end-10 3.87 s after black now: brightness 105.9
+ 57.69 s  end-11 4.26 s after black now: brightness 105.9
+ 57.70 s  cuttrace: +2.78 s since the flag became 0 | the game's cutscene flag 0 | the view held by SHCharacterPlay_BP_C_2147475418 (James) | James's input mode 0 | the injector's flat screen false | ours 0 | a cutscene player playing 0 | move input ignored 0 | James in
+ 57.78 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 57.78 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 58.08 s  end-12 4.64 s after black now: brightness 105.9
+ 58.46 s  end-13 5.02 s after black now: brightness 105.9
+ 58.84 s  end-14 5.39 s after black now: brightness 105.8
+ 59.23 s  end-15 5.79 s after black now: brightness 105.8
+ 59.61 s  end-16 6.18 s after black now: brightness 105.8
+ 59.77 s  reflprobe: eye record 0x2AE4D870040 (its picture starts at column 0): drawn now at 0,0 to 836,919 in a 1672 x 920 buffer; the step's stored rectangle 0,0 to 836,919 (AS DRAWN; this record drew 0,0 to 836,919 the call before); its scale numbers 0.25000 -0.49946
+ 59.77 s  reflprobe: eye record 0x2AE4AFD8020 (its picture starts right of column 0): drawn now at 836,0 to 1672,919 in a 1672 x 920 buffer; the step's stored rectangle 836,0 to 1672,919 (AS DRAWN; this record drew 836,0 to 1672,919 the call before); its scale numbers 0
+ 60.00 s  end-17 6.56 s after black now: brightness 105.8
+ 60.37 s  end-18 6.93 s after black now: brightness 105.8
+ 61.39 s  done

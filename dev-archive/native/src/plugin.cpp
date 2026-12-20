@@ -26,6 +26,7 @@
 #include "buttons.h"
 #include "common.h"
 #include "crosshair.h"
+#include "fadepanel.h"
 #include "fingers.h"
 #include "fire.h"
 #include "frontgrip.h"
@@ -115,7 +116,7 @@ public:
         { selfprof::Scope sp_(selfprof::HOLSTERS); meleesound::tick(delta); }   // 2026-12-05: the melee swing's whoosh muted, the hits kept   // 2026-12-04: the ammo counter on the right side of the gun
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
-        { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); }
+        { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); fadepanel::find(delta); }   // 2026-12-20 (SH2-083): the game's HUD fade panel collapsed (the dim box after a cutscene)
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); placelog::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
@@ -135,7 +136,7 @@ public:
         heartbeat(delta);
     }
 
-    void on_post_engine_tick(API::UGameEngine*, float) override { crosshair::hide(); }
+    void on_post_engine_tick(API::UGameEngine*, float) override { crosshair::hide(); fadepanel::hide(); }
 
     // after UEVR has put the held things on the controllers for this view: two hands on the long gun and the map
     void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int view_index, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { cutscreen::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); if (is_double) realcam::on_pre_view((void*)device, (void*)position); }

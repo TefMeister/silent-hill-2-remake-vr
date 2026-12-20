@@ -1674,3 +1674,16 @@ a moment. The connector's key "press" is a tap (no holds). The cutscene skip wid
   a StaticMeshComponent with `bRenderInMainPass` AND `bRenderInDepthPass` off (main pass alone left a dark bar the fog
   treats as solid), distance-field lighting on, `r.Lumen.TraceMeshSDFs.TraceDistance` raised to 3000: a 30 cm cylinder
   4 m up shows as a streak in a road puddle; 20 cm thinner, 10 cm faint. The road for the power lines (SH2-065).
+
+## 36. The dim box after a cutscene is the game's HUD fade panel; the shadow body is on lighting channel 1 only (2026-12-20, /lm, pretend headset; note 2026-12-20b)
+
+- **`GameplayFade_WidgetBP_C`** (`/Game/Game/UI/GameplayHUD/Fade/GameplayFade_WidgetBP`, native `SHGameplayFadeWidget`, a
+  child of `GameplayHud_Widget_C`; default fade in/out 2 s; colour 0.19 0.20 0.20, opacity 1): the game's own full-screen
+  fade sheet. On UEVR's menu plane it is a floating dark box (SH2-083). Collapsed, the end of a cutscene is clean black
+  `[measured 2026-12-20, n=1 each way]`. b125 `fadepanel.cpp` keeps it collapsed in play (`sh2vr_fadepanel_keep.txt` = leave it).
+- When the flat cutscene screen goes off, UEVR's head panel can show the cutscene's last flat shot for a frame or two
+  (left eye, one simulator picture) `[measured, n=1]`: the flat-shot flash Tefa saw (SH2-078), not fixed.
+- The shadow body (`shadows.cpp`) is on lighting channel 1 only (log "channels 010") `[measured]`, the IK arms on channel 0
+  `[inferred-static]`: the likely cause of an arms-only shadow under a channel-0-only light (SH2-084) `[hypothesis]`.
+- The town-start street cutscene moves James 7.3 m on the cut; b124's eye hold reports the 714 cm jump it prevented
+  `[verified-live, pretend headset, n=3]`.

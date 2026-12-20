@@ -669,6 +669,12 @@ constexpr const wchar_t* CROSSHAIR_WIDGET_CLASS =   // the game's HUD crosshair,
 constexpr float CROSSHAIR_FIND_S = 1.0f;       // how often the list of crosshair widgets is refreshed (a new HUD makes new ones)
 constexpr int SLATE_COLLAPSED = 1;             // ESlateVisibility: Visible 0, Collapsed 1, Hidden 2, HitTestInvisible 3, SelfHitTestInvisible 4
 
+// ---- no dim box after a cutscene (fadepanel.cpp, SH2-083, 2026-12-20) ----
+constexpr const wchar_t* FADEPANEL_WIDGET_CLASS =   // the game's HUD fade panel: a full-screen dark sheet, a box on UEVR's menu plane
+    L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayHUD/Fade/GameplayFade_WidgetBP.GameplayFade_WidgetBP_C";
+constexpr float FADEPANEL_FIND_S = 1.0f;       // how often the list of fade panels (and the switch file) is read
+constexpr const wchar_t* FADEPANEL_KEEP_FILE = L"sh2vr_fadepanel_keep.txt";   // present = the game's panel left alone (to compare)
+
 // ---- the manual-reload port (ammo.cpp; modding-notes/2026-10-24b-manual-reloads-re8-recipe-design.md) ----
 // LukasBlaster7's "MCP-confirmed" numbers for the game build he had [reported]:
 constexpr size_t CLIP_ROUNDS_OFFSET = 0xBB4;   // the rounds in the gun, an int on the weapon (HasAnyAmmoInClip reads it)
