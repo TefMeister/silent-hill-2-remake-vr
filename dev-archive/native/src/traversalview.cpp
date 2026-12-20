@@ -428,8 +428,8 @@ void tick(float delta) {
             if (g_mode != 0 && firstperson::on()) {
                 auto** b = ue::prop<API::UObject*>(pawn, L"Mesh");
                 g_body = b != nullptr && ue::alive(*b) ? *b : nullptr;
-                if (g_own && !(g_own_on && (k == 3 || k == 4))) { g_own = false; james_arms(false, false); }   // a squeeze right after a vault's glide back
-                if (g_own_on && (k == 3 || k == 4)) own_begin(kind_name(k));   // b131 [ID SH2-088]: a vault or climb in James's own body
+                if (g_own && !(g_own_on && k >= 1 && k <= 4)) { g_own = false; james_arms(false, false); }   // a squeeze right after a vault's glide back
+                if (g_own_on && k >= 1 && k <= 4) own_begin(kind_name(k));   // b131 [ID SH2-088] vaults and climbs, b133 [ID SH2-093] squeezes and crawls too (Tefa: "can you do the same for squeeze and crawl as well?"): in James's own body
                 else if (g_hide_body) draw_body(false, kind_name(k));
                 g_kind = k; g_ride_pawn = pawn;
                 if (g_mode == 2) { if (g_riding) g_returning = false; else ride_begin(pawn); }

@@ -595,8 +595,8 @@ constexpr bool TRAVERSAL_VIEW_HIDE_BODY = true;    // b079, the same words. Was 
 // b131 [ID SH2-088], Tefa 2026-12-20: "can we hide VR arms and use James real arms and body visible while vaulting? if
 // not, then completely turned off for now". In a vault or a climb (Type 3, 4) James's body stays drawn, his own arms are
 // shown from the move's first look (the pack shows them too, up to 0.3 s later) and kept shown until our VR arms come
-// back, and our VR arms are hidden. His head stays invisible by material (shadows.cpp). Squeezes and crawls keep b079's
-// way (body hidden, VR arms kept). sh2vr_vaultbody_off.txt in the profile = the b130 way (nothing of either shown), live.
+// back, and our VR arms are hidden. His head stays invisible by material (shadows.cpp). b133 [ID SH2-093] (Tefa, worn b132:
+// "vault feels amazing now! can you do the same for squeeze and crawl as well?"): squeezes and crawls the same way now. sh2vr_vaultbody_off.txt in the profile = the b130 way (nothing of either shown), live.
 constexpr bool TRAVERSAL_VIEW_OWN_BODY_IN_VAULTS = true;
 // b132 [ID SH2-088], Tefa worn b131 2026-12-20 (a window sill): "it looks good when body is visible, but after pressing the
 // interact button, i can see James coat for just a frame or 2". The body is kept invisible this long at the move's start,
