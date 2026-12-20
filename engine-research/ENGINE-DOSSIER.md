@@ -1721,3 +1721,12 @@ Drained from `inbox/` 2026-12-20 by /lm; the two reader studies are kept whole i
   search right before "Hooked FRenderTarget!" against the start crash (SH2-061) `[hypothesis]`. And for SH2-049: Epic's
   replies say parallel translate pays only when the lists are fewer and bigger; try `r.RDG.ParallelExecute.PassMin` 8/16
   and `PassMax` 64/128 before writing the code cave `[reported 2026-12-12]`.
+- (later the same evening, /lm reader + live; `readers/2026-12-20-reader-b129-standdowns-and-rdg-cvars.md`,
+  `readers/2026-12-20-reader-double-door-leaf-link.md`) **b129 stands down Praydog's shake hooks and F2**
+  (`SH2VR_PORTED.camshake`, `.f2`): the shake block runs at load time, before `sh2vr_ported.lua` (file-name order), so it
+  `require`s the flag file itself; live `camshake=true shakehooks=false f2=true` `[verified-live 2026-12-20, n=1]`.
+  The exe's render-graph knobs (UE 5.1): `r.RDG.ParallelExecute.PassMin`/`PassMax` (1/32), `r.RHICmdMinDrawsPerParallelCmdList`
+  (64), `r.RHICmdWidth` (8), `r.RHICmdMergeSmallDeferredContexts` (1); NO `r.RDG.ParallelTranslate` and no
+  MaxCommandsPerTranslate `[measured: strings + registration code]`. Double doors: no native link between the leaves
+  (`ASHDoubleDoorSD` only combines the two leaves' states for its sound/portal part) `[inferred-static]`; live, a pushed
+  right leaf bounces off its open stop and swings shut by itself, the other leaf untouched `[measured, n=2]`.

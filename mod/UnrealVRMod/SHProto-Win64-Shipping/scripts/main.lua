@@ -3659,7 +3659,7 @@ uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
 	-- sh2vr (2026-12-20, the /lm reader's check): once, whether the ported flags and `os` reach this script's callbacks
 	if SH2VR_SAID_PORTED == nil then
 		SH2VR_SAID_PORTED = true
-		pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", "main.lua sees PORTED.buttons=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.buttons) .. " doorpush=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.doorpush) .. " os=" .. type(os)) end)
+		pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", "main.lua sees PORTED.buttons=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.buttons) .. " doorpush=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.doorpush) .. " camshake=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.camshake) .. " shakehooks=" .. tostring(SH2VR_PACK_SHAKE_HOOKED) .. " f2=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.f2) .. " os=" .. type(os)) end)
 	end
 	-- Mag eject clone: CopyPose / fall / holster sync (needs engine tick, not only input)
 	pcall(function()
@@ -4035,6 +4035,8 @@ end
 -- 	uevrUtils.setIsInCutsceneOverride(currentOverride)
 -- end)
 register_key_bind("F2", function()
+	-- sh2vr (2026-12-20, b129, SH2-086 clash 6): F2 moved James 1 m through anything; with SH2VR_PORTED.f2 it does nothing
+	if SH2VR_PORTED ~= nil and SH2VR_PORTED.f2 == true then return end
 	print("F2 pressed")
 	pawn:K2_AddActorLocalOffset(uevrUtils.vector(100,0,0), false, reusable_hit_result, true)
 end)
@@ -4138,7 +4140,12 @@ configui.create(configDefinition)
 
 
 --The following code courtesy of Praydog
-local LegacyCameraShake_c = uevrUtils.find_required_object("Class /Script/GameplayCameras.LegacyCameraShake")
+-- sh2vr (2026-12-20, b129, SH2-086 clash 4): camshake.cpp turns the shake off in C++; with SH2VR_PORTED.camshake these
+-- two forced-native hooks are never installed, so the reset below has nothing to unmark. This runs at load time, before
+-- the folder's sh2vr_ported.lua (file-name order), so the flag file is read here first; no file = the hooks as before.
+if SH2VR_PORTED == nil then pcall(require, "sh2vr_ported") end
+local camshakePorted = SH2VR_PORTED ~= nil and SH2VR_PORTED.camshake == true
+local LegacyCameraShake_c = (not camshakePorted) and uevrUtils.find_required_object("Class /Script/GameplayCameras.LegacyCameraShake") or nil
 
 -- Disable camera shake 1
 local BlueprintUpdateCameraShake = LegacyCameraShake_c and LegacyCameraShake_c:find_function("BlueprintUpdateCameraShake")
@@ -4161,10 +4168,12 @@ if ReceivePlayShake ~= nil then
         return false
     end)
 end
+SH2VR_PACK_SHAKE_HOOKED = BlueprintUpdateCameraShake ~= nil or ReceivePlayShake ~= nil   -- sh2vr: said once by the pre-engine tick
 
 uevr.sdk.callbacks.on_script_reset(function()
     print("Resetting")
 
+    -- sh2vr: under SH2VR_PORTED.camshake both locals are nil, so these two unmarks stand down; the resets below still run
     if BlueprintUpdateCameraShake ~= nil then
         BlueprintUpdateCameraShake:set_function_flags(BlueprintUpdateCameraShake:get_function_flags() & ~0x400) -- Unmark as native
     end
