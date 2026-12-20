@@ -270,7 +270,7 @@ void ride_frame() {
         ue::Vec3 j{};
         if (ue::call_ret(g_ride_pawn, L"K2_GetActorLocation", {}, j)) { mid.x += (j.x - mid.x) * g_squeeze_centre; mid.y += (j.y - mid.y) * g_squeeze_centre; }
     }
-    const double lift = g_kind == 1 ? g_crawl_lift : 0.0;   // b088: a crawl's eye point a little higher (Tefa)
+    const double lift = g_kind == 1 ? g_crawl_lift : g_kind == 2 ? settings::TRAVERSAL_VIEW_SQUEEZE_LIFT_CM : 0.0;   // b088: a crawl's eye point a little higher (Tefa); b135: a squeeze's too
     if (lift != 0.0 && !g_returning) mid.z += lift;
     if (g_returning) {
         if (lift != 0.0) mid.z += lift * (1.0 - (double)(g_return_t < 1.0f ? g_return_t : 1.0f));
