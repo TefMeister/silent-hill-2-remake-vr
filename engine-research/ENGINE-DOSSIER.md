@@ -1528,6 +1528,10 @@ tools `dev-archive/recon/2026-12-09-shared-light-store/` (`xscan.py`, `disp.py`)
 
 ## 30. The pack's scripts: where the head's turn is handed over, and the half of main.lua that never runs (2026-12-18, /lm + /pd; notes 2026-12-18b, 2026-12-18c)
 
+> **Superseded in part (2026-12-20, section 37):** the "stops at line 3755 / never runs" lines below were true of that
+> night's copy only. Today's main.lua runs to its end `[verified-live 2026-12-20, n=1: its F2 key moved James 100 cm]`,
+> so its settings menu IS made and its settings are live. The rest of this section stands.
+
 - `scripts/main.lua` stops at line 3755 on every start (`reticule.registerCustomTargetCallback` is not in
   `libs/reticule.lua`); nothing below it has run in this install `[verified-live 2026-12-18, n=1 start with line markers]`.
   That includes `configui.create(configDefinition)`: the pack's own settings menu is never made, so every
@@ -1690,3 +1694,30 @@ a moment. The connector's key "press" is a tap (no holds). The cutscene skip wid
   `[inferred-static]`: the likely cause of an arms-only shadow under a channel-0-only light (SH2-084) `[hypothesis]`.
 - The town-start street cutscene moves James 7.3 m on the cut; b124's eye hold reports the 714 cm jump it prevented
   `[verified-live, pretend headset, n=3]`.
+
+## 37. The pack's lower section runs: its live settings and where it acts against our C++ (2026-12-20, /lm + its reader; note 2026-12-20e)
+
+Drained from `inbox/` 2026-12-20 by /lm; the two reader studies are kept whole in `engine-research/readers/`
+(`2026-12-20-reader-pack-settings.md`, `2026-12-20-reader-live-section-clashes.md`); tags inside are the reader's own.
+- main.lua runs to its end today `[verified-live 2026-12-20, n=1]`; section 30's "dead section" and the 2026-12-20
+  correction "the shake hooks have never been installed" are wrong for current builds. The pack's settings menu is made
+  and its 63 settings are live (table: the settings study). b128 adds one once-only line, `lua: main.lua sees
+  PORTED.buttons=... doorpush=... os=...`, that says whether our stand-down flags and `os` reach it.
+- **Ray tracing:** the installed `data/sh2_config.json` had `enable_raytracing` TRUE, so the pack switched ray tracing on
+  and wrote `Raytracing=On` into the game's settings at each exit (KNOWN.md 2026-11-22 blamed the game). Set FALSE
+  2026-12-20 (backup on D:). Keep `fix_no_raytracing_visual_glitches` FALSE too: with it true the pack flips ray tracing
+  on for 0.5 s at each level and on a 5/10/20 s timer `[read]`.
+- **The clashes, ranked** (the clashes study, section 1): (1) the pack's every-tick `recenter_view` + control rotation
+  in its post-engine tick is the turning model, and a strong suspect for SH2-008's stray frame at a move's end
+  `[hypothesis, strong]`; (2) a vault or climb is counted as a cutscene by the pack, which hides OUR VR arms for the move
+  (squeezes and crawls keep them) `[inferred-static]`; (3) the pack places the gun actor's root on the hand every tick
+  (keep; port later); (4) Praydog's shake hooks run beside camshake.cpp (stand down: `SH2VR_PORTED.camshake`);
+  (5) `hide_head` true fights shadows.cpp on the neck bone (set false); (6) F2 moves James 1 m through anything
+  (stand down or delete). The door push is stood down already (`SH2VR_PORTED.doorpush`, b128).
+- **For Tefa (SH2-086):** the turning model (snap/smooth), arms in vaults, `hide_head`, `uevr_ui_headLockedUI` (true:
+  the 2D UI follows the head), the sprint toggle, F2.
+- From /gr 2026-12-12 (topics in `external-research/topics/`): mainline UEVR PR #433 fixes the gamma hook writing into a
+  wrong function-table slot and names Silent Hill 2; our AFW build lacks it. Check a kept UEVR log for a failed gamma
+  search right before "Hooked FRenderTarget!" against the start crash (SH2-061) `[hypothesis]`. And for SH2-049: Epic's
+  replies say parallel translate pays only when the lists are fewer and bigger; try `r.RDG.ParallelExecute.PassMin` 8/16
+  and `PassMax` 64/128 before writing the code cave `[reported 2026-12-12]`.
