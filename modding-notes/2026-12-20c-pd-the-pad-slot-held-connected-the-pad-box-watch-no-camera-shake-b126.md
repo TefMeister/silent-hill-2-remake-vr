@@ -62,3 +62,36 @@ shakes on (to compare). What a run must show: the line, and a hit or a heavy doo
 Which of main.lua's other rows (note 2026-12-18c section 2) he wants, one at a time: the door push by hand (row 4, may be
 what the double doors want) is the likeliest next; rows 1-3 clash with our C++ and should stay off; row 9 (the config
 menu) only after `enable_raytracing` is set false and each setting checked.
+
+## 4. Tefa's answer, and b127: pushing doors by hand [SH2-085] (`doorpush.cpp`)
+
+Tefa (2026-12-20, after a plain list of the dead rows): the door push "yes please", the settings menu "as well", *"i do
+want us to build as much as possible ourselves as natively as possible, but like you say one thing at a time"*. So: no row of
+main.lua is switched on; each wanted row is rebuilt in our C++, one at a time. Door push = **SH2-085**, the pack's settings
+menu = **SH2-086** (go through its 96 saved settings one at a time, rebuild what we want natively).
+
+**b127** = b126 + `doorpush.cpp` (+ `settings_play.h`, the three new settings blocks moved out of settings.h at 802 lines,
+move only). Installed with the game closed, saved `cutscenes/v0.1.0-b127`, **not run** `[compile-verified 2026-12-20]`.
+
+Names read in the game's program file (strings, nothing run) `[read]`: classes USHDoorMovementComponent /
+USHDoorMovementBaseComponent (also Sliding, Fake); on the movement part AddPhysicForce(MoveForce), GetCurrentDoorAngle,
+IsDoorFrozen, HasPhysicForce, WasPhysicMovingLastTick; ManagedDoorMesh / ManagedDoorMovement; on the actor DoorMesh,
+LeftDoorMesh, RightDoorMesh and DoorMovement, LeftDoorMovement, RightDoorMovement; also CanPushDoor / CanBePushedByDoor (the
+game's own body-pushes-door).
+
+How it works: twice a second, the door movement parts whose leaf is within 3 m of James, each paired with ITS OWN leaf
+(ManagedDoorMesh, else the actor's mesh paired by name with that movement). Every tick in VR: each controller's point, put
+into each near leaf's own space, tested against the leaf's box (GetLocalBounds) + 4 cm. Inside: that leaf's movement gets
+AddPhysicForce(hand velocity along the swing x 0.1), the pack's maths and scale; under 15 cm/s nothing, over 800 cm/s a jump,
+ignored; a frozen door (locked?) is not pushed. The pack's version pushed the FIRST movement found on the actor, whichever
+leaf was touched; ours pushes the touched one. (The double-door fault Tefa saw is NOT the pack's code: that never ran.)
+
+Unknowns the first run's log answers: whether ManagedDoorMesh is on the movement part (`doorpush: leaves: N near James (of M
+...; K without a leaf found)`), whether GetLocalBounds exists on the leaf (`no usable box` lines), and the force's unit (each
+contact: `door angle A -> B, force sum F`; no change = too weak or the wrong lever, a big jump = too strong). Off:
+`sh2vr_doorpush_off.txt`. Which step runs last: our force goes in at the pre-engine tick; the door part ticks after it in the
+same frame [hypothesis].
+
+Test (VR CLAUDE is enough: VR Bench or the pretend headset's hand commands): stand James at a closed single door (KNOWN.md
+spots), move the right hand slowly through the leaf: the contact lines, the angle changing; the other way; then a double door,
+one leaf only.

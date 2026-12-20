@@ -767,24 +767,6 @@ constexpr double SMOOTH_STILL_RAD_S = 0.35;     // "held still" for the proof li
 constexpr float SMOOTH_REPORT_S = 10.0f;        // the proof line while smoothing
 constexpr float SMOOTH_KIND_EVERY_S = 0.2f;     // what is in hand, looked up five times a second
 
-// ---- no "controller disconnected" box in VR (padhold.cpp, SH2-062 / F-350, 2026-12-20) ----
-constexpr const wchar_t* PADHOLD_OFF_FILE = L"sh2vr_padhold_off.txt";   // present = the pad slot is not held (to compare)
-constexpr const wchar_t* PADBOX_OFF_FILE = L"sh2vr_padbox_off.txt";     // present = the box is only logged, not dismissed
-constexpr const wchar_t* PADBOX_NATIVE_CLASS = L"Class /Script/GameBase.LostPadWidget";   // parent of LostPadWidget_BP_C
-constexpr float PADHOLD_FILES_S = 1.0f;      // how often the two switch files are read
-constexpr float PADBOX_LOOK_S = 0.5f;        // how often the box is looked for
-constexpr float PADBOX_LOOK_UP_S = 0.25f;    // and while it is up
-constexpr int PADBOX_TRIES = 3;              // pad A presses per box at most
-constexpr float PADBOX_RETRY_S = 1.5f;       // between them
-constexpr int PADBOX_PRESS_POLLS = 8;        // XInput polls pad A is held down for (about 0.1 s at the game's rate)
-constexpr float PADBOX_SETTLE_S = 0.8f;      // after the box goes: wait before ReturnToGame, twice that before SetGamePaused
-constexpr float PADBOX_CLEANUP_S = 4.0f;     // the clean-up window after a box we saw (never Tefa's own pause later)
-constexpr int PADHOLD_LOG_MAX = 300;         // padhold / padbox log lines per run
-
-// ---- no camera shake in VR (camshake.cpp, SH2-067, 2026-12-20) ----
-constexpr const wchar_t* CAMSHAKE_MODIFIER_CLASS = L"Class /Script/Engine.CameraModifier_CameraShake";   // plays every shake
-constexpr const wchar_t* CAMSHAKE_KEEP_FILE = L"sh2vr_camshake_keep.txt";   // present = shakes left on (to compare)
-constexpr float CAMSHAKE_CHECK_S = 1.0f;     // how often the shake modifiers are checked (a new camera manager makes a new one)
-constexpr int CAMSHAKE_LOG_MAX = 40;
-
 } // namespace sh2vr::settings
+
+#include "settings_play.h"   // 2026-12-20: the pad slot, camera shake, door push (split off at 800 lines)

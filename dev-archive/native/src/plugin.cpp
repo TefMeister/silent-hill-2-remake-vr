@@ -18,6 +18,7 @@
 //   ammo.cpp       new: the rounds in the gun, read and checked at every shot (manual-reload port, step 1)
 //   crosshair.cpp  new: the game's HUD crosshair hidden for good (Tefa 2026-10-24: not used in the game at all)
 //   camshake.cpp   new: no camera shake in VR (the pack's shake hooks sit in main.lua's dead section, SH2-067)
+//   doorpush.cpp   new: push doors open with the hand, the leaf the hand is on (SH2-085; the pack's idea, never ran here)
 //   padhold.cpp    new: the pad slot held connected in VR, the 'controller disconnected' box dismissed (SH2-062)
 // Shared doors: ue.cpp (the game's functions by name), params.cpp (the pack's saved parameter files).
 #include <windows.h>
@@ -41,6 +42,7 @@
 #include "cornermask.h"
 #include "wiretest.h"
 #include "devcvars.h"
+#include "doorpush.h"
 #include "drawnpose.h"
 #include "warp.h"
 #include "ghostfix.h"
@@ -134,6 +136,7 @@ public:
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
         { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
         { selfprof::Scope sp_(selfprof::HANDS); hands::tick(delta); }
+        { selfprof::Scope sp_(selfprof::HANDS); doorpush::tick(delta); }   // 2026-12-20 (SH2-085): a hand on a door leaf pushes that leaf
         { selfprof::Scope sp_(selfprof::FINGERS); fingers::tick(delta); }
         { selfprof::Scope sp_(selfprof::FRONTGRIP); frontgrip::tick(); }       // 2026-11-05: after the pack's finger poses: the left fingers in the game's grip on a long gun's front
         { selfprof::Scope sp_(selfprof::GHOSTHAND); ghosthand::tick(); }       // after the solves: the hands where they are drawn
