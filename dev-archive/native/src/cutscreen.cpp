@@ -296,6 +296,13 @@ void tick(float delta) {
     // cutscene finishes, so the hold showed the play view for 1.45 s and then our fade-in dipped it to black again. The
     // black of a hold and of a start is set again every frame until our own fade-in.
     if (g_fade == Fade::Holding || g_fade == Fade::StartBlack) manual_black();
+    // b137 [ID SH2-092] (Tefa worn b135: "the cutscene end was still a mess though, many flickers to go through"): the black
+    // before a cutscene's end was set once (a timed fade), so anything that writes the camera's fade meanwhile (the
+    // sequence's own fade track, the game's end handlers) lifted it for frames. Once the short fade-out is done it is
+    // set again every frame, as the hold and the start are (b124).
+    static float early_frames_t = 0.0f;
+    if (g_fade == Fade::Early) { early_frames_t += delta; if (early_frames_t >= settings::CUTSCENE_END_FADE_OUT_S) manual_black(); }
+    else early_frames_t = 0.0f;
     if (g_fz_unpause_retry > 0.0f) {   // b123: an unpause that was refused, again every frame for a while
         g_fz_unpause_retry -= delta;
         if (world_pause(false)) { g_fz_unpause_retry = 0.0f; if (fz_say()) LOGI("%s cutfreeze: the world on again on a retry (made)", TAG); }
