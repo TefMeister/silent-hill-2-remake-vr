@@ -3656,6 +3656,11 @@ ui.registerWidgetChangeCallback("GameplayEndGame_WidgetBP_C", function(active)
 end)
 
 uevr.sdk.callbacks.on_pre_engine_tick(function(engine, delta)
+	-- sh2vr (2026-12-20, the /lm reader's check): once, whether the ported flags and `os` reach this script's callbacks
+	if SH2VR_SAID_PORTED == nil then
+		SH2VR_SAID_PORTED = true
+		pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", "main.lua sees PORTED.buttons=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.buttons) .. " doorpush=" .. tostring(SH2VR_PORTED and SH2VR_PORTED.doorpush) .. " os=" .. type(os)) end)
+	end
 	-- Mag eject clone: CopyPose / fall / holster sync (needs engine tick, not only input)
 	pcall(function()
 		if configui.getValue("pistol_manual_reload") ~= false then
@@ -3840,6 +3845,9 @@ local function getDoorMovement(actor)
 end
 
 collision.registerContactCallback(function(id, handVelocity, hitResult, collider, handed)
+	-- sh2vr (2026-12-20, SH2-085): the C++ plugin pushes doors itself (doorpush.cpp: the touched leaf, above the door's
+	-- force floor); with SH2VR_PORTED.doorpush this push stands down, so one door never gets two pushes.
+	if SH2VR_PORTED ~= nil and SH2VR_PORTED.doorpush == true then return end
 	if handVelocity == nil or hitResult == nil then return end
 	local hit = uevrUtils.getCleanHitResult(hitResult)
 	local hitComp = hit and uevrUtils.getValid(hit.Component) or nil

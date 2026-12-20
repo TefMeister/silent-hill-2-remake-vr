@@ -1,6 +1,7 @@
 // doorpush.cpp -- see doorpush.h
 #include "doorpush.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
@@ -31,6 +32,8 @@ ue::Vec3 g_last[2];
 bool g_have_last[2] = {false, false};
 float g_since_list = settings::DOORPUSH_LIST_S, g_since_file = settings::DOORPUSH_FILE_S;
 bool g_off = false;
+double g_min = settings::DOORPUSH_FORCE_MIN, g_per = settings::DOORPUSH_FORCE_PER_CM_S, g_max = settings::DOORPUSH_FORCE_MAX;
+std::string g_tune_said;
 int g_off_said = -1, g_lines = 0, g_leaves_said = -1;
 
 bool say() { return g_lines++ < settings::DOORPUSH_LOG_MAX; }
@@ -41,6 +44,22 @@ bool off_wanted() {
     if (_wfopen_s(&f, p.c_str(), L"r") != 0 || f == nullptr) return false;
     std::fclose(f);
     return true;
+}
+
+// sh2vr_doorpush.txt: "min per_cm_s max"; missing or unreadable = the built-in numbers
+void read_tune() {
+    double mn = settings::DOORPUSH_FORCE_MIN, pr = settings::DOORPUSH_FORCE_PER_CM_S, mx = settings::DOORPUSH_FORCE_MAX;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::DOORPUSH_TUNE_FILE;
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
+        double a = 0, b = 0, c = 0;
+        if (fscanf_s(f, "%lf %lf %lf", &a, &b, &c) == 3 && a >= 0 && b >= 0 && c >= a) { mn = a; pr = b; mx = c; }
+        std::fclose(f);
+    }
+    g_min = mn; g_per = pr; g_max = mx;
+    char line[96];
+    std::snprintf(line, sizeof line, "%.2f + %.3f per cm/s, at most %.2f", mn, pr, mx);
+    if (g_tune_said != line) { g_tune_said = line; LOGI("%s doorpush: the push is %s", TAG, line); }
 }
 
 ue::Vec3 sub(const ue::Vec3& a, const ue::Vec3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
@@ -140,8 +159,10 @@ void touch(const Leaf& l, int hand, const ue::Vec3& p, const ue::Vec3& vel) {
     const double tl = len(tan);
     if (tl < 1.0) return;                      // on the hinge itself
     tan = {tan.x / tl, tan.y / tl, tan.z / tl};
-    const float force = (float)(dot(vel, tan) * settings::DOORPUSH_FORCE_SCALE);
-    if (std::fabs(force) < 0.001f) return;
+    const double along = dot(vel, tan);        // the hand's speed along the swing, cm/s
+    if (std::fabs(along) < settings::DOORPUSH_MIN_CM_S) return;
+    const double mag = std::min(g_max, g_min + std::fabs(along) * g_per);
+    const float force = (float)(along > 0 ? mag : -mag);
     if (ue::call(l.move, L"AddPhysicForce", {force})) { ++c.ticks; c.force_sum += force; }
 }
 } // namespace
@@ -151,6 +172,7 @@ void tick(float delta) {
     if (g_since_file >= settings::DOORPUSH_FILE_S) {
         g_since_file = 0.0f;
         g_off = off_wanted();
+        read_tune();
         if ((int)g_off != g_off_said) { g_off_said = (int)g_off; LOGI("%s doorpush: pushing doors by hand is %s", TAG, g_off ? "OFF (sh2vr_doorpush_off.txt)" : "on in VR"); }
     }
     const auto* vr = API::get()->param()->vr;

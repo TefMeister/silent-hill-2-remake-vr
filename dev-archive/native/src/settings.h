@@ -543,6 +543,11 @@ constexpr float CUTSCENE_SETTLE_HOLD_S = 1.5f;
 // Tefa 2026-11-12 23:2x, first wear: "screen has to be further from me by quite a bit, at least a meter further": 3.0 -> 4.5; 2026-11-13 01:5x, second wear: "one more meter" -> 5.5
 constexpr float CUTSCENE_SCREEN_SIZE = 3.5f;
 constexpr float CUTSCENE_SCREEN_DISTANCE = 5.5f;
+// b128 (SH2-078): when the flat screen goes off, the injector's panel shows its last flat picture (the cutscene's last
+// shot) for a frame or two before it is redrawn [measured 2026-12-20b run3, n=1 picture]: the panel is shrunk to a dot
+// before the switch and given its size back after this long.
+constexpr float CUTSCENE_END_PANEL_DOT = 0.05f;
+constexpr int CUTSCENE_END_PANEL_HOLD_MS = 150;
 // shadows.cpp: the head and the game's own shadow come back this long after a cutscene began (a change on its first frames crashed the game)
 // b119 (SH2-078, "why it crashed"): the crash was found the next night (modding-notes/2026-11-12c, section 2026-11-13):
 // at a cutscene's start the game builds an animated copy of the material in James's EYEBALL slot; with our invisible

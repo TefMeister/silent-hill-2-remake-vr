@@ -12,6 +12,7 @@
 
 #include <atomic>
 #include <string>
+#include <chrono>
 #include <thread>
 
 #include "bridge.h"
@@ -71,10 +72,14 @@ void write(bool on, std::string follow, std::string size, std::string distance) 
             realcam::set_active(true);
         } else {
             realcam::set_active(false);
+            // b128 (SH2-078): the panel shrunk to a dot first (the flat screen is black now, so nothing shows the
+            // shrink), then the switch, then the place, and the size back last once the panel has been redrawn
+            vr->set_mod_value(KEY_SIZE, num(settings::CUTSCENE_END_PANEL_DOT).c_str());
             vr->set_mod_value(KEY_FLAT, "false");
             vr->set_mod_value(KEY_FOLLOW, follow.c_str());
-            vr->set_mod_value(KEY_SIZE, size.c_str());
             vr->set_mod_value(KEY_DISTANCE, distance.c_str());
+            std::this_thread::sleep_for(std::chrono::milliseconds(settings::CUTSCENE_END_PANEL_HOLD_MS));
+            vr->set_mod_value(KEY_SIZE, size.c_str());
         }
         g_busy.store(false);
     }).detach();

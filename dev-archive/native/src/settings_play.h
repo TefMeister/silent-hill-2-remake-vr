@@ -31,7 +31,13 @@ constexpr float DOORPUSH_LIST_S = 0.5f;          // how often the doors near Jam
 constexpr float DOORPUSH_FILE_S = 1.0f;
 constexpr double DOORPUSH_NEAR_CM = 300.0;       // a leaf whose origin is this close to James is checked every tick
 constexpr double DOORPUSH_MARGIN_CM = 4.0;       // around the leaf's box: the hand counts as on the door
-constexpr double DOORPUSH_FORCE_SCALE = 0.1;     // the pack's DOOR_PHYSIC_FORCE_SCALE (hand speed in cm/s along the swing)
+// The door takes AddPhysicForce only from about 6 a call: 5 moved nothing, 6 swung a closed leaf to 57 degrees in 0.5 s,
+// 10 x 30 to 88 [measured 2026-12-20, pretend headset, connector calls, n=1 each]; the pack's 0.1 x hand speed stayed
+// under that for a normal push (b127: 20 ticks, sum 139, the door never moved). So: the floor, plus a little per cm/s.
+constexpr double DOORPUSH_FORCE_MIN = 6.0;       // any push along the swing gets at least this
+constexpr double DOORPUSH_FORCE_PER_CM_S = 0.03; // plus this per cm/s of the hand along the swing
+constexpr double DOORPUSH_FORCE_MAX = 12.0;
+constexpr const wchar_t* DOORPUSH_TUNE_FILE = L"sh2vr_doorpush.txt";   // "min per_cm_s max" overrides the three while the game runs
 constexpr double DOORPUSH_MIN_CM_S = 15.0;       // slower = a resting hand: no push
 constexpr double DOORPUSH_JUMP_CM_S = 800.0;     // faster = a jump of the controller (recentre, teleport): ignored
 constexpr int DOORPUSH_LOG_MAX = 200;

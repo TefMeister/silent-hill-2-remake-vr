@@ -1,0 +1,18 @@
+  251 s  paused True  box False
+  261 s  paused True  box False
+  272 s  paused True  box False
+  282 s  paused True  box False
+  292 s  paused True  box False
+  302 s  paused True  box False
+  312 s  paused True  box False
+  322 s  paused True  box False
+  332 s  paused True  box False
+  342 s  paused True  box False
+  352 s  paused True  box False
+  362 s  paused True  box False
+  372 s  paused True  box False
+  382 s  paused True  box False
+  392 s  paused True  box False
+  402 s  paused True  box False
+  412 s  paused True  box False
+SUMMARY: 32 stick commands in 32 min; checks paused 17, box up 0; mod lines: hold 0, box up 0

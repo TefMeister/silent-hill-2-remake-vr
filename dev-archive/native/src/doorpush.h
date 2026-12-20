@@ -11,7 +11,8 @@
 // drives (its own ManagedDoorMesh; else the actor's DoorMesh / LeftDoorMesh / RightDoorMesh paired by name with
 // DoorMovement / LeftDoorMovement / RightDoorMovement). Every tick, VR only: each controller's point, put into each
 // near leaf's own space and tested against the leaf's box (+ a margin). Inside and moving -> that leaf's movement gets
-// AddPhysicForce(hand velocity . swing direction x scale), the swing direction = the leaf's up axis x (hand - the leaf's
+// AddPhysicForce(at least the door's floor of ~6, a little more for a faster hand, capped; b128: the pack's hand speed
+// x 0.1 never reached the floor), the swing direction = the leaf's up axis x (hand - the leaf's
 // origin), the pack's own maths (the leaf's origin taken as its hinge, as the pack did [hypothesis]).
 // Names read in the game's program file 2026-12-20 [read: strings]: USHDoorMovementComponent, USHDoorMovementBaseComponent,
 // AddPhysicForce / MoveForce, ManagedDoorMesh, GetCurrentDoorAngle, IsDoorFrozen. Which class owns ManagedDoorMesh, and
