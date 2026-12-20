@@ -44,3 +44,49 @@ pad stick does NOT move James while VR Bench's input is on, it holds the sticks 
   pure black (0.3) until our fade-in, so the dim box (SH2-083) stays away too; fade-in at 1.50 s.
 - **Not proof:** the pictures come every 0.35 s and the flash lasted a frame or two; one run without it fits the dot
   working and fits missing it. Tefa's eyes decide (VR USER).
+
+## 4. b129: the pack's shake hooks and F2 stood down [SH2-086] `[verified-live 2026-12-20, n=1 start]`
+The reader's candidate (its study: `engine-research/readers/2026-12-20-reader-b129-standdowns-and-rdg-cvars.md`), built
+and installed between runs: `PORTED=(... camshake f2)`. Praydog's shake block runs at load time, before
+`sh2vr_ported.lua`, so it `require`s the flag file itself. Live: `lua: main.lua sees PORTED.buttons=true doorpush=true
+camshake=true shakehooks=false f2=true os=table`: no forced-native shake hooks any more; camshake.cpp does the job in VR
+(flat play gets the game's shake back). Saved as `pack settings/v0.1.0-b129`.
+
+Tefa, watching the monitor during the pad run (~19:00): *"as James walked back just now, i can see tree leaves
+flickering, same with some other things like a wooden post in the beginning of the game"*: new row SH2-087 (F-489),
+maybe the shimmer family (SH2-082, parked); not chased.
+
+## 5. The pad run without VR Bench [SH2-062] `[measured 2026-12-20, pretend headset, n=1 run]`
+`padrun.py 30` on b129 (output `padrun-b129-out.txt`): **30 stick commands in 30 minutes, paused 0, box up 0.** And for
+the first time the hold had to act: during the load `padhold: the slot said 'not connected': held as connected (lapse
+1)`. With VR Bench on (b127) the slot never lapsed; without it, it lapsed once and the hold caught it. Against
+2026-12-11 (b087: the box about once per command), this is the cure working `[measured, n=1 run; one lapse]`.
+
+## 6. The shadow [SH2-084]: the channel lead measured, the fix not seen to change anything (b130)
+- The first-encounter room (`first-encounter-autosave-a`, Tefa's own newest saves are there): its window lights
+  `AmbientSpotLight_0..3` cast shadows on **channel 0 only** ("100"); the shadow body was on channel 1 only ("010", since
+  b040); the save point's player light is "110" `[measured, lights.py, lights-first-encounter.txt]`.
+- **b130** (`shadows/v0.1.0-b130`): `SHADOWS_COPY_ON_TORCH` true = the copy on channels 0+1 (b040's reason, hair strands
+  from the torch, is gone: the torch casts no shadows since b052); checked once a second, `sh2vr_shadowcopy_ch1only.txt`
+  = channel 1 alone, live. The log says `channels 110` and the switch both ways `[verified-live]`.
+- **Pictures (pretend headset, looking down away from the window, `shadow3/`, `shadow4/`, `shadow5/`): a head-and-
+  shoulders shadow on the floor ahead in EVERY picture, channel 0+1 or 1 alone, live-switched or from the start
+  (n=3 sets); no arm shadow in that pose.** So the switch makes no visible difference at this spot: either this patch is
+  lit by something else, or the shadow is held (cached) and not redrawn on a channel change `[measured: same pictures;
+  the why not known]`. b130 stays (harmless); Tefa's eyes decide in that room.
+- **James died standing still** in that room on the first try (the Lying Figure 4.6 m away; "YOU DIED" in the pictures):
+  my miss, the health-watch rule exists. `enemyaway.py` now freezes and moves every Lying Figure 70 m away.
+
+## 7. The frame time [SH2-049]: not measured
+The real headset lay asleep (nobody wearing it): the mod said `headset off` and the game drew ONE flat picture
+(1114 x 627), so its frame times say nothing about VR. On the pretend headset the street sits at the 90 Hz cap
+(11.1 ms) even with the fuller drawing (`sh2vr_lessdraw.txt` 0): no gain can show. Ready for next time: `abtime.py`
+(A = game's own, B = the worker way, C = B + `r.RDG.ParallelExecute.PassMin` 16 / `PassMax` 128, D = C +
+`r.RHICmdMinDrawsPerParallelCmdList` 256); the three switches set live through the connector hold and read back
+`[verified-live]`. Needs the real headset AWAKE (worn, or the sensor covered).
+
+## 8. Tools
+- `saveswap.py`: its "game still running" check never fired (the process list cuts the name to 25 characters);
+  fixed (CSV form). It let one swap run while the game was still shutting down; Tefa's saves came through identical by
+  hash.
+- The connector's pad stick does nothing while VR Bench's input is on: walk with VR Bench's left stick (KNOWN.md).

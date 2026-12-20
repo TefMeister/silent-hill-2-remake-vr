@@ -43,6 +43,19 @@ bool channels_of(API::UObject* c, Channels& out) {
     return true;
 }
 
+// b130 (2026-12-20, SH2-084): whether the shadow body is on channel 0 too. The game's window lights in the first-enemy
+// room (AmbientSpotLight_0..3) cast shadows on channel 0 ONLY, so a copy on channel 1 alone left only the IK arms' shadow
+// (Tefa: "only James hands appear on the shadow"). b040 took the copy off channel 0 for the torch's hair shadows; since
+// b052 the torch's main light casts none. sh2vr_shadowcopy_ch1only.txt in the profile puts it back on channel 1 alone, live.
+bool copy_on_channel0() {
+    if (!settings::SHADOWS_COPY_ON_TORCH) return false;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_shadowcopy_ch1only.txt";
+    FILE* f = nullptr;
+    if (_wfopen_s(&f, p.c_str(), L"r") != 0 || f == nullptr) return true;
+    fclose(f);
+    return false;
+}
+
 // a bitfield bool, set through the property's own mask (a plain byte write would take the neighbouring flags with it)
 bool set_bool(API::UObject* o, const wchar_t* name, bool v) {
     if (!ue::alive(o)) return false;
@@ -152,6 +165,14 @@ void body_fix() {
     if (ue::alive(g_copy) && g_copy != g_pawn) {
         bool copy_cast = want_cast;
         if (get_bool(g_copy, L"CastShadow", copy_cast) && copy_cast == want_cast) { ue::call(g_copy, L"SetCastShadow", {!want_cast}); ++changed; }
+        const bool want_c0 = copy_on_channel0();
+        Channels cc;
+        if (channels_of(g_copy, cc) && cc.c0 != want_c0) {
+            ue::call(g_copy, L"SetLightingChannels", {want_c0, true, false});
+            ++changed;
+            LOGI("%s shadows: the shadow body now on channels %d10 (%s)", TAG, (int)want_c0,
+                 want_c0 ? "channel 0 too: the window lights that shadow only channel 0 shadow the whole body" : "channel 1 alone: sh2vr_shadowcopy_ch1only.txt");
+        }
     }
     if (changed > 0) {
         ++g_body_fixes;

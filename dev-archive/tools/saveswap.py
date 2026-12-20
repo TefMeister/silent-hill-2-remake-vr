@@ -50,8 +50,10 @@ def hashes(d):
 
 
 def game_running():
-    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq " + GAME_EXE], capture_output=True, text=True).stdout
-    return GAME_EXE.lower() in out.lower()
+    # CSV output carries the full name: the table form cuts it to 25 characters ("SHProto-Win64-Shipping.ex"), which made
+    # this check miss a running game until 2026-12-20 (a swap ran while the game was still shutting down; no harm, by hash).
+    out = subprocess.run(["tasklist", "/FO", "CSV", "/NH", "/FI", "IMAGENAME eq " + GAME_EXE], capture_output=True, text=True).stdout
+    return '"%s"' % GAME_EXE.lower() in out.lower()
 
 
 def named_file(name):
