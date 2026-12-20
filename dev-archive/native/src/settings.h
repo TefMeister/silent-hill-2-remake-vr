@@ -519,6 +519,12 @@ constexpr float CUTSCENE_SKIP_DIM_FROM = 0.01f;
 // skip button held (Quest X or the right stick's click while it is the game's B) for this share of the game's own
 // SkipHoldTime (read from the CutsceneSkipWidget; CUTSCENE_SKIP_HOLD_DEFAULT_S when none is found).
 constexpr float CUTSCENE_SKIP_HOLD_DEFAULT_S = 2.0f;
+// b136 (Tefa worn b135: "has to darken quicker, so at 50 % the picture is also 50% dark"; the log: two skips each came
+// 0.45-0.5 s AFTER the button was let go with the picture fully dark, so the picture came back for that half second):
+// black after this long held (the game's hold is not used any more), and once black it stays black until the skip's
+// stop comes, at most CUTSCENE_SKIP_BLACK_WAIT_S after the button is let go.
+constexpr float CUTSCENE_SKIP_DARK_S = 1.5f;
+constexpr float CUTSCENE_SKIP_BLACK_WAIT_S = 1.5f;
 constexpr float CUTSCENE_SKIP_DIM_FULL = 0.95f;
 constexpr const wchar_t* CUTSCENE_SKIP_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/Menu/MenuSkip/BaseSkipWidget_BP.BaseSkipWidget_BP_C";
 // b136 (Tefa worn b135: "the cutscene started with a flicker, can you make the cutscene fade in over one second from black?"): 0.4 -> 1.0

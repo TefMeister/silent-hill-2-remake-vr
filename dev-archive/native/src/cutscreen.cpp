@@ -142,7 +142,7 @@ bool g_lag_said = false;
 std::vector<API::UObject*> g_skip_w;
 float g_skip_look = 1000.0f, g_skip_last = 0.0f, g_skip_file_t = 1000.0f;
 bool g_skip_dim = false, g_skip_off = false;
-float g_skip_held = 0.0f, g_skip_hold_s = 0.0f;
+float g_skip_held = 0.0f, g_skip_hold_s = 0.0f, g_skip_black_wait = 0.0f;
 bool g_skip_said_press = false;
 int g_skip_said = 0;
 bool camera_fade(float from, float to, float seconds, bool hold);
@@ -170,7 +170,13 @@ void skip_dim(float delta) {
     }
     const bool held = buttons::skip_button_down();
     g_skip_held = held ? g_skip_held + delta : 0.0f;
-    float p = held ? g_skip_held / g_skip_hold_s : 0.0f;
+    float p = held ? g_skip_held / settings::CUTSCENE_SKIP_DARK_S * settings::CUTSCENE_SKIP_DIM_FULL : 0.0f;   // b136: black at CUTSCENE_SKIP_DARK_S
+    // b136: let go once black: the game skips anyway a moment later; stay black for it
+    if (!held && g_skip_dim && g_skip_last >= 0.999f) {
+        g_skip_black_wait += delta;
+        if (g_skip_black_wait < settings::CUTSCENE_SKIP_BLACK_WAIT_S) { manual_fade(1.0f); return; }
+    }
+    if (held || !g_skip_dim) g_skip_black_wait = 0.0f;
     API::UObject* who = nullptr;
     if (held && !g_skip_said_press && g_skip_said < 40) { ++g_skip_said; g_skip_said_press = true; LOGI("%s cutscreen: skip button down: timed against the game's hold of %.2f s; %zu ring widget(s) found", TAG, g_skip_hold_s, g_skip_w.size()); }
     if (!held) g_skip_said_press = false;
