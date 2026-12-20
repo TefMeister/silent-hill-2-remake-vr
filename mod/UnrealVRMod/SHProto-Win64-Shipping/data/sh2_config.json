@@ -5,7 +5,7 @@
     "enable_raytracing": false,
     "enable_spring_arm_lag": false,
     "enable_spring_arm_rotationlag": false,
-    "fix_no_raytracing_visual_glitches": true,
+    "fix_no_raytracing_visual_glitches": false,
     "fix_orbit_camera_offset": true,
     "fix_visual_glitch_seconds": 10,
     "handedness_type": 2,
@@ -104,7 +104,7 @@
     "uevr_reticule_hide": true,
     "uevr_reticule_update_distance": 200,
     "uevr_reticule_update_scale": 1.0,
-    "uevr_ui_headLockedUI": true,
+    "uevr_ui_headLockedUI": false,
     "uevr_ui_headLockedUIPosition": [
         0.0,
         0.0,

@@ -592,7 +592,14 @@ constexpr double TRAVERSAL_VIEW_CRAWL_LIFT_CM = 7.0;     // b088, Tefa worn b078
 constexpr float TRAVERSAL_VIEW_COOLDOWN_S = 1.5f;       // back on in b079 = what Tefa wore in b077 and called all good: with it the squeeze ended on the far side (-8082) in one go and the spot read unavailable 1 then 0 [verified-live 2026-12-10, n=2 moves]. b078 (0 s) was built and never installed. Earlier note:      // 0 = never closed. b077 closed a spot for 1.5 s after its move, built on my reading that squeezes ran back by themselves; Tefa 2026-12-10: he went through and back on purpose ("i did try it a bunch of times that is all good"). [disproved]; the code stays, unused
 constexpr double TRAVERSAL_VIEW_RIDE_OK_CM = 12.0;     // the proof line: the game's camera within this of where it was sent one frame before (a head moving 3 m/s covers 4 cm a frame)
 constexpr bool TRAVERSAL_VIEW_HIDE_BODY = true;    // b079, the same words. Was false (b071-b078):       // traversalview.cpp (b070, Tefa 2026-12-09: "Smooth glide, body hidden"): the body out of the eyes' picture while a vault, squeeze, crawl or climb plays
-constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;        // how often the traversal part is read (a vault's lean comes within half a second)
+// b131 [ID SH2-088], Tefa 2026-12-20: "can we hide VR arms and use James real arms and body visible while vaulting? if
+// not, then completely turned off for now". In a vault or a climb (Type 3, 4) James's body stays drawn, his own arms are
+// shown from the move's first look (the pack shows them too, up to 0.3 s later) and kept shown until our VR arms come
+// back, and our VR arms are hidden. His head stays invisible by material (shadows.cpp). Squeezes and crawls keep b079's
+// way (body hidden, VR arms kept). sh2vr_vaultbody_off.txt in the profile = the b130 way (nothing of either shown), live.
+constexpr bool TRAVERSAL_VIEW_OWN_BODY_IN_VAULTS = true;
+constexpr const wchar_t* TRAVERSAL_VIEW_JAMES_ARM_BONES[] = {L"upperarm_l_bn", L"upperarm_r_bn"};   // the pack's pawnUpperArmLeft/Right (data/pawn_parameters.json)
+constexpr float TRAVERSAL_VIEW_CHECK_S = 0.02f;       // how often the traversal part is read (a vault's lean comes within half a second)
 constexpr float TRAVERSAL_VIEW_END_S = 0.15f;          // this long without a move playing = it is over, the body is drawn again
 constexpr int TRAVERSAL_VIEW_LOG_MAX = 200;
 constexpr int TRAVERSAL_VIEW_PROBE_FRAMES = 12;        // b089 probe: this many ticks logged after a move ends, at the glide's end and after the hand-back
