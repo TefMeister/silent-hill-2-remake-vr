@@ -502,6 +502,19 @@ constexpr float CUTSCENE_FADE_HOLD_S = 0.6f;         // black this long after ou
 // the game lets go (at most CUTSCENE_EARLY_MAX_S, then it fades back in anyway).
 constexpr double CUTSCENE_FADE_LEAD_S = 1.5;
 constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
+// b134 [ID SH2-092] (Tefa 2026-12-20, worn b131: "this way we can always have the cutscene end be black and fade the game
+// world in over like 3 seconds, longer if needed"): at a cutscene's END the world fades in over this long; the flat
+// screen fades out over CUTSCENE_END_FADE_OUT_S when the sequence has CUTSCENE_FADE_LEAD_S left (was 0.25 s, a cut).
+constexpr float CUTSCENE_END_FADE_IN_S = 3.0f;
+constexpr float CUTSCENE_END_FADE_OUT_S = 1.2f;
+// b134 [ID SH2-092] (Tefa: "for skip a cutscene ... can we make this skip button dim the 2d screen as it gets full and go
+// completely to 0 at 95%?"): the skip button's ring (BaseSkipWidget_BP_C, a UCWProgressWidget: its float Percent 0..1,
+// read live 2026-12-20 through the connector) darkens the picture as it fills: black at CUTSCENE_SKIP_DIM_FULL. Let go
+// early and the picture comes back. The game's camera fade, so it is in the flat picture. sh2vr_noskipdim.txt = off.
+constexpr bool CUTSCENE_SKIP_DIM = true;
+constexpr float CUTSCENE_SKIP_DIM_FROM = 0.01f;
+constexpr float CUTSCENE_SKIP_DIM_FULL = 0.95f;
+constexpr const wchar_t* CUTSCENE_SKIP_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/Menu/MenuSkip/BaseSkipWidget_BP.BaseSkipWidget_BP_C";
 constexpr float CUTSCENE_FADE_IN_S = 0.4f;       // the longest the flat screen waits for it after a cutscene (0 = no wait, as before)
 // b119 (the build library's b119; SH2-078, Tefa on b118: "we have to figure out how to change camera from frame 1 on start
 // and end when exactly when it ends"): the game's cutscene player says it itself. Its own handlers of the sequence's
@@ -531,7 +544,7 @@ constexpr const wchar_t* CUTSCENE_NOPAUSE_FILE = L"sh2vr_nocutpause.txt";
 // moving (no pause), the view still pinned.
 constexpr const wchar_t* CUTSCENE_LASTFRAME_FILE = L"sh2vr_cutlastframe.txt";
 constexpr float CUTSCENE_FREEZE_HOLD_S = 0.2f;   // frozen and clear this long before the fade begins
-constexpr float CUTSCENE_FREEZE_FADE_S = 0.6f;   // the fade to black over the frozen world
+constexpr float CUTSCENE_FREEZE_FADE_S = 1.5f;   // the fade to black over the frozen world (b134 [ID SH2-092], Tefa: "fades to black slowly": 0.6 -> 1.5)
 constexpr float CUTSCENE_FREEZE_MAX_S = 3.0f;    // a freeze still on after this is ended whatever happened (a guard)
 constexpr float CUTSCENE_FREEZE_UNPAUSE_RETRY_S = 5.0f;   // b123: an unpause the game refused is tried again every frame this long
 // With the sequence frozen (start) or the cutscene over (end), the black is held this long after our switch: the

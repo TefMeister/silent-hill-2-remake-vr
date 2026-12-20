@@ -14,6 +14,7 @@
 #include <string>
 #include <chrono>
 #include <thread>
+#include <vector>
 
 #include "bridge.h"
 #include "common.h"
@@ -132,6 +133,49 @@ void watch() {
 
 int g_player_looks = 0;
 bool g_lag_said = false;
+
+// b134 [ID SH2-092]: the skip button darkens the flat picture as its ring fills (settings: CUTSCENE_SKIP_DIM).
+// Which step runs last: SetManualCameraFade writes the amount the view reads when it draws; the game's own fades write
+// it only at a cutscene's ends, where this stands down (g_fade not Idle). The proof is the log line with the ring's
+// number and the amount set.
+std::vector<API::UObject*> g_skip_w;
+float g_skip_look = 1000.0f, g_skip_last = 0.0f, g_skip_file_t = 1000.0f;
+bool g_skip_dim = false, g_skip_off = false;
+int g_skip_said = 0;
+bool camera_fade(float from, float to, float seconds, bool hold);
+void skip_dim(float delta) {
+    g_skip_file_t += delta;
+    if (g_skip_file_t >= 1.0f) { g_skip_file_t = 0.0f; g_skip_off = GetFileAttributesW((appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_noskipdim.txt").c_str()) != INVALID_FILE_ATTRIBUTES; }
+    if (!settings::CUTSCENE_SKIP_DIM || g_skip_off || !g_flat || g_fade != Fade::Idle) { g_skip_dim = false; return; }
+    g_skip_look += delta;
+    if (g_skip_look >= 0.5f) {   // the widgets looked up twice a second, their number read every frame
+        g_skip_look = 0.0f;
+        g_skip_w.clear();
+        if (auto* cls = ue::find_class(settings::CUTSCENE_SKIP_WIDGET_CLASS))
+            for (auto* o : cls->get_objects_matching<API::UObject>(false))
+                if (ue::alive(o) && ue::name_of(o).find("Default__") == std::string::npos && g_skip_w.size() < 8) g_skip_w.push_back(o);
+    }
+    float p = 0.0f;
+    API::UObject* who = nullptr;
+    for (auto* w : g_skip_w) {
+        if (!ue::alive(w)) continue;
+        const float* v = ue::prop<float>(w, L"Percent");
+        if (v != nullptr && *v > p) { p = *v; who = w; }
+    }
+    if (p > 1.0f) p = 1.0f;
+    if (p > settings::CUTSCENE_SKIP_DIM_FROM) {
+        float a = p / settings::CUTSCENE_SKIP_DIM_FULL;
+        if (a > 1.0f) a = 1.0f;
+        if (manual_fade(a)) {
+            if (!g_skip_dim && g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip held: the ring at %.2f (%s), the picture darkened to %.2f (black at %.2f)", TAG, p, ue::name_of(who).c_str(), a, settings::CUTSCENE_SKIP_DIM_FULL); }
+            g_skip_dim = true; g_skip_last = a;
+        }
+    } else if (g_skip_dim) {
+        camera_fade(g_skip_last, 0.0f, 0.25f, false);
+        if (g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip let go at a darkening of %.2f: the picture comes back", TAG, g_skip_last); }
+        g_skip_dim = false;
+    }
+}
 
 // b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
 // pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
@@ -254,6 +298,7 @@ void tick(float delta) {
         g_fade = Fade::StartBlack; g_fade_t = 0.0f;   // from here b120's way: frozen sequence, the switch in black, the hold, the fade in
         g_ev_now = true;
     }
+    skip_dim(delta);   // b134 [ID SH2-092], every frame
     if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now) return;   // b119: an event of the cutscene player = look now
     g_ev_now = false;
     const float looked = g_since;
@@ -314,8 +359,9 @@ void tick(float delta) {
         // b119 (SH2-078, Tefa on b118: "James is without a head"): at a cutscene's start the black stays until his head is shown
         const bool head = !g_flat || shadows::head_shown();
         if (!head && g_fade_t < settings::CUTSCENE_HEAD_WAIT_MAX_S) return;
-        const bool ok = camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
-        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in after %.2f s of black since the switch (%s%s)", TAG, g_fade_t, ok ? "the game's camera fade" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
+        const float in_s = g_flat ? settings::CUTSCENE_FADE_IN_S : settings::CUTSCENE_END_FADE_IN_S;   // b134 [ID SH2-092]: the world in slowly at the end
+        const bool ok = camera_fade(1.0f, 0.0f, in_s, false);
+        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in over %.1f s after %.2f s of black since the switch (%s%s)", TAG, in_s, g_fade_t, ok ? "the game's camera fade" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
         resume_sequence();
         g_fade = Fade::Idle;
         return;
@@ -331,7 +377,7 @@ void tick(float delta) {
         }
     } else if (g_fade == Fade::Idle && g_flat && want && !g_early_used && fade_wanted() && !g_busy.load()) {
         double left = 0.0;
-        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && camera_fade(0.0f, 1.0f, settings::CUTSCENE_FADE_OUT_S, true)) {
+        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && camera_fade(0.0f, 1.0f, settings::CUTSCENE_END_FADE_OUT_S, true)) {   // b134: a slow fade-out of the flat picture
             if (g_said < 40) { ++g_said; LOGI("%s cutscreen: %.2f s left in the cutscene: black now, held until the game lets go", TAG, left); }
             g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true;
         }
