@@ -17,12 +17,15 @@
 //   input.cpp      the pad as the plugin last saw it, for the reload modules
 //   ammo.cpp       new: the rounds in the gun, read and checked at every shot (manual-reload port, step 1)
 //   crosshair.cpp  new: the game's HUD crosshair hidden for good (Tefa 2026-10-24: not used in the game at all)
+//   camshake.cpp   new: no camera shake in VR (the pack's shake hooks sit in main.lua's dead section, SH2-067)
+//   padhold.cpp    new: the pad slot held connected in VR, the 'controller disconnected' box dismissed (SH2-062)
 // Shared doors: ue.cpp (the game's functions by name), params.cpp (the pack's saved parameter files).
 #include <windows.h>
 
 #include <memory>
 
 #include "bridge.h"
+#include "camshake.h"
 #include "buttons.h"
 #include "common.h"
 #include "crosshair.h"
@@ -73,6 +76,7 @@
 #include "hands.h"
 #include "ik.h"
 #include "smooth.h"
+#include "padhold.h"
 #include "params.h"
 #include "settings.h"
 #include "startsafe.h"
@@ -95,13 +99,15 @@ public:
 
     bool on_message(HWND, UINT msg, WPARAM wparam, LPARAM) override { fire::on_message(msg, wparam); holsters::on_message(msg, wparam); frontgrip::on_message(msg, wparam); return true; }
 
-    void on_xinput_get_state(uint32_t*, uint32_t, XINPUT_STATE* state) override {
+    void on_xinput_get_state(uint32_t* retval, uint32_t user_index, XINPUT_STATE* state) override {
         if (state == nullptr) return;
         selfprof::Scope sp_(selfprof::XINPUT);
+        padhold::on_state(retval, user_index, state);   // 2026-12-20 (SH2-062): UEVR's pretend pad never lapses to "not connected" in VR
         input::on_state(*state);     // the REAL controller, for the hand modules (reload, rack, fingers)
         fingers::on_input(*state);   // the finger poses read the trigger as pulled, even when fire keeps it from the game
         buttons::on_input(*state);   // 2026-10-29: ONE layer decides what the game sees (Tefa's layout); from here on `state` is the game's
         fire::on_input(*state);
+        padhold::press_out(user_index, state);   // last: pad A for the "controller disconnected" box, only while it is up
     }
 
     void on_pre_engine_tick(API::UGameEngine*, float delta) override {
@@ -110,7 +116,7 @@ public:
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
-        { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); }
+        { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
         { selfprof::Scope sp_(selfprof::HOLSTERS); meleesound::tick(delta); }   // 2026-12-05: the melee swing's whoosh muted, the hits kept   // 2026-12-04: the ammo counter on the right side of the gun
@@ -121,7 +127,7 @@ public:
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); placelog::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
-        { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
+        { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
         { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); }

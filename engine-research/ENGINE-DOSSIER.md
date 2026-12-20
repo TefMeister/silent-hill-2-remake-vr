@@ -421,6 +421,9 @@ to do with which release folder starts the game. ride.log for today: `17:46:54 C
   OnFirePerformed) come only once the pawn exists (17:50 in today's good run), so they are unlikely at 25 s.
   `[hypothesis]` A BP function forced "native" and called while its owner is half-built (a camera shake at the
   menu or the headset start) fits a read of 0xffff... / 0x0 inside the script VM. Not proven.
+  **Correction 2026-12-20 (note 2026-12-20c):** the two camera-shake hooks in main.lua have NEVER been installed: they sit
+  below line ~3761, where the script stops (F-479, note 2026-12-18b section 1 [verified-live 2026-12-18]). So they are
+  not in this crash's picture. Camera shake in VR is now off through the shake modifier instead (camshake.cpp, b126).
 
 ### 4. To settle it, when wanted
 
