@@ -26,3 +26,9 @@ if __name__ == "__main__":
         except Exception: pass
         time.sleep(6)
     print("main menu:", p.menu_up(), "%.0f s" % (time.time() - t0), flush=True)
+    # 2026-12-21: a real-headset start with the headset asleep runs flat and nobody notices (2026-12-20: 6 minutes;
+    # 2026-12-21: again). UEVR writes a fresh log per start, so this line can only be from this start.
+    if not sim and "XR_ERROR_FORM_FACTOR_UNAVAILABLE" in p.log_from(0):
+        print("HEADSET NOT AVAILABLE: the game runs FLAT (asleep or not streaming). Close the game, wake the headset and"
+              " connect Virtual Desktop, then start again; or start with `sim`.", flush=True)
+        sys.exit(3)
