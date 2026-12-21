@@ -249,12 +249,29 @@ def even(corners, step):
     return out
 
 
+PIECES = 0            # --pieces N: each wire as N long straight pieces following its sag (0 = off)
+PIECES_SHORT_CM = 600.0   # a wire shorter than this hangs almost straight: one piece
+PIECES_MAX_CM = 1200.0    # no piece longer than this, so a run that crosses poles keeps its corners
+
+
+def few(corners):
+    """2026-12-21 (Tefa, in the headset): "made out of 3 thinnest parts imaginable ... a 3 piece wire, to mimic the
+    hanging, slightly curved nature of the real ones". Few long bars instead of a chain of 1 m ones: fewer ends, so
+    fewer of the rounded-off ends that broke the 1 m chain into ovals in the puddles."""
+    total = sum(math.dist(a, b) for a, b in zip(corners, corners[1:]))
+    if total < PIECES_SHORT_CM:
+        n = 1
+    else:
+        n = max(PIECES, int(math.ceil(total / PIECES_MAX_CM)))
+    return even(corners, total / n)
+
+
 def main():
     args = []
     skip = False
     for a in sys.argv[1:]:
         if skip: skip = False; continue
-        if a in ("--bin", "--thick", "--merge"): skip = True; continue
+        if a in ("--bin", "--thick", "--merge", "--pieces"): skip = True; continue
         args.append(a)
     if len(args) < 2:
         print(__doc__)
@@ -266,7 +283,9 @@ def main():
         MAX_BINS = 100000
         global EVEN_CM
         EVEN_CM = BIN_CM
-    global MERGE_CM, GAPS
+    global MERGE_CM, GAPS, PIECES
+    if "--pieces" in sys.argv:
+        PIECES = int(sys.argv[sys.argv.index("--pieces") + 1])
     GAPS = "--gaps" in sys.argv
     if "--merge" in sys.argv:
         MERGE_CM = float(sys.argv[sys.argv.index("--merge") + 1])
@@ -297,7 +316,9 @@ def main():
                 continue
             by_wire = []
             for w in wires:
-                if EVEN_CM > 0:
+                if PIECES > 0:
+                    w = few(w)
+                elif EVEN_CM > 0:
                     w = even(w, EVEN_CM)
                 by_wire.append(list(zip(w, w[1:])))
             out.write("mesh %s\n" % fn[:-4])
