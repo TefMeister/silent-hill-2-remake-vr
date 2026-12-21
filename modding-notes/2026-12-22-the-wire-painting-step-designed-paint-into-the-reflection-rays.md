@@ -1,0 +1,90 @@
+# 2026-12-22: the power lines' own drawing step, designed: paint the wires into the reflection's ray picture [ID SH2-065]
+
+/pd, Build PC, Fable, 01:10-02:1x. **Nothing launched, nothing built, no code in the mod yet.** Tefa stopped the desk
+work at 02:1x to save usage while the Village session runs; this note is where it stands. Addresses are exe VAs (base
+0x140000000), this game version only. Tool: `dev-archive/recon/2026-12-22-wirepaint/strfind.py` (a string by a PART of
+its text, with its references), listing `fn_copytexture.txt` beside it.
+
+## 1. The idea (replaces the reader's "paint onto wet road pixels after the fact", inbox 2026-12-17 section 5)
+
+The Lumen reflections function (0x143504590, once per eye) shoots ONE ray per half-size pixel and keeps, per pixel:
+the ray's direction (`ReflectionRayBuffer`), the road point's depth (`ReflectionDownsampledDepth`), what the ray saw
+(`ReflectionTraceRadiance`) and how far it went (`ReflectionTraceHit`). Then the engine's own resolve, time blend and
+smoothing turn that into the puddle picture.
+
+**Our step sits between the trace and the resolve: for each pixel's ray, how close does it pass to each nearby wire?
+Close enough and nearer than the ray's own hit = that pixel's `TraceRadiance` is darkened by the share of the pixel
+the wire covers.** Everything after is the engine's: the puddle's roughness blur, its ripples, the time blend, DLSS.
+So the reader's hard part ("which pixels are puddle") disappears: the engine has already chosen the pixels and the
+directions. Both eyes right by construction, nothing depends on what is on screen, no pop.
+
+**Which step runs last:** the engine's resolve (0x1435059xx "ReflectionResolve"), time blend and bilateral filter, all
+AFTER ours; ours changes their input only. It proves itself with test views (below) before any wire is judged.
+
+## 2. What was read in the exe `[inferred-static]` unless said
+
+| what | where |
+| --- | --- |
+| the reflections function's arguments | rcx = the renderer, rdx = the frame builder (kept in **r14**), r8 = the VIEW (kept in **r13** until 0x143505E13) |
+| the view's rectangle | view + 0x2478 (min x, min y, max x, max y), read at 0x143504877 (and already `REFLPROBE_VIEW_RECT`) |
+| the function's own numbers | **[rbp + 0xF0]** = the downsample factor, **[rbp + 0xF8/0xFC]** = the view's size / factor, **[rbp + 0x100/0x104]** = the buffer's size / factor (0x143504895-0x143504941) |
+| `ReflectionRayBuffer` made | call at 0x1435049FC, format 0x0A (four half floats), result to [rbp + 0x118] |
+| `ReflectionDownsampledDepth` made | call at 0x143504A98, format 0x0D (one 32-bit float), result to [rbp + 0x128] |
+| `ReflectionTraceRadiance` / `TraceHit` made | 0x14350528E (format 9) / 0x143505368 (format 0x15): already stood in by `reflwipe` |
+| the trace passes added | the call at 0x143505444 (0x1435625D0) |
+| `ResolvedSpecularIndirect` made | 0x14350553A (already stood in by `reflwipe`): **after the trace passes are added, before the resolve pass is added = our place in the order** |
+| a picture's description | 0x38 bytes: flags at 0, clear value 8..0x1B, size at 0x20, depth/array 0x28, mips, samples, FORMAT byte at 0x2E, GPU mask 0x30 |
+| the engine's copy step `AddCopyTexturePass(builder, from, to, info)` | **0x14402AB80**; `info` is 0x3C bytes (size, from-position, to-position, slices, mips); the pass is flagged Copy (8) only, so it is CULLED when nobody reads its output |
+| the engine's wipe 0x1440290C0 | has two forms inside: "ClearAction" (0x1440293A7) and "ClearQuad" (0x1440296E1) |
+| pass names are in the shipping exe | "GenerateRays%s", "ReflectionResolve", "CopyTexture(%s -> %s)" |
+
+Not found: the engine's public source for 5.1 (no access from this account), so the four pictures' exact contents are
+from memory of the engine and are to be proven live first: ray buffer = world direction in xyz (w = cone angle or
+weight); depth = distance along the view in cm, 0 or less = not traced; trace hit = distance, the sign marking a hit;
+pixel (x, y) of these pictures = the view's own pixel (x, y) x factor, counted from the view's corner.
+
+## 3. How our step reaches the GPU without touching the engine's records
+
+1. **At the making of `ResolvedSpecularIndirect`** (reflwipe's stand-in, the render thread; the stub also keeps r13 and
+   rbp): four tiny marker pictures of odd sizes (37 x 19, 21, 23, 25; same format as the picture each stands for) and
+   eight engine copy passes: A = one pixel of each of the four pictures INTO its marker, B = one pixel of each marker
+   BACK into its picture. B keeps A alive (its output is read by the resolve), and all eight are ordinary engine passes.
+2. **In the command lists' `CopyTextureRegion`** (deband already stands there): a copy INTO a marker gives us the
+   engine's real picture as its source, in a state a copy may read: we copy all of it into a picture of our own. The
+   copy FROM the radiance marker gives us `TraceRadiance` in a state a copy may write: there we run our compute pass
+   (reads our four copies, writes our own result) and copy the result over it. **We never ask for a state change on an
+   engine picture and never guess one.**
+3. The view's numbers ride along in the copy itself: the B copy's source x (0..36) is the number of a slot the render
+   thread filled (camera position, view axes, projection, sizes), so no thread has to guess which eye a copy is for.
+4. **The command list's compute state is put back exactly**: a shadow of what the engine set since the list's Reset
+   (pipeline, descriptor heaps, compute root signature and its arguments; list functions 10, 11, 25, 28, 29, 31, 33,
+   35, 37, 39, 41), replayed after our pass. A list first seen mid-way (no Reset seen) is never painted on.
+   (Considered and dropped: the engine's own "external work finished" call that DLSS uses; it only works on the
+   default context and needs two more addresses.)
+
+## 4. The wires as spans, not bars
+
+A hanging wire is a chord plus a sag: `B(u) = P0 + u (P2 - P0) + 4 u (1 - u) S`. That shape survives the component's
+move, turn and scale, so the table stays in the mesh's own space like today's pieces. `wirefit.py --spans` (to write):
+fit each centre line (1 m bins), split where the fit is off by over 3 cm; a new table `sh2vr_wirespans.txt` in the
+profile. About 2,000 spans in the town instead of 22,000 pieces; 50 to 100 near James.
+
+Per pixel and span: a bounding-ball reject, then two rounds of "closest points of the ray and the wire's tangent line";
+coverage = the wire's width against the pixel's footprint at that distance (eye to road plus road to wire), a box
+filter, so a far wire fades into a thin grey line by itself (no thinning tables, no bunch rules); darkening =
+`radiance *= 1 - k x coverage x fog(distance)`. Live numbers in `sh2vr_wirepaint.txt`: darkness, width, fog length, and
+the test views (1 = tint every traced pixel, 2 = depth bands, 3 = ray direction as colour, 4 = one fake wire over
+James), which settle section 2's "to be proven" list in one start.
+
+Cost `[hypothesis]`: two views x about 0.8 M pixels x up to 128 spans, most pixels out at the depth test: 0.1-0.4 ms.
+
+## 5. Still to do, in order (FABLE)
+
+1. `wirefit.py --spans` and the table (the dumps are on this PC, beside the old tables).
+2. `gpustate.cpp` (the shadow and replay), `wirepaint.cpp` (game thread: table, cables, spans near James; render
+   thread: markers, passes, the view's numbers found by their shape and checked every frame), `wirepaint_gpu.cpp`
+   (our pictures, the compute program, the copies); reflwipe's stub keeps r13/rbp and gains the two capture-only
+   sites; deband's copy hook hands copies over first. Off unless `sh2vr_wirepaint.txt` is in the profile.
+3. A number test of the span maths against a brute-force closest distance (tests/).
+4. Live, pretend headset first: test views 1-4, then the wires, then the bars off (`sh2vr_nowires.txt`) and an
+   on/off cost pair; then the real headset; then Tefa's eyes.
