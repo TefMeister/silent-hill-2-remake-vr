@@ -12,7 +12,8 @@
 // drawn for no eye (main and depth pass off), no shadow, no collision, in the distance-field scene. While any stands,
 // r.Lumen.TraceMeshSDFs.TraceDistance is 3000 (the 2026-12-18 try: no cost measurable at one spot).
 //
-// Switches: no table = nothing (the table is made per PC, from the user's own files). sh2vr_nowires.txt in the profile
+// Switches: a "show" line in the table = the bars drawn for the eyes too (to check they sit on the real wires).
+// no table = nothing (the table is made per PC, from the user's own files). sh2vr_nowires.txt in the profile
 // = off at once (the pieces removed); taking it away puts them back. The table's "thick N" line sets the thickness.
 #pragma once
 

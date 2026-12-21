@@ -18,9 +18,10 @@ The table is made from the user's own game files on their own PC: it never goes 
 import math, os, sys
 
 MIN_LEN_CM = 150.0     # shorter groups are clamps, insulators, stubs
-MAX_THICK_CM = 20.0    # thicker groups are not wires (a pole, a box)
+MAX_THICK_CM = 45.0    # thicker groups are not wires (a pole, a box); 2026-12-21: real 22 m wires measure 20-35 cm (low-detail tubes, steep ends)
 BIN_CM = 250.0         # one corner of the centre line per 2.5 m of wire
-MAX_BINS = 16
+MAX_BINS = 64          # a 160 m wire still gets a corner every 2.5 m
+SLICE_CM = 40.0        # thickness is measured across 40 cm slices, so a wire's sag does not count as thickness
 WELD_CM = 0.05         # vertices closer than this are the same vertex
 
 
@@ -103,18 +104,22 @@ def centre_line(pts):
     for p, tt in zip(pts, t):
         k = min(bins - 1, int((tt - lo) / span * bins))
         slots[k].append(p)
-    corners, thick = [], 0.0
+    corners = []
     for s in slots:
-        if not s:
-            continue
+        if s:
+            corners.append(tuple(sum(p[i] for p in s) / len(s) for i in range(3)))
+    # thickness: the widest spread across the run within one short slice (the 2026-12-21 first run measured it per
+    # 2.5 m bin, where a sagging wire's curve counted as thickness and every long wire was thrown away)
+    fine = {}
+    for p, tt in zip(pts, t):
+        fine.setdefault(int((tt - lo) / SLICE_CM), []).append(p)
+    thick = 0.0
+    for s in fine.values():
         c = tuple(sum(p[i] for p in s) / len(s) for i in range(3))
-        corners.append(c)
-        # cross distance from the slice's centre, along-run part removed
         for p in s:
             d = [p[i] - c[i] for i in range(3)]
             along = d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]
-            cross = math.sqrt(max(0.0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2))
-            thick = max(thick, 2 * cross)
+            thick = max(thick, 2 * math.sqrt(max(0.0, d[0] ** 2 + d[1] ** 2 + d[2] ** 2 - along ** 2)))
     if len(corners) < 2:
         return None
     # the line runs to the wire's real ends, not to the first and last bin's middles

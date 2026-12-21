@@ -41,6 +41,7 @@ std::vector<std::wstring> g_mesh_names;                    // the table's meshes
 std::vector<std::vector<Piece>> g_mesh_pieces;             // their pieces, in the mesh's own space
 std::unordered_map<std::wstring, int> g_mesh_index;
 double g_thick = DEFAULT_THICK_CM;
+bool g_show = false;                                       // the table's "show" line: bars drawn for the eyes too (placement check)
 FILETIME g_table_time{};
 bool g_table_ok = false;
 
@@ -68,6 +69,7 @@ void load_table() {
     if (!g_cables.empty()) drop_all();
     g_mesh_names.clear(); g_mesh_pieces.clear(); g_mesh_index.clear(); g_mesh_seen.clear();
     g_thick = DEFAULT_THICK_CM;
+    g_show = false;
     std::wifstream f(p.c_str());
     std::wstring line;
     size_t pieces = 0;
@@ -76,7 +78,8 @@ void load_table() {
         std::wistringstream s(line);
         std::wstring k;
         s >> k;
-        if (k == L"thick") { double t = 0; if (s >> t && t > 0.5 && t < 200.0) g_thick = t; }
+        if (k == L"show") g_show = true;
+        else if (k == L"thick") { double t = 0; if (s >> t && t > 0.5 && t < 200.0) g_thick = t; }
         else if (k == L"mesh") {
             std::wstring n; s >> n;
             g_mesh_index[n] = (int)g_mesh_names.size();
@@ -88,7 +91,7 @@ void load_table() {
         }
     }
     g_table_ok = !g_mesh_names.empty();
-    LOGI("%s wires: the table read: %zu cable meshes, %zu pieces, bars %.0f cm thick", TAG, g_mesh_names.size(), pieces, g_thick);
+    LOGI("%s wires: the table read: %zu cable meshes, %zu pieces, bars %.0f cm thick%s", TAG, g_mesh_names.size(), pieces, g_thick, g_show ? ", SHOWN to the eyes (the placement check)" : "");
 }
 
 void trace_distance(bool ours) {
@@ -172,6 +175,7 @@ API::UObject* make_bar(API::UObject* owner, API::UObject* mesh, API::UClass* cls
     ue::call(comp, L"K2_SetRelativeLocationAndRotation", {mid, rot, false});
     // the 100 cm shape (the cube is 100 cm too) scaled to the piece's length, plus a little so the joins close
     ue::call(comp, L"SetRelativeScale3D", {ue::Vec3{g_thick / 100.0, g_thick / 100.0, (len + g_thick * 0.5) / 100.0}});
+    if (g_show) return comp;   // the placement check: drawn like any mesh
     // drawn for no eye: main AND depth pass off (2026-12-19 live: the main pass alone left a dark bar in the fog)
     auto* dp = comp->get_class()->find_property(L"bRenderInDepthPass");
     if (dp != nullptr) static_cast<API::FBoolProperty*>(dp)->set_value_in_object(comp, false);
