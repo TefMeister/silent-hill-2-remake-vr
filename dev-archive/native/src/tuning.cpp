@@ -20,7 +20,7 @@ struct Row { const wchar_t* name; float value; };
 constexpr Row ROWS[] = {
     {L"r.Lumen.Reflections.DownsampleFactor", 2.0f},                          // game: 1
     {L"r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples", 3.0f},      // game: 5
-    {L"r.Lumen.Reflections.MaxRoughnessToTrace", 0.3f},                       // game: 0.4
+    {L"r.Lumen.Reflections.MaxRoughnessToTrace", 0.25f},                      // game: 0.4; 2026-12-21 Tefa on 0.25 (the road less mirror-like than the game's): "good"
     // 2026-11-22 (b039): r.AOGlobalDistanceField 0 is OUT of this set. Outdoors it removes the town's dense fog and leaves
     // the road too bright (Tefa on b038: "missing a layer of lighting ... fog is missing a layer that makes it dense");
     // the 2026-11-13 judgement was made indoors. Pictures: modding-notes/2026-11-22b. The game's own 1 stays.
@@ -193,8 +193,13 @@ void tick(float delta) {
         if (std::fabs(before - want) < 0.001f) { g_tries[k] = 0; continue; }
         v->set(want);
         ++put;
-        if (std::fabs(v->get_float() - want) >= 0.001f && ++g_tries[k] >= settings::TUNING_MAX_TRIES)
-            LOGI("%s tuning: %ls does not take (%g after setting %g), left alone from now on", TAG, r.name, v->get_float(), want);
+        if (std::fabs(v->get_float() - want) >= 0.001f && ++g_tries[k] >= settings::TUNING_MAX_TRIES) {
+            // 2026-12-21: some values (MaxRoughnessToTrace) ignore a plain set but take a console command: one last try
+            wchar_t cmd[160];
+            swprintf_s(cmd, L"%ls %g", r.name, want);
+            API::get()->execute_command(cmd);
+            LOGI("%s tuning: %ls does not take a plain set (%g after setting %g); as a console command it reads %g; left alone from now on", TAG, r.name, before, want, v->get_float());
+        }
         if (g_said < 30) { ++g_said; LOGI("%s tuning: %ls %g -> %g", TAG, r.name, before, v->get_float()); }
     }
     if (put > 0 && g_said < 30) LOGI("%s tuning: %d value(s) put (the game had its own back)", TAG, put);

@@ -63,3 +63,32 @@ reflections themselves (`r.Lumen.Reflections.Allow 0`), which also carry the who
 copied from the eye's own picture (sharp, power lines included, gone when the source leaves the screen, each eye its
 own); blocky = traced against the rough copy of the town (steady, both eyes the same, no thin things). Sharp AND steady
 only with ray tracing: off by Tefa's word (the top of this note).
+
+## 6. The afternoon: Tefa on the pretend headset (monitor), tuned live to "this looks great" (b139)
+
+Tefa walked James with WASD at the town start (mouse look did not work with decoupled pitch off; fine by him). In order,
+his words and what changed (the table's settings lines are read live; plugin changes needed a restart):
+
+1. 30 cm: *"super thick and blocky"*, slim ~95% -> `thick 1.5`. *"the fine lines that sometimes even break are fine"*.
+2. *"inconsistent"*: pieces of different length stretch the cylinder's distance field differently -> `wirefit.py --bin 100`
+   resamples every wire into equal ~1 m pieces (75-150 cm; 22,064 pieces), following each wire's own curve.
+3. Far ones thicker; hiding them past 20 m (`range`, new) made them pop in and changed the sky's tone (Lumen's lighting
+   counts the bars) -> **thinning by distance** (`fade_from`, `far_thick`, new): 1.5 cm to 2 m, down to 0.05 cm at 80 m,
+   re-scaled every 0.5 s as James walks; TraceDistance now follows the range (8000), so far bars are traced in detail.
+4. *"the leftmost wire is thicker"*: 530 near-duplicate wires (within 15 cm over most of their length) dropped in wirefit.
+5. *"the wires that are close together they come out as one fat wire"* (his picture: wires converging on a pole). A fixed
+   60 cm thinning made them *"one line ... not good"*; 25 cm: near good, far *"blended together again"* ->
+   **bunch thinning by distance**: wirefit `--gaps` writes each piece's gap to the nearest earlier wire; the plugin
+   leaves a piece out when that gap is under `merge_per_m` x (distance - `merge_from`) (3 cm per m past 5 m). Tefa:
+   *"this looks great as far as i can tell on the monitor! thanks"*.
+6. The road: `r.Lumen.Reflections.SmoothBias 0.5` (test 8) made *"the shimmering in the game super noticable"*; Tefa wants
+   it *"less than the game's original"*: SmoothBias stays 0, `MaxRoughnessToTrace` 0.25 (game 0.4) -> *"3 good"*,
+   shimmer *"2 normal"*. That value ignores a plain set (the 2026-11-13 note); `tuning.cpp` now falls back to a console
+   command once and its row is 0.25: proven on a fresh start (*"as a console command it reads 0.25"*) `[verified-live, n=1]`.
+
+Installed table (`sh2vr_wiretable.txt`): `thick 1.5`, `fade_from 2`, `far_thick 0.05`, `range 80`, `merge_from 5`,
+`merge_per_m 3`, then the `--bin 100 --gaps` pieces; a copy beside the dumps on D:. ~740 bars at the town start; the
+simulator held its 11.1 ms ceiling throughout (cost unknown on the real headset).
+
+Open: the bars sway with the real wires ([ID SH2-098], Tefa's ask; the wires' material sway not found yet, `wiremesh mats`
+started); 122 bars refused at one spot and retried every scan (F-501); the real-headset wear and cost.

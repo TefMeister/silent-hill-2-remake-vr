@@ -13,13 +13,39 @@ using System.Reflection;
 var mode = args.Length > 0 ? args[0] : "";
 if (args.Length < 2) { Console.WriteLine("wiremesh list <paks dir> | dump <paks dir> <usmap> <out dir> [name filter]"); return 1; }
 var provider = new DefaultFileProvider(args[1], SearchOption.TopDirectoryOnly, true, new VersionContainer(EGame.GAME_SilentHill2Remake));
-if (mode == "dump") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
+if (mode == "dump" || mode == "mats") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
 provider.Initialize();
 provider.Mount();
 var cables = provider.Files.Keys.Where(k => k.Contains("Cable", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)).OrderBy(k => k).ToList();
 if (mode == "list") {
     Console.WriteLine($"{provider.Files.Count} files, {cables.Count} with Cable in the name");
     foreach (var c in cables) Console.WriteLine(c);
+    return 0;
+}
+if (mode == "mats") {
+    // mats <paks> <usmap> <mesh name part>: the materials on one cable mesh, their parents and their parameters
+    var want = args.Length > 3 ? args[3] : "MERGED_CableConnect_BP_Lv_EastCity_13";
+    var oo = Path.Combine(AppContext.BaseDirectory, OodleHelper.OODLE_NAME_CURRENT);
+    if (!File.Exists(oo)) OodleHelper.DownloadOodleDll(ref oo);
+    OodleHelper.Initialize(oo);
+    var c = cables.First(k => k.Contains(want, StringComparison.OrdinalIgnoreCase));
+    var pkg = c[..^".uasset".Length];
+    var mesh = provider.LoadPackageObject<UStaticMesh>(pkg + "." + Path.GetFileName(pkg));
+    foreach (var sm in mesh.StaticMaterials) {
+        var mi = sm.MaterialInterface?.Load();
+        Console.WriteLine($"slot {sm.MaterialSlotName}: {mi?.GetPathName()}");
+        var cur = mi;
+        for (int depth = 0; cur != null && depth < 6; depth++) {
+            Console.WriteLine($"  {cur.ExportType} {cur.GetPathName()}");
+            if (cur is CUE4Parse.UE4.Assets.Exports.Material.UMaterialInstance inst) {
+                foreach (var prop in inst.Properties) Console.WriteLine($"    {prop.Name} = {Newtonsoft.Json.JsonConvert.SerializeObject(prop.Tag)}".Substring(0, Math.Min(400, $"    {prop.Name} = {Newtonsoft.Json.JsonConvert.SerializeObject(prop.Tag)}".Length)));
+                cur = inst.Parent?.Load() as CUE4Parse.UE4.Assets.Exports.Material.UMaterialInterface;
+            } else {
+                foreach (var prop in cur.Properties) { var t = $"    {prop.Name} = {Newtonsoft.Json.JsonConvert.SerializeObject(prop.Tag)}"; Console.WriteLine(t.Substring(0, Math.Min(300, t.Length))); }
+                break;
+            }
+        }
+    }
     return 0;
 }
 if (mode != "dump" || args.Length < 4) return 1;

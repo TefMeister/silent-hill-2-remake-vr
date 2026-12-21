@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -20,8 +21,8 @@ namespace sh2vr::wirestandin {
 
 namespace {
 constexpr float SCAN_S = 3.0f;                 // how often the loaded cables are looked for
-constexpr double RANGE_CM = 6000.0;            // a piece within 60 m of James gets its bar
-constexpr double DROP_CM = 7500.0;             // and loses it past 75 m (the gap stops on/off at the edge)
+constexpr double DEFAULT_RANGE_CM = 6000.0;    // a piece within 60 m of James gets its bar (the table's "range N" line, metres)
+constexpr double DROP_EXTRA = 1.25;            // and loses it past 1.25 x that (the gap stops on/off at the edge)
 constexpr int MAX_NEW_PER_SCAN = 60;           // bars made in one scan at most: a level piece loading does not hitch
 constexpr double DEFAULT_THICK_CM = 30.0;      // 2026-12-19: 30 shows as a streak, 20 thinner, 10 faint
 constexpr const wchar_t* TABLE_FILE = L"sh2vr_wiretable.txt";
@@ -33,14 +34,28 @@ constexpr const wchar_t* SHAPES[] = {
     L"StaticMesh /Engine/BasicShapes/Cube.Cube",
 };
 
-struct Piece { ue::Vec3 a, b; };
-struct Bar { ue::Vec3 a, b; API::UObject* comp = nullptr; };
+struct Piece { ue::Vec3 a, b; double gap = 1e9; };   // gap: cm to the nearest piece of an earlier wire (the table's 7th number)
+struct Bar { ue::Vec3 a, b; API::UObject* comp = nullptr; double thick = 0.0; double gap = 1e9; };   // thick: what the bar is scaled to now
 struct Cable { int mesh = -1; std::vector<Bar> bars; bool placed = false; };
 
 std::vector<std::wstring> g_mesh_names;                    // the table's meshes (short names)
 std::vector<std::vector<Piece>> g_mesh_pieces;             // their pieces, in the mesh's own space
 std::unordered_map<std::wstring, int> g_mesh_index;
 double g_thick = DEFAULT_THICK_CM;
+double g_range_cm = DEFAULT_RANGE_CM;          // 2026-12-21 (Tefa: "the ones further behind don't need to show at all")
+// 2026-12-21 (Tefa: "introduce a distance mechanic where the wires still exist but get thinner the further away they are
+// from the player"; hiding the far ones made them pop in and the sky's tone change): full thickness up to FADE_FROM,
+// then thinner in a straight line to FAR_THICK at the range's edge. Table lines "far_thick N" (cm), "fade_from N" (m).
+constexpr float RESCALE_S = 0.5f;              // how often standing bars are re-thickened as James moves
+constexpr int MAX_RESCALE_PER_PASS = 400;
+constexpr double RESCALE_STEP = 0.08;          // a bar is re-scaled only when its thickness should change by 8 % or more
+double g_far_thick = -1.0;                     // -1 = a fifth of the near thickness
+double g_fade_from_cm = 500.0;
+// 2026-12-21 (Tefa: near wires separate "good", far ones "blended together again"): the reflection's blur grows with
+// distance, so a piece is left out when its gap to an earlier wire is under merge_per_m cm per metre past merge_from.
+double g_merge_per_m = 0.0;                    // the table's "merge_per_m N" (0 = off)
+double g_merge_from_cm = 500.0;                // the table's "merge_from N" (metres)
+float g_rescale_since = 0.0f;
 bool g_show = false;                                       // the table's "show" line: bars drawn for the eyes too (placement check)
 FILETIME g_table_time{};
 bool g_table_ok = false;
@@ -70,6 +85,11 @@ void load_table() {
     g_mesh_names.clear(); g_mesh_pieces.clear(); g_mesh_index.clear(); g_mesh_seen.clear();
     g_thick = DEFAULT_THICK_CM;
     g_show = false;
+    g_range_cm = DEFAULT_RANGE_CM;
+    g_far_thick = -1.0;
+    g_fade_from_cm = 500.0;
+    g_merge_per_m = 0.0;
+    g_merge_from_cm = 500.0;
     std::wifstream f(p.c_str());
     std::wstring line;
     size_t pieces = 0;
@@ -79,6 +99,11 @@ void load_table() {
         std::wstring k;
         s >> k;
         if (k == L"show") g_show = true;
+        else if (k == L"far_thick") { double t = 0; if (s >> t && t > 0.01 && t < 200.0) g_far_thick = t; }
+        else if (k == L"fade_from") { double r = 0; if (s >> r && r >= 0.0 && r < 500.0) g_fade_from_cm = r * 100.0; }
+        else if (k == L"merge_per_m") { double m = 0; if (s >> m && m >= 0.0 && m < 100.0) g_merge_per_m = m; }
+        else if (k == L"merge_from") { double r = 0; if (s >> r && r >= 0.0 && r < 500.0) g_merge_from_cm = r * 100.0; }
+        else if (k == L"range") { double r = 0; if (s >> r && r > 1.0 && r < 500.0) g_range_cm = r * 100.0; }
         else if (k == L"thick") { double t = 0; if (s >> t && t > 0.5 && t < 200.0) g_thick = t; }
         else if (k == L"mesh") {
             std::wstring n; s >> n;
@@ -87,11 +112,15 @@ void load_table() {
             g_mesh_pieces.emplace_back();
         } else if (k == L"p" && !g_mesh_pieces.empty()) {
             Piece pc;
-            if (s >> pc.a.x >> pc.a.y >> pc.a.z >> pc.b.x >> pc.b.y >> pc.b.z) { g_mesh_pieces.back().push_back(pc); ++pieces; }
+            if (s >> pc.a.x >> pc.a.y >> pc.a.z >> pc.b.x >> pc.b.y >> pc.b.z) {
+                double gap = 0;
+                if (s >> gap && gap > 0) pc.gap = gap >= 999.0 ? 1e9 : gap;
+                g_mesh_pieces.back().push_back(pc); ++pieces;
+            }
         }
     }
     g_table_ok = !g_mesh_names.empty();
-    LOGI("%s wires: the table read: %zu cable meshes, %zu pieces, bars %.0f cm thick%s", TAG, g_mesh_names.size(), pieces, g_thick, g_show ? ", SHOWN to the eyes (the placement check)" : "");
+    LOGI("%s wires: the table read: %zu cable meshes, %zu pieces, bars %.1f cm thick to %.0f m, thinning to %.2f cm at %.0f m, bunches thinned %.1f cm per m past %.0f m%s", TAG, g_mesh_names.size(), pieces, g_thick, g_fade_from_cm / 100.0, g_far_thick > 0 ? g_far_thick : g_thick * 0.2, g_range_cm / 100.0, g_merge_per_m, g_merge_from_cm / 100.0, g_show ? ", SHOWN to the eyes (the placement check)" : "");
 }
 
 void trace_distance(bool ours) {
@@ -100,7 +129,8 @@ void trace_distance(bool ours) {
     if (v == nullptr) return;
     if (ours && g_trace_before < 0.0f) {
         g_trace_before = v->get_float();
-        v->set(TRACE_WHILE_ON);
+        // 2026-12-21: as far as the bars reach (past it the reflection falls to the rough copy, where thin bars turn fat)
+        v->set(std::max(TRACE_WHILE_ON, (float)g_range_cm));
         LOGI("%s wires: %ls %g -> %g while bars stand", TAG, TRACE_CVAR, g_trace_before, v->get_float());
     } else if (!ours && g_trace_before >= 0.0f) {
         v->set(g_trace_before);
@@ -134,6 +164,27 @@ double dist_to_piece(const ue::Vec3& q, const ue::Vec3& a, const ue::Vec3& b) {
     t = t < 0 ? 0 : (t > 1 ? 1 : t);
     const double ex = a.x + dx * t - q.x, ey = a.y + dy * t - q.y, ez = a.z + dz * t - q.z;
     return std::sqrt(ex * ex + ey * ey + ez * ez);
+}
+
+// the gap under which a piece at distance d is blurred into its neighbour (0 = never)
+double merge_at(double d) {
+    if (g_merge_per_m <= 0.0 || d <= g_merge_from_cm) return 0.0;
+    return (d - g_merge_from_cm) / 100.0 * g_merge_per_m;
+}
+
+double thick_at(double d) {
+    const double thin = g_far_thick > 0 ? g_far_thick : g_thick * 0.2;
+    if (d <= g_fade_from_cm || g_range_cm <= g_fade_from_cm) return g_thick;
+    double t = (d - g_fade_from_cm) / (g_range_cm - g_fade_from_cm);
+    t = t < 0 ? 0 : (t > 1 ? 1 : t);
+    return g_thick + (thin - g_thick) * t;
+}
+
+void scale_bar(Bar& b, double thick) {
+    const double dx = b.b.x - b.a.x, dy = b.b.y - b.a.y, dz = b.b.z - b.a.z;
+    const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+    ue::call(b.comp, L"SetRelativeScale3D", {ue::Vec3{thick / 100.0, thick / 100.0, (len + thick * 0.5) / 100.0}});
+    b.thick = thick;
 }
 
 API::UObject* shape() {
@@ -173,8 +224,7 @@ API::UObject* make_bar(API::UObject* owner, API::UObject* mesh, API::UClass* cls
     ue::call(comp, L"SetCastShadow", {false});
     ue::call(comp, L"SetAffectDistanceFieldLighting", {true});
     ue::call(comp, L"K2_SetRelativeLocationAndRotation", {mid, rot, false});
-    // the 100 cm shape (the cube is 100 cm too) scaled to the piece's length, plus a little so the joins close
-    ue::call(comp, L"SetRelativeScale3D", {ue::Vec3{g_thick / 100.0, g_thick / 100.0, (len + g_thick * 0.5) / 100.0}});
+    // the 100 cm shape is scaled by the caller (scale_bar): its thickness by distance, its length plus a little so joins close
     if (g_show) return comp;   // the placement check: drawn like any mesh
     // drawn for no eye: main AND depth pass off (2026-12-19 live: the main pass alone left a dark bar in the fog)
     auto* dp = comp->get_class()->find_property(L"bRenderInDepthPass");
@@ -230,7 +280,7 @@ void scan() {
         if (!ue::call_ret(c, L"K2_GetComponentLocation", {}, at) || !ue::call_ret(c, L"K2_GetComponentRotation", {}, r)) continue;
         ue::call_ret(c, L"K2_GetComponentScale", {}, sc);
         cab.mesh = it->second;
-        for (const Piece& p : g_mesh_pieces[cab.mesh]) cab.bars.push_back({to_world(p.a, at, r, sc), to_world(p.b, at, r, sc), nullptr});
+        for (const Piece& p : g_mesh_pieces[cab.mesh]) cab.bars.push_back({to_world(p.a, at, r, sc), to_world(p.b, at, r, sc), nullptr, 0.0, p.gap});
         cab.placed = true;
         if (g_said < 40) { ++g_said; LOGI("%s wires: %ls found, %zu pieces", TAG, g_mesh_names[cab.mesh].c_str(), cab.bars.size()); }
     }
@@ -241,20 +291,40 @@ void scan() {
         for (auto& b : cab.bars) {
             const double d = dist_to_piece(james, b.a, b.b);
             if (b.comp != nullptr && !ue::alive(b.comp)) { b.comp = nullptr; --g_standing; }
-            if (b.comp == nullptr && d < RANGE_CM && made < MAX_NEW_PER_SCAN) {
+            const double merge = merge_at(d);
+            if (b.comp == nullptr && d < g_range_cm && b.gap >= merge && made < MAX_NEW_PER_SCAN) {
                 if (owner == nullptr && !ue::call_ret(c, L"GetOwner", {}, owner)) break;
                 if (owner == nullptr) break;
                 b.comp = make_bar(owner, bar_mesh, smc, b.a, b.b);
-                if (b.comp != nullptr) { ++made; ++g_standing; } else ++failed;
-            } else if (b.comp != nullptr && d > DROP_CM) drop(b);
+                if (b.comp != nullptr) { scale_bar(b, thick_at(d)); ++made; ++g_standing; } else ++failed;
+            } else if (b.comp != nullptr && (d > g_range_cm * DROP_EXTRA || b.gap < merge * 0.85)) drop(b);
         }
     }
     trace_distance(g_standing > 0);
-    if ((made > 0 || failed > 0) && g_said < 200) { ++g_said; LOGI("%s wires: %d bars made, %d failed, %d standing, %zu cables loaded", TAG, made, failed, g_standing, g_cables.size()); }
+    static int s_last_failed = -1;
+    if ((made > 0 || failed != s_last_failed) && g_said < 2000) { ++g_said; LOGI("%s wires: %d bars made, %d failed, %d standing, %zu cables loaded", TAG, made, failed, g_standing, g_cables.size()); s_last_failed = failed; }
+}
+// the standing bars re-thickened for where James is now, a bounded number per pass
+void rescale() {
+    API::UObject* pawn = API::get()->get_local_pawn(0);
+    ue::Vec3 james{};
+    if (pawn == nullptr || !ue::call_ret(pawn, L"K2_GetActorLocation", {}, james)) return;
+    int done = 0;
+    for (auto& [c, cab] : g_cables) {
+        for (auto& b : cab.bars) {
+            if (b.comp == nullptr || !ue::alive(b.comp)) continue;
+            const double want = thick_at(dist_to_piece(james, b.a, b.b));
+            if (b.thick > 0 && std::fabs(want - b.thick) < RESCALE_STEP * b.thick) continue;
+            scale_bar(b, want);
+            if (++done >= MAX_RESCALE_PER_PASS) return;
+        }
+    }
 }
 } // namespace
 
 void tick(float delta) {
+    g_rescale_since += delta;
+    if (g_rescale_since >= RESCALE_S && !g_off && g_table_ok) { g_rescale_since = 0.0f; rescale(); }
     g_since += delta;
     if (g_since < SCAN_S) return;
     g_since = 0.0f;

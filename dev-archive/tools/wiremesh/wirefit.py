@@ -22,6 +22,7 @@ MAX_THICK_CM = 45.0    # thicker groups are not wires (a pole, a box); 2026-12-2
 BIN_CM = 250.0         # one corner of the centre line per 2.5 m of wire
 MAX_BINS = 64          # a 160 m wire still gets a corner every 2.5 m
 SLICE_CM = 40.0        # thickness is measured across 40 cm slices, so a wire's sag does not count as thickness
+EVEN_CM = 0.0          # --bin N: the line resampled into equal N cm pieces (0 = the bin corners as they are)
 WELD_CM = 0.05         # vertices closer than this are the same vertex
 
 
@@ -131,17 +132,149 @@ def centre_line(pts):
     return corners, thick, span
 
 
+TWIN_CM = 15.0         # a wire running this close to one already kept, over most of its length, is left out
+
+
+def drop_twins(wires):
+    """2026-12-21 (Tefa: "the leftmost wire is thicker than the rest"): two wires a few cm apart reflect as one fat line;
+    keep the first, drop the other when most of its points lie within TWIN_CM of a kept wire"""
+    kept, grid, twins = [], {}, 0
+    def key(p):
+        return (int(p[0] // TWIN_CM), int(p[1] // TWIN_CM), int(p[2] // TWIN_CM))
+    for w in wires:
+        pts = even(w, 50.0)
+        near = 0
+        for p in pts:
+            k = key(p)
+            hit = False
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for q in grid.get((k[0] + dx, k[1] + dy, k[2] + dz), ()):
+                            if math.dist(p, q) < TWIN_CM:
+                                hit = True
+                                break
+                        if hit: break
+                    if hit: break
+                if hit: break
+            near += hit
+        if near > 0.5 * len(pts):
+            twins += 1
+            continue
+        kept.append(w)
+        for p in pts:
+            grid.setdefault(key(p), []).append(p)
+    return kept, twins
+
+
+GAPS = False           # --gaps: each piece carries its gap to an earlier wire (the plugin thins bunches by distance)
+MERGE_CM = 0.0         # --merge N: a piece whose length lies within N cm of a piece already kept is left out
+
+
+def drop_close_pieces(pieces, near_cm):
+    """2026-12-21 (Tefa: "the wires that are close together they come out as one fat wire"): the blocky reflection blurs
+    wires a few tens of cm apart into one fat line; where two run that close, only the first is kept for that stretch"""
+    if near_cm <= 0:
+        return pieces, 0
+    grid, kept, dropped = {}, [], 0
+    def key(p):
+        return (int(p[0] // near_cm), int(p[1] // near_cm), int(p[2] // near_cm))
+    def near(p):
+        k = key(p)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for q in grid.get((k[0] + dx, k[1] + dy, k[2] + dz), ()):
+                        if math.dist(p, q) < near_cm:
+                            return True
+        return False
+    for a, b in pieces:
+        probe = [a, tuple((a[i] + b[i]) / 2 for i in range(3)), b]
+        if all(near(p) for p in probe):
+            dropped += 1
+            continue
+        kept.append((a, b))
+        for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+            p = tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+            grid.setdefault(key(p), []).append(p)
+    return kept, dropped
+
+
+def neighbour_gaps(pieces_by_wire):
+    """2026-12-21 (Tefa: close wires near James fine, far ones "blended together again"): each piece's distance to the
+    nearest piece of an EARLIER wire (999 = none within 150 cm). The plugin hides a piece when that gap is smaller than
+    what the reflection blurs together at the piece's distance from James, so the first wire of a bunch always stays."""
+    R = 150.0
+    grid, out = {}, []
+    def key(p):
+        return (int(p[0] // R), int(p[1] // R), int(p[2] // R))
+    for wi, pieces in enumerate(pieces_by_wire):
+        res = []
+        for a, b in pieces:
+            probe = [a, tuple((a[i] + b[i]) / 2 for i in range(3)), b]
+            # the piece counts as close only when all of it is close: the largest of the three probes' gaps
+            gaps = []
+            for p in probe:
+                k = key(p)
+                best = 999.0
+                for dx in (-1, 0, 1):
+                    for dy in (-1, 0, 1):
+                        for dz in (-1, 0, 1):
+                            for q in grid.get((k[0] + dx, k[1] + dy, k[2] + dz), ()):
+                                best = min(best, math.dist(p, q))
+                gaps.append(best)
+            res.append(((a, b), min(999.0, max(gaps))))
+        out.append(res)
+        for a, b in pieces:
+            for t in (0.0, 0.25, 0.5, 0.75, 1.0):
+                p = tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+                grid.setdefault(key(p), []).append(p)
+    return out
+
+
+def even(corners, step):
+    """the wire's line cut into equal pieces of about `step` cm along its length (2026-12-21: every bar stretched the same)"""
+    seg = [math.dist(a, b) for a, b in zip(corners, corners[1:])]
+    total = sum(seg)
+    n = max(1, int(round(total / step)))
+    out, k, acc = [corners[0]], 0, 0.0
+    for i in range(1, n):
+        want = total * i / n
+        while k < len(seg) - 1 and acc + seg[k] < want:
+            acc += seg[k]; k += 1
+        t = (want - acc) / seg[k] if seg[k] > 0 else 0.0
+        a, b = corners[k], corners[k + 1]
+        out.append(tuple(a[j] + (b[j] - a[j]) * t for j in range(3)))
+    out.append(corners[-1])
+    return out
+
+
 def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    args = []
+    skip = False
+    for a in sys.argv[1:]:
+        if skip: skip = False; continue
+        if a in ("--bin", "--thick", "--merge"): skip = True; continue
+        args.append(a)
     if len(args) < 2:
         print(__doc__)
         return 2
     thick_out = 30.0
+    global BIN_CM, MAX_BINS
+    if "--bin" in sys.argv:   # 2026-12-21 (Tefa: "make near and far away, and shorter and longer ones look the same thickness"):
+        BIN_CM = float(sys.argv[sys.argv.index("--bin") + 1])   # equal short pieces = every bar stretched the same
+        MAX_BINS = 100000
+        global EVEN_CM
+        EVEN_CM = BIN_CM
+    global MERGE_CM, GAPS
+    GAPS = "--gaps" in sys.argv
+    if "--merge" in sys.argv:
+        MERGE_CM = float(sys.argv[sys.argv.index("--merge") + 1])
     if "--thick" in sys.argv:
         thick_out = float(sys.argv[sys.argv.index("--thick") + 1])
     src, dst = args[0], args[1]
     names = sorted(f for f in os.listdir(src) if f.endswith(".txt"))
-    total_w = total_p = skipped = 0
+    total_w = total_p = skipped = total_twins = total_close = 0
     with open(dst, "w", encoding="utf-8", newline="\n") as out:
         out.write("# wire pieces for the power-line stand-ins (SH2-065), made by wirefit.py from the user's own game files\n")
         out.write("thick %g\n" % thick_out)
@@ -158,15 +291,30 @@ def main():
                     skipped += 1
                     continue
                 wires.append(corners)
+            wires, twins = drop_twins(wires)
+            total_twins += twins
             if not wires:
                 continue
-            out.write("mesh %s\n" % fn[:-4])
+            by_wire = []
             for w in wires:
-                for a, b in zip(w, w[1:]):
+                if EVEN_CM > 0:
+                    w = even(w, EVEN_CM)
+                by_wire.append(list(zip(w, w[1:])))
+            out.write("mesh %s\n" % fn[:-4])
+            if GAPS:
+                for res in neighbour_gaps(by_wire):
+                    for (a, b), gap in res:
+                        out.write("p %.1f %.1f %.1f %.1f %.1f %.1f %.0f\n" % (a + b + (gap,)))
+                        total_p += 1
+            else:
+                pieces = [pc for w in by_wire for pc in w]
+                pieces, dropped = drop_close_pieces(pieces, MERGE_CM)
+                total_close += dropped
+                for a, b in pieces:
                     out.write("p %.1f %.1f %.1f %.1f %.1f %.1f\n" % (a + b))
                     total_p += 1
             total_w += len(wires)
-    print("%d meshes, %d wires, %d pieces, %d small or thick groups left out -> %s" % (len(names), total_w, total_p, skipped, dst))
+    print("%d meshes, %d wires, %d pieces, %d small or thick groups left out, %d twin wires dropped, %d pieces left out beside a close neighbour -> %s" % (len(names), total_w, total_p, skipped, total_twins, total_close, dst))
     return 0
 
 

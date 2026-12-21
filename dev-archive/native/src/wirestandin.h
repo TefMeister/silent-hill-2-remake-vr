@@ -14,7 +14,7 @@
 //
 // Switches: a "show" line in the table = the bars drawn for the eyes too (to check they sit on the real wires).
 // no table = nothing (the table is made per PC, from the user's own files). sh2vr_nowires.txt in the profile
-// = off at once (the pieces removed); taking it away puts them back. The table's "thick N" line sets the thickness.
+// = off at once (the pieces removed); taking it away puts them back. The table's "thick N" line sets the thickness, "range N" how far from James (metres), "far_thick N" (cm) the thickness at that edge, "fade_from N" (m) where the thinning starts; "merge_per_m N" + "merge_from N": far bunches thinned to one wire (pieces carry their gap).
 #pragma once
 
 namespace sh2vr::wirestandin {
