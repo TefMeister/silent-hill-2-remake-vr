@@ -826,3 +826,4 @@ constexpr float SMOOTH_KIND_EVERY_S = 0.2f;     // what is in hand, looked up fi
 
 #include "settings_play.h"   // 2026-12-20: the pad slot, camera shake, door push (split off at 800 lines)
 #include "settings_wirepaint.h"   // 2026-12-22: the painted power-line reflections (SH2-065)
+#include "settings_arms.h"   // 2026-12-22: the looser-arms steps (SH2-080 / SH2-063)

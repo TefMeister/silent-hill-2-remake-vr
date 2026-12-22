@@ -43,6 +43,7 @@
 #include "wiretest.h"
 #include "wirestandin.h"
 #include "wirepaint.h"
+#include "arms.h"
 #include "devturn.h"
 #include "devcvars.h"
 #include "doorpush.h"
@@ -137,7 +138,7 @@ public:
         { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); }
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
-        { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
+        { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); arms::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
         { selfprof::Scope sp_(selfprof::HANDS); hands::tick(delta); }
         { selfprof::Scope sp_(selfprof::HANDS); doorpush::tick(delta); }   // 2026-12-20 (SH2-085): a hand on a door leaf pushes that leaf
         { selfprof::Scope sp_(selfprof::FINGERS); fingers::tick(delta); }

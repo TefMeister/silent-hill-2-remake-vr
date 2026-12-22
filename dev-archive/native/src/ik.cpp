@@ -11,10 +11,12 @@
 #include <string>
 #include <vector>
 
+#include "arms.h"
 #include "bridge.h"
 #include "fingers.h"
 #include "controllers.h"
 #include "ikmath.h"
+#include "ikstretch.h"
 #include "params.h"
 #include "settings.h"
 #include "sleeve.h"
@@ -102,6 +104,7 @@ struct Solver {
         bool has_last_ctrl_rot = false; Rot last_ctrl_rot_ws;
         bool default_rot_known = false; Rot default_rot;                       // meshDefaultRotation[1]
         std::map<std::string, std::pair<Vec3, Vec3>> twist_vecs;              // twistBoneVecs: x, z in lower-arm space
+        ikstretch::Arm stretch;                                                // ikstretch.cpp: the arm made longer (sh2vr_arms.txt, off without it)
     } st;
 };
 
@@ -295,7 +298,8 @@ Vec3 mesh_outward(Rig& rig, Solver& s, Vec3 shoulder_ws, Vec3 joint_ws, Vec3 rea
         outward = candidate;
         st.last_valid_pole_ws = candidate; st.has_last_pole = true;
     }
-    if (s.allow_wrist_affects_elbow && s.wrist_twist_influence > 0) {
+    const double influence = arms::elbow_influence() >= 0.0 ? arms::elbow_influence() : s.wrist_twist_influence;   // arms.cpp: the file's own number, live
+    if (s.allow_wrist_affects_elbow && influence > 0) {
         const Vec3 ctrl_up_ws = safe_normalize(transform_direction(c2w, up_of(ctrl_rot_cs)));
         const Vec3 up_proj = safe_normalize(project_on_plane(ctrl_up_ws, reach_ws));
         if (size(up_proj) > settings::IK_CTRL_POLE_MIN_LEN) { st.last_ctrl_pole_ws = up_proj; st.has_ctrl_pole = true; }
@@ -303,7 +307,7 @@ Vec3 mesh_outward(Rig& rig, Solver& s, Vec3 shoulder_ws, Vec3 joint_ws, Vec3 rea
             double raw = signed_angle_deg(outward, st.last_ctrl_pole_ws, reach_ws);
             raw = std::fmod(360.0 + raw, 360.0) - 180.0;   // Lua: (((360 + raw) % 360) - 180), raw already within +-180 so fmod matches
             raw = fclamp(raw, -s.wrist_twist_max, s.wrist_twist_max);
-            const double applied = raw * s.wrist_twist_influence;
+            const double applied = raw * influence;
             if (std::fabs(applied) > 0.01) outward = safe_normalize(rotate(outward, rotator_from_axis_angle(reach_ws, applied)));
         }
     }
@@ -393,6 +397,10 @@ void init_twist_vecs(Rig& rig, Solver& s) {
         const Rot bone_cs = bone_rot(rig.mesh, tb.fname, CS);
         s.st.twist_vecs[tb.bone] = {unrotate(forward_of(bone_cs), lower), unrotate(up_of(bone_cs), lower)};
     }
+    std::vector<API::FName> forearm;
+    for (const auto& tb : s.twist_bones) forearm.push_back(tb.fname);
+    s.st.stretch.joint = s.joint_f; s.st.stretch.end = s.end_f;
+    ikstretch::learn(rig.mesh, s.st.stretch, forearm, lower);
 }
 
 // twistForearm: spread the wrist's twist along the forearm's twist bones
@@ -474,6 +482,7 @@ void solve_two_bone(Rig& rig, Solver& s) {
     const double reach_len = size(shoulder_to_hand);
     if (reach_len < 0.0001) return;
     const Vec3 reach_dir = mul(shoulder_to_hand, 1.0 / reach_len);
+    if (st.lens_known) ikstretch::restore(m, st.stretch, shoulder_ws, st.upper_len, st.lower_len, bone_rot(m, s.joint_f, CS));   // the true lengths back before the solver measures
     const Vec3 joint_ws = bone_loc(m, s.joint_f, WS), end_ws = bone_loc(m, s.end_f, WS);
     Vec3 outward_ws = mesh_outward(rig, s, shoulder_ws, joint_ws, reach_dir, c2w, ctrl_rot_cs);
     if (!st.lens_known) measure_arm(s, shoulder_ws, joint_ws, end_ws);
@@ -540,6 +549,9 @@ void solve_two_bone(Rig& rig, Solver& s) {
     twist_forearm(rig, s, lower_cs, elbow_rot, hand_rot_cs);
     // the forearm's direction in the elbow bone's own frame: a hand turned exactly as the forearm (no bend) carries the same
     if (!st.has_hand_axis) { st.hand_axis = unrotate(lower_cs, elbow_rot); st.has_hand_axis = !shorter_than(st.hand_axis, 0.5); }
+    // ikstretch.cpp: the last step of the solve. Not while the hand bone is put straight onto a gun part (that place is the gun's, in reach by design).
+    const double stretched = bone_direct ? 0.0 : ikstretch::apply(m, st.stretch, shoulder_ws, reach_dir, reach_len, st.upper_len, st.lower_len, arms::stretch_cm(), lower_cs, elbow_rot);
+    if (arms::probing()) arms::note(s.hand == controllers::LEFT ? 0 : 1, shoulder_ws, effector_ws, bone_loc(m, s.end_f, WS), st.upper_len + st.lower_len, stretched);
 }
 
 // ---- building the rig (Rig:create, initializeRigState, updateBonesVisibility, setActive) -------------------------
@@ -733,8 +745,10 @@ void tick(float delta) {
     if (auto** r = ue::prop<API::UObject*>(rig.pawn, L"RootComponent"); r != nullptr && *r != nullptr) {
         float half = 0.0f;
         if (auto* h = ue::prop<float>(*r, L"CapsuleHalfHeight")) half = *h;
-        if (auto* p = ue::prop<Vec3>(rig.mesh, L"RelativeLocation")) p->z = rig.mesh_loc_off.z + (rig.mesh_loc_off.z + half);
+        const Vec3 moved = arms::shoulder_offset();   // arms.cpp: the arm copy's place on James, live from the file (zero without it)
+        if (auto* p = ue::prop<Vec3>(rig.mesh, L"RelativeLocation")) { p->x = rig.mesh_loc_off.x + moved.x; p->y = rig.mesh_loc_off.y + moved.y; p->z = rig.mesh_loc_off.z + (rig.mesh_loc_off.z + half) + moved.z; }
     }
+    arms::dump_bones(rig.mesh);
     const bool animating = bridge::anim_left() || bridge::anim_right();
     bool did_animate = false;
     if (animating && ue::alive(rig.animation_mesh)) {   // animateFromMesh
@@ -744,6 +758,7 @@ void tick(float delta) {
     if (did_animate) return;
     if (rig.was_animating) {   // setInitialTransform
         for (const auto& [b, t] : rig.initial) set_bone_xform(rig.mesh, b, t, CS);
+        for (auto& s : rig.solvers) s.st.stretch.stretched = false;   // every bone is back at its first place
         rig.was_animating = false;
     }
     for (auto& s : rig.solvers) solve_two_bone(rig, s);
