@@ -1515,7 +1515,9 @@ end)
 
 uevr.sdk.callbacks.on_post_calculate_stereo_view_offset(function(device, view_index, world_to_meters, position, rotation, is_double)
 	--currentHeadRotator = rotation -- this doesnt work	
-	if not isDisabled then
+	-- sh2vr (SH2-105, 2026-12-22): while Enhanced VR Presence's camera flies (SH2VR_FLY, sh2vr_bridge.lua) the head's turn
+	-- stays the one from before flying, so James's body (updateBodyYaw) does not turn after the flown head
+	if not isDisabled and SH2VR_FLY ~= true then
 		currentHeadRotator.Pitch = rotation.Pitch
 		currentHeadRotator.Yaw = rotation.Yaw
 		currentHeadRotator.Roll = rotation.Roll
