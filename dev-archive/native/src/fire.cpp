@@ -16,6 +16,8 @@
 #include "fire.h"
 
 #include <atomic>
+#include <cmath>
+#include <cstring>
 #include <set>
 #include <string>
 
@@ -25,6 +27,7 @@
 #include "holsters.h"
 #include "rack.h"
 #include "reload.h"
+#include "revolver.h"
 #include "settings.h"
 #include "ue.h"
 
@@ -69,8 +72,15 @@ void on_is_fire_ready_post(API::UFunction*, API::UObject*, void* params, void*) 
 }
 
 // <weapon class>::OnFirePerformed(FVector ShootEndWorldLoc): the game calls it for every real shot
-bool on_fire_performed_pre(API::UFunction*, API::UObject* weapon, void*, void*) {
+bool on_fire_performed_pre(API::UFunction*, API::UObject* weapon, void* params, void*) {
     ++g_shots_performed;
+    if (params != nullptr) {   // 2026-12-22 (SH2-107): where the shot ended (ShootEndWorldLoc), and where the weapon says its line starts
+        ue::Vec3 end{}, start{};
+        std::memcpy(&end, params, sizeof end);
+        ue::call_ret(weapon, L"GetStartTraceLoc", {}, start);
+        const double dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
+        LOGI("%s fire: shot line: from %.0f %.0f %.0f to %.0f %.0f %.0f (%.0f cm)", TAG, start.x, start.y, start.z, end.x, end.y, end.z, std::sqrt(dx * dx + dy * dy + dz * dz));
+    }
     {   // SH2-103: a long gun's shot is told to the pack at the next tick (its pump / bolt is owed)
         const std::string n = ue::name_of(weapon);
         g_shot_to_tell.store(n.find("Shotgun") != std::string::npos ? 1 : n.find("Rifle") != std::string::npos ? 2 : 0);
@@ -225,12 +235,12 @@ void on_message(UINT msg, WPARAM wparam) {
 // the game keeps its trigger untouched
 void on_input(XINPUT_STATE& state) {
     if (!settings::FIRE_LOWERED_ON || !g_installed) return;
-    if (reload::managed()) state.Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_X;   // the game's own reload stays out while a pistol reloads by hand
+    if (reload::managed() || revolver::managed()) state.Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_X;   // the game's own reload stays out while a pistol reloads by hand
     const bool rt = state.Gamepad.bRightTrigger > settings::TRIGGER_PRESSED_OVER;
     const bool edge = rt && !g_rt_was;
     g_rt_was = rt;
     if (rt && holsters::heal_in_hand()) { state.Gamepad.bRightTrigger = 0; g_eating_rt = true; return; }   // RT uses the healing item (holsters.cpp); kept from the game until it is let go
-    if (rt && (rack::needed() || reload::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_eating_rt = false; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
+    if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_eating_rt = false; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
     if (!rt) { g_eating_rt = false; return; }
     if (edge) {
         Parts p;

@@ -36,6 +36,7 @@
 // [verified-live 2026-10-29, simulator, n=1 each]. Not yet: the real grip, the headset, the hands beginning empty path.
 
 #include "holsters.h"
+#include "newgun.h"
 #include "rhbolt.h"
 
 #include "fire.h"
@@ -446,7 +447,7 @@ void tick(float delta) {
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
 
     const bool grip = grip_now();
-    const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg();   // (2026-11-01: with the rifle locked, RG is the bolt)
+    const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
     const bool released = !grip && g_grip_was;
     g_grip_was = grip;
 
@@ -477,7 +478,14 @@ void tick(float delta) {
     }
 
     char line[200];
-    if (pressed && in_spot >= 0 && is_heal_spot(*g_spots[in_spot].def)) {
+    // 2026-12-22 (SH2-107): the stand-in revolver's own spot (the chest): a press there draws it, a press there again puts it back
+    bool at_revolver = false;
+    if (pressed && in_spot < 0 && have_hand) { TV rp{}; at_revolver = spot_tracking(settings::REVOLVER_SPOT, rp) && dist_cm(hand, rp) < holsterfile::enter_cm(); }
+    if (at_revolver) {
+        if (newgun::in_hand()) { newgun::request_away(); g_holding = false; g_holding_spot = -1; say("right grip at the chest: the revolver put back"); }
+        else if (newgun::owned()) { if (g_heal) g_heal = false; newgun::request_draw(); g_holding = true; g_holding_spot = -1; say("right grip at the chest: the revolver drawn"); }
+        else say("right grip at the chest: no revolver yet");
+    } else if (pressed && in_spot >= 0 && is_heal_spot(*g_spots[in_spot].def)) {
         // the lower back (2026-10-31 fourth wear, Tefa: "this is supposed to holster the gun and have the medicine out
         // without rg being held, then RT to use it. right now i had both pistol and the syrenge in the same hand"):
         // a press puts the gun away and the drink in the hand, a press again swaps it for the syringe, a third puts it back

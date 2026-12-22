@@ -335,6 +335,11 @@ constexpr HolsterSpot HOLSTER_SPOTS[] = {
     {L"right back", 22.0, -35.0, -30.0, L"Melee"},
 };
 constexpr int HOLSTER_SPOT_COUNT = 5;
+// 2026-12-22 (SH2-107): the stand-in revolver's own spot, apart from the table (like the map's and the flashlight's):
+// the middle of the chest, for the right grip. A stand-in's place: Tefa decides the real one.
+// b171: 0 / -25 / 15 lay 22 cm from the right hip, inside its 26 cm leave ring (the hip took the press): 0 / -15 / 18 is 29 cm
+// from both hips and 32 cm from both shoulders.
+constexpr HolsterSpot REVOLVER_SPOT = {L"chest", 0.0, -15.0, 18.0, L""};
 constexpr const wchar_t* MELEE_ROW = L"Melee";   // a spot with this row draws the game's last-used melee weapon (IronPipe, WoodenPlank, Chainsaw...)
 constexpr double HOLSTER_ENTER_CM = 18.0, HOLSTER_LEAVE_CM = 26.0;   // the hand counts as in the spot / out of it
 constexpr const wchar_t* WEAPON_MANAGER_CLASS = L"Class /Script/SHProto.SHWeaponManageCmbSubcomp";

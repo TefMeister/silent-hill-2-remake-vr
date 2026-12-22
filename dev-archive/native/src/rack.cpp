@@ -1,5 +1,6 @@
 // rack.cpp -- see rack.h. Function and state names follow Visceral RE8's rack.cpp where the shape is the same.
 #include "rack.h"
+#include "newgun.h"
 
 #include <cmath>
 #include <string>
@@ -87,6 +88,7 @@ void reset(const char* why) {
 
 void tick(float) {
     API::UObject* w = gun::equipped();
+    if (w != nullptr && w == newgun::actor()) w = nullptr;   // 2026-12-22 (SH2-107): the revolver has no slide
     if (!gun::is_pistol(w)) { if (g_weapon != nullptr) reset("no pistol in hand"); return; }
     if (w != g_weapon) { reset("another pistol"); g_weapon = w; }
     if (!gun::hmd_active()) { hand_off(w, "no headset"); return; }

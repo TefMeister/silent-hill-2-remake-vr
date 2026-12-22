@@ -1,0 +1,12 @@
+# pickup-then-holster.txt: the right hand at its rest place (the pickup was put there), a grip takes the revolver;
+# then the chest spot: a grip puts it back, a grip draws it again
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.4 rg say=take-pickup
+2.5
+1.0 R=0.0,1.55,-0.18 say=to-chest
+0.4 rg say=put-back
+1.5
+0.4 rg say=draw-again
+2.5
+1.0 R=0.15,1.30,-0.20 say=rest
+0.5

@@ -2,6 +2,7 @@
 // magazine's drawing is the game's: the pistol's own magazine bones are hidden while it is out, the game's
 // HandgunAmmoClosed static mesh rides the left controller while one is carried (the pack's numbers for its fit).
 #include "reload.h"
+#include "newgun.h"
 
 #include <cmath>
 #include <initializer_list>
@@ -258,6 +259,7 @@ void reset(const char* why) {
 void tick(float delta) {
     g_since_grab += delta;
     API::UObject* w = gun::equipped();
+    if (w != nullptr && w == newgun::actor()) w = nullptr;   // 2026-12-22 (SH2-107): the revolver has no magazine (revolver.cpp)
     if (!gun::is_pistol(w) || !gun::hmd_active()) { if (g_weapon != nullptr) reset(gun::is_pistol(w) ? "no headset" : "no pistol in hand"); return; }
     if (w != g_weapon) { if (g_weapon != nullptr) reset("another pistol"); g_weapon = w; }
 

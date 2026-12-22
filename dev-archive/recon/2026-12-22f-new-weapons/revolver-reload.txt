@@ -1,0 +1,17 @@
+# revolver-reload.txt: the cylinder out (B), two rounds one by one from the ammo spot at the left hip, the cylinder shut (B)
+1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.4 b say=open
+0.8
+1.0 L=-0.20,1.35,-0.10 say=to-pouch
+0.5 lg say=round-1
+1.2 L=0.15,1.28,-0.22 lg say=to-cylinder
+0.6 lg
+0.6 say=let-go
+1.0 L=-0.20,1.35,-0.10 say=to-pouch
+0.5 lg say=round-2
+1.2 L=0.15,1.28,-0.22 lg say=to-cylinder
+0.6 lg
+0.6 say=let-go
+0.8 L=-0.20,1.20,-0.25 say=rest
+0.4 b say=shut
+0.8

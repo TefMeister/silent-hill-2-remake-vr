@@ -75,6 +75,7 @@
 #include "traversalview.h"
 #include "grabsoff.h"
 #include "meleesound.h"
+#include "newgun.h"
 #include "realcam.h"
 #include "screenfx.h"
 #include "shadows.h"
@@ -82,6 +83,7 @@
 #include "input.h"
 #include "rack.h"
 #include "reload.h"
+#include "revolver.h"
 #include "hands.h"
 #include "ik.h"
 #include "smooth.h"
@@ -130,6 +132,7 @@ public:
         { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
+        newgun::tick(delta);   // 2026-12-22 (SH2-107): the second-gun probe (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::HOLSTERS); meleesound::tick(delta); }   // 2026-12-05: the melee swing's whoosh muted, the hits kept   // 2026-12-04: the ammo counter on the right side of the gun
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
@@ -141,7 +144,7 @@ public:
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
         { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); }
+        { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); revolver::tick(delta); }   // 2026-12-22 (SH2-107): the stand-in revolver's rounds by hand
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
         { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); arms::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
         { selfprof::Scope sp_(selfprof::HANDS); hands::tick(delta); }
