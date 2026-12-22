@@ -1,0 +1,11 @@
+r.Lumen.TranslucencyVolume.Enable 0 1
+r.Lumen.TranslucencyVolume.RadianceCache 0 1
+r.Lumen.TranslucencyVolume.TemporalReprojection 0 1
+r.Lumen.TranslucencyVolume.Temporal.Jitter 0 1
+r.Lumen.TranslucencyVolume.GridPixelSize 16 64
+r.Lumen.TranslucencyVolume.TraceFromVolume 0 1
+r.Lumen.TranslucencyReflections.RadianceCache 0 1
+r.TranslucentLightingVolume 0 1
+r.VolumetricFog 0 1
+r.SSR.Quality 0 3
+r.Lumen.RadianceCache.ForceFullUpdate 1 0

@@ -1,0 +1,5 @@
+r.AOGlobalDistanceFieldForceFullUpdate 1 0
+r.Lumen.RadianceCache.ForceFullUpdate 1 0
+r.Lumen.TranslucencyVolume.RadianceCache.NumProbesToTraceBudget 2000 200
+r.Lumen.TranslucencyVolume.RadianceCache.ProbeResolution 16 8
+r.Lumen.TranslucencyVolume.RadianceCache.ReprojectionRadiusScale 1 10

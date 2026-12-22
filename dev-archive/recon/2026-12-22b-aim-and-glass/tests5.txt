@@ -1,0 +1,5 @@
+r.Lumen.TranslucencyReflections.MarkDownsampleFactor 1 4
+r.Lumen.TranslucencyReflections.ReprojectionRadiusScale 1 10
+r.Lumen.TranslucencyReflections.ReprojectionRadiusScale 100 10
+r.Lumen.RadianceCache.SupersampleDistanceFromCamera 0 2000
+r.Lumen.RadianceCache.NumFramesToKeepCachedProbes 60 2

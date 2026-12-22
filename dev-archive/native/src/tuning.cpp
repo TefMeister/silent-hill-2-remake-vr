@@ -157,6 +157,27 @@ void apply_bent_normal(float delta) {
     if (g_bent_said < settings::BENTNORMAL_MAX_SAID) { ++g_bent_said; LOGI("%s tuning: the bent-normal step %g -> %g (%s)", TAG, before, v->get_float(), want == 0.0f ? "off: the paused right eye stays clean" : "sh2vr_bentnormal.txt says the game's own"); }
 }
 
+// b153 (2026-12-22, row SH2-091): THE ONE-EYE GHOST ON GLASS. A see-through surface takes its mirror light from a store of
+// its own (Lumen's radiance cache for translucency); each eye holds its own copy, and the two copies show the same glass
+// with a dark beam in different places (flower shop glass, real headset: the eyes' gap on the glass 3.0-3.4 of 255, and
+// 1.1 with this off, n=2 runs; a full refresh of either light store, a finer or fuller store and the see-through grid's
+// own switches did not move it: modding-notes/2026-12-22b). Off, glass takes that light the plain way: the same in both
+// eyes, the dirt and the haze stay, the pane a little lighter (65 -> 74). OFF BY DEFAULT: sh2vr_glassfix.txt in the
+// profile = on, looked at with the rows, live; the file away = the game's own 1 put back (only if we changed it).
+// Which step runs last: the game writes its own values at loads; this is looked at again every check, as the rows are.
+bool g_glass_ours = false;
+void apply_glass_fix(API::FConsoleManager* cm) {
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_glassfix.txt";
+    const bool on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (!on && !g_glass_ours) return;
+    auto* v = cm->find_variable(L"r.Lumen.TranslucencyReflections.RadianceCache");
+    if (v == nullptr) return;
+    const float want = on ? 0.0f : 1.0f, before = v->get_float();
+    if (on != g_glass_ours) LOGI("%s tuning: the glass fix %s (sh2vr_glassfix.txt %s): glass's mirror light %s", TAG, on ? "ON" : "off again", on ? "is in the profile" : "is gone", on ? "no longer read from each eye's own store" : "as the game has it");
+    g_glass_ours = on;
+    if (std::fabs(before - want) >= 0.001f) { v->set(want); LOGI("%s tuning: r.Lumen.TranslucencyReflections.RadianceCache %g -> %g", TAG, before, v->get_float()); }
+}
+
 bool kept_off() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_notune.txt";
     return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
@@ -177,6 +198,7 @@ void tick(float delta) {
     auto* cm = API::get()->get_console_manager();
     if (cm == nullptr) return;
     apply_draw_rows(cm);
+    apply_glass_fix(cm);
     int put = 0;
     for (size_t k = 0; k < sizeof(ROWS) / sizeof(ROWS[0]); ++k) {
         const Row& r = ROWS[k];

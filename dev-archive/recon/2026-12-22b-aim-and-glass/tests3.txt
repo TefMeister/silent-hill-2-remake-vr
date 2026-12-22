@@ -1,0 +1,3 @@
+r.Lumen.TranslucencyVolume.RadianceCache 0 1
+r.Lumen.TranslucencyReflections.RadianceCache 0 1
+r.Lumen.TranslucencyVolume.Enable 0 1
