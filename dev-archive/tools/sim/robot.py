@@ -1,0 +1,90 @@
+"""robot.py <steps file> [loops=1] -- Silent Hill 2 on the OpenXR Simulator with VR Bench: the robot's two hands played
+from a small steps file, for hand, sleeve and reload work (2026-12-22, rows SH2-080 / SH2-102 / SH2-103 / SH2-104).
+
+Each line of the file is one step:
+    <seconds>  [R=x,y,z[,yaw,pitch,roll]]  [L=x,y,z[,yaw,pitch,roll]]  [rt lt rg lg a b x y menu]  [say=<word>]
+Both hands GLIDE from where the last step left them to this step's places over <seconds> (a step with 0 seconds jumps);
+a hand not named stays where it is. The buttons named are held for the whole step and let go at its end unless the
+next step names them again. `say=` prints the word and the clock time when the step starts (to line up with the log).
+Places are in ROOM space, metres: x to the right, y up, z BACK (forward is minus z); the simulator's head rests at
+(0, 1.7, 0). Angles in degrees. Lines starting with # and empty lines are skipped.
+A 2 mm wobble is added (a controller held perfectly still goes to sleep). One writer at a time for VR Bench's input.
+Read this header; do not run it with --help."""
+import math, os, sys, time
+sys.path.insert(0, os.path.expanduser("~/github-backups/_lanes-next-wt/plugins/lanes/tools/vrbench"))
+import vb_input as I, vb_settings as S
+
+BUTTONS = ("rt", "lt", "rg", "lg", "a", "b", "x", "y", "menu")
+WOBBLE_M, WOBBLE_RATE, STEP_S = 0.002, 40.0, 0.01
+REST = {"R": [0.15, 1.30, -0.20, 0.0, 0.0, 0.0], "L": [-0.20, 1.20, -0.25, 0.0, 0.0, 0.0]}
+
+
+def parse(path):
+    steps = []
+    for n, raw in enumerate(open(path, encoding="utf-8"), 1):
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        parts = line.split()
+        step = {"secs": float(parts[0]), "R": None, "L": None, "held": set(), "say": None}
+        for p in parts[1:]:
+            if p[:2] in ("R=", "L="):
+                v = [float(x) for x in p[2:].split(",")]
+                if len(v) not in (3, 6):
+                    sys.exit("line %d: a hand needs 3 or 6 numbers" % n)
+                step[p[0]] = v + [0.0] * (6 - len(v))
+            elif p.startswith("say="):
+                step["say"] = p[4:]
+            elif p in BUTTONS:
+                step["held"].add(p)
+            else:
+                sys.exit("line %d: not understood: %s" % (n, p))
+        steps.append(step)
+    return steps
+
+
+def write(r, l, held, t):
+    w = WOBBLE_M * math.sin(t * WOBBLE_RATE)
+    inp = I.Input().mode(poses="set", buttons="set")
+    p = I.pose_from_ypr([r[0] + w, r[1], r[2]], r[3], r[4], r[5])
+    inp.hand(S.HAND_RIGHT, grip=p, aim=p, squeeze=1.0 if "rg" in held else 0.0, trigger=1.0 if "rt" in held else 0.0, a="a" in held, b="b" in held)
+    p = I.pose_from_ypr([l[0] + w, l[1], l[2]], l[3], l[4], l[5])
+    inp.hand(S.HAND_LEFT, grip=p, aim=p, squeeze=1.0 if "lg" in held else 0.0, trigger=1.0 if "lt" in held else 0.0, x="x" in held, y="y" in held, menu="menu" in held)
+    I.write(inp)
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    steps = parse(sys.argv[1])
+    loops = 1
+    for a in sys.argv[2:]:
+        if a.startswith("loops="):
+            loops = int(a[6:])
+    cur = {"R": list(REST["R"]), "L": list(REST["L"])}
+    t0 = time.time()
+    for _ in range(loops):
+        for step in steps:
+            if step["say"]:
+                print("%s  %s" % (time.strftime("%H:%M:%S"), step["say"]), flush=True)
+            start = {k: list(v) for k, v in cur.items()}
+            goal = {k: (step[k] if step[k] is not None else start[k]) for k in ("R", "L")}
+            s0 = time.time()
+            while True:
+                f = 1.0 if step["secs"] <= 0 else min(1.0, (time.time() - s0) / step["secs"])
+                f = f * f * (3.0 - 2.0 * f)   # ease in and out: no jerk at the ends
+                for k in ("R", "L"):
+                    cur[k] = [start[k][i] + (goal[k][i] - start[k][i]) * f for i in range(6)]
+                write(cur["R"], cur["L"], step["held"], time.time() - t0)
+                if time.time() - s0 >= step["secs"]:
+                    break
+                time.sleep(STEP_S)
+            cur = goal
+    t1 = time.time()
+    while time.time() - t1 < 0.5:   # buttons let go, hands where they ended
+        write(cur["R"], cur["L"], set(), time.time() - t0)
+        time.sleep(STEP_S)
+    print("robot: %d steps x %d done in %.1f s" % (len(steps), loops, time.time() - t0))
+
+
+main()
