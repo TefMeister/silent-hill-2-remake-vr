@@ -12,33 +12,73 @@
 
 namespace sh2vr::devturn {
 
+namespace {
+float g_yaw = 0.0f;        // degrees, + = right; 0 = off
+int g_mode = 0;
+int g_log_left = 0;        // view calls still to be logged after a change
+double g_origin[3]{};      // the camera's origin as the pre call saw it (mode 1 swings the eye about it)
+double g_in_yaw[2]{};      // the yaw each eye came in with (the log)
+bool g_wrote_any = false; double g_wrote = 0.0;     // what mode 0 last wrote, so a rotation handed on from eye to eye is not turned twice
+
+struct V { double x, y, z; };
+V get_v(const void* p, bool d) { if (d) { const double* q = (const double*)p; return {q[0], q[1], q[2]}; } const float* q = (const float*)p; return {q[0], q[1], q[2]}; }
+void set_v(void* p, bool d, const V& v) { if (d) { double* q = (double*)p; q[0] = v.x; q[1] = v.y; q[2] = v.z; } else { float* q = (float*)p; q[0] = (float)v.x; q[1] = (float)v.y; q[2] = (float)v.z; } }
+double norm180(double a) { a = std::fmod(a, 360.0); if (a > 180.0) a -= 360.0; if (a < -180.0) a += 360.0; return a; }   // fmod: never a loop (b151 hung the game on its 1e30 sentinel)
+} // namespace
+
 void tick(float delta) {
     static float in = 0.0f;
     in -= delta;
     if (in > 0.0f) return;
     in = settings::DEVTURN_LOOK_S;
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_turn.txt";
-    if (GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES) return;
     float yaw = 0.0f;
-    bool got = false;
-    FILE* f = nullptr;
-    if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) { got = fscanf_s(f, "%f", &yaw) == 1; std::fclose(f); }
-    DeleteFileW(p.c_str());
-    if (!got || yaw < -360.0f || yaw > 360.0f) { LOGI("%s devturn: sh2vr_turn.txt held no yaw in degrees: nothing done", TAG); return; }
-    // 2026-12-22: the first try (the pack told to turn James and forget its own direction) moved nothing: the eyes' yaw
-    // in this mod is the injector's own "rotation offset" plus the headset. So the offset is turned: a turn about the
-    // headset's up axis by `yaw` degrees, on top of whatever it is now (+ = to the right).
-    UEVR_Quaternionf q = API::VR::get_rotation_offset();
-    const float half = yaw * 3.14159265f / 360.0f;
-    const float s = std::sin(half), c = std::cos(half);
-    // (0, s, 0, c) x q
-    UEVR_Quaternionf n;
-    n.w = c * q.w - s * q.y;
-    n.x = c * q.x + s * q.z;
-    n.y = c * q.y + s * q.w;
-    n.z = c * q.z - s * q.x;
-    API::VR::set_rotation_offset(n);
-    LOGI("%s devturn: the view's turn offset turned by %.1f degrees (sh2vr_turn.txt, a dev helper): was %.3f %.3f %.3f %.3f, now %.3f %.3f %.3f %.3f", TAG, yaw, q.x, q.y, q.z, q.w, n.x, n.y, n.z, n.w);
+    int mode = 0;
+    if (GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES) {
+        FILE* f = nullptr;
+        if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
+            const int n = fscanf_s(f, "%f %d", &yaw, &mode);
+            std::fclose(f);
+            if (n < 1 || yaw < -360.0f || yaw > 360.0f) yaw = 0.0f;
+            if (n < 2 || mode < 0 || mode > 1) mode = 0;
+        }
+    }
+    if (yaw == g_yaw && mode == g_mode) return;
+    LOGI("%s devturn: the view is now held turned by %.1f degrees, mode %d (was %.1f, mode %d; sh2vr_turn.txt, a dev helper)", TAG, yaw, mode, g_yaw, g_mode);
+    g_yaw = yaw; g_mode = mode; g_log_left = 4; g_wrote_any = false;
+}
+
+void on_pre_view(int view_index, void* position, void* rotation, bool is_double) {
+    if (g_yaw == 0.0f || position == nullptr || rotation == nullptr) return;
+    const V o = get_v(position, is_double);
+    g_origin[0] = o.x; g_origin[1] = o.y; g_origin[2] = o.z;
+    V r = get_v(rotation, is_double);   // pitch, yaw, roll
+    if (view_index >= 0 && view_index < 2) g_in_yaw[view_index] = r.y;
+    if (g_mode != 0) return;
+    if (g_wrote_any && std::fabs(norm180(r.y - g_wrote)) < 1e-4) return;   // the same rotation handed on to the second eye: already turned
+    r.y = norm180(r.y + g_yaw);
+    g_wrote = r.y; g_wrote_any = true;
+    set_v(rotation, is_double, r);
+}
+
+void on_post_view(int view_index, void* position, void* rotation, bool is_double) {
+    if (g_yaw == 0.0f || position == nullptr || rotation == nullptr) return;
+    V r = get_v(rotation, is_double);
+    if (g_mode == 1) {
+        const double a = g_yaw * 3.14159265358979323846 / 180.0, c = std::cos(a), s = std::sin(a);
+        V p = get_v(position, is_double);
+        const double dx = p.x - g_origin[0], dy = p.y - g_origin[1];
+        p.x = g_origin[0] + dx * c - dy * s;
+        p.y = g_origin[1] + dx * s + dy * c;
+        set_v(position, is_double, p);
+        r.y = norm180(r.y + g_yaw);
+        set_v(rotation, is_double, r);
+    }
+    if (g_log_left > 0) {
+        --g_log_left;
+        const V p = get_v(position, is_double);
+        LOGI("%s devturn: eye %d: yaw in %.2f, out %.2f (pitch %.2f); the eye at %.1f %.1f %.1f, the origin %.1f %.1f %.1f", TAG, view_index, view_index >= 0 && view_index < 2 ? g_in_yaw[view_index] : 0.0, r.y, r.x, p.x, p.y, p.z, g_origin[0], g_origin[1], g_origin[2]);
+    }
 }
 
 } // namespace sh2vr::devturn
