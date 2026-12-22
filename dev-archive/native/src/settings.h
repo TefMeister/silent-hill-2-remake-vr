@@ -335,11 +335,20 @@ constexpr HolsterSpot HOLSTER_SPOTS[] = {
     {L"right back", 22.0, -35.0, -30.0, L"Melee"},
 };
 constexpr int HOLSTER_SPOT_COUNT = 5;
-// 2026-12-22 (SH2-107): the stand-in revolver's own spot, apart from the table (like the map's and the flashlight's):
-// the middle of the chest, for the right grip. A stand-in's place: Tefa decides the real one.
-// b171: 0 / -25 / 15 lay 22 cm from the right hip, inside its 26 cm leave ring (the hip took the press): 0 / -15 / 18 is 29 cm
-// from both hips and 32 cm from both shoulders.
-constexpr HolsterSpot REVOLVER_SPOT = {L"chest", 0.0, -15.0, 18.0, L""};
+// 2026-12-22 (SH2-107 part 3; Tefa the same day: "so extra gunsm long press RG in respective areas. short press for
+// tommy gun, long for rifle. short pistol long revolver, short shotgun long lever action sawn off."): a gun spot holds
+// TWO guns. The right grip let go before HOLSTER_LONG_PRESS_S = the short press's gun; kept held that long = the long
+// press's gun, with a longer buzz the moment it trips. A spot whose second gun is not owned yet draws at the press as
+// before (nothing to tell apart), and a press with that spot's own gun in hand still puts it back at once.
+//   right hip: short = the pistol, long = the revolver;  right shoulder: short = the shotgun, long = the sawn-off;
+//   left shoulder: short = the tommy gun, long = the rifle (until the tommy gun exists both are the rifle).
+// The chest spot of b170 / b171 (REVOLVER_SPOT 0 / -15 / 18) is gone.
+constexpr float HOLSTER_LONG_PRESS_S = 0.4f;
+constexpr float HOLSTER_LONG_BUZZ_S = 0.18f;   // the buzz when the long press trips (the short draw's is BUZZ_S)
+// the plugin's own gun on each spot's LONG press, by the spot's place in HOLSTER_SPOTS ("" = none yet).
+// To come: "sawn-off" at the right shoulder; the left shoulder is the other way round (the NEW gun, the tommy gun,
+// takes the short press and the game's rifle moves to the long one): that needs a short-press entry here too.
+constexpr const char* HOLSTER_LONG_GUN[] = {"revolver", "", "", "", ""};
 constexpr const wchar_t* MELEE_ROW = L"Melee";   // a spot with this row draws the game's last-used melee weapon (IronPipe, WoodenPlank, Chainsaw...)
 constexpr double HOLSTER_ENTER_CM = 18.0, HOLSTER_LEAVE_CM = 26.0;   // the hand counts as in the spot / out of it
 constexpr const wchar_t* WEAPON_MANAGER_CLASS = L"Class /Script/SHProto.SHWeaponManageCmbSubcomp";

@@ -70,9 +70,9 @@ void tick(float delta) {
         if (input::pressed(settings::QUEST_B)) { LOGI("%s revolver: shut with %d of %d round(s), %d loaded this time", TAG, ammo::rounds(w), ammo::clip_size(w), g_loaded_this_opening); set(St::SHUT, "B: the cylinder shut"); break; }
         if (input::grip_pressed(false) && g_in_pouch && g_since_grab >= GRAB_COOLDOWN_S) {
             g_since_grab = 0.0f;
-            const int have = ammo::carried(w);
+            const int have = newgun::carried();   // 2026-12-22 (part 3): its OWN ammo, the plugin's count, never the pistol's
             if (ammo::rounds(w) >= ammo::clip_size(w)) LOGI("%s revolver: the cylinder is full: no round taken", TAG);
-            else if (have == 0) LOGI("%s revolver: no rounds carried: nothing to take", TAG);
+            else if (have <= 0) LOGI("%s revolver: none of its own rounds carried: nothing to take", TAG);
             else { g_closest = 1e9; gun::buzz(controllers::LEFT, settings::BUZZ_DENY_AMP, settings::BUZZ_S); set(St::ROUND_IN_HAND, "left grip at the ammo spot"); }
         }
         break;
@@ -82,15 +82,15 @@ void tick(float delta) {
         if (have_place) g_closest = std::fmin(g_closest, dist(left, cyl));
         if (input::grip(false)) break;
         if (have_place && dist(left, cyl) <= DOCK_CM) {
-            const int before = ammo::rounds(w), carried_before = ammo::carried(w);
-            const int taken = ammo::take_carried(w, 1);
-            if (taken == 1 || carried_before < 0) {
+            const int before = ammo::rounds(w), carried_before = newgun::carried();
+            const int taken = newgun::take_carried(1);
+            if (taken == 1) {
                 ammo::fill(w, before + 1);
                 ++g_loaded_this_opening;
                 gun::buzz(controllers::LEFT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
-                LOGI("%s revolver: ROUND IN at %.1f cm: %d -> %d of %d; carried %d -> %d", TAG, dist(left, cyl), before, ammo::rounds(w), ammo::clip_size(w), carried_before, ammo::carried(w));
+                LOGI("%s revolver: ROUND IN at %.1f cm: %d -> %d of %d; carried %d -> %d", TAG, dist(left, cyl), before, ammo::rounds(w), ammo::clip_size(w), carried_before, newgun::carried());
                 ghosthand::event("round", "ok");
-            } else LOGI("%s revolver: the game gave no round (carried %d)", TAG, carried_before);
+            } else LOGI("%s revolver: no round of its own left (carried %d)", TAG, carried_before);
         } else {
             LOGI("%s revolver: round let go away from the cylinder: it came within %.1f cm (needs %.0f)", TAG, g_closest, DOCK_CM);
             ghosthand::event("round", "fail");

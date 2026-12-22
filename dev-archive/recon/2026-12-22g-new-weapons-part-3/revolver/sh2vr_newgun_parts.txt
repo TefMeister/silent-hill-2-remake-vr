@@ -1,0 +1,18 @@
+# the stand-in revolver from mesh files (made by dev-archive/tools/blender/revolver_standin.py; do not edit the
+# numbers of the mesh lines by hand: change the script). In the pistol mesh's own frame, cm: x forward, y right, z up.
+# mesh[:name] <socket or -> x y z  pitch yaw roll  <file> [scale] [flip]     (x y z = the part's pivot)
+# the moving parts: how far each goes, in degrees (change a sign here if one moves the wrong way, then `look`)
+set swing_deg -80
+set hammer_deg 38
+set trigger_deg -18
+set drum_step_deg 60
+colour 0.1 0.1 0.11
+mesh - 0 0 0  0 0 0  sh2vr_newgun/frame.obj
+colour 0.16 0.08 0.04
+mesh - -0.2 0 0.9  0 0 0  sh2vr_newgun/grip.obj
+colour 0.1 0.1 0.11
+mesh - 6 0 4.2  0 0 0  sh2vr_newgun/barrel.obj
+mesh:crane - 4.4 -0.6 0.7  0 0 0  sh2vr_newgun/crane.obj
+mesh:drum - 2.5 0 3.05  0 0 0  sh2vr_newgun/drum.obj
+mesh:hammer - -0.9 0 4.4  0 0 0  sh2vr_newgun/hammer.obj
+mesh:trigger - 4.6 0 0.6  0 0 0  sh2vr_newgun/trigger.obj

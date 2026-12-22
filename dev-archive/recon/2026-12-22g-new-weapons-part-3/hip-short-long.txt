@@ -1,0 +1,14 @@
+# hip-short-long.txt: the right hip with the revolver owned (b172 on): a short press = the pistol, a press = back,
+# a press held past 0.4 s = the revolver (a longer buzz), a press = back. NOT run yet (written with no game running).
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+1.0 R=0.20,1.35,-0.10 say=to-hip
+0.15 rg say=short-press
+2.5 say=pistol-expected
+0.15 rg say=put-back
+2.0
+0.9 rg say=long-press
+2.5 say=revolver-expected
+0.15 rg say=put-back
+2.0
+1.0 R=0.15,1.30,-0.20 say=rest
+0.5

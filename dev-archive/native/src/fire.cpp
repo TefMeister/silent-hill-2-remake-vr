@@ -74,13 +74,6 @@ void on_is_fire_ready_post(API::UFunction*, API::UObject*, void* params, void*) 
 // <weapon class>::OnFirePerformed(FVector ShootEndWorldLoc): the game calls it for every real shot
 bool on_fire_performed_pre(API::UFunction*, API::UObject* weapon, void* params, void*) {
     ++g_shots_performed;
-    if (params != nullptr) {   // 2026-12-22 (SH2-107): where the shot ended (ShootEndWorldLoc), and where the weapon says its line starts
-        ue::Vec3 end{}, start{};
-        std::memcpy(&end, params, sizeof end);
-        ue::call_ret(weapon, L"GetStartTraceLoc", {}, start);
-        const double dx = end.x - start.x, dy = end.y - start.y, dz = end.z - start.z;
-        LOGI("%s fire: shot line: from %.0f %.0f %.0f to %.0f %.0f %.0f (%.0f cm)", TAG, start.x, start.y, start.z, end.x, end.y, end.z, std::sqrt(dx * dx + dy * dy + dz * dz));
-    }
     {   // SH2-103: a long gun's shot is told to the pack at the next tick (its pump / bolt is owed)
         const std::string n = ue::name_of(weapon);
         g_shot_to_tell.store(n.find("Shotgun") != std::string::npos ? 1 : n.find("Rifle") != std::string::npos ? 2 : 0);

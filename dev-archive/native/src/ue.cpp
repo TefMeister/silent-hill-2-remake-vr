@@ -63,7 +63,22 @@ bool put(uint8_t* buf, API::FProperty* p, const Arg& a) {
         if (s == L"LinearColor" && a.kind == Arg::COLOR) { std::memcpy(at, &a.c, sizeof a.c); return true; }
         return false;
     }
-    return false;   // strings, arrays, delegates: not needed yet; add when a module needs one
+    if (cls == L"ArrayProperty") {   // 2026-12-22: a list the game reads from our memory (ue.h Array)
+        if (a.kind != Arg::ARRAY) return false;
+        if (a.arr.count <= 0 || a.arr.data == nullptr) return true;   // empty: the zeroed block already is an empty array
+        auto* inner = ((API::FArrayProperty*)p)->get_inner();
+        if (inner == nullptr) return false;
+        const std::wstring ic = class_of(inner);
+        const bool fits = a.arr.elem == Array::INT ? ic == L"IntProperty"
+                        : a.arr.elem == Array::VEC3 ? ic == L"StructProperty" && struct_of(inner) == L"Vector"
+                        : a.arr.elem == Array::VEC2 ? ic == L"StructProperty" && struct_of(inner) == L"Vector2D" : false;
+        if (!fits) return false;
+        struct Raw { const void* data; int32_t num, max; } raw{a.arr.data, a.arr.count, a.arr.count};   // TArray: pointer, count, room
+        static_assert(sizeof(Raw) == 16);
+        std::memcpy(at, &raw, sizeof raw);
+        return true;
+    }
+    return false;   // strings, delegates: not needed yet; add when a module needs one
 }
 
 // the byte size the return value occupies, for the fit check
@@ -158,6 +173,57 @@ API::UClass* find_class(std::wstring_view path) {
         LOGI("%s ue: the class %s %s (it was at %p, now %p)", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c);
     }
     e.c = c; e.at = now; e.asked = true;
+    return c;
+}
+
+namespace {
+// one step of load_class: a static function of KismetSystemLibrary with ONE input and a return value, both moved as bytes
+struct Step { API::UFunction* f = nullptr; int32_t size = 0, in_off = 0, in_size = 0, ret_off = 0, ret_size = 0; };
+bool step_of(API::UObject* lib, const wchar_t* fn, const wchar_t* in_cls, const wchar_t* ret_cls, Step& s) {
+    auto* c = lib->get_class();
+    s.f = c != nullptr ? c->find_function(fn) : nullptr;
+    if (s.f == nullptr) return refuse(fn, "no such function (load_class)");
+    s.size = s.f->get_properties_size();
+    API::FProperty* in = nullptr; API::FProperty* ret = nullptr;
+    int n_in = 0;
+    for (auto* fld = s.f->get_child_properties(); fld != nullptr; fld = fld->get_next()) {
+        auto* p = (API::FProperty*)fld;
+        if (!p->is_param()) continue;
+        if (p->is_return_param()) ret = p; else { in = p; ++n_in; }
+    }
+    if (in == nullptr || ret == nullptr || n_in != 1) return refuse(fn, "not one input and a return value (load_class)");
+    if (class_of(in) != in_cls || class_of(ret) != ret_cls) return refuse(fn, "its input or return value is another kind than expected (load_class)");
+    s.in_off = in->get_offset(); s.ret_off = ret->get_offset();
+    s.in_size = (s.ret_off > s.in_off ? s.ret_off : s.size) - s.in_off;      // up to the next parameter (padding included)
+    s.ret_size = (s.in_off > s.ret_off ? s.in_off : s.size) - s.ret_off;
+    return s.in_size > 0 && s.ret_size > 0 ? true : refuse(fn, "a parameter of no size (load_class)");
+}
+} // namespace
+
+API::UClass* load_class(std::wstring_view asset_path) {
+    API::UObject* lib = cdo(L"Class /Script/Engine.KismetSystemLibrary");
+    if (lib == nullptr) return nullptr;
+    Step make, conv, load;
+    if (!step_of(lib, L"MakeSoftClassPath", L"StrProperty", L"StructProperty", make)
+        || !step_of(lib, L"Conv_SoftClassPathToSoftClassRef", L"StructProperty", L"SoftClassProperty", conv)
+        || !step_of(lib, L"LoadClassAsset_Blocking", L"SoftClassProperty", L"ClassProperty", load)) return nullptr;
+    if (make.in_size < 16 || load.ret_size < (int32_t)sizeof(void*)) { refuse(L"LoadClassAsset_Blocking", "parameter sizes not as expected (load_class)"); return nullptr; }
+    const std::wstring path(asset_path);
+    // 1. the text -> the engine's own class path (an FString the engine only reads: pointer, length with the end mark, room)
+    std::vector<uint8_t> b1((size_t)make.size, 0), b2((size_t)conv.size, 0), b3((size_t)load.size, 0);
+    struct Str { const wchar_t* data; int32_t num, max; } str{path.c_str(), (int32_t)path.size() + 1, (int32_t)path.size() + 1};
+    static_assert(sizeof(Str) == 16);
+    std::memcpy(b1.data() + make.in_off, &str, sizeof str);
+    lib->process_event(make.f, b1.data());
+    // 2. the class path -> a soft class reference
+    std::memcpy(b2.data() + conv.in_off, b1.data() + make.ret_off, (size_t)std::min(make.ret_size, conv.in_size));
+    lib->process_event(conv.f, b2.data());
+    // 3. the reference, loaded now
+    std::memcpy(b3.data() + load.in_off, b2.data() + conv.ret_off, (size_t)std::min(conv.ret_size, load.in_size));
+    lib->process_event(load.f, b3.data());
+    API::UClass* c = nullptr;
+    std::memcpy(&c, b3.data() + load.ret_off, sizeof c);
+    LOGI("%s ue: load_class %s: %s (path struct %d bytes, soft reference %d bytes)", TAG, narrow(path).c_str(), c != nullptr ? name_of((API::UObject*)c).c_str() : "NOT loaded", make.ret_size, conv.ret_size);
     return c;
 }
 

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <string_view>
+#include <vector>
 
 #include "common.h"
 
@@ -25,13 +26,28 @@ struct alignas(16) Transform {                               // FTransform: rota
 static_assert(sizeof(Vec3) == 24 && sizeof(Rot) == 24 && sizeof(Quat) == 32 && sizeof(Transform) == 96);
 
 struct Color { float r = 1, g = 1, b = 1, a = 1; };   // FLinearColor
+struct Vec2 { double x = 0, y = 0; };                 // FVector2D
+static_assert(sizeof(Vec2) == 16);
+
+// 2026-12-22 (SH2-107 part 3): a TArray parameter the game only READS (const TArray<T>&): the game is handed our own
+// memory for the length of the call (data, count, count), so the vector must outlive the call and the function must
+// not keep or resize the array (CreateMeshSection copies it). The element kind is checked against the parameter's
+// inner property; an EMPTY one fits any array parameter.
+struct Array {
+    enum Elem { EMPTY, VEC3, VEC2, INT } elem = EMPTY;
+    const void* data = nullptr;
+    int32_t count = 0;
+};
+inline Array arr(const std::vector<Vec3>& v) { return {Array::VEC3, v.data(), (int32_t)v.size()}; }
+inline Array arr(const std::vector<Vec2>& v) { return {Array::VEC2, v.data(), (int32_t)v.size()}; }
+inline Array arr(const std::vector<int32_t>& v) { return {Array::INT, v.data(), (int32_t)v.size()}; }
 
 #pragma warning(push)
 #pragma warning(disable : 4324)   // padded for Transform's 16-byte alignment: intended
 struct Arg {
-    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM, COLOR } kind;
+    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM, COLOR, ARRAY } kind;
     bool b = false; int32_t i = 0; float f = 0; double d = 0; API::UObject* o = nullptr; API::FName name;
-    Vec3 v; Rot r; Transform t; Color c;
+    Vec3 v; Rot r; Transform t; Color c; Array arr;
     Arg(bool x) : kind(BOOL), b(x) {}
     Arg(int32_t x) : kind(INT), i(x) {}
     Arg(float x) : kind(FLOAT), f(x) {}
@@ -42,6 +58,7 @@ struct Arg {
     Arg(Rot x) : kind(ROT), r(x) {}
     Arg(Transform x) : kind(TRANSFORM), t(x) {}
     Arg(Color x) : kind(COLOR), c(x) {}   // FLinearColor (2026-12-04, the ammo counter's brightness)
+    Arg(Array x) : kind(ARRAY), arr(x) {}   // a list the game reads (2026-12-22, the mesh from a file)
     // an out-parameter: the game writes it and the value comes back into the caller's variable
     Arg(Vec3* x) : kind(VEC3), v(*x), out(x) {}
     Arg(Rot* x) : kind(ROT), r(*x), out(x) {}
@@ -62,6 +79,12 @@ bool call_ret(API::UObject* obj, std::wstring_view fn, std::initializer_list<Arg
 std::string name_of(API::UObject* o);   // the object's full name in UTF-8, or "null"
 
 API::UClass* find_class(std::wstring_view path);    // "Class /Script/Engine.Actor"; cached; nullptr if not loaded
+// 2026-12-22 (SH2-107 part 3): a blueprint class that is NOT in memory, loaded from its package by the engine itself
+// (KismetSystemLibrary: MakeSoftClassPath -> Conv_SoftClassPathToSoftClassRef -> LoadClassAsset_Blocking; the engine
+// builds its own path structs, we only carry the bytes from one call to the next). `asset_path` without the kind word:
+// "/Game/.../WeaponPistol_BP.WeaponPistol_BP_C". nullptr (one log line) when a step is missing or the load fails.
+// A blocking load: a hitch of some milliseconds; nothing keeps the class alive but what is made from it.
+API::UClass* load_class(std::wstring_view asset_path);
 API::UObject* cdo(std::wstring_view class_path);    // a class's default object: where static functions are called
 bool alive(API::UObject* o);                        // still a live object UEVR knows about
 API::FName name(std::wstring_view s);               // an FName from text

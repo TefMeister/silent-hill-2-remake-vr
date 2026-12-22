@@ -74,6 +74,8 @@ struct Spot {
 Spot g_spots[settings::HOLSTER_SPOT_COUNT];
 bool g_holding = false;            // the right grip holds a weapon drawn from a spot
 int g_holding_spot = -1;
+int g_press_spot = -1;             // SH2-107: a press at a spot with two guns waits here: let go = the short one, held = the long one
+float g_press_s = 0.0f;
 bool g_started = false;            // the first-frame "hands begin empty" done for this pawn
 API::UObject* g_pawn_seen = nullptr;
 bool g_pretend_grip = false;       // F6
@@ -404,6 +406,44 @@ void left_tick(float delta) {
     }
 }
 
+
+// ---- SH2-107: a spot's second gun (the plugin's own), and the two draws ----
+bool long_gun_is(int spot, const char* name) { return spot >= 0 && spot < settings::HOLSTER_SPOT_COUNT && std::string_view(settings::HOLSTER_LONG_GUN[spot]) == name; }
+bool long_gun_owned(int spot) { return long_gun_is(spot, "revolver") && newgun::owned(); }
+bool long_gun_in_hand(int spot) { return long_gun_is(spot, "revolver") && newgun::in_hand(); }
+// how many of an item James carries (-1 = could not be asked): a weapon he owns counts [hypothesis: weapons are given
+// through the same component's CollectItem, modding-notes/2026-12-22f; not read back yet]
+int item_count(const API::FName& row) {
+    auto** items = ue::prop<API::UObject*>(gun::pawn(), L"Items");
+    int32_t n = -1;
+    if (items == nullptr || !ue::alive(*items) || !ue::call_ret(*items, L"GetItemCount", {row}, n)) return -1;
+    return n;
+}
+void draw_long(int spot, char* line, size_t size) {
+    newgun::request_draw();
+    g_holding = true;
+    g_holding_spot = spot;
+    gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::HOLSTER_LONG_BUZZ_S);
+    std::snprintf(line, size, "right grip HELD at the %s: the long press: the %s drawn", narrow(g_spots[spot].def->name).c_str(), settings::HOLSTER_LONG_GUN[spot]);
+}
+void draw_short(int spot, char* line, size_t size) {
+    const auto& s = *g_spots[spot].def;
+    const std::string had = equipped_name(weapon_manager());
+    std::string what = narrow(s.row);
+    const bool ok = equip(s, what);
+    if (ok) { g_holding = true; g_holding_spot = spot; gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S); }
+    else if (long_gun_owned(spot) && item_count(ue::name(s.row)) == 0) {
+        // James has no gun of the game's for this spot yet, but he has ours: the short press draws that (as a long
+        // press for a gun not owned does the short press's draw)
+        draw_long(spot, line, size);
+        LOGI("%s holsters: the game has no %s to draw: the spot's other gun instead", TAG, what.c_str());
+        return;
+    }
+    std::snprintf(line, size, "right grip at the %s: %s %s (had: %s)", narrow(s.name).c_str(), ok ? "drew the" : "could not draw the", what.c_str(), had.c_str());
+    // 2026-10-31 evening: after the shotgun ran empty on 10-31 every draw was refused; say what state the game was in
+    if (!ok && g_refusals_logged++ < 5) LOGI("%s holsters: the game refused the draw; its combat state: %s", TAG, fire::combat_state().c_str());
+}
+
 } // namespace
 
 bool holding() { return g_holding; }
@@ -440,8 +480,8 @@ void on_message(UINT msg, WPARAM wparam) {
 void tick(float delta) {
     if (!settings::HOLSTERS_ON) return;
     API::UObject* pawn = gun::pawn();
-    if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
-    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
+    if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_press_spot = -1; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
+    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_press_spot = -1; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
     left_tick(delta);
     holsterfile::tick(delta);   // 2026-12-22 (SH2-105): the spots' places and the reach from sh2vr_holsters.txt; no file = the table
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
@@ -478,14 +518,7 @@ void tick(float delta) {
     }
 
     char line[200];
-    // 2026-12-22 (SH2-107): the stand-in revolver's own spot (the chest): a press there draws it, a press there again puts it back
-    bool at_revolver = false;
-    if (pressed && in_spot < 0 && have_hand) { TV rp{}; at_revolver = spot_tracking(settings::REVOLVER_SPOT, rp) && dist_cm(hand, rp) < holsterfile::enter_cm(); }
-    if (at_revolver) {
-        if (newgun::in_hand()) { newgun::request_away(); g_holding = false; g_holding_spot = -1; say("right grip at the chest: the revolver put back"); }
-        else if (newgun::owned()) { if (g_heal) g_heal = false; newgun::request_draw(); g_holding = true; g_holding_spot = -1; say("right grip at the chest: the revolver drawn"); }
-        else say("right grip at the chest: no revolver yet");
-    } else if (pressed && in_spot >= 0 && is_heal_spot(*g_spots[in_spot].def)) {
+    if (pressed && in_spot >= 0 && is_heal_spot(*g_spots[in_spot].def)) {
         // the lower back (2026-10-31 fourth wear, Tefa: "this is supposed to holster the gun and have the medicine out
         // without rg being held, then RT to use it. right now i had both pistol and the syrenge in the same hand"):
         // a press puts the gun away and the drink in the hand, a press again swaps it for the syringe, a third puts it back
@@ -527,21 +560,35 @@ void tick(float delta) {
         API::FName row{};
         const std::string in_hand = equipped_name(wm);
         const bool own = wm != nullptr && row_for(wm, s, row) && in_hand == narrow(ue::str(row));
-        if (own) {
+        g_press_spot = -1;
+        if (long_gun_in_hand(in_spot)) {   // SH2-107: the spot's second gun (the plugin's own) goes back like the first
+            newgun::request_away();
+            g_holding = false; g_holding_spot = -1;
+            gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
+            std::snprintf(line, sizeof line, "right grip at the %s: put back the %s", narrow(s.name).c_str(), settings::HOLSTER_LONG_GUN[in_spot]);
+        } else if (own) {
             const bool ok = unequip();
             std::snprintf(line, sizeof line, "right grip at the %s: %s the %s", narrow(s.name).c_str(), ok ? "put back" : "could not put back", in_hand.c_str());
             if (ok) { g_holding = false; g_holding_spot = -1; gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S); }
+        } else if (long_gun_owned(in_spot)) {
+            // two guns live here: the let-go (short) or the hold (long) decides, below
+            g_press_spot = in_spot;
+            g_press_s = 0.0f;
+            std::snprintf(line, sizeof line, "right grip at the %s: let go = the %s, kept held %.1f s = the %s", narrow(s.name).c_str(), narrow(s.row).c_str(), settings::HOLSTER_LONG_PRESS_S, settings::HOLSTER_LONG_GUN[in_spot]);
         } else {
-            std::string what = narrow(s.row);
-            const bool ok = equip(s, what);
-            if (ok) { g_holding = true; g_holding_spot = in_spot; gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S); }
-            std::snprintf(line, sizeof line, "right grip at the %s: %s %s (had: %s)", narrow(s.name).c_str(), ok ? "drew the" : "could not draw the", what.c_str(), in_hand.c_str());
-            // 2026-10-31 evening: after the shotgun ran empty on 10-31 every draw was refused; say what state the game was in
-            if (!ok && g_refusals_logged++ < 5) LOGI("%s holsters: the game refused the draw; its combat state: %s", TAG, fire::combat_state().c_str());
+            draw_short(in_spot, line, sizeof line);
         }
         say(line);
     } else if (pressed && in_spot < 0 && settings::HOLSTER_LOG_EMPTY_GRIPS && gun::equipped() == nullptr) {
         say("right grip with the hand away from every spot: nothing drawn");
+    }
+
+    // SH2-107: a spot with two guns: the grip let go = the short press's gun; held HOLSTER_LONG_PRESS_S = the long one
+    // (wherever the hand is by then: the press was in the spot)
+    if (g_press_spot >= 0) {
+        const int sp = g_press_spot;
+        if (!grip) { g_press_spot = -1; draw_short(sp, line, sizeof line); say(line); }
+        else if ((g_press_s += delta) >= settings::HOLSTER_LONG_PRESS_S) { g_press_spot = -1; draw_long(sp, line, sizeof line); say(line); }
     }
 
     if (g_heal_search_s > 0.0f) g_heal_search_s -= delta;
@@ -621,7 +668,7 @@ void tick(float delta) {
     if (show && !g_showing) {
         API::UObject* w = gun::equipped();
         std::snprintf(line, sizeof line, "right grip held with the gun out: show the ammo, %d in the gun of %d, %d carried (the on-screen counter is still to come)",
-                      ammo::rounds(w), ammo::clip_size(w), ammo::carried(w));
+                      ammo::rounds(w), ammo::clip_size(w), newgun::in_hand() ? newgun::carried() : ammo::carried(w));   // the revolver's own ammo
         say(line);
     } else if (!show && g_showing && released) {
         say("right grip let go: the ammo hides again; the weapon stays in the hand");

@@ -1742,3 +1742,24 @@ Drained from `inbox/` 2026-12-20 by /lm; the two reader studies are kept whole i
   `[verified-live 2026-12-20, Tefa's word, n=1 each]`.
 - The start area's curtains step at about 30 fps; `a.URO.Enable 0` did not change it `[verified-live 2026-12-21, n=1]`.
 - The game pauses when its window loses focus (Alt-Tab): a 36 s pause at a cutscene's end on 2026-12-20.
+
+## 38. A new gun added at run time: what holds, and the mesh-from-file road (SH2-107; 2026-12-22, notes 2026-12-22e / f / g)
+
+Proven on the pretend headset in part 2 (note f) `[verified-live 2026-12-22, n=1 session, pretend headset]`:
+- A second actor of a gun's class (`WeaponPistol_BP_C`), made with `GameplayStatics.BeginDeferredActorSpawnFromClass` +
+  `FinishSpawningActor` (`OwnerCharacter` set in between) and written into `SHWeaponManageCmbSubcomp.EquippedWeapon`
+  (offset 56), IS the weapon in hand to the game: `GetEquippedRangedWeapon` returns it, the weapon's own fire (virtual
+  slot 0x750) shoots it, its rounds (+0xBB4) and `WeaponClipSize` are its own.
+- The game's own unequip only detaches what sits in the slot and spawns a fresh gun at the next equip.
+- Components added to the gun (`AddComponentByClass`), hung on its hidden mesh, ride with the VR hand.
+- `SHCharacterPlayItemsComponent.CollectItem(row, quantity, flag)` gives an item by row name; a gun given so is empty.
+
+Written with no game running in part 3 (note g), NOT run yet `[compile-verified 2026-12-22]`:
+- `ue::call` passes `TArray` arguments the game only reads (our memory: pointer, count, count), which opens
+  `ProceduralMeshComponent.CreateMeshSection(SectionIndex, Vertices, Triangles, Normals, UV0, VertexColors, Tangents,
+  bCreateCollision)`: a part's mesh from an OBJ file. Front faces: clockwise corners `[inferred-static, recalled]`.
+- A blueprint class not in memory, loaded by the engine itself: `KismetSystemLibrary.MakeSoftClassPath(text)` ->
+  `Conv_SoftClassPathToSoftClassRef` -> `LoadClassAsset_Blocking` (`ue::load_class`), no structure layout assumed.
+
+Dead ends so far: the connector cannot spawn an actor properly (it cannot fill a class parameter) nor load a class
+(note f); a spawned gun's row name reads None (the row name is not a reflected field).
