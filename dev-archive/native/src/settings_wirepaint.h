@@ -38,6 +38,8 @@ constexpr double WIREPAINT_RANGE_CM = 8000.0;                 // spans within th
 constexpr float WIREPAINT_RADIUS_CM = 1.2f;                   // a wire's radius ("radius N", cm)
 constexpr float WIREPAINT_DARK = 0.9f;                        // how dark a fully covered ray gets ("dark N", 0..1)
 constexpr float WIREPAINT_FOG_CM = 6000.0f;                   // the wire fades with its distance from the road point over this ("fog N", metres)
+constexpr float WIREPAINT_SHARP = 1.0f;                        // how far a ray near a level mirror's direction is pulled onto it ("sharp N", 0..1; 0 = the engine's own ray)
+constexpr float WIREPAINT_SHARP_WITHIN_DEG = 35.0f;           // ... and how near it must lie for that ("within N", degrees): the road and puddles, not walls
 constexpr float WIREPAINT_CULL_S = 0.5f;                      // the near spans are picked again this often
 constexpr float WIREPAINT_SCAN_S = 3.0f;                      // the loaded cables are looked for this often
 constexpr float WIREPAINT_FILE_S = 1.0f;                      // the switch file is read this often
@@ -45,5 +47,7 @@ constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at
 constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 8000.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
 constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 6.0f;
 constexpr double WIREPAINT_CAMERA_NEAR_PAWN_CM = 10000.0;     // the matrix taken for "eye to world" must put the eye this near James
+
+constexpr float DEVTURN_LOOK_S = 0.5f;                        // devturn.cpp: how often sh2vr_turn.txt is looked for
 
 } // namespace sh2vr::settings

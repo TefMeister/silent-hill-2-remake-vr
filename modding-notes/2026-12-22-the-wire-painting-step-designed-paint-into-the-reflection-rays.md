@@ -124,5 +124,33 @@ headset on the desk looks at the town map, and neither a pad turn through the co
 mod's own view direction). **That look is Tefa's, worn.** Open as well: a crash dump at every quit (7 of 7 today; whether
 b139 did the same is not checked); the 0.5 ms (four whole-picture copies and a full-size pass per view: room to cut).
 
-**Left installed: b146**, with `sh2vr_wirepaint.txt` (`radius 1.2`, `dark 0.9`, `fog 60`) and `sh2vr_wirespans.txt` in
+## 7. Later the same night (b147 to b150): the real headset at the flower shop, what the step reaches and what it cannot
+
+The real headset on the desk looks along world yaw -15 from wherever James stands, so James is moved instead
+(`recon/2026-12-22-wirepaint/goto.py`): **(3565, 49461)** by the flower shop gives wires overhead, a mirror-like puddle
+two metres ahead, wet pavement and the wet road, all in one picture (`glass-2.jpg`). There
+`[verified-live 2026-12-22, real headset, n=1 spot]`:
+
+- **Test view 9 (every pixel of the ray picture painted purple), `f-test9.jpg`: the wet road, the puddles' rims and
+  wet patches turn purple; the bright mirror CORE of the puddles stays grey.** So the core's shine does not pass
+  through `TraceRadiance` in either reflections run. Test view 1 in numbers: the puddle's green falls 3 % where a full
+  tint would cut it to a quarter. What draws the core is not known (a see-through water surface lit by the sky's own
+  picture is the first guess `[hypothesis]`); nothing painted here can put a wire in it, and the blocky reflections
+  never put anything in it either.
+- **Why true-size wires hardly showed on the wet road: the engine's ray is one random pick out of the road's whole
+  shine lobe**, so a 2.4 cm wire tested against it is spread over the lobe. b149 adds **`sharp`** (default 1, with
+  `within 35` degrees): where the engine's ray lies near the direction a level mirror would send it (the road, a
+  puddle's rim), the wire is tested against that mirror direction; elsewhere the engine's own ray stays. With it the
+  with/without difference on the far wet road shows soft bands running along the wires (`g-sharp-far.png`); the
+  engine's resolve and smoothing still soften them. Whether that reads as "power lines" is Tefa's eyes.
+- The probe on the real headset, the half-size run: 1 of 24 pixels traced at this spot (the pavement is rougher than
+  `MaxRoughnessToTrace` 0.25, our own setting since 2026-12-21): the reflection the step can paint is sparse here.
+- `devturn` (b147, b150: `sh2vr_turn.txt`) was meant to turn the view for such runs. The pack told to turn James:
+  nothing moved. The injector's rotation offset turned by 60 degrees (it reads -15.3 degrees, the view's yaw): the
+  log shows the new value, the picture does not change `[verified-live, n=1 each]`. Left in as a file-only dev helper
+  that does not work yet; what holds the view's yaw is not found.
+- The crash dump at every quit is the known one of the window-close quit (KNOWN.md, 2026-12-11): no crash folder of
+  today in the game's own crash place.
+
+**Left installed: b150** = b146 + sharp + test views 8/9 + devturn. Earlier text: **b146**, with `sh2vr_wirepaint.txt` (`radius 1.2`, `dark 0.9`, `fog 60`) and `sh2vr_wirespans.txt` in
 the profile, and `sh2vr_nowires.txt` (the old bars off). Off again: take `sh2vr_wirepaint.txt` away (live, no restart).

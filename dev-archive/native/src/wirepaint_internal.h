@@ -20,8 +20,9 @@ struct ViewNumbers {
     float view_size[2]; float p21; float pix;   // the view's full size; a ray pixel's half-width per cm of path
     float view_min[2]; uint32_t count; uint32_t test;   // the view's corner in the ray pictures' own pixels; spans; the test view
     float dark; float fog_cm; float znear; float hit_mode;   // znear > 0: the depth picture is the device's z
+    float sharp; float sharp_cos; float pad2; float pad3;   // how far the ray is pulled to a level mirror's direction, and how near it must lie (a cosine)
 };
-static_assert(sizeof(ViewNumbers) == 112, "the constant block's layout");
+static_assert(sizeof(ViewNumbers) == 128, "the constant block's layout");
 
 struct Slot {
     ViewNumbers n{};

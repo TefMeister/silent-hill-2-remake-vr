@@ -101,6 +101,25 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 		-- 2026-12-20, b124 (SH2-081): the plugin holds the last gameplay frame as a frozen world before a cutscene; the pack
 		-- treats it as a cutscene from that frame (the VR hands and arms go at once, Tefa's clip "cutscene start 1")
 		SH2VR_FREEZE = (eventData == "1")
+	elseif eventName == "sh2vr_turn" then
+		-- 2026-12-22 (devturn.cpp, a dev helper for unattended runs on the real headset): turn the view to a world yaw.
+		-- The input library owns the view's direction (decoupledYaw); switching it off forgets that direction, and it
+		-- starts again from where James faces once it is back on.
+		local yaw = tonumber(eventData)
+		if yaw ~= nil then
+			pcall(function()
+				local input = require("libs/input")
+				local pawn = uevr.api:get_local_pawn(0)
+				if pawn == nil then return end
+				input.setDisabled(true)
+				local rot = uevrUtils.rotator(0, yaw, 0)
+				pawn:K2_SetActorRotation(rot, false)
+				if pawn.Controller ~= nil then pawn.Controller:SetControlRotation(rot) end
+				if pawn.RootComponent ~= nil then pawn.RootComponent:K2_SetWorldRotation(rot, false, {}, false) end
+				input.setDisabled(false)
+				print("[sh2vr_bridge] the view turned to world yaw " .. tostring(yaw) .. " (a dev helper)")
+			end)
+		end
 	elseif eventName == "sh2vr_ik_mesh" then
 		if eventData ~= nil and eventData ~= "" then SH2VR_IK_MESH_NAME = eventData else SH2VR_IK_MESH_NAME = nil end
 	end

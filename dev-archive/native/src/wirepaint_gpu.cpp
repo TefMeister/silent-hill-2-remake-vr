@@ -36,6 +36,7 @@ cbuffer C : register(b0) {
     float2 view_size; float p21; float pix;
     float2 view_min; uint count; uint test;
     float dark; float fog_cm; float znear; float hit_mode;   // znear > 0: the depth picture holds the device's z (near / distance)
+    float sharp; float sharp_cos; float pad2; float pad3;
 };
 float3 at(Span w, float u) { return w.p0 + w.c * u + w.s * (4.0 * u * (1.0 - u)); }
 [numthreads(8, 8, 1)]
@@ -48,6 +49,13 @@ void cs(uint3 id : SV_DispatchThreadID) {
     bool inside = vp.x >= 0.0 && vp.y >= 0.0 && vp.x < view_size.x && vp.y < view_size.y;
     float3 dir = tRay[c].xyz;
     float dl = length(dir);
+    if (test == 8) {   // who is who: a traced pixel (depth over 0) red, a pixel with a NEGATIVE distance (under -1.5) green, the rest as it is
+        if (d > 0.0) uOut[c] = float4(rad.rgb * float3(1.0, 0.2, 0.2), rad.a);
+        else if (d < -1.5) uOut[c] = float4(rad.rgb * float3(0.2, 1.0, 0.2) + float3(0.0, 0.05, 0.0), rad.a);
+        else uOut[c] = rad;
+        return;
+    }
+    if (test == 9) { uOut[c] = float4(0.6, 0.0, 0.6, rad.a); return; }   // every pixel of the part purple, whatever it holds: does ANY of this picture reach the eye?
     if (!(d > 0.0) || !inside || !(dl > 0.5) || !(dl < 2.0)) { uOut[c] = rad; return; }
     dir /= dl;
     if (test == 1) { uOut[c] = float4(rad.rgb * float3(1.0, 0.25, 0.25), rad.a); return; }
@@ -56,6 +64,16 @@ void cs(uint3 id : SV_DispatchThreadID) {
     float2 ndc = float2(vp.x / view_size.x * 2.0 - 1.0, 1.0 - vp.y / view_size.y * 2.0);
     float3 v = float3((ndc.x - p20) / p00, (ndc.y - p21) / p11, 1.0) * d;
     float3 P = cam + ax * v.x + ay * v.y + az * v.z;
+    // 2026-12-22, real headset: the engine's ray is one random pick out of the wet road's whole shine lobe, so a thin
+    // wire tested against it is smeared over the lobe and all but gone (right, and not what the eye expects of a wet
+    // road). Where the ray lies near the direction a FLAT, level mirror would send it (the road, a puddle), the wire is
+    // tested against that mirror direction instead: a crisp line, the same in both eyes. Elsewhere (walls, slopes) the
+    // engine's own ray stays. sharp = 0 keeps the engine's ray everywhere.
+    if (sharp > 0.0) {
+        float3 vdir = normalize(P - cam);
+        float3 mirror = float3(vdir.x, vdir.y, -vdir.z);
+        if (vdir.z < -0.02 && dot(dir, mirror) > sharp_cos) dir = normalize(lerp(dir, mirror, sharp));
+    }
     float hd = tHit[c];
     float tmax = (hit_mode > 0.5 || hd >= 0.0) ? 1e9 : -hd;   // 2026-12-22, read back live: a hit is stored negative, a miss positive (the ray went on to the sky)
     if (test == 5) { uOut[c] = float4(rad.rgb * (frac(P.z / 50.0) < 0.5 ? 1.0 : 0.15), rad.a); return; }   // the road point's height, bands of 25 cm: a flat road is one tone
@@ -291,6 +309,7 @@ void probe_step(ID3D12GraphicsCommandList* l, PicSet* pics, const ViewNumbers& n
     if (g_probe_wait >= 0) { if (g_probe_wait-- == 0) { g_probe_wait = -1; probe_write(); } return; }
     const int asked = g_probe_asked.load(std::memory_order_relaxed);
     if (asked == g_probe_done) return;
+    if ((asked & 1) != (int)((pics - g_pics) & 1)) return;   // an even ask reads picture set 0 (the half-size run's), an odd one set 1 (the full-size run's)
     g_probe_done = asked;
     if (g_probe_buf == nullptr) {
         D3D12_HEAP_PROPERTIES back{}; back.Type = D3D12_HEAP_TYPE_READBACK;

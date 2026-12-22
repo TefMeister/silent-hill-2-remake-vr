@@ -36,6 +36,8 @@
 // ASK: sh2vr_wirepaint.txt in the profile = on (and reflwipe at level 1 or more, its default). Lines, all optional:
 //   dark 0.9 | radius 1.2 (cm) | fog 60 (m) | range 80 (m) | test 0..4 | rel 1 (0 = the pictures' pixels are the whole
 //   buffer's, not the view's) | hit 0 (1 = ignore the ray's own hit distance) |
+//   sharp 1 (0..1: the ray pulled onto a level mirror's direction where it lies within `within 35` degrees of it; 0 = the
+//   engine's own random ray, which smears a thin wire over the wet road's whole shine) |
 //   depth 0 (1 = read the depth picture as the device's z; 2026-12-22, read back live: it holds cm) | probe N (a new N =
 //   a grid of pixels of the four pictures written to the log)
 // No file = not one byte more of the game is touched and no pass is added.

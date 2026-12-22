@@ -33,6 +33,7 @@ constexpr const wchar_t* MARK_NAME = L"sh2vr.WireMark";
 
 // ---- what the switch file says (the game thread writes, the render thread reads) ----
 std::atomic<bool> g_on{false};
+std::atomic<float> g_sharp{settings::WIREPAINT_SHARP}, g_sharp_deg{settings::WIREPAINT_SHARP_WITHIN_DEG};
 std::atomic<float> g_dark{settings::WIREPAINT_DARK}, g_radius{settings::WIREPAINT_RADIUS_CM}, g_fog_cm{settings::WIREPAINT_FOG_CM};
 std::atomic<int> g_test{0}, g_rel{1}, g_hit_mode{0}, g_depth_mode{0};
 double g_range_cm = settings::WIREPAINT_RANGE_CM;
@@ -64,6 +65,7 @@ int g_next_set = 0, g_said = 0;
 void read_switch() {
     const std::wstring p = profile(SWITCH_FILE);
     const bool on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+    float sharp = settings::WIREPAINT_SHARP, within = settings::WIREPAINT_SHARP_WITHIN_DEG;
     float dark = settings::WIREPAINT_DARK, radius = settings::WIREPAINT_RADIUS_CM, fog = settings::WIREPAINT_FOG_CM;
     double range = settings::WIREPAINT_RANGE_CM;
     int test = 0, rel = 1, hit = 0, depth = 0, probe = 0;
@@ -78,19 +80,21 @@ void read_switch() {
             else if (k == L"radius" && v > 0.01 && v < 100) radius = (float)v;
             else if (k == L"fog" && v > 1 && v < 10000) fog = (float)(v * 100.0);
             else if (k == L"range" && v > 1 && v < 500) range = v * 100.0;
-            else if (k == L"test" && v >= 0 && v <= 7) test = (int)v;
+            else if (k == L"test" && v >= 0 && v <= 9) test = (int)v;
             else if (k == L"depth") depth = v != 0 ? 1 : 0;
             else if (k == L"probe") probe = (int)v;
+            else if (k == L"sharp" && v >= 0 && v <= 1) sharp = (float)v;
+            else if (k == L"within" && v >= 1 && v <= 89) within = (float)v;
             else if (k == L"rel") rel = v != 0 ? 1 : 0;
             else if (k == L"hit") hit = v != 0 ? 1 : 0;
         }
     }
-    const bool changed = on != g_on.load() || dark != g_dark.load() || radius != g_radius.load() || fog != g_fog_cm.load() || range != g_range_cm || test != g_test.load() || rel != g_rel.load() || hit != g_hit_mode.load() || depth != g_depth_mode.load();
-    g_dark.store(dark); g_radius.store(radius); g_fog_cm.store(fog); g_range_cm = range; g_test.store(test); g_rel.store(rel); g_hit_mode.store(hit); g_depth_mode.store(depth);
+    const bool changed = on != g_on.load() || dark != g_dark.load() || radius != g_radius.load() || fog != g_fog_cm.load() || range != g_range_cm || test != g_test.load() || rel != g_rel.load() || hit != g_hit_mode.load() || depth != g_depth_mode.load() || sharp != g_sharp.load() || within != g_sharp_deg.load();
+    g_dark.store(dark); g_radius.store(radius); g_fog_cm.store(fog); g_range_cm = range; g_test.store(test); g_rel.store(rel); g_hit_mode.store(hit); g_depth_mode.store(depth); g_sharp.store(sharp); g_sharp_deg.store(within);
     g_on.store(on);
     gpu_probe(probe);
     if (changed) {
-        if (on) LOGI("%s wirepaint: ON (sh2vr_wirepaint.txt): dark %.2f, radius %.2f cm, fog %.0f m, range %.0f m, test view %d, pixels counted from %s, the ray's own hit %s, the depth picture read as %s", TAG, dark, radius, fog / 100.0f, range / 100.0, test, rel ? "the view's corner" : "the buffer's corner", hit ? "ignored" : "respected", depth ? "the device's z" : "a distance in cm");
+        if (on) LOGI("%s wirepaint: ON (sh2vr_wirepaint.txt): dark %.2f, radius %.2f cm, fog %.0f m, range %.0f m, test view %d, pixels counted from %s, the ray's own hit %s, the depth picture read as %s; sharp %.2f within %.0f degrees", TAG, dark, radius, fog / 100.0f, range / 100.0, test, rel ? "the view's corner" : "the buffer's corner", hit ? "ignored" : "respected", depth ? "the device's z" : "a distance in cm", sharp, within);
         else LOGI("%s wirepaint: off (no sh2vr_wirepaint.txt in the profile): no pass is added", TAG);
     }
 }
@@ -349,6 +353,7 @@ bool fill_slot(Slot& slot, const uint8_t* view, const uint8_t* frame) {
     n.view_min[0] = rel ? 0.0f : (float)rect[0] / (float)factor; n.view_min[1] = rel ? 0.0f : (float)rect[1] / (float)factor;
     n.count = (uint32_t)g_pub.count[set]; n.test = (uint32_t)g_test.load();
     n.dark = g_dark.load(); n.fog_cm = g_fog_cm.load(); n.znear = g_depth_mode.load() != 0 ? (float)p[14] : 0.0f; n.hit_mode = (float)g_hit_mode.load();
+    n.sharp = g_sharp.load(); n.sharp_cos = (float)std::cos(g_sharp_deg.load() * 3.14159265358979 / 180.0); n.pad2 = n.pad3 = 0.0f;
     slot.span_set = set;
     slot.region_w = rel ? (uint32_t)vsize[0] : (uint32_t)bsize[0]; slot.region_h = rel ? (uint32_t)vsize[1] : (uint32_t)bsize[1];
     return true;
