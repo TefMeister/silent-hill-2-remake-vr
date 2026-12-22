@@ -1763,3 +1763,16 @@ Written with no game running in part 3 (note g), NOT run yet `[compile-verified 
 
 Dead ends so far: the connector cannot spawn an actor properly (it cannot fill a class parameter) nor load a class
 (note f); a spawned gun's row name reads None (the row name is not a reflected field).
+
+### 38 (addition, 2026-12-22 22:00, /lm, pretend headset; note 2026-12-22h): the mesh-from-file road runs
+
+All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
+- `ProceduralMeshComponent.CreateMeshSection` takes lists that live in OUR memory for the length of the call (pointer,
+  count, count in the parameter block): 28 calls, no crash. The engine shows a triangle whose corners run CLOCKWISE
+  seen from the front (x forward, y right, z up); a Blender model with y turned over on the way out needs no `flip`.
+- The engine's `BasicShapeMaterial` takes its colour through the value named `Color` on a dynamic copy.
+- A class not owned yet loads through `KismetSystemLibrary`: `MakeSoftClassPath` -> `Conv_SoftClassPathToSoftClassRef`
+  -> `LoadClassAsset_Blocking` (the path structure read as 32 bytes); a gun spawned from it and written into the weapon
+  manager's slot is in hand, fires through the weapon's own fire and hurts (50 a hit), without the game's equip ever running.
+- `SHCharacterPlayItemsComponent.GetItemCount(row)` is 0 for a weapon James does not own.
+- Dead end avoided, not a fault: building seven mesh parts from disk at each draw costs 40-55 ms; build once and keep.

@@ -5,7 +5,7 @@ CollectItem (that save has no pistol; the revolver's draw goes through the pisto
 import json, sys, time, urllib.request, urllib.parse
 
 B = "http://127.0.0.1:8899/api/explorer/"
-slow = float(sys.argv[1]) if len(sys.argv) > 1 else 0.03
+slow = float(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] != "nopistol" else 0.03   # the word nopistol anywhere: slow the enemies only
 
 
 def get(p, **k):
@@ -25,6 +25,8 @@ for i in range(400):
                 post("field", {"address": e["address"], "fieldName": "CustomTimeDilation", "value": slow})
                 print("slowed", e["className"], e["address"], flush=True)
             items = [r for r in get("objects_by_class", className="/Script/SHProto.SHCharacterPlayItemsComponent")["results"] if "Default__" not in r["fullName"]][0]["address"]
+            if "nopistol" in sys.argv:
+                print("no pistol given (asked)", flush=True); break
             for row, n in (("Pistol", 1), ("HandgunAmmo", 30)):
                 post("method", {"address": items, "methodName": "CollectItem", "args": {"ItemDataRowName": row, "ItemQuantity": n, "AddNewItemFlag": False}})
             print("given: Pistol, 30 HandgunAmmo", flush=True)

@@ -1,0 +1,17 @@
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+1.0 R=0.20,1.35,-0.10 say=to-hip
+0.9 rg say=long-press
+1.5
+1.0 R=0.15,1.30,-0.20
+1.0
+0.3 rt say=fire
+2.0
+1.0 R=0.20,1.35,-0.10 say=to-hip
+0.5
+0.15 rg say=put-back
+2.0
+0.15 rg say=short-press
+2.5
+0.15 rg say=put-back
+2.0
+1.0 R=0.15,1.30,-0.20
