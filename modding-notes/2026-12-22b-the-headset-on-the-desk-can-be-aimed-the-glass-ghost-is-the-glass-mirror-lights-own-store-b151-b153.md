@@ -135,3 +135,7 @@ the flower shop (b155): 662 bars made, 0 refused. So the fix is `[compile-verifi
 
 Same picture as b150 (painted power lines on, old bars off): no turn file, no glass fix file, `sh2vr_wirepaint.txt`
 back to `radius 1.2 / dark 0.9 / fog 60`. Saves put back by hash. Never install b151 (hang) or b154 (crash).
+
+The session's raw eye pictures (126 files, 78 MB: every `*-eyes.png`, the per-setting `t-*.png`, the `b-after*` and
+`c-*` pairs) are not in the repo: moved to this PC's `D:\SH2 builds\recon-raw\2026-12-22b-aim-and-glass\`. The sheets
+named above are in the repo.
