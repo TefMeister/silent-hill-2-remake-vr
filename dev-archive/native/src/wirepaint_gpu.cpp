@@ -6,6 +6,8 @@
 #include <d3dcompiler.h>
 
 #include <atomic>
+#include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <mutex>
 
@@ -20,8 +22,8 @@ namespace {
 // The same steps as wirepaint_math.h (tests/wirepaint_test.cpp holds those against a brute-force answer).
 const char* SHADER = R"(
 Texture2D<float4> tRay : register(t0);     // xyz: the ray's direction in the world
-Texture2D<float> tDepth : register(t1);    // the road point's distance along the view, cm; 0 or less: not traced
-Texture2D<float> tHit : register(t2);      // how far the ray went, cm (the sign marks a hit)
+Texture2D<float> tDepth : register(t1);    // the road point's distance along the view, cm; negative: not traced (read back live 2026-12-22)
+Texture2D<float> tHit : register(t2);      // how far the ray went, cm: negative = it hit something there, positive = a miss
 Texture2D<float4> tRad : register(t3);     // what the ray saw
 struct Span { float3 p0; float radius; float3 c; float reach; float3 s; float pad0; float3 centre; float pad1; };
 StructuredBuffer<Span> tSpans : register(t4);
@@ -33,7 +35,7 @@ cbuffer C : register(b0) {
     float3 az; float p20;
     float2 view_size; float p21; float pix;
     float2 view_min; uint count; uint test;
-    float dark; float fog_cm; float radius_scale; float hit_mode;
+    float dark; float fog_cm; float znear; float hit_mode;   // znear > 0: the depth picture holds the device's z (near / distance)
 };
 float3 at(Span w, float u) { return w.p0 + w.c * u + w.s * (4.0 * u * (1.0 - u)); }
 [numthreads(8, 8, 1)]
@@ -41,6 +43,7 @@ void cs(uint3 id : SV_DispatchThreadID) {
     int2 c = int2(id.xy);
     float4 rad = tRad[c];
     float d = tDepth[c];
+    if (znear > 0.0 && d > 0.0) d = znear / d;
     float2 vp = (float2(c) - view_min + 0.5) * factor;
     bool inside = vp.x >= 0.0 && vp.y >= 0.0 && vp.x < view_size.x && vp.y < view_size.y;
     float3 dir = tRay[c].xyz;
@@ -53,7 +56,11 @@ void cs(uint3 id : SV_DispatchThreadID) {
     float2 ndc = float2(vp.x / view_size.x * 2.0 - 1.0, 1.0 - vp.y / view_size.y * 2.0);
     float3 v = float3((ndc.x - p20) / p00, (ndc.y - p21) / p11, 1.0) * d;
     float3 P = cam + ax * v.x + ay * v.y + az * v.z;
-    float tmax = hit_mode > 0.5 ? 1e9 : abs(tHit[c]);
+    float hd = tHit[c];
+    float tmax = (hit_mode > 0.5 || hd >= 0.0) ? 1e9 : -hd;   // 2026-12-22, read back live: a hit is stored negative, a miss positive (the ray went on to the sky)
+    if (test == 5) { uOut[c] = float4(rad.rgb * (frac(P.z / 50.0) < 0.5 ? 1.0 : 0.15), rad.a); return; }   // the road point's height, bands of 25 cm: a flat road is one tone
+    if (test == 6) { uOut[c] = float4(rad.rgb * ((frac(P.x / 200.0) < 0.5) != (frac(P.y / 200.0) < 0.5) ? 1.0 : 0.15), rad.a); return; }   // a 1 m chequer on the ground, in the world
+    if (test == 7) { uOut[c] = float4(rad.rgb * (frac(abs(tHit[c]) / 1000.0) < 0.5 ? 1.0 : 0.15), rad.a); return; }   // the ray's own reach, bands of 5 m
     float keep = 1.0;
     for (uint i = 0; i < count; ++i) {
         Span w = tSpans[i];
@@ -83,7 +90,7 @@ void cs(uint3 id : SV_DispatchThreadID) {
         }
         if (bt <= 0.0 || bt >= tmax) continue;
         float foot = max((d + bt) * pix, 0.01);
-        float r = w.radius * radius_scale;
+        float r = w.radius;
         float lo = max(best - foot, -r), hi = min(best + foot, r);
         float cover = saturate((hi - lo) / (2.0 * foot));
         keep *= 1.0 - dark * cover * exp(-bt / fog_cm);
@@ -99,13 +106,16 @@ std::mutex g_lock;                       // the marker copies of a frame come on
 ID3D12Device* g_dev = nullptr;
 ID3D12RootSignature* g_root = nullptr;
 ID3D12PipelineState* g_pso = nullptr;
-ID3D12DescriptorHeap* g_heap = nullptr;  // 0..3 our copies (read), 4 our result (written)
+ID3D12DescriptorHeap* g_heap = nullptr;  // per picture set: 0..3 our copies (read), 4 our result (written)
 UINT g_heap_step = 0;
 ID3D12Resource* g_cb = nullptr; uint8_t* g_cb_map = nullptr; UINT g_cb_next = 0;
-ID3D12Resource* g_copy[KINDS] = {};
-D3D12_RESOURCE_DESC g_copy_desc[KINDS] = {};
-ID3D12Resource* g_out = nullptr;
-D3D12_RESOURCE_DESC g_out_desc{};
+// Our pictures, one set per SIZE of trace pictures. 2026-12-22, the first live run: the reflections function runs
+// several times a frame at different sizes (1672 x 920 and 836 x 460 on the pretend headset); one set remade at every
+// change made 3,358 pictures in 40 s. A set is made once and kept; SETS sizes at most, a further size is not painted.
+constexpr int SETS = 6;
+struct PicSet { UINT64 w = 0; UINT h = 0; ID3D12Resource* copy[KINDS] = {}; DXGI_FORMAT fmt[KINDS] = {}; ID3D12Resource* out = nullptr; DXGI_FORMAT out_fmt = DXGI_FORMAT_UNKNOWN; };
+PicSet g_pics[SETS];
+int g_pics_used = 0;
 struct SpanSet { ID3D12Resource* buf = nullptr; uint8_t* map = nullptr; };
 SpanSet g_sets[settings::WIREPAINT_SPAN_SETS];
 std::atomic<const char*> g_why{nullptr};
@@ -154,7 +164,7 @@ bool make_basics(ID3D12GraphicsCommandList* l) {
     p.pRootSignature = root; p.CS = {code->GetBufferPointer(), code->GetBufferSize()};
     if (FAILED(g_dev->CreateComputePipelineState(&p, IID_PPV_ARGS(&g_pso)))) return fail("the compute pipeline was refused");
     code->Release();
-    D3D12_DESCRIPTOR_HEAP_DESC hd{}; hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV; hd.NumDescriptors = KINDS + 1; hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+    D3D12_DESCRIPTOR_HEAP_DESC hd{}; hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV; hd.NumDescriptors = SETS * (KINDS + 1); hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
     if (FAILED(g_dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&g_heap)))) return fail("no descriptor heap");
     g_heap_step = g_dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     D3D12_HEAP_PROPERTIES up{}; up.Type = D3D12_HEAP_TYPE_UPLOAD;
@@ -173,28 +183,37 @@ D3D12_CPU_DESCRIPTOR_HANDLE heap_at(UINT i) {
     return h;
 }
 
-bool same(const D3D12_RESOURCE_DESC& a, const D3D12_RESOURCE_DESC& b) { return a.Width == b.Width && a.Height == b.Height && a.Format == b.Format; }
+// the set for pictures of this size: made on first ask, nullptr when every set is taken by another size
+PicSet* set_for(UINT64 w, UINT h, bool make) {
+    for (int i = 0; i < g_pics_used; ++i) if (g_pics[i].w == w && g_pics[i].h == h) return &g_pics[i];
+    if (!make || g_pics_used >= SETS) return nullptr;
+    PicSet& p = g_pics[g_pics_used++];
+    p.w = w; p.h = h;
+    return &p;
+}
+UINT heap_slot(const PicSet* p, int k) { return (UINT)(p - g_pics) * (KINDS + 1) + (UINT)k; }
 
-// our own copy of the trace picture `kind`, the size and format of the engine's. A picture replaced by a new size is
-// NOT released: a list recorded earlier and not yet run may still name it (a size change is rare: a few in a run).
-bool make_copy(int kind, const D3D12_RESOURCE_DESC& d) {
-    if (g_copy[kind] != nullptr && same(g_copy_desc[kind], d)) return true;
-    if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1) return false;
+// our own copy of the trace picture `kind` in the set of its size. Made once per size and format.
+ID3D12Resource* make_copy(int kind, const D3D12_RESOURCE_DESC& d) {
+    if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1) return nullptr;
+    PicSet* p = set_for(d.Width, d.Height, true);
+    if (p == nullptr) return nullptr;
+    if (p->copy[kind] != nullptr) return p->fmt[kind] == d.Format ? p->copy[kind] : nullptr;
     D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_DEFAULT;
     D3D12_RESOURCE_DESC t = d; t.Flags = D3D12_RESOURCE_FLAG_NONE; t.MipLevels = 1; t.DepthOrArraySize = 1; t.Alignment = 0;
     ID3D12Resource* r = nullptr;
-    if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, COPY_REST, nullptr, IID_PPV_ARGS(&r)))) return fail("no picture for a copy of a trace picture");
-    g_copy[kind] = r; g_copy_desc[kind] = d;
+    if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, COPY_REST, nullptr, IID_PPV_ARGS(&r)))) { fail("no picture for a copy of a trace picture"); return nullptr; }
+    p->copy[kind] = r; p->fmt[kind] = d.Format;
     D3D12_SHADER_RESOURCE_VIEW_DESC v{};
     v.Format = typed(d.Format); v.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D; v.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; v.Texture2D.MipLevels = 1;
-    g_dev->CreateShaderResourceView(r, &v, heap_at((UINT)kind));
-    LOGI("%s wirepaint: our copy of trace picture %d: %llu x %u, format %d", TAG, kind, (unsigned long long)d.Width, d.Height, (int)d.Format);
-    return true;
+    g_dev->CreateShaderResourceView(r, &v, heap_at(heap_slot(p, kind)));
+    LOGI("%s wirepaint: our copy of trace picture %d: %llu x %u, format %d (picture set %d)", TAG, kind, (unsigned long long)d.Width, d.Height, (int)d.Format, (int)(p - g_pics));
+    return r;
 }
 
-bool make_out(const D3D12_RESOURCE_DESC& d) {
-    if (g_out != nullptr && same(g_out_desc, d)) return true;
+bool make_out(PicSet* p, const D3D12_RESOURCE_DESC& d) {
     const DXGI_FORMAT f = typed(d.Format);
+    if (p->out != nullptr) return p->out_fmt == f;
     D3D12_FEATURE_DATA_FORMAT_SUPPORT fs{}; fs.Format = f;
     if (FAILED(g_dev->CheckFeatureSupport(D3D12_FEATURE_FORMAT_SUPPORT, &fs, sizeof fs)) || (fs.Support1 & D3D12_FORMAT_SUPPORT1_TYPED_UNORDERED_ACCESS_VIEW) == 0)
         return fail("this GPU cannot write the radiance picture's format from a compute pass");
@@ -202,11 +221,103 @@ bool make_out(const D3D12_RESOURCE_DESC& d) {
     D3D12_RESOURCE_DESC t = d; t.Format = f; t.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS; t.MipLevels = 1; t.DepthOrArraySize = 1; t.Alignment = 0;
     ID3D12Resource* r = nullptr;
     if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, OUT_REST, nullptr, IID_PPV_ARGS(&r)))) return fail("no picture for the pass's result");
-    g_out = r; g_out_desc = d;
+    p->out = r; p->out_fmt = f;
     D3D12_UNORDERED_ACCESS_VIEW_DESC v{}; v.Format = f; v.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
-    g_dev->CreateUnorderedAccessView(r, nullptr, &v, heap_at(KINDS));
-    LOGI("%s wirepaint: the pass's result picture: %llu x %u, format %d", TAG, (unsigned long long)d.Width, d.Height, (int)f);
+    g_dev->CreateUnorderedAccessView(r, nullptr, &v, heap_at(heap_slot(p, KINDS)));
+    LOGI("%s wirepaint: the pass's result picture: %llu x %u, format %d (picture set %d)", TAG, (unsigned long long)d.Width, d.Height, (int)f, (int)(p - g_pics));
     return true;
+}
+
+
+// ---- the probe: a grid of pixels of our four copies read back and written to the log, on ask ("probe N" in the switch
+// file, a new N = a new ask). 2026-12-22: two test views in a row showed nothing; what the pictures HOLD is read, not guessed.
+constexpr int PROBE_COLS = 6, PROBE_ROWS = 4, PROBE_PIXELS = PROBE_COLS * PROBE_ROWS, PROBE_STEP = 512, PROBE_WAIT = 12;
+std::atomic<int> g_probe_asked{0};
+int g_probe_done = 0, g_probe_wait = -1;
+ID3D12Resource* g_probe_buf = nullptr;
+DXGI_FORMAT g_probe_fmt[KINDS] = {};
+UINT g_probe_xy[PROBE_PIXELS][2] = {};
+ViewNumbers g_probe_numbers{};
+
+float half_to_float(uint16_t h) {
+    const uint32_t s = (h >> 15) & 1, e = (h >> 10) & 0x1F, m = h & 0x3FF;
+    float v;
+    if (e == 0) v = (float)m * (1.0f / 16777216.0f);            // 2^-24: a denormal
+    else if (e == 31) v = m != 0 ? NAN : INFINITY;
+    else v = (1.0f + (float)m / 1024.0f) * (float)std::pow(2.0, (int)e - 15);
+    return s != 0 ? -v : v;
+}
+float small_float(uint32_t bits, int mant_bits) {   // the 11- and 10-bit floats of R11G11B10: 5 bits of exponent, no sign
+    const uint32_t e = bits >> mant_bits, m = bits & ((1u << mant_bits) - 1);
+    const float scale = (float)(1u << mant_bits);
+    if (e == 0) return (float)m / scale * (float)std::pow(2.0, -14);
+    if (e == 31) return m != 0 ? NAN : INFINITY;
+    return (1.0f + (float)m / scale) * (float)std::pow(2.0, (int)e - 15);
+}
+
+void probe_write() {
+    uint8_t* map = nullptr;
+    const D3D12_RANGE all{0, (SIZE_T)KINDS * PROBE_PIXELS * PROBE_STEP};
+    if (FAILED(g_probe_buf->Map(0, &all, (void**)&map)) || map == nullptr) { LOGW("%s wirepaint probe: the read-back buffer could not be opened", TAG); return; }
+    const ViewNumbers& n = g_probe_numbers;
+    LOGI("%s wirepaint probe: the view: eye (rel. anchor) %.0f %.0f %.0f; right %.3f %.3f %.3f; up %.3f %.3f %.3f; forward %.3f %.3f %.3f; projection %.4f %.4f %.4f %.4f; znear %.3f; size %.0f x %.0f; factor %.0f; %u spans", TAG,
+         n.cam[0], n.cam[1], n.cam[2], n.ax[0], n.ax[1], n.ax[2], n.ay[0], n.ay[1], n.ay[2], n.az[0], n.az[1], n.az[2], n.p00, n.p11, n.p20, n.p21, n.znear, n.view_size[0], n.view_size[1], n.factor, n.count);
+    static const char* NAMES[KINDS] = {"ray", "depth", "hit", "radiance"};
+    for (int k = 0; k < KINDS; ++k) {
+        for (int row = 0; row < PROBE_ROWS; ++row) {
+            char line[900]; int at = 0;
+            for (int col = 0; col < PROBE_COLS; ++col) {
+                const int i = row * PROBE_COLS + col;
+                const uint8_t* px = map + ((size_t)k * PROBE_PIXELS + i) * PROBE_STEP;
+                char one[140] = "?";
+                switch (g_probe_fmt[k]) {
+                    case DXGI_FORMAT_R16G16B16A16_FLOAT: { uint16_t h[4]; std::memcpy(h, px, 8); snprintf(one, sizeof one, "(%.3f %.3f %.3f | %.4g)", half_to_float(h[0]), half_to_float(h[1]), half_to_float(h[2]), half_to_float(h[3])); break; }
+                    case DXGI_FORMAT_R32_FLOAT: { float f; std::memcpy(&f, px, 4); snprintf(one, sizeof one, "%.6g", f); break; }
+                    case DXGI_FORMAT_R16_FLOAT: { uint16_t h; std::memcpy(&h, px, 2); snprintf(one, sizeof one, "%.5g", half_to_float(h)); break; }
+                    case DXGI_FORMAT_R11G11B10_FLOAT: { uint32_t v; std::memcpy(&v, px, 4); snprintf(one, sizeof one, "(%.3g %.3g %.3g)", small_float(v & 0x7FF, 6), small_float((v >> 11) & 0x7FF, 6), small_float(v >> 22, 5)); break; }
+                    default: { uint32_t v; std::memcpy(&v, px, 4); snprintf(one, sizeof one, "raw %08X (format %d)", v, (int)g_probe_fmt[k]); break; }
+                }
+                at += snprintf(line + at, sizeof line - (size_t)at, "%s[%u,%u] %s", col ? "  " : "", g_probe_xy[i][0], g_probe_xy[i][1], one);
+                if (at > 760) break;
+            }
+            LOGI("%s wirepaint probe: %s row %d: %s", TAG, NAMES[k], row, line);
+        }
+    }
+    g_probe_buf->Unmap(0, nullptr);
+}
+
+// called after a painted view: an ask is taken (its pixels copied into the read-back buffer), an ask in flight is counted down
+void probe_step(ID3D12GraphicsCommandList* l, PicSet* pics, const ViewNumbers& n, UINT w, UINT h, CopyFn real) {
+    if (g_probe_wait >= 0) { if (g_probe_wait-- == 0) { g_probe_wait = -1; probe_write(); } return; }
+    const int asked = g_probe_asked.load(std::memory_order_relaxed);
+    if (asked == g_probe_done) return;
+    g_probe_done = asked;
+    if (g_probe_buf == nullptr) {
+        D3D12_HEAP_PROPERTIES back{}; back.Type = D3D12_HEAP_TYPE_READBACK;
+        D3D12_RESOURCE_DESC bd{}; bd.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER; bd.Width = (UINT64)KINDS * PROBE_PIXELS * PROBE_STEP; bd.Height = 1; bd.DepthOrArraySize = 1; bd.MipLevels = 1;
+        bd.SampleDesc.Count = 1; bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+        if (FAILED(g_dev->CreateCommittedResource(&back, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr, IID_PPV_ARGS(&g_probe_buf)))) { LOGW("%s wirepaint probe: no read-back buffer", TAG); return; }
+    }
+    for (int i = 0; i < PROBE_PIXELS; ++i) {
+        g_probe_xy[i][0] = (UINT)((i % PROBE_COLS + 0.5f) * (float)w / PROBE_COLS);
+        g_probe_xy[i][1] = (UINT)((i / PROBE_COLS + 0.5f) * (float)h / PROBE_ROWS);
+    }
+    for (int k = 0; k < KINDS; ++k) {
+        g_probe_fmt[k] = typed(pics->fmt[k]);
+        transition(l, pics->copy[k], COPY_REST, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        for (int i = 0; i < PROBE_PIXELS; ++i) {
+            D3D12_TEXTURE_COPY_LOCATION dst{}; dst.pResource = g_probe_buf; dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT;
+            dst.PlacedFootprint.Offset = ((UINT64)k * PROBE_PIXELS + (UINT64)i) * PROBE_STEP;
+            dst.PlacedFootprint.Footprint.Format = pics->fmt[k]; dst.PlacedFootprint.Footprint.Width = 1; dst.PlacedFootprint.Footprint.Height = 1; dst.PlacedFootprint.Footprint.Depth = 1; dst.PlacedFootprint.Footprint.RowPitch = 256;
+            D3D12_TEXTURE_COPY_LOCATION src{}; src.pResource = pics->copy[k]; src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+            const D3D12_BOX box{g_probe_xy[i][0], g_probe_xy[i][1], 0, g_probe_xy[i][0] + 1, g_probe_xy[i][1] + 1, 1};
+            real(l, &dst, 0, 0, 0, &src, &box);
+        }
+        transition(l, pics->copy[k], D3D12_RESOURCE_STATE_COPY_SOURCE, COPY_REST);
+    }
+    g_probe_numbers = n;
+    g_probe_wait = PROBE_WAIT;
+    LOGI("%s wirepaint probe: ask %d taken on pictures of %llu x %u (the part looked at: %u x %u); the numbers follow in a few frames", TAG, asked, (unsigned long long)pics->w, pics->h, w, h);
 }
 
 // which marker a picture is, by its odd size: -1 = none
@@ -232,8 +343,12 @@ bool paint(ID3D12GraphicsCommandList* l, ID3D12Resource* rad, const D3D12_RESOUR
     if (slot.ready.load(std::memory_order_acquire) == 0 || slot.span_set < 0 || slot.span_set >= settings::WIREPAINT_SPAN_SETS) return false;
     const SpanSet& set = g_sets[slot.span_set];
     if (set.buf == nullptr && slot.n.count > 0) return false;
-    for (int k = 0; k < KINDS; ++k) if (g_copy[k] == nullptr || g_copy_desc[k].Width != rd.Width || g_copy_desc[k].Height != rd.Height) return false;
-    if (!make_out(rd)) return false;
+    PicSet* pics = set_for(rd.Width, rd.Height, false);
+    if (pics == nullptr) return false;
+    for (int k = 0; k < KINDS; ++k) if (pics->copy[k] == nullptr) return false;   // a trace picture of this size never came: nothing to go by
+    if (!make_out(pics, rd)) return false;
+    D3D12_GPU_DESCRIPTOR_HANDLE table = g_heap->GetGPUDescriptorHandleForHeapStart();
+    table.ptr += (UINT64)heap_slot(pics, 0) * g_heap_step;
     const UINT w = slot.region_w < rd.Width ? slot.region_w : (UINT)rd.Width, h = slot.region_h < rd.Height ? slot.region_h : rd.Height;
     if (w == 0 || h == 0) return false;
     uint8_t* at = g_cb_map + (size_t)g_cb_next * CB_SLOT;
@@ -245,13 +360,14 @@ bool paint(ID3D12GraphicsCommandList* l, ID3D12Resource* rad, const D3D12_RESOUR
         l->SetDescriptorHeaps(1, &g_heap);
         l->SetComputeRootSignature(g_root);
         l->SetPipelineState(g_pso);
-        l->SetComputeRootDescriptorTable(0, g_heap->GetGPUDescriptorHandleForHeapStart());
+        l->SetComputeRootDescriptorTable(0, table);
         l->SetComputeRootConstantBufferView(1, cb_at);
         l->SetComputeRootShaderResourceView(2, set.buf != nullptr ? set.buf->GetGPUVirtualAddress() : cb_at);   // no spans (a test view): any buffer, never read
         l->Dispatch((w + 7) / 8, (h + 7) / 8, 1);
-        transition(l, g_out, OUT_REST, D3D12_RESOURCE_STATE_COPY_SOURCE);
-        whole_copy(l, rad, g_out, w, h, real);
-        transition(l, g_out, D3D12_RESOURCE_STATE_COPY_SOURCE, OUT_REST);
+        transition(l, pics->out, OUT_REST, D3D12_RESOURCE_STATE_COPY_SOURCE);
+        whole_copy(l, rad, pics->out, w, h, real);
+        transition(l, pics->out, D3D12_RESOURCE_STATE_COPY_SOURCE, OUT_REST);
+        probe_step(l, pics, slot.n, w, h, real);
     }
     gpustate::put_back(l);
     return true;
@@ -272,10 +388,11 @@ bool on_copy(ID3D12GraphicsCommandList* l, const D3D12_TEXTURE_COPY_LOCATION* ds
     if (into >= 0) {
         // the engine's picture `into`, readable by a copy right now: all of it into ours
         sd = src->pResource->GetDesc();
-        if (!make_copy(into, sd)) return true;
-        transition(l, g_copy[into], COPY_REST, D3D12_RESOURCE_STATE_COPY_DEST);
-        whole_copy(l, g_copy[into], src->pResource, (UINT)sd.Width, sd.Height, real);
-        transition(l, g_copy[into], D3D12_RESOURCE_STATE_COPY_DEST, COPY_REST);
+        ID3D12Resource* ours = make_copy(into, sd);
+        if (ours == nullptr) return true;
+        transition(l, ours, COPY_REST, D3D12_RESOURCE_STATE_COPY_DEST);
+        whole_copy(l, ours, src->pResource, (UINT)sd.Width, sd.Height, real);
+        transition(l, ours, D3D12_RESOURCE_STATE_COPY_DEST, COPY_REST);
         g_taken.fetch_add(1, std::memory_order_relaxed);
         return true;
     }
@@ -304,6 +421,8 @@ bool gpu_write_spans(int set, const GpuSpan* spans, int count) {
     if (count > 0) std::memcpy(s.map, spans, sizeof(GpuSpan) * (size_t)count);
     return true;
 }
+
+void gpu_probe(int ask) { g_probe_asked.store(ask, std::memory_order_relaxed); }
 
 bool gpu_failed(const char** why) { if (why != nullptr) *why = g_why.load(); return g_failed.load(); }
 

@@ -34,13 +34,14 @@ constexpr const wchar_t* MARK_NAME = L"sh2vr.WireMark";
 // ---- what the switch file says (the game thread writes, the render thread reads) ----
 std::atomic<bool> g_on{false};
 std::atomic<float> g_dark{settings::WIREPAINT_DARK}, g_radius{settings::WIREPAINT_RADIUS_CM}, g_fog_cm{settings::WIREPAINT_FOG_CM};
-std::atomic<int> g_test{0}, g_rel{1}, g_hit_mode{0};
+std::atomic<int> g_test{0}, g_rel{1}, g_hit_mode{0}, g_depth_mode{0};
 double g_range_cm = settings::WIREPAINT_RANGE_CM;
 
 // ---- the spans near James, published set by set ----
 struct Published { std::atomic<int> set{-1}; int count[settings::WIREPAINT_SPAN_SETS] = {}; double anchor[settings::WIREPAINT_SPAN_SETS][3] = {}; };
 Published g_pub;
 std::atomic<double> g_pawn[3];   // where James stands (for the "is this the eye's matrix" check)
+std::atomic<bool> g_pawn_known{false};   // 2026-12-22: looked for in the main menu, with James at 0 0 0, the world-to-eye matrix was taken for its inverse
 
 std::wstring profile(const wchar_t* f) { return appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + f; }
 
@@ -65,7 +66,7 @@ void read_switch() {
     const bool on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
     float dark = settings::WIREPAINT_DARK, radius = settings::WIREPAINT_RADIUS_CM, fog = settings::WIREPAINT_FOG_CM;
     double range = settings::WIREPAINT_RANGE_CM;
-    int test = 0, rel = 1, hit = 0;
+    int test = 0, rel = 1, hit = 0, depth = 0, probe = 0;
     if (on) {
         std::wifstream f(p.c_str());
         std::wstring line;
@@ -77,16 +78,19 @@ void read_switch() {
             else if (k == L"radius" && v > 0.01 && v < 100) radius = (float)v;
             else if (k == L"fog" && v > 1 && v < 10000) fog = (float)(v * 100.0);
             else if (k == L"range" && v > 1 && v < 500) range = v * 100.0;
-            else if (k == L"test" && v >= 0 && v <= 4) test = (int)v;
+            else if (k == L"test" && v >= 0 && v <= 7) test = (int)v;
+            else if (k == L"depth") depth = v != 0 ? 1 : 0;
+            else if (k == L"probe") probe = (int)v;
             else if (k == L"rel") rel = v != 0 ? 1 : 0;
             else if (k == L"hit") hit = v != 0 ? 1 : 0;
         }
     }
-    const bool changed = on != g_on.load() || dark != g_dark.load() || radius != g_radius.load() || fog != g_fog_cm.load() || range != g_range_cm || test != g_test.load() || rel != g_rel.load() || hit != g_hit_mode.load();
-    g_dark.store(dark); g_radius.store(radius); g_fog_cm.store(fog); g_range_cm = range; g_test.store(test); g_rel.store(rel); g_hit_mode.store(hit);
+    const bool changed = on != g_on.load() || dark != g_dark.load() || radius != g_radius.load() || fog != g_fog_cm.load() || range != g_range_cm || test != g_test.load() || rel != g_rel.load() || hit != g_hit_mode.load() || depth != g_depth_mode.load();
+    g_dark.store(dark); g_radius.store(radius); g_fog_cm.store(fog); g_range_cm = range; g_test.store(test); g_rel.store(rel); g_hit_mode.store(hit); g_depth_mode.store(depth);
     g_on.store(on);
+    gpu_probe(probe);
     if (changed) {
-        if (on) LOGI("%s wirepaint: ON (sh2vr_wirepaint.txt): dark %.2f, radius %.2f cm, fog %.0f m, range %.0f m, test view %d, pixels counted from %s, the ray's own hit %s", TAG, dark, radius, fog / 100.0f, range / 100.0, test, rel ? "the view's corner" : "the buffer's corner", hit ? "ignored" : "respected");
+        if (on) LOGI("%s wirepaint: ON (sh2vr_wirepaint.txt): dark %.2f, radius %.2f cm, fog %.0f m, range %.0f m, test view %d, pixels counted from %s, the ray's own hit %s, the depth picture read as %s", TAG, dark, radius, fog / 100.0f, range / 100.0, test, rel ? "the view's corner" : "the buffer's corner", hit ? "ignored" : "respected", depth ? "the device's z" : "a distance in cm");
         else LOGI("%s wirepaint: off (no sh2vr_wirepaint.txt in the profile): no pass is added", TAG);
     }
 }
@@ -200,6 +204,7 @@ void cull() {
     ue::Vec3 james{};
     if (pawn == nullptr || !ue::call_ret(pawn, L"K2_GetActorLocation", {}, james)) return;
     g_pawn[0].store(james.x); g_pawn[1].store(james.y); g_pawn[2].store(james.z);
+    g_pawn_known.store(true);
     const ue::Vec3 anchor{std::round(james.x / 100.0) * 100.0, std::round(james.y / 100.0) * 100.0, std::round(james.z / 100.0) * 100.0};
     struct Near { double d; const Span* s; };
     std::vector<Near> near_;
@@ -283,7 +288,7 @@ bool near_pawn(const double* m) {
 
 void find_matrices(const uint8_t* view) {
     static uint8_t bytes[settings::WIREPAINT_VIEW_SCAN_TO + 256];
-    if (g_matrix_gave_up) return;
+    if (g_matrix_gave_up || !g_pawn_known.load()) return;
     if (!copy_guarded(bytes, view, sizeof bytes)) return;
     int proj = -1, eye = -1, rigid_seen = 0;
     for (unsigned o = settings::WIREPAINT_VIEW_SCAN_FROM; o + 128 <= settings::WIREPAINT_VIEW_SCAN_TO && (proj < 0 || eye < 0); o += 8) {
@@ -330,6 +335,7 @@ bool fill_slot(Slot& slot, const uint8_t* view, const uint8_t* frame) {
     double p[16], e[16];
     if (!copy_guarded(p, view + g_proj_at, sizeof p) || !copy_guarded(e, view + g_eye_at, sizeof e)) return false;
     if (!is_projection(p) || !is_rigid(e)) return false;
+    if (!near_pawn(e)) { g_eye_at = -1; g_proj_at = -1; return false; }   // not the eye any more (or never was): looked for again
     const int set = g_pub.set.load(std::memory_order_acquire);
     if (set < 0) return false;
     ViewNumbers& n = slot.n;
@@ -342,17 +348,57 @@ bool fill_slot(Slot& slot, const uint8_t* view, const uint8_t* frame) {
     const bool rel = g_rel.load() != 0;
     n.view_min[0] = rel ? 0.0f : (float)rect[0] / (float)factor; n.view_min[1] = rel ? 0.0f : (float)rect[1] / (float)factor;
     n.count = (uint32_t)g_pub.count[set]; n.test = (uint32_t)g_test.load();
-    n.dark = g_dark.load(); n.fog_cm = g_fog_cm.load(); n.radius_scale = 1.0f; n.hit_mode = (float)g_hit_mode.load();
+    n.dark = g_dark.load(); n.fog_cm = g_fog_cm.load(); n.znear = g_depth_mode.load() != 0 ? (float)p[14] : 0.0f; n.hit_mode = (float)g_hit_mode.load();
     slot.span_set = set;
     slot.region_w = rel ? (uint32_t)vsize[0] : (uint32_t)bsize[0]; slot.region_h = rel ? (uint32_t)vsize[1] : (uint32_t)bsize[1];
     return true;
 }
 
+// each distinct shape of a reflections call, said once: the view's rectangle, the frame's numbers, the four pictures' sizes
+void say_shape(const uint8_t* view, const uint8_t* frame, bool ok) {
+    struct Shape { int32_t rect[4], factor, vsize[2], bsize[2], ext[KINDS][2], ok; };
+    static Shape seen[24];
+    static int n_seen = 0;
+    Shape s{};
+    copy_guarded(s.rect, view + settings::WIREPAINT_VIEW_RECT, sizeof s.rect);
+    copy_guarded(&s.factor, frame + settings::WIREPAINT_FRAME_FACTOR, sizeof s.factor);
+    copy_guarded(s.vsize, frame + settings::WIREPAINT_FRAME_VIEW_SIZE, sizeof s.vsize);
+    copy_guarded(s.bsize, frame + settings::WIREPAINT_FRAME_BUFFER_SIZE, sizeof s.bsize);
+    for (int k = 0; k < KINDS; ++k) std::memcpy(s.ext[k], g_cur.desc[k] + settings::WIREPAINT_DESC_EXTENT, sizeof s.ext[k]);
+    s.ok = ok ? 1 : 0;
+    for (int i = 0; i < n_seen; ++i) if (std::memcmp(&seen[i], &s, sizeof s) == 0) return;
+    if (n_seen >= 24) return;
+    seen[n_seen++] = s;
+    LOGI("%s wirepaint: a reflections call of a new shape (%s): view rectangle %d,%d..%d,%d; factor %d; view/factor %d x %d; buffer/factor %d x %d; pictures: ray %d x %d, depth %d x %d, hit %d x %d, radiance %d x %d; view %p", TAG, ok ? "passes added" : "NOT trusted, nothing added",
+         s.rect[0], s.rect[1], s.rect[2], s.rect[3], s.factor, s.vsize[0], s.vsize[1], s.bsize[0], s.bsize[1], s.ext[RAY][0], s.ext[RAY][1], s.ext[DEPTH][0], s.ext[DEPTH][1], s.ext[HIT][0], s.ext[HIT][1], s.ext[RADIANCE][0], s.ext[RADIANCE][1], (const void*)view);
+}
+
+// the one byte of the engine's copy step that says whether its pass may be dropped: checked and made writable once
+uint8_t* g_cull_flag = nullptr;
+bool g_cull_flag_bad = false;
+bool cull_flag_ready() {
+    if (g_cull_flag != nullptr) return true;
+    if (g_cull_flag_bad) return false;
+    uint8_t* at = exe() + settings::WIREPAINT_PASS_FLAG_RVA;
+    uint8_t now[3] = {};
+    DWORD old = 0;
+    if (!copy_guarded(now, at, sizeof now) || now[0] != 0x41 || now[1] != 0xB1 || now[2] != settings::WIREPAINT_PASS_FLAG_GAME || !VirtualProtect(at + 2, 1, PAGE_EXECUTE_READWRITE, &old)) {
+        g_cull_flag_bad = true;
+        LOGW("%s wirepaint: the copy step's flag byte is not what this was found in (another game version): no pass is added", TAG);
+        return false;
+    }
+    g_cull_flag = at + 2;
+    return true;
+}
+
 void add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
+    if (!cull_flag_ready()) return;
     const int slot_no = g_next_slot;
     Slot& slot = g_slots[slot_no];
     slot.ready.store(0, std::memory_order_release);
-    if (!fill_slot(slot, view, frame)) { g_no_view.fetch_add(1, std::memory_order_relaxed); return; }
+    const bool ok = fill_slot(slot, view, frame);
+    say_shape(view, frame, ok);
+    if (!ok) { g_no_view.fetch_add(1, std::memory_order_relaxed); return; }
     slot.ready.store(1, std::memory_order_release);
     g_next_slot = (slot_no + 1) % settings::WIREPAINT_SLOTS;
     const auto make = reinterpret_cast<MakeFn>(exe() + settings::RDGLIST_CREATE_RVA);
@@ -366,19 +412,23 @@ void add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
         mark[k] = make(builder, reinterpret_cast<const uint64_t*>(d), MARK_NAME, 0);
         if (mark[k] == nullptr) return;
     }
-    // one pixel of each trace picture into its marker, then one pixel of each marker back (which keeps the first four
-    // from being culled: the resolve step reads the pictures they end in). Radiance goes back last: our pass runs there.
+    // One pixel of each trace picture into its marker, then one pixel of the radiance marker back (our pass runs there).
+    // 2026-12-22 live: the copies were first kept alive by copying every marker back, but the full-size run of the
+    // reflections function (the one the bright puddles come from) never reads its ray and depth pictures again, so the
+    // frame builder dropped those copies as unused. The engine's copy step hands its pass over with the flag "copy"
+    // (mov r9b, 8 at exe + 0x402ACDB); for the length of our five calls that byte reads 0x18 = "copy, never dropped".
     alignas(4) uint8_t info[settings::WIREPAINT_INFO_BYTES] = {};
     const int32_t one[3] = {1, 1, 1};
     std::memcpy(info, one, sizeof one);
     const uint32_t single = 1;
     std::memcpy(info + settings::WIREPAINT_INFO_SLICES, &single, sizeof single);
     std::memcpy(info + settings::WIREPAINT_INFO_MIPS, &single, sizeof single);
+    *g_cull_flag = settings::WIREPAINT_PASS_FLAG_KEPT;
     for (int k = 0; k < KINDS; ++k) copy(builder, g_cur.tex[k], mark[k], info);
-    for (int k = 0; k < KINDS; ++k) {
-        if (k == RADIANCE) { const int32_t from_x = slot_no; std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, &from_x, sizeof from_x); }
-        copy(builder, mark[k], g_cur.tex[k], info);
-    }
+    const int32_t from_x = slot_no;
+    std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, &from_x, sizeof from_x);
+    copy(builder, mark[RADIANCE], g_cur.tex[RADIANCE], info);
+    *g_cull_flag = settings::WIREPAINT_PASS_FLAG_GAME;
     g_added.fetch_add(1, std::memory_order_relaxed);
 }
 } // namespace

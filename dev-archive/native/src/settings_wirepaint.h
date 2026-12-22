@@ -7,6 +7,8 @@ namespace sh2vr::settings {
 
 // ---- the exe: where things are (RVAs) ----
 constexpr unsigned WIREPAINT_COPY_PASS_RVA = 0x402AB80;       // the engine's AddCopyTexturePass(builder, from, to, info); names its pass "CopyTexture(%s -> %s)" at exe + 0x402AC48
+constexpr unsigned WIREPAINT_PASS_FLAG_RVA = 0x402ACDB;       // in that copy step: 41 B1 08 = mov r9b, 8, the pass flags (8 = copy; 0x10 more = never dropped as unused)
+constexpr unsigned char WIREPAINT_PASS_FLAG_GAME = 0x08, WIREPAINT_PASS_FLAG_KEPT = 0x18;
 constexpr unsigned WIREPAINT_RAY_CALL_RVA = 0x35049FC;        // the call that makes "Lumen.Reflections.ReflectionRayBuffer" (four half floats), in the reflections function exe + 0x3504590
 constexpr unsigned WIREPAINT_DEPTH_CALL_RVA = 0x3504A98;      // the call that makes "Lumen.Reflections.ReflectionDownsampledDepth" (one float)
 constexpr unsigned WIREPAINT_NAME_RAY_RVA = 0x697A4F0;        // the pictures' name texts: the stand-in tells the making calls apart by the name it is handed
@@ -40,8 +42,8 @@ constexpr float WIREPAINT_CULL_S = 0.5f;                      // the near spans 
 constexpr float WIREPAINT_SCAN_S = 3.0f;                      // the loaded cables are looked for this often
 constexpr float WIREPAINT_FILE_S = 1.0f;                      // the switch file is read this often
 constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at most this often while on
-constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 1200.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
-constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 4.0f;
+constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 8000.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
+constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 6.0f;
 constexpr double WIREPAINT_CAMERA_NEAR_PAWN_CM = 10000.0;     // the matrix taken for "eye to world" must put the eye this near James
 
 } // namespace sh2vr::settings

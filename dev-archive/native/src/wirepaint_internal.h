@@ -19,7 +19,7 @@ struct ViewNumbers {
     float az[3]; float p20;
     float view_size[2]; float p21; float pix;   // the view's full size; a ray pixel's half-width per cm of path
     float view_min[2]; uint32_t count; uint32_t test;   // the view's corner in the ray pictures' own pixels; spans; the test view
-    float dark; float fog_cm; float radius_scale; float hit_mode;
+    float dark; float fog_cm; float znear; float hit_mode;   // znear > 0: the depth picture is the device's z
 };
 static_assert(sizeof(ViewNumbers) == 112, "the constant block's layout");
 
@@ -38,6 +38,7 @@ static_assert(sizeof(GpuSpan) == 64, "the span's layout");
 // wirepaint_gpu.cpp
 bool gpu_write_spans(int set, const GpuSpan* spans, int count);   // game thread: the set's buffer (made on first use) filled
 bool gpu_failed(const char** why);
+void gpu_probe(int ask);   // a new number = read a grid of pixels of the four copies back and write them to the log
 void gpu_counts(unsigned& painted, unsigned& taken, unsigned& skipped_list, unsigned& skipped_other);   // since the last ask
 
 } // namespace sh2vr::wirepaint

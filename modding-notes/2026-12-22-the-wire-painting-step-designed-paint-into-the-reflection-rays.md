@@ -88,3 +88,41 @@ Cost `[hypothesis]`: two views x about 0.8 M pixels x up to 128 spans, most pixe
 3. A number test of the span maths against a brute-force closest distance (tests/).
 4. Live, pretend headset first: test views 1-4, then the wires, then the bars off (`sh2vr_nowires.txt`) and an
    on/off cost pair; then the real headset; then Tefa's eyes.
+
+## 6. Built and run the same night (b140 to b146, /pd then /lm, Fable; pretend headset, then the real one on the desk)
+
+Tefa, 02:1x: go on once the Village window is done; it was closed at 02:5x. Code: `dev-archive/native/src/wirepaint.cpp`,
+`wirepaint_gpu.cpp`, `wirepaint_math.h`, `gpustate.cpp`, `settings_wirepaint.h`; reflwipe's stub keeps r13 and rbp and
+stands in the two extra making calls; deband's copy stand-in hands copies over first; `wirefit.py --spans` made
+**3,196 hanging spans** from the 406 cable meshes (worst miss: median 0.0, 95 % under 2.5 cm, max 11.6 cm);
+`tests/wirepaint_test.cpp` (4,000 rays against a brute-force answer: none wrong; rays ALONG a wire needed Newton steps
+with the curvature term and two starts). Pictures and tools: `dev-archive/recon/2026-12-22-wirepaint/`.
+
+What the live runs settled (section 2's "to be proven" list) `[verified-live 2026-12-22, n=1 start each unless said]`:
+
+| question | answer |
+| --- | --- |
+| does a pass of ours in the middle of the engine's lists leave the game whole? | yes: 7 starts, in play up to 5 minutes each, no crash in play, the picture clean; 0 lists "not known" (gpustate) |
+| the reflections function runs how often? | **twice per eye a frame**: once at factor 2 (the half-size pictures) and once at factor 1 (full size). Both are painted since b145 |
+| the pictures' pixels | counted from the VIEW's corner (both eyes painted with the region 0..view/factor), although both eyes' pictures are buffer-sized |
+| the depth picture | the road point's distance in **cm**; **negative = not traced** (-1, or the distance with a minus) |
+| the ray picture | a unit direction in the world, up = +z; w is small (0.01-0.13: the cone) |
+| the hit picture | **negative = a hit at that distance, positive = a miss** (then the wire counts however far) |
+| the view's matrices | projection at view + 0xF0, **eye-to-world at view + 0x550** (world-to-eye at + 0x4D0; found by shape, the eye must be near James; looked for in the main menu it took the wrong one, b143) |
+| the road point rebuilt from them | three probed pixels, 2.6 m, 2.6 m and 19 m away, all at z = 15 (James's feet are at about 17) `[measured]` |
+| the copies dropped as unused | yes, in the full-size run (it never reads its ray and depth pictures again); cured by the pass flag "never dropped" for the length of our five calls (the byte at exe + 0x402ACDD, 8 <-> 0x18) |
+| cost, real headset on the desk, town start | 14.5 ms off, 15.0 ms on, A/B/A/B: **+0.5 ms a frame** with 160 spans (the dev counter cmdcount was on throughout) |
+
+What the eyes got so far: test view 1 tints the WET ROAD's reflection red in both eyes (seen in the session's
+pictures); with the wires on at 6 cm and at 20 cm across, a soft dark band lies on the wet road beyond the kerb, where
+the wires overhead mirror (`sim-r3-diff.png`, `b145-r10-diff.png`: with against without, the difference amplified). The
+bright puddle by the kerb at the town start did NOT change in any test: its shine does not come from these ray pictures
+`[measured, n=1 spot]`; what draws it is not known. Test views 2 and 6 (bands, chequer) never showed on the rough road.
+
+Not done: a look at true wire width in a mirror-like puddle (the pretend headset's picture is too coarse; the real
+headset on the desk looks at the town map, and neither a pad turn through the connector nor turning James moves the
+mod's own view direction). **That look is Tefa's, worn.** Open as well: a crash dump at every quit (7 of 7 today; whether
+b139 did the same is not checked); the 0.5 ms (four whole-picture copies and a full-size pass per view: room to cut).
+
+**Left installed: b146**, with `sh2vr_wirepaint.txt` (`radius 1.2`, `dark 0.9`, `fog 60`) and `sh2vr_wirespans.txt` in
+the profile, and `sh2vr_nowires.txt` (the old bars off). Off again: take `sh2vr_wirepaint.txt` away (live, no restart).

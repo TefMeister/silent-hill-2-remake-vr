@@ -17,7 +17,8 @@
 //   1 = every traced pixel tinted red (the pass reaches the picture, and where)
 //   2 = bands every 2 m of the road point's depth (the depth picture is what we think)
 //   3 = the ray's direction as colour (the ray picture is what we think)
-//   4 = two fat wires crossed 4 m over James, no table needed (the geometry lines up)
+//   4 = two fat 80 m wires crossed 4 m over James, no table needed (the geometry lines up)
+//   5 = bands of the road point's height; 6 = a 1 m chequer on the ground; 7 = bands of the ray's own reach
 //
 // How it reaches the GPU (three threads):
 //   game thread   tick(): the switch file, the spans table, the loaded cable meshes, the spans near James into a buffer.
@@ -34,7 +35,9 @@
 //
 // ASK: sh2vr_wirepaint.txt in the profile = on (and reflwipe at level 1 or more, its default). Lines, all optional:
 //   dark 0.9 | radius 1.2 (cm) | fog 60 (m) | range 80 (m) | test 0..4 | rel 1 (0 = the pictures' pixels are the whole
-//   buffer's, not the view's) | hit 0 (1 = ignore the ray's own hit distance)
+//   buffer's, not the view's) | hit 0 (1 = ignore the ray's own hit distance) |
+//   depth 0 (1 = read the depth picture as the device's z; 2026-12-22, read back live: it holds cm) | probe N (a new N =
+//   a grid of pixels of the four pictures written to the log)
 // No file = not one byte more of the game is touched and no pass is added.
 #pragma once
 

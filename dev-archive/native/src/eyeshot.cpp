@@ -191,7 +191,7 @@ void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigne
     if (!g_armed.load(std::memory_order_relaxed) || g_wait >= 0 || list == nullptr || color == nullptr) return;
     const D3D12_RESOURCE_DESC d = color->GetDesc();
     if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1) return;
-    if (d.Width < 2000) return;   // not the double-wide picture of both eyes (a small render of the game's own): wait for the next call
+    if (d.Width < 1500) return;   // not the double-wide picture of both eyes (a small render of the game's own): wait for the next call. 2026-12-22: was 2000, which shut out the pretend headset's 1672-wide picture
     if (part_w == 0 || part_h == 0) { part_w = (unsigned)d.Width; part_h = d.Height; base_x = base_y = 0; }
     const int part = base_x > 0 ? 2 : 1;
     if ((g_parts & part) != 0) return;   // this eye is in already: wait for the other eye's call
