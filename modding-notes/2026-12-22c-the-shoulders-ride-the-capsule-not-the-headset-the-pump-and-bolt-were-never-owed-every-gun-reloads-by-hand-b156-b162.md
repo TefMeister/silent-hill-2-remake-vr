@@ -88,3 +88,8 @@ b156 the arms file (probe, stretch, shoulder, elbow) · b157 + jacket · b158 + 
 + the headset follower in the probe · b160 + headanchor · b161 + the shot told to the pack · **b162** + the pump by
 the two-handed hold (installed). None hung or crashed. The pictures not kept in the repo are in the local build
 folder on D: (`recon-raw/2026-12-22c-hands-and-reloads`).
+
+## 7. Seen in the last log, not looked into
+
+- `params: sh2vr_front_grips.json not found` once per start: the saved front grips (frontgrip.cpp) are not in the profile's data folder, so the left hand on a long gun uses the gun's live `Holder_L` socket only and the saved finger pose may be missing. To check with SH2-104.
+- Ghost Hand, the last run (353 s): the right hand wanders 0.3 cm from the controller, the LEFT 8.1 cm with 10 jumps (the pump and bolt rides by the robot).
