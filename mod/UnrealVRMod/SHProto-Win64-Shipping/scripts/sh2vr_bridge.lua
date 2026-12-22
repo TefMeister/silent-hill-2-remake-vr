@@ -7,6 +7,7 @@
 --   hang things on them (attachments, melee) read SH2VR_IK_MESH_NAME through ik.getCurrentMesh().
 -- 2026-10-31 evening: plugin -> Lua "sh2vr_grips" ("L=1;R=0"): the REAL grips. The plugin's button layer keeps the grips from
 --   the pad, so the shotgun / rifle reloads and the pump / bolt below read SH2VR_GRIP_L instead of the pad's LB.
+-- 2026-12-22: plugin -> Lua "sh2vr_shot" ("Shotgun" / "Rifle"): the plugin's trigger fired that gun; its pump / bolt is owed.
 --   Lua -> plugin "sh2vr_gate" ("gate=1"): a pump or bolt is owed; the plugin's lowered trigger waits for it.
 -- 2026-12-04: plugin -> Lua "sh2vr_light" ("hand" / "head"): where the flashlight is; sets the pack's Light Location.
 local uevrUtils = require("libs/uevr_utils")
@@ -77,10 +78,21 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 		SH2VR_GRIP_R = string.find(eventData, "R=1", 1, true) ~= nil
 		-- 2026-11-16: the left trigger too (nil from an older plugin: the pump then works as before, without LT)
 		if string.find(eventData, "LT=", 1, true) ~= nil then SH2VR_TRIG_L = string.find(eventData, "LT=1", 1, true) ~= nil end
+		-- 2026-12-22 (SH2-103): the plugin holds the long gun in two hands (the drawn left hand is ON its front): the pump
+		-- takes that as "the hand is on the pump", wherever the real controller is
+		if string.find(eventData, "TH=", 1, true) ~= nil then SH2VR_TWOHAND = string.find(eventData, "TH=1", 1, true) ~= nil end
 	elseif eventName == "sh2vr_bolt" and eventData == "unlock" then
 		-- 2026-11-01: the right hand worked the rifle's bolt (rhbolt.cpp): the pack's bolt unlocks as if pulled
 		if okBolt and rifleBolt ~= nil and rifleBolt.unlockFromPlugin ~= nil then
 			pcall(function() rifleBolt.unlockFromPlugin("the right hand (sh2vr)") end)
+		end
+	elseif eventName == "sh2vr_shot" then
+		-- 2026-12-22 (SH2-103): the plugin's trigger fired a long gun: its pump / bolt is owed from now (the pack's own
+		-- after-shot hook does not run for the plugin's shot)
+		if eventData == "Shotgun" and okPump and shotgunPump ~= nil and shotgunPump.lockFromPlugin ~= nil then
+			pcall(function() shotgunPump.lockFromPlugin("the plugin's shot") end)
+		elseif eventData == "Rifle" and okBolt and rifleBolt ~= nil and rifleBolt.lockFromPlugin ~= nil then
+			pcall(function() rifleBolt.lockFromPlugin("the plugin's shot") end)
 		end
 	elseif eventName == "sh2vr_light" then
 		-- 2026-12-04, b055: the flashlight taken in the left hand at the left shoulder (holsters.cpp), or put back.

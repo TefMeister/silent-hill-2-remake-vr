@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "armanchor.h"
 #include "arms.h"
 #include "bridge.h"
 #include "fingers.h"
@@ -53,6 +54,9 @@ Rot make_rot_from_xz(Vec3 x, Vec3 z) { Rot o; ue::call_ret(kml(), L"MakeRotFromX
 Quat quat_from_euler_kismet(Rot r) { Quat q; ue::call_ret(kml(), L"Quat_MakeFromEuler", {Vec3{r.roll, r.pitch, r.yaw}}, q); return q; }   // Roll, Pitch, Yaw, as the Lua fed it
 double fclamp(double v, double lo, double hi) { return v < lo ? lo : v > hi ? hi : v; }
 Quat quat_conj_unit(Quat q) { return Quat{-q.x, -q.y, -q.z, q.w}; }
+Quat quat_mul(Quat a, Quat b) {   // Hamilton, a then... a * b
+    return Quat{a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z};
+}
 
 // ---- the mesh (UPoseableMeshComponent) --------------------------------------------------------------------------
 Vec3 bone_loc(API::UObject* m, const API::FName& b, int space) { Vec3 o; ue::call_ret(m, L"GetBoneLocationByName", {b, (int32_t)space}, o); return o; }
@@ -68,7 +72,7 @@ Transform comp_to_world(API::UObject* m) { Transform o; ue::call_ret(m, L"K2_Get
 Vec3 comp_vec(API::UObject* m, const wchar_t* fn) { Vec3 o; ue::call_ret(m, fn, {}, o); return o; }   // GetRightVector / GetForwardVector / GetUpVector
 
 // ---- settings (ik_parameters.json, the active profile) --------------------------------------------------------------
-struct TwistBone { std::string bone; API::FName fname; double pitch = 0, yaw = 0, roll = 0; };
+struct TwistBone { std::string bone; API::FName fname; double pitch = 0, yaw = 0, roll = 0; bool jacket = false; };
 struct Solver {
     std::string id, label;
     std::string start_bone, joint_bone, end_bone, wrist_bone;
@@ -104,6 +108,7 @@ struct Solver {
         bool has_last_ctrl_rot = false; Rot last_ctrl_rot_ws;
         bool default_rot_known = false; Rot default_rot;                       // meshDefaultRotation[1]
         std::map<std::string, std::pair<Vec3, Vec3>> twist_vecs;              // twistBoneVecs: x, z in lower-arm space
+        Quat rest_hand_in_forearm{};                                           // the hand bone's turn in the elbow bone's frame on the rest pose (arms.cpp, wristzero)
         ikstretch::Arm stretch;                                                // ikstretch.cpp: the arm made longer (sh2vr_arms.txt, off without it)
     } st;
 };
@@ -397,6 +402,14 @@ void init_twist_vecs(Rig& rig, Solver& s) {
         const Rot bone_cs = bone_rot(rig.mesh, tb.fname, CS);
         s.st.twist_vecs[tb.bone] = {unrotate(forward_of(bone_cs), lower), unrotate(up_of(bone_cs), lower)};
     }
+    {   // the rest pose: the hand bone in the elbow bone's frame, and what the old count reads for a wrist that is straight
+        const Quat ql = quat_from_euler_kismet(lower), qh = quat_from_euler_kismet(bone_rot(rig.mesh, s.end_f, CS));
+        s.st.rest_hand_in_forearm = quat_mul(quat_conj_unit(ql), qh);
+        Quat sw{}; bool have = false;
+        const double tw = normalize_deg180(swing_twist(ql, qh, bone_dir_cs(rig.mesh, s.joint_f, s.end_f), sw, have));
+        LOGI("%s ik: %s arm at rest (a straight wrist): the old count reads a bend of %.0f and a twist of %.0f degrees (0 and 0 = the two bone frames are lined up)", TAG,
+             s.label.c_str(), have ? 2.0 * std::acos(fclamp(std::fabs(sw.w), 0.0, 1.0)) * (180.0 / PI) : 0.0, tw);
+    }
     std::vector<API::FName> forearm;
     for (const auto& tb : s.twist_bones) forearm.push_back(tb.fname);
     s.st.stretch.joint = s.joint_f; s.st.stretch.end = s.end_f;
@@ -407,14 +420,25 @@ void init_twist_vecs(Rig& rig, Solver& s) {
 void twist_forearm(Rig& rig, Solver& s, Vec3 lower_dir_cs, Rot lower_rot_cs, Rot hand_rot_cs) {
     if (s.twist_bones.empty()) return;
     Quat swing{}; bool have_swing = false;
-    const double twist_raw = normalize_deg180(swing_twist(quat_from_euler_kismet(lower_rot_cs), quat_from_euler_kismet(hand_rot_cs), lower_dir_cs, swing, have_swing));
+    Quat q_hand = quat_from_euler_kismet(hand_rot_cs);
+    if (arms::wrist_zero()) q_hand = quat_mul(q_hand, quat_conj_unit(s.st.rest_hand_in_forearm));   // counted from the rest pose: a straight wrist reads 0 and 0
+    const double twist_raw = normalize_deg180(swing_twist(quat_from_euler_kismet(lower_rot_cs), q_hand, lower_dir_cs, swing, have_swing));
     const double twist_deg = fclamp(twist_raw, -s.forearm_twist_max, s.forearm_twist_max);
     // sleeve.cpp (2026-12-03): the cuff's share of the hand's bend and twist grows the further the hand is turned
     const sleeve::Params sl = sleeve::params();
     const double bend_deg = have_swing ? 2.0 * std::acos(fclamp(std::fabs(swing.w), 0.0, 1.0)) * (180.0 / PI) : 0.0;
     sleeve::note(s.hand == controllers::LEFT ? 0 : 1, bend_deg, twist_raw);
     const double half_deg_to_rad = PI / 360.0;
-    for (const auto& tb : s.twist_bones) {
+    size_t index = 0;
+    for (const auto& tb0 : s.twist_bones) {
+        TwistBone tb = tb0;
+        const size_t at = index++;
+        if (tb.jacket) {   // arms.cpp: the cuff's shares and its slip back, live from the file
+            tb.pitch = tb.yaw = arms::jacket_bend(); tb.roll = arms::jacket_roll();
+            double t = (bend_deg - settings::ARMS_JACKET_BACK_FROM_DEG) / (settings::ARMS_JACKET_BACK_TO_DEG - settings::ARMS_JACKET_BACK_FROM_DEG);
+            t = fclamp(t, 0.0, 1.0);
+            ikstretch::slip_back(rig.mesh, s.st.stretch, at, arms::jacket_back_cm() * t * t * (3.0 - 2.0 * t), lower_dir_cs, lower_rot_cs);
+        }
         auto it = s.st.twist_vecs.find(tb.bone);
         if (it == s.st.twist_vecs.end()) break;   // the Lua breaks the loop too
         Vec3 x = rotate(it->second.first, lower_rot_cs), z = rotate(it->second.second, lower_rot_cs);
@@ -422,7 +446,7 @@ void twist_forearm(Rig& rig, Solver& s, Vec3 lower_dir_cs, Rot lower_rot_cs, Rot
         const double pitch = cuff ? sleeve::grown(tb.pitch, bend_deg, sl.bend_from, sl.bend_to, sl.bend_share) : tb.pitch;
         const double yaw = cuff ? sleeve::grown(tb.yaw, bend_deg, sl.bend_from, sl.bend_to, sl.bend_share) : tb.yaw;
         const double roll = cuff ? sleeve::grown(tb.roll, twist_raw, sl.twist_from, sl.twist_to, sl.twist_share) : tb.roll;
-        const double half = ((cuff ? twist_raw : twist_deg) * roll) * half_deg_to_rad;   // the cuff is not held at the forearm's largest twist: it goes on with the hand
+        const double half = (((cuff || tb.jacket) ? twist_raw : twist_deg) * roll) * half_deg_to_rad;   // the cuff is not held at the forearm's largest twist: it goes on with the hand
         const double sh = std::sin(half);
         const Quat tube{lower_dir_cs.x * sh, lower_dir_cs.y * sh, lower_dir_cs.z * sh, std::cos(half)};
         x = rotate_quat(x, tube); z = rotate_quat(z, tube);
@@ -601,6 +625,13 @@ bool load_solver(Rig& rig, const std::string& id, const json::Value& sp, Solver&
             s.twist_bones.push_back(t);
         }
     }
+    {   // the jacket's cuff, which the profile never listed (SH2-102): driven only by sh2vr_arms.txt's `jacket`, at rest without it
+        TwistBone t;
+        t.bone = s.hand == controllers::LEFT ? "l_jacket_sleeve" : "r_jacket_sleeve";
+        t.fname = ue::name(wide(t.bone));
+        t.jacket = true;
+        if (!ue::is_none(parent_bone(rig.mesh, t.fname))) s.twist_bones.push_back(t);
+    }
     s.controller = controllers::find(s.hand);
     return true;
 }
@@ -760,6 +791,12 @@ void tick(float delta) {
         for (const auto& [b, t] : rig.initial) set_bone_xform(rig.mesh, b, t, CS);
         for (auto& s : rig.solvers) s.st.stretch.stretched = false;   // every bone is back at its first place
         rig.was_animating = false;
+    }
+    double an_d = 0, an_b = 0, an_f = 0;
+    if (rig.solvers.size() >= 2 && arms::head_anchor(an_d, an_b, an_f)) {   // armanchor.cpp: the shoulders under the headset (sh2vr_arms.txt; nothing without its key)
+        const Solver& a = rig.solvers[0]; const Solver& b = rig.solvers[1];
+        const Solver& l = a.hand == controllers::LEFT ? a : b; const Solver& r = a.hand == controllers::LEFT ? b : a;
+        armanchor::apply(rig.mesh, bone_loc(rig.mesh, l.start_f, WS), bone_loc(rig.mesh, r.start_f, WS));
     }
     for (auto& s : rig.solvers) solve_two_bone(rig, s);
 }

@@ -1,0 +1,3 @@
+# sym.txt: both hands held at mirrored places, 45 cm ahead at chest height, 7 s
+1.0 R=0.15,1.40,-0.45 L=-0.15,1.40,-0.45 say=mirrored
+7.0

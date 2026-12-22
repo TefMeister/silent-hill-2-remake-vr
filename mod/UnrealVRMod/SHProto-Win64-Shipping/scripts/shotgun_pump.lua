@@ -534,6 +534,15 @@ local function unlock(reason)
 	end)
 end
 
+-- sh2vr (2026-12-22, SH2-103): the plugin's own trigger fires the gun past the hook below, so the plugin says when a
+-- shot was performed (sh2vr_bridge.lua, "sh2vr_shot"); found by the robot: two shots in a row with no pump between.
+function M.lockFromPlugin(reason)
+	local weapon = getEquippedShotgun()
+	if weapon ~= nil then
+		lockAfterShot(weapon, reason or "sh2vr shot")
+	end
+end
+
 function M.isBlockingFire()
 	return enabled() and (state.needsPump or state.awaitRtRelease) and getEquippedShotgun() ~= nil
 end
@@ -894,6 +903,11 @@ local function socketWorldLoc(attachment, socketName)
 end
 
 local function isLeftNearPump(attachment, marker)
+	-- sh2vr (2026-12-22, SH2-103): the plugin's two-handed hold puts the drawn hand on the pump from anywhere along the
+	-- barrel; the pack asked for the real controller within 6 cm of the pump bone, so a pump could look held and not count
+	if SH2VR_TWOHAND == true and attachment ~= nil then
+		return true
+	end
 	if attachment == nil or marker == nil then
 		return false
 	end

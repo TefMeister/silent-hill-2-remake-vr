@@ -16,7 +16,7 @@
 
 namespace sh2vr::ikstretch {
 
-struct Bone { API::FName name; ue::Vec3 rest_local; double along = 0; bool moves = false; };
+struct Bone { API::FName name; ue::Vec3 rest_local; double along = 0; bool moves = false; double back = 0; };
 struct Arm {
     API::FName joint, end;            // the elbow bone, the hand bone
     std::vector<Bone> forearm;        // the forearm's own bones, in the order they are set
@@ -25,6 +25,8 @@ struct Arm {
 
 // once, on the rest pose: each forearm bone's place in the elbow bone's frame and how far down the forearm it sits
 void learn(API::UObject* mesh, Arm& arm, const std::vector<API::FName>& forearm_bones, const ue::Rot& elbow_rot_cs);
+// one forearm bone (by its place in the list) slipped back up the forearm by cm (0 = home): the jacket's cuff, SH2-102
+void slip_back(API::UObject* mesh, Arm& arm, size_t index, double cm, const ue::Vec3& lower_dir_cs, const ue::Rot& elbow_rot_cs);
 // before a solve: the elbow and hand bones back at their true lengths (no-op unless the last solve stretched)
 void restore(API::UObject* mesh, Arm& arm, const ue::Vec3& shoulder_ws, double upper_len, double lower_len, const ue::Rot& elbow_rot_cs);
 // after a solve: stretch by up to cap_cm. Returns the centimetres added (0 = none).

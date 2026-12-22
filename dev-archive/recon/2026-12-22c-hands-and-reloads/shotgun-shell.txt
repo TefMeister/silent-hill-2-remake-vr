@@ -1,0 +1,6 @@
+# one shell from the ammo spot at the left hip to the loading port under the receiver; let go there
+0.8 L=-0.20,1.35,-0.10
+0.4 lg say=shell
+1.0 L=0.15,1.22,-0.45 lg
+0.4 lg
+0.5 say=let-go

@@ -539,6 +539,14 @@ function M.shouldForceNotReady(weapon)
 	return weapon ~= nil or getEquippedRifle() ~= nil
 end
 
+-- sh2vr (2026-12-22, SH2-103): see shotgun_pump.lua's lockFromPlugin; the same for the rifle's bolt.
+function M.lockFromPlugin(reason)
+	local weapon = getEquippedRifle()
+	if weapon ~= nil then
+		lockAfterShot(weapon, reason or "sh2vr shot")
+	end
+end
+
 function M.isBlockingFire()
 	return enabled() and (state.needsBolt or state.awaitRtRelease) and getEquippedRifle() ~= nil
 end

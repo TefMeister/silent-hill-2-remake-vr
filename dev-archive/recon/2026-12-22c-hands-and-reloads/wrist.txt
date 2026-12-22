@@ -1,0 +1,26 @@
+# wrist.txt: the right hand held 40 cm ahead at chest height, bent and rolled at the wrist; then the left the same
+1.0 R=0.15,1.35,-0.40 L=-0.15,1.35,-0.40 say=flat
+2.0
+1.0 R=0.15,1.35,-0.40,0,45,0 say=right-pitch-up-45
+2.0
+1.0 R=0.15,1.35,-0.40,0,80,0 say=right-pitch-up-80
+2.0
+1.0 R=0.15,1.35,-0.40,0,-60,0 say=right-pitch-down-60
+2.0
+1.0 R=0.15,1.35,-0.40,60,0,0 say=right-yaw-left-60
+2.0
+1.0 R=0.15,1.35,-0.40,-60,0,0 say=right-yaw-right-60
+2.0
+1.0 R=0.15,1.35,-0.40,0,0,90 say=right-roll-90
+2.0
+1.0 R=0.15,1.35,-0.40,0,0,-90 say=right-roll-minus-90
+2.0
+1.0 R=0.15,1.35,-0.40 L=-0.15,1.35,-0.40,0,80,0 say=left-pitch-up-80
+2.0
+1.0 L=-0.15,1.35,-0.40,-60,0,0 say=left-yaw-right-60
+2.0
+1.0 L=-0.15,1.35,-0.40,0,0,90 say=left-roll-90
+2.0
+1.0 L=-0.15,1.35,-0.40,0,0,-90 say=left-roll-minus-90
+2.0
+1.0 L=-0.15,1.35,-0.40 say=flat

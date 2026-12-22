@@ -15,6 +15,7 @@
 // UFunction never saw the pistol's shots, which hid door B's success for one run).
 #include "fire.h"
 
+#include <atomic>
 #include <set>
 #include <string>
 
@@ -30,6 +31,7 @@
 namespace sh2vr::fire {
 
 namespace {
+std::atomic<int> g_shot_to_tell{0};   // 1 shotgun, 2 rifle: a shot the pack has not been told about yet (SH2-103)
 int g_shots_performed = 0;          // counted by the hooks on <weapon class>::OnFirePerformed
 int g_shots_at_probe = 0;
 float g_report_in = -1.0f;          // seconds until the after-probe report, < 0 = none pending
@@ -69,6 +71,10 @@ void on_is_fire_ready_post(API::UFunction*, API::UObject*, void* params, void*) 
 // <weapon class>::OnFirePerformed(FVector ShootEndWorldLoc): the game calls it for every real shot
 bool on_fire_performed_pre(API::UFunction*, API::UObject* weapon, void*, void*) {
     ++g_shots_performed;
+    {   // SH2-103: a long gun's shot is told to the pack at the next tick (its pump / bolt is owed)
+        const std::string n = ue::name_of(weapon);
+        g_shot_to_tell.store(n.find("Shotgun") != std::string::npos ? 1 : n.find("Rifle") != std::string::npos ? 2 : 0);
+    }
     LOGI("%s fire: shot performed #%d by %s", TAG, g_shots_performed, ue::name_of(weapon).c_str());
     ammo::check(weapon, "shot, before");
     return true;   // let it run
@@ -261,6 +267,14 @@ void play_click() {
 
 void tick(float delta) {
     g_since_shot += delta;
+    if (const int told = g_shot_to_tell.exchange(0); told != 0) {
+        // no gate with sh2vr_noshotgate.txt in the profile (the way out if a pump or bolt will not work for the hand)
+        const std::wstring off = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_noshotgate.txt";
+        const bool gate = GetFileAttributesW(off.c_str()) == INVALID_FILE_ATTRIBUTES;
+        if (gate) bridge::tell_lua("sh2vr_shot", told == 1 ? "Shotgun" : "Rifle");
+        static int said = 0;
+        if (said++ < 6) LOGI("%s fire: the pack is %s that the %s fired: its %s is owed", TAG, gate ? "told" : "NOT told (sh2vr_noshotgate.txt)", told == 1 ? "shotgun" : "rifle", told == 1 ? "pump" : "bolt");
+    }
     if (g_click_queued) { g_click_queued = false; play_click(); }
     if (g_fire_queued) {   // on the game thread, where the game itself fires from
         g_fire_queued = false;

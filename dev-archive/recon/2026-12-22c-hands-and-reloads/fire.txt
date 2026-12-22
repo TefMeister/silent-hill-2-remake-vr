@@ -1,0 +1,3 @@
+# fire.txt: one trigger pull with the gun in the right hand alone; run with loops=N to empty a gun
+0.25 rt
+0.55

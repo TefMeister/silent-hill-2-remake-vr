@@ -1,0 +1,16 @@
+# reach.txt: each hand out to 45, 65 and 85 cm ahead of the body, and the right hand out to the side; 3 s held at each
+1.0 say=rest
+1.5 R=0.15,1.40,-0.45 say=right-45cm
+3.0
+1.5 R=0.15,1.45,-0.65 say=right-65cm
+3.0
+1.5 R=0.15,1.50,-0.85 say=right-85cm
+3.0
+1.5 R=0.65,1.45,-0.25 say=right-side
+3.0
+1.5 R=0.15,1.30,-0.20 L=-0.15,1.45,-0.65 say=left-65cm
+3.0
+1.5 L=-0.15,1.50,-0.85 say=left-85cm
+3.0
+1.5 L=-0.20,1.20,-0.25 say=rest
+1.0

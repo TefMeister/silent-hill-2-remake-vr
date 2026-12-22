@@ -39,7 +39,7 @@ void place_forearm(API::UObject* m, Arm& arm, const Rot& elbow_rot_cs, const Vec
     const Quat q = quat_from_euler(elbow_rot_cs);
     for (int pass = 0; pass < 2; ++pass)
         for (const Bone& b : arm.forearm)
-            if (b.moves) set_loc(m, b.name, add(add(joint_cs, rotate_quat(b.rest_local, q)), mul(lower_dir_cs, extra_lower * b.along)), CS);
+            if (b.moves) set_loc(m, b.name, add(add(joint_cs, rotate_quat(b.rest_local, q)), mul(lower_dir_cs, extra_lower * b.along - b.back)), CS);
 }
 } // namespace
 
@@ -58,6 +58,14 @@ void learn(API::UObject* mesh, Arm& arm, const std::vector<API::FName>& forearm_
         b.moves = hangs_on(mesh, n, arm.joint, arm.end);
         arm.forearm.push_back(b);
     }
+}
+
+void slip_back(API::UObject* mesh, Arm& arm, size_t index, double cm, const Vec3& lower_dir_cs, const Rot& elbow_rot_cs) {
+    if (index >= arm.forearm.size()) return;
+    Bone& b = arm.forearm[index];
+    if (!b.moves || (cm == 0.0 && b.back == 0.0)) return;
+    b.back = cm;
+    set_loc(mesh, b.name, add(add(loc(mesh, arm.joint, CS), rotate_quat(b.rest_local, quat_from_euler(elbow_rot_cs))), mul(lower_dir_cs, -cm)), CS);
 }
 
 void restore(API::UObject* mesh, Arm& arm, const Vec3& shoulder_ws, double upper_len, double lower_len, const Rot& elbow_rot_cs) {

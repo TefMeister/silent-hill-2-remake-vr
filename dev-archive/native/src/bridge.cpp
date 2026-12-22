@@ -8,6 +8,7 @@
 
 #include "common.h"
 #include "input.h"
+#include "twohand.h"
 
 namespace sh2vr::bridge {
 
@@ -67,14 +68,14 @@ bool long_gun_gate() { return g_gate; }
 
 void send_grips(float delta) {
     // 2026-11-16: + LT (4), for the shotgun's pump, which now counts a pull only while LT is held (shotgun_pump.lua)
-    const int now = (input::grip(false) ? 1 : 0) | (input::grip(true) ? 2 : 0) | (input::left_trigger() ? 4 : 0);
+    const int now = (input::grip(false) ? 1 : 0) | (input::grip(true) ? 2 : 0) | (input::left_trigger() ? 4 : 0) | (twohand::gun_two_handed() ? 8 : 0);   // 2026-12-22 (SH2-103): + the long gun held in two hands (8)
     g_grips_resend -= delta;
     if (now == g_grips_sent && g_grips_resend > 0.0f) return;
     g_grips_resend = 1.0f;
     const bool changed = now != g_grips_sent;
     g_grips_sent = now;
-    char buf[16];
-    std::snprintf(buf, sizeof buf, "L=%d;R=%d;LT=%d", now & 1, (now >> 1) & 1, (now >> 2) & 1);
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "L=%d;R=%d;LT=%d;TH=%d", now & 1, (now >> 1) & 1, (now >> 2) & 1, (now >> 3) & 1);
     tell_lua("sh2vr_grips", buf);
     static int logged = 0;
     if (changed && logged < 6) { ++logged; LOGI("%s bridge: real grips to the pack: %s", TAG, buf); }
