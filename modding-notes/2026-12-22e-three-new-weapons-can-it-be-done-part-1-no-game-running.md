@@ -87,10 +87,33 @@ Per gun `[hypothesis]`:
 VR makes this lighter than it would be flat: James's own gun animations are not needed, since the mod draws the arms
 and docks the hands itself.
 
+## Added the same day, after Tefa's yes to the unpacking tool: the game's real tables, read
+
+retoc v0.1.5 (checksum matched its release file) kept in `D:\Tools-sh2\retoc`; the game's weapon, item and table files
+unpacked to `D:\Tools-sh2\sh2-unpacked` (about 8 GB, the game's own files: never to GitHub). 4,504 files converted,
+0 failed `[measured 2026-12-22]`. What they show `[inferred-static]`, names read from the files, values not yet decoded:
+
+- `/Game/Game/Gameplay/Data/Items/Items_DT`: the Items table (150 KB). Per gun and per ammo kind: a mesh
+  (`Handgun_01_A`, `shotgun_05_A`, `Sniper_Rifle_01_Skeletal`, `HandgunAmmoClosed_01_A`, `ShotgunAmmo_01_B`,
+  `SniperRifleAmmo_01_A`), an inventory picture (`Pistol_Inv_TB`, `HandgunAmmo_Inv_TB` ...), a sound switch
+  (`Item_Type-Pistol`, `Item_Type-Ammo_Pistol` ...), and James's look-at-it animations.
+- `/Game/Game/Gameplay/Data/Items/WeaponItems_DT`: the Weapons table (13 KB). Six rows: Chainsaw, IronPipe, Pistol,
+  Rifle, Shotgun, WoodenPlank. Each names its class (`WeaponPistol_BP`, `WeaponShotgun_Alt_D_BP`, `WeaponRifle_BP` ...),
+  James's animation sets per pose (Normal, Injured, InDanger, InWater), dodges, and a crosshair widget.
+- `/Game/Game/Gameplay/Data/Character/Combat/WeaponManagementSettings_DA`: the order of the guns, about 1 KB, a plain
+  list of row names (it also names `LabOW_GreatKnife`).
+- The gun classes are small: `WeaponPistol_BP` is 23 KB + 16 KB.
+- Also there: `CombineItemsRecipes_DT`, `EquipmentItems_DT`, `MapItems_DT`, `Useables_DT`.
+
+What this changes: route (a) is firmer. The three files a new gun must be added to are small and now on disk, and the
+Chainsaw is a weapon that sits in the same tables beside the launch guns. A new row can borrow the pistol's animation
+sets, crosshair and sound switch by name, so a first row needs no new animation or sound. Still to prove: that a
+changed table packed back for this engine version loads in the game.
+
 ## Not done, and why
 
-- The game's real tables were not read: the download of the unpacking tool (retoc v0.1.5, a portable program) was
-  stopped by this session's permission check. It needs Tefa's yes.
+- The tables' VALUES are not decoded yet (the gun classes' numbers, each row's fields): that needs an asset editor
+  (UAssetGUI with our class map), not yet on this PC.
 - Nothing was run. Every line above is from the class map, our own code and the web.
 
 ## For Tefa's models (first list; part 3 finishes it)
