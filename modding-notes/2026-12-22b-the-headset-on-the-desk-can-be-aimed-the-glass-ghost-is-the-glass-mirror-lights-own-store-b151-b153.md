@@ -71,3 +71,67 @@ puts ours back.
 - Other glass (cars, the diner, indoor panes): only the flower shop's two panes were looked at.
 - Whether Tefa's "shadows seem to come from different angles" at some spots is this store too: not looked at.
 - Why b150's rotation-offset turn did not show (section 1 is a reading of the pack's script, not a test).
+
+## 4. The second painting pass, after the engine's smoothing: thin lines in the mirror-like puddle (b155) [ID SH2-065] `[verified-live 2026-12-22, real headset, n=1 spot, off/on twice]`
+
+Where it stands in the exe `[inferred-static, then run]`: the reflections function's filter branch ends with the call at
+exe + 0x3505F0B (to + 0x4006000, the builder in r14). By then the resolve, the time blend (0x14350C3D0) and the
+smoothing filter are all added, and `[rbp - 0x48]` is the picture handed back (0x143505F10). The time blend keeps its
+OWN output as next frame's history, not this picture, so darkening it does not pile up from frame to frame (seen live:
+the lines stay as they are over seconds). Our stand-in runs the game's call, then adds two of the engine's copy passes
+on that picture (the marker trick of section 3 of the 12-22 note, a fifth marker 37 x 27): the RHI thread copies the
+VIEW's part of it into a picture of ours, runs the same compute program in a second mode (a full-size pixel; the wire
+tested against the level-mirror direction only; pixels whose engine ray lies further than `within` from that direction
+are left alone) and copies the result back over the view's part. Which step runs last: ours, on the function's result;
+after it only the engine's compositing and DLSS.
+
+New keys in `sh2vr_wirepaint.txt`, **all default 0 = b150's behaviour exactly**:
+`after 1` (second pass beside the first), `after 2` (the second alone), `after_dark N`, `after_test 1|2` (traced pixels
+red / the pixels it would paint green), `after_rel 1` (not needed: the handed-back picture is counted from the view's
+rectangle in the buffer, the right eye landed right first time), `part 1`, `runs 1` (section 5).
+
+What the eyes got, James at (3565, 49461), the view as the headset lies:
+- **The test tint covers the puddle's bright mirror CORE in both eyes** (`a-tests-sheet.jpg`), the part the first pass
+  never reached (12-22 note, section 7). So the core IS in the handed-back picture; it only does not pass through
+  `TraceRadiance`.
+- **`after 2`: three thin, sharp lines lie in the puddle, about one pixel wide, in both eyes, under the wires overhead**
+  (`b-after-both-eyes.png`: off above, on below; `b-after-sheet.png`: the difference against off, and off against off
+  as the noise). **So yes: the lines get thinner**, from a soft band on the wet road to a line in the mirror.
+- `after 1` shows the same lines plus the first pass's soft band.
+- The filter branch is reached only by the half-size run (one set of second-pass pictures, 1225 x 1337, was ever made).
+- Not judged: how the lines look in motion and on rougher wet road (one pixel wide may shimmer or look too sharp for
+  the wet look: `after_dark` and `radius` are there to tune it); other puddles. That is Tefa's look.
+
+b154 crashed at the first painted view (a GPU crash, "command list Close failed"): my patch put a `//` comment in the
+middle of a line and it swallowed `D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE` off our descriptor heap. b155 is the fix.
+
+## 5. The cost, and what cuts it `[measured 2026-12-22, real headset, flower shop spot unturned, 15.2 ms a frame, 3 rounds A/B each]`
+
+| A | B | B - A |
+| --- | --- | --- |
+| no painting (the file away) | b150's painting | **+0.70 ms** (15.19 -> 15.89) |
+| b150's painting | `part 1` (our copies take only the view's part of each trace picture) | -0.04 (nothing) |
+| b150's painting | `runs 1` (the full-size run left alone) | **-0.44** (15.89 -> 15.44) |
+| b150's painting | `after 1` (the second pass added) | +0.25 |
+| no painting | `after 2`, `runs 1`, `part 1` (the lean set) | **+0.36** (15.11 -> 15.47) |
+
+- So the copies were never the cost; the full-size run's pass is most of it. With `runs 1` the picture at this spot
+  differs from b150's by less than two pictures of b150 differ from each other (1.35 against 1.66 of 255): nothing seen
+  to be lost `[measured, n=1 spot]`. What the full-size run feeds is still not known.
+- The lean set draws the thin lines for about half of what b150's painting costs.
+- The glass view of section 2 sits at the headset's cap (13.90 ms): costs cannot be read there.
+- State-o-matiC said "frozen: the window does not answer Windows" before both batches while the game ran and its
+  heartbeat counted frames (the flat window does not answer while the headset has the game): its verdict could not be
+  used; the readings are the mod's own heartbeat with James there (`abfile.py`, which throws a reading away at a pause,
+  a box or a load).
+
+## 6. The old bars' retry fault (F-501): written, not seen again
+
+`wirestandin.cpp`: one refusal ends that cable's turn for the scan; three scans in a row and the cable is left alone
+until its level loads again, its name in the log. With the bars switched on for under a minute at the town start and
+the flower shop (b155): 662 bars made, 0 refused. So the fix is `[compile-verified]`, the refusal itself not reproduced.
+
+## 7. Left installed: b155
+
+Same picture as b150 (painted power lines on, old bars off): no turn file, no glass fix file, `sh2vr_wirepaint.txt`
+back to `radius 1.2 / dark 0.9 / fog 60`. Saves put back by hash. Never install b151 (hang) or b154 (crash).
