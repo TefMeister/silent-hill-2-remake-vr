@@ -1,6 +1,9 @@
 """wirefit.py -- turns the game's merged power-line meshes into a table of straight wire pieces (row SH2-065).
 
     python wirefit.py <meshes dir> <table out> [--thick 30]
+    python wirefit.py <meshes dir> <spans out> --spans      "s x0 y0 z0 x2 y2 z2 sx sy sz": a hanging span, chord P0..P2
+                                                            plus the sag S at its middle: B(u) = P0 + u(P2-P0) + 4u(1-u)S
+                                                            (read by wirepaint.cpp; note 2026-12-22)
 
 <meshes dir> holds wiremesh's dumps (one text file per MERGED_CableConnect mesh: "v x y z" lines, then "f a b c").
 Each mesh holds several wires of a stretch of town. Steps per mesh:
@@ -132,6 +135,7 @@ def centre_line(pts):
     return corners, thick, span
 
 
+WORST = []            # --spans: each span's worst miss, for the report
 TWIN_CM = 15.0         # a wire running this close to one already kept, over most of its length, is left out
 
 
@@ -266,6 +270,45 @@ def few(corners):
     return even(corners, total / n)
 
 
+SPANS = False          # --spans: each wire as hanging spans (chord + sag) for the painted reflection (wirepaint.cpp)
+SPAN_TOL_CM = 3.0      # a span is split where the wire lies further than this from its chord-plus-sag shape
+SPAN_MIN_CM = 150.0    # no span shorter than this is split again
+
+
+def sub(a, b): return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
+def dot(a, b): return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def fit_span(cs):
+    """corners cs as B(u) = P0 + u C + 4u(1-u) S, u = the corner's place along the chord: (P0, P2, S, worst miss, its index)"""
+    p0, p2 = cs[0], cs[-1]
+    c = sub(p2, p0)
+    cc = dot(c, c)
+    if cc <= 0.0:
+        return p0, p2, (0.0, 0.0, 0.0), 0.0, 0
+    us = [dot(sub(q, p0), c) / cc for q in cs]
+    ws = [4.0 * u * (1.0 - u) for u in us]
+    rs = [tuple(q[i] - p0[i] - u * c[i] for i in range(3)) for q, u in zip(cs, us)]
+    den = sum(w * w for w in ws)
+    s = tuple(sum(w * r[i] for w, r in zip(ws, rs)) / den for i in range(3)) if den > 1e-9 else (0.0, 0.0, 0.0)
+    worst, at = 0.0, 0
+    for k, (w, r) in enumerate(zip(ws, rs)):
+        e = math.sqrt(sum((r[i] - w * s[i]) ** 2 for i in range(3)))
+        if e > worst:
+            worst, at = e, k
+    return p0, p2, s, worst, at
+
+
+def spans_of(cs, out):
+    p0, p2, s, worst, at = fit_span(cs)
+    if worst > SPAN_TOL_CM and len(cs) >= 5 and math.dist(p0, p2) > 2 * SPAN_MIN_CM:
+        at = min(max(at, 2), len(cs) - 3)
+        spans_of(cs[:at + 1], out)
+        spans_of(cs[at:], out)
+        return
+    out.append((p0, p2, s, worst))
+
+
 def main():
     args = []
     skip = False
@@ -287,6 +330,11 @@ def main():
     if "--pieces" in sys.argv:
         PIECES = int(sys.argv[sys.argv.index("--pieces") + 1])
     GAPS = "--gaps" in sys.argv
+    global SPANS
+    SPANS = "--spans" in sys.argv
+    if SPANS:
+        BIN_CM = 100.0
+        MAX_BINS = 100000
     if "--merge" in sys.argv:
         MERGE_CM = float(sys.argv[sys.argv.index("--merge") + 1])
     if "--thick" in sys.argv:
@@ -322,6 +370,16 @@ def main():
                     w = even(w, EVEN_CM)
                 by_wire.append(list(zip(w, w[1:])))
             out.write("mesh %s\n" % fn[:-4])
+            if SPANS:
+                for w in wires:
+                    sp = []
+                    spans_of(w, sp)
+                    for p0, p2, sg, miss in sp:
+                        out.write("s %.1f %.1f %.1f %.1f %.1f %.1f %.2f %.2f %.2f\n" % (p0 + p2 + sg))
+                        total_p += 1
+                        WORST.append(miss)
+                total_w += len(wires)
+                continue
             if GAPS:
                 for res in neighbour_gaps(by_wire):
                     for (a, b), gap in res:
@@ -335,6 +393,9 @@ def main():
                     out.write("p %.1f %.1f %.1f %.1f %.1f %.1f\n" % (a + b))
                     total_p += 1
             total_w += len(wires)
+    if SPANS and WORST:
+        ws = sorted(WORST)
+        print("spans: worst miss median %.2f cm, 95%% %.2f cm, max %.2f cm" % (ws[len(ws) // 2], ws[int(len(ws) * 0.95)], ws[-1]))
     print("%d meshes, %d wires, %d pieces, %d small or thick groups left out, %d twin wires dropped, %d pieces left out beside a close neighbour -> %s" % (len(names), total_w, total_p, skipped, total_twins, total_close, dst))
     return 0
 

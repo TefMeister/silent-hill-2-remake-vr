@@ -1,0 +1,47 @@
+// settings_wirepaint.h -- the numbers of the painted power-line reflections (wirepaint.cpp, gpustate.cpp; row SH2-065,
+// note modding-notes/2026-12-22). Included at the end of settings.h. Addresses are for the one game version the rest
+// of the reflections work was found in (reflwipe checks the bytes before anything is touched).
+#pragma once
+
+namespace sh2vr::settings {
+
+// ---- the exe: where things are (RVAs) ----
+constexpr unsigned WIREPAINT_COPY_PASS_RVA = 0x402AB80;       // the engine's AddCopyTexturePass(builder, from, to, info); names its pass "CopyTexture(%s -> %s)" at exe + 0x402AC48
+constexpr unsigned WIREPAINT_RAY_CALL_RVA = 0x35049FC;        // the call that makes "Lumen.Reflections.ReflectionRayBuffer" (four half floats), in the reflections function exe + 0x3504590
+constexpr unsigned WIREPAINT_DEPTH_CALL_RVA = 0x3504A98;      // the call that makes "Lumen.Reflections.ReflectionDownsampledDepth" (one float)
+constexpr unsigned WIREPAINT_NAME_RAY_RVA = 0x697A4F0;        // the pictures' name texts: the stand-in tells the making calls apart by the name it is handed
+constexpr unsigned WIREPAINT_NAME_DEPTH_RVA = 0x697A540;
+constexpr unsigned WIREPAINT_NAME_RADIANCE_RVA = 0x697A630;
+constexpr unsigned WIREPAINT_NAME_HIT_RVA = 0x697A690;
+constexpr unsigned WIREPAINT_NAME_RESOLVED_RVA = 0x697A6E0;
+constexpr unsigned WIREPAINT_VIEW_RECT = 0x2478;              // the view (r13 in the reflections function): min x, min y, max x, max y (read at exe + 0x3504877)
+constexpr unsigned WIREPAINT_FRAME_FACTOR = 0xF0;             // the reflections function's own frame (rbp): the downsample factor (exe + 0x350489D)
+constexpr unsigned WIREPAINT_FRAME_VIEW_SIZE = 0xF8;          // ... the view's size / factor, two whole numbers (exe + 0x350492D)
+constexpr unsigned WIREPAINT_FRAME_BUFFER_SIZE = 0x100;       // ... the buffer's size / factor (exe + 0x350493A)
+constexpr size_t WIREPAINT_DESC_BYTES = 0x38;                 // a picture description (flags 0, clear value 8, size 0x20, format byte 0x2E, GPU mask 0x30)
+constexpr size_t WIREPAINT_DESC_EXTENT = 0x20;
+constexpr size_t WIREPAINT_INFO_BYTES = 0x3C;                 // the copy step's info: size 0, from-position 0xC, to-position 0x18, slices 0x2C = 1, mips 0x38 = 1
+constexpr size_t WIREPAINT_INFO_FROM_X = 0x0C, WIREPAINT_INFO_SLICES = 0x2C, WIREPAINT_INFO_MIPS = 0x38;
+constexpr unsigned WIREPAINT_VIEW_SCAN_FROM = 0x40, WIREPAINT_VIEW_SCAN_TO = 0x1400;   // where in the view its matrices are looked for (by their shape)
+
+// ---- the markers: tiny pictures whose odd size tells our copies from the game's ----
+constexpr unsigned WIREPAINT_MARK_W = 37;                     // every marker's width; the copy's from-x (0..36) carries the slot number
+constexpr unsigned WIREPAINT_MARK_H0 = 19, WIREPAINT_MARK_H_STEP = 2;   // heights 19, 21, 23, 25 = ray, depth, hit, radiance
+constexpr int WIREPAINT_SLOTS = 32;                           // view records in flight (two eyes, front layer, water: a handful a frame)
+
+// ---- the wires ----
+constexpr int WIREPAINT_MAX_SPANS = 160;                      // spans handed to the GPU at most (the nearest)
+constexpr int WIREPAINT_SPAN_SETS = 4;                        // span buffers in rotation (the game thread fills the next, the frame in flight keeps its own)
+constexpr double WIREPAINT_RANGE_CM = 8000.0;                 // spans within this of James ("range N" in the file, metres)
+constexpr float WIREPAINT_RADIUS_CM = 1.2f;                   // a wire's radius ("radius N", cm)
+constexpr float WIREPAINT_DARK = 0.9f;                        // how dark a fully covered ray gets ("dark N", 0..1)
+constexpr float WIREPAINT_FOG_CM = 6000.0f;                   // the wire fades with its distance from the road point over this ("fog N", metres)
+constexpr float WIREPAINT_CULL_S = 0.5f;                      // the near spans are picked again this often
+constexpr float WIREPAINT_SCAN_S = 3.0f;                      // the loaded cables are looked for this often
+constexpr float WIREPAINT_FILE_S = 1.0f;                      // the switch file is read this often
+constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at most this often while on
+constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 1200.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
+constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 4.0f;
+constexpr double WIREPAINT_CAMERA_NEAR_PAWN_CM = 10000.0;     // the matrix taken for "eye to world" must put the eye this near James
+
+} // namespace sh2vr::settings

@@ -42,6 +42,7 @@
 #include "cornermask.h"
 #include "wiretest.h"
 #include "wirestandin.h"
+#include "wirepaint.h"
 #include "devcvars.h"
 #include "doorpush.h"
 #include "drawnpose.h"
@@ -90,7 +91,7 @@ using namespace sh2vr;
 namespace {
 class SH2Plugin : public uevr::Plugin {
 public:
-    void on_present() override { deband::on_present(); cmdcount::on_present(); }   // b053: the fog's lines pass without the frame warp
+    void on_present() override { deband::on_present(); cmdcount::on_present(); wirepaint::on_present(); }   // b053: the fog's lines pass without the frame warp
 
     void on_initialize() override {
         LOGI("%s loaded: hands + IK arms + finger poses + no crosshair, API %d.%d.%d", TAG, UEVR_PLUGIN_VERSION_MAJOR, UEVR_PLUGIN_VERSION_MINOR, UEVR_PLUGIN_VERSION_PATCH);
@@ -126,7 +127,7 @@ public:
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); fadepanel::find(delta); }   // 2026-12-20 (SH2-083): the game's HUD fade panel collapsed (the dim box after a cutscene)
-        { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); wirestandin::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
+        { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); wirestandin::tick(delta); wirepaint::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); placelog::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
