@@ -1,6 +1,8 @@
 // armanchor.cpp -- see armanchor.h.
 #include "armanchor.h"
 
+#include "flyhold.h"
+
 #include <cmath>
 
 #include "arms.h"
@@ -43,7 +45,9 @@ bool head_world(Vec3& pos, Rot& rot) {
         LOGI("%s armanchor: a follower is on the headset now", TAG);
         return false;                // placed from the next view on
     }
-    return ue::call_ret(g_head, L"K2_GetComponentLocation", {}, pos) && ue::call_ret(g_head, L"K2_GetComponentRotation", {}, rot);
+    if (!ue::call_ret(g_head, L"K2_GetComponentLocation", {}, pos) || !ue::call_ret(g_head, L"K2_GetComponentRotation", {}, rot)) return false;
+    flyhold::head_world(pos, rot);   // 2026-12-22 (SH2-105): the kept head while the app's camera flies
+    return true;
 }
 
 void apply(API::UObject* mesh, const Vec3& shoulder_l_ws, const Vec3& shoulder_r_ws) {

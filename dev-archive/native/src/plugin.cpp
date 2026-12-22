@@ -47,6 +47,9 @@
 #include "devturn.h"
 #include "devcvars.h"
 #include "doorpush.h"
+#include "evplink.h"
+#include "flyhold.h"
+#include "gamevalues.h"
 #include "drawnpose.h"
 #include "warp.h"
 #include "ghostfix.h"
@@ -99,6 +102,7 @@ public:
         LOGI("%s loaded: hands + IK arms + finger poses + no crosshair, API %d.%d.%d", TAG, UEVR_PLUGIN_VERSION_MAJOR, UEVR_PLUGIN_VERSION_MINOR, UEVR_PLUGIN_VERSION_PATCH);
         params::load_all();
         startsafe::log_what_was_done();   // 2026-11-25 (SH2-032): config.txt was put back to safe values while this DLL loaded
+        evplink::start(); flyhold::start(); gamevalues::start();   // 2026-12-22 (SH2-105): Enhanced VR Presence's game half: the link files and the MCP Game Bridge
     }
 
     void on_custom_event(const char* name, const char* data) override { bridge::on_custom_event(name, data); }
@@ -120,6 +124,7 @@ public:
         // 2026-11-13: Tefa's freeze every 4-5 s (the game drew no new picture for ~0.3 s): every long frame logged with its
         // time, to line up against the other log lines (tuning, roomscale, cutscreen, level loads)
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
+        flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
         { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
@@ -145,6 +150,7 @@ public:
         { selfprof::Scope sp_(selfprof::FRONTGRIP); frontgrip::tick(); }       // 2026-11-05: after the pack's finger poses: the left fingers in the game's grip on a long gun's front
         { selfprof::Scope sp_(selfprof::GHOSTHAND); ghosthand::tick(); }       // after the solves: the hands where they are drawn
         { selfprof::Scope sp_(selfprof::BRIDGE); bridge::send_grips(delta); }   // 2026-10-31 evening: the real grips to the pack's shotgun / rifle reloads and pump / bolt
+        evplink::tick(delta);   // 2026-12-22 (SH2-105): the head, hands and gun for the app, only while the app is there
         input::end_tick();
         heartbeat(delta);
     }

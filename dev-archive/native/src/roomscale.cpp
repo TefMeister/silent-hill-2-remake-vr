@@ -1,6 +1,8 @@
 // roomscale.cpp -- see roomscale.h.
 #include "roomscale.h"
 
+#include "flyhold.h"
+
 #include <atomic>
 #include <string>
 #include <thread>
@@ -31,6 +33,7 @@ bool in_cutscene(API::UObject* pawn) {
 const char* game_steers() {
     API::UObject* pawn = API::get()->get_local_pawn(0);
     if (pawn == nullptr) return nullptr;
+    if (flyhold::holding()) return "the fly camera (Enhanced VR Presence)";   // 2026-12-22 (SH2-105): the head flies, James stays
     API::UObject* pc = API::get()->get_player_controller(0);
     bool ignored = false;
     if (pc != nullptr && ue::call_ret(pc, L"IsMoveInputIgnored", {}, ignored) && ignored) return "movement input ignored";

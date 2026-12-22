@@ -51,6 +51,8 @@
 #include "common.h"
 #include "controllers.h"
 #include "gun.h"
+#include "holsterfile.h"
+#include "flyhold.h"
 #include "ammo.h"
 #include "buttons.h"
 #include "input.h"
@@ -97,10 +99,8 @@ TV rot_q(const UEVR_Quaternionf& q, TV v) {   // v turned by q: v + 2 * (q.xyz x
     return {v.x + 2.0 * (u.y * t.z - u.z * t.y), v.y + 2.0 * (u.z * t.x - u.x * t.z), v.z + 2.0 * (u.x * t.y - u.y * t.x)};
 }
 bool head_pose(TV& pos, UEVR_Quaternionf& rot) {
-    const auto* vr = API::get()->param()->vr;
-    if (vr == nullptr || !vr->is_hmd_active()) return false;
     UEVR_Vector3f p{};
-    vr->get_pose(0, &p, &rot);
+    if (!flyhold::head_room(p, rot)) return false;   // 2026-12-22 (SH2-105): the real headset, or the kept one while the app's camera flies
     pos = {p.x, p.y, p.z};
     return true;
 }
@@ -329,7 +329,7 @@ void left_tick(float delta) {
     TV hand{};
     if (!left_hand(hand)) return;
     TV map_p;
-    const bool at_map = spot_tracking(settings::MAP_SPOT, map_p) && dist_cm(hand, map_p) < settings::HOLSTER_ENTER_CM;
+    const bool at_map = spot_tracking(settings::MAP_SPOT, map_p) && dist_cm(hand, map_p) < holsterfile::enter_cm();
     // the map, a toggle (2026-10-31, Tefa: "LG ... get the map out from right hip so it stays in left hand and RG can grip
     // it and let go, left hand always stays on the map and putting it back in the right hip with LG closes it, so does X,
     // and LT and RT turn pages"; since 2026-11-15 at the LEFT BACK, settings MAP_SPOT): LG at the spot takes it out, LG there again puts it away; letting go of
@@ -379,7 +379,7 @@ void left_tick(float delta) {
     // ---- the flashlight (b055) ----
     TV torch_p;
     const bool was_at_torch = g_at_torch;
-    g_at_torch = g_pretend_at_torch || (spot_tracking(settings::TORCH_SPOT, torch_p) && dist_cm(hand, torch_p) < (was_at_torch ? settings::HOLSTER_LEAVE_CM : settings::HOLSTER_ENTER_CM));
+    g_at_torch = g_pretend_at_torch || (spot_tracking(settings::TORCH_SPOT, torch_p) && dist_cm(hand, torch_p) < (was_at_torch ? holsterfile::leave_cm() : holsterfile::enter_cm()));
     if (g_at_torch && !was_at_torch) gun::buzz(controllers::LEFT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
     g_torch_toggle_s += delta;
     if (pressed && g_at_torch && !map_press && g_left == LeftItem::NONE && g_torch_toggle_s >= settings::TORCH_TOGGLE_COOLDOWN_S) {
@@ -442,7 +442,8 @@ void tick(float delta) {
     if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
     if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
     left_tick(delta);
-    for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &settings::HOLSTER_SPOTS[i];
+    holsterfile::tick(delta);   // 2026-12-22 (SH2-105): the spots' places and the reach from sh2vr_holsters.txt; no file = the table
+    for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
 
     const bool grip = grip_now();
     const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg();   // (2026-11-01: with the rifle locked, RG is the bolt)
@@ -467,8 +468,9 @@ void tick(float delta) {
             if (!spot_tracking(*g_spots[i].def, p)) continue;
             const double d = dist_cm(hand, p);
             nearest = std::fmin(nearest, d);
+            holsterfile::note_dist(i, d);
             const bool was = g_spots[i].hand_in;
-            g_spots[i].hand_in = was ? d < settings::HOLSTER_LEAVE_CM : d < settings::HOLSTER_ENTER_CM;
+            g_spots[i].hand_in = was ? d < holsterfile::leave_cm() : d < holsterfile::enter_cm();
             if (g_spots[i].hand_in && !was && !g_holding) gun::buzz(controllers::RIGHT, settings::BUZZ_GRAB_AMP, settings::BUZZ_S);
             if (g_spots[i].hand_in && in_spot < 0) in_spot = i;
         }

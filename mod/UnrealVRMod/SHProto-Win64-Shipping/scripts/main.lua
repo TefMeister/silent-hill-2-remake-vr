@@ -3798,12 +3798,23 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 	end
 
     if currentPawn.View ~= nil and not ui.isViewLocked() then
-		uevr.params.vr.get_pose(uevr.params.vr.get_hmd_index(), temp_vec3f, temp_quatf)
-		local poseQuat = uevrUtils.quat(temp_quatf.Z, temp_quatf.X, -temp_quatf.Y, -temp_quatf.W)  --reordered terms to convert UEVR to unreal coord system
-		local hmdRotation = kismet_math_library:Quat_Rotator(poseQuat)
+		-- sh2vr (SH2-105, 2026-12-22): while Enhanced VR Presence's camera flies (SH2VR_FLY, from flyhold.cpp through
+		-- sh2vr_bridge.lua) the head's turn is the one kept when flying began and the view is not re-centred, so James
+		-- and the view stay put while the flown head looks about. Not flying = exactly as before.
+		local hmdPitch, hmdYaw, hmdRoll
+		if SH2VR_FLY == true and status.flyKeptYaw ~= nil then
+			hmdPitch, hmdYaw, hmdRoll = status.flyKeptPitch, status.flyKeptYaw, status.flyKeptRoll
+		else
+			uevr.params.vr.get_pose(uevr.params.vr.get_hmd_index(), temp_vec3f, temp_quatf)
+			local poseQuat = uevrUtils.quat(temp_quatf.Z, temp_quatf.X, -temp_quatf.Y, -temp_quatf.W)  --reordered terms to convert UEVR to unreal coord system
+			local liveRotation = kismet_math_library:Quat_Rotator(poseQuat)
+			hmdPitch, hmdYaw, hmdRoll = liveRotation.Pitch, liveRotation.Yaw, liveRotation.Roll
+			status.flyKeptPitch, status.flyKeptYaw, status.flyKeptRoll = hmdPitch, hmdYaw, hmdRoll
+			uevr.params.vr.recenter_view()
+		end
+		local hmdRotation = { Pitch = hmdPitch, Yaw = hmdYaw, Roll = hmdRoll }
 
 		status.currentHMDYaw = hmdRotation.Yaw
-		uevr.params.vr.recenter_view()
 
 		if configui.getValue("movement_type") == 1 then
 			status.currentHMDYaw = 0

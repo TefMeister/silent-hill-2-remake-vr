@@ -109,6 +109,10 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 	elseif eventName == "sh2vr_cutover" then
 		-- 2026-12-19, b116 (SH2-078): the plugin says a cutscene is over (James holds the view again) while the game's flag lingers
 		SH2VR_CUT_OVER = (eventData == "1")
+	elseif eventName == "sh2vr_fly" then
+		-- 2026-12-22 (SH2-105, flyhold.cpp): Enhanced VR Presence's camera flies: main.lua keeps the head's turn as it was
+		-- (no re-centre, the control rotation from the kept turn), so James and the view do not turn with the flown head
+		SH2VR_FLY = (eventData == "1")
 	elseif eventName == "sh2vr_freeze" then
 		-- 2026-12-20, b124 (SH2-081): the plugin holds the last gameplay frame as a frozen world before a cutscene; the pack
 		-- treats it as a cutscene from that frame (the VR hands and arms go at once, Tefa's clip "cutscene start 1")
