@@ -35,8 +35,9 @@ constexpr const wchar_t* SHAPES[] = {
 };
 
 struct Piece { ue::Vec3 a, b; double gap = 1e9; };   // gap: cm to the nearest piece of an earlier wire (the table's 7th number)
+constexpr int CABLE_GIVE_UP_SCANS = 3;   // F-501
 struct Bar { ue::Vec3 a, b; API::UObject* comp = nullptr; double thick = 0.0; double gap = 1e9; };   // thick: what the bar is scaled to now
-struct Cable { int mesh = -1; std::vector<Bar> bars; bool placed = false; };
+struct Cable { int mesh = -1; std::vector<Bar> bars; bool placed = false; int fail_scans = 0; bool gave_up = false; };   // fail_scans / gave_up: F-501, a cable whose owner refuses bars is left alone after a few scans
 
 std::vector<std::wstring> g_mesh_names;                    // the table's meshes (short names)
 std::vector<std::vector<Piece>> g_mesh_pieces;             // their pieces, in the mesh's own space
@@ -287,7 +288,9 @@ void scan() {
     // bars near James on, far ones off
     int made = 0, failed = 0;
     for (auto& [c, cab] : g_cables) {
+        if (cab.gave_up) continue;
         API::UObject* owner = nullptr;
+        bool refused = false, made_here = false;
         for (auto& b : cab.bars) {
             const double d = dist_to_piece(james, b.a, b.b);
             if (b.comp != nullptr && !ue::alive(b.comp)) { b.comp = nullptr; --g_standing; }
@@ -296,8 +299,14 @@ void scan() {
                 if (owner == nullptr && !ue::call_ret(c, L"GetOwner", {}, owner)) break;
                 if (owner == nullptr) break;
                 b.comp = make_bar(owner, bar_mesh, smc, b.a, b.b);
-                if (b.comp != nullptr) { scale_bar(b, thick_at(d)); ++made; ++g_standing; } else ++failed;
+                if (b.comp != nullptr) { scale_bar(b, thick_at(d)); ++made; ++g_standing; made_here = true; }
+                else { ++failed; refused = true; break; }   // F-501: one refusal ends this cable's turn (its owner refuses them all: 122 tries a scan at one spot, 2026-12-21)
             } else if (b.comp != nullptr && (d > g_range_cm * DROP_EXTRA || b.gap < merge * 0.85)) drop(b);
+        }
+        if (made_here) cab.fail_scans = 0;
+        else if (refused && ++cab.fail_scans >= CABLE_GIVE_UP_SCANS) {
+            cab.gave_up = true;
+            LOGI("%s wires: the cable %ls takes no bars (its owner refused %d scans in a row): left alone until its level loads again", TAG, cab.mesh >= 0 ? g_mesh_names[cab.mesh].c_str() : L"?", cab.fail_scans);
         }
     }
     trace_distance(g_standing > 0);

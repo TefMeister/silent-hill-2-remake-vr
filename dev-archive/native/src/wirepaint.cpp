@@ -15,6 +15,7 @@
 
 #include "common.h"
 #include "gpustate.h"
+#include "reflwipe.h"
 #include "settings.h"
 #include "ue.h"
 #include "uevr/API.hpp"
@@ -37,6 +38,19 @@ std::atomic<float> g_sharp{settings::WIREPAINT_SHARP}, g_sharp_deg{settings::WIR
 std::atomic<float> g_dark{settings::WIREPAINT_DARK}, g_radius{settings::WIREPAINT_RADIUS_CM}, g_fog_cm{settings::WIREPAINT_FOG_CM};
 std::atomic<int> g_test{0}, g_rel{1}, g_hit_mode{0}, g_depth_mode{0};
 double g_range_cm = settings::WIREPAINT_RANGE_CM;
+
+// ---- b154: the second pass and the cost keys (all 0 = exactly b150's behaviour) ----
+//   after 1      = a second painting AFTER the engine's resolve, time blend and smoothing, on the picture the reflections
+//                  function hands back, with the mirror direction only (a crisp line where the first pass gives a soft band)
+//   after 2      = the second painting alone (the first pass still copies, paints nothing): to compare
+//   after_dark N = the second pass's own darkness (0..1; default: `dark`)
+//   after_test 1 = every traced pixel of the handed-back picture tinted red; 2 = only the pixels it would paint, green
+//   after_rel 1  = that picture is counted from its own corner, not from the view's rectangle in the buffer
+//   part 1       = our copies take only the view's part of each trace picture (the cost)
+//   runs 1       = only the half-size run of the reflections function is painted, the full-size run is left alone (the cost)
+std::atomic<int> g_after{0}, g_after_test{0}, g_after_rel{0}, g_part{0}, g_runs{0};
+std::atomic<float> g_after_dark{-1.0f};
+std::atomic<unsigned> g_after_added{0}, g_after_other{0};
 
 // ---- the spans near James, published set by set ----
 struct Published { std::atomic<int> set{-1}; int count[settings::WIREPAINT_SPAN_SETS] = {}; double anchor[settings::WIREPAINT_SPAN_SETS][3] = {}; };
@@ -61,6 +75,30 @@ FILETIME g_table_time{};
 bool g_table_ok = false;
 float g_file_in = 0.0f, g_scan_in = 0.0f, g_cull_in = 0.0f, g_say_in = settings::WIREPAINT_SAY_S;
 int g_next_set = 0, g_said = 0;
+
+void read_after_keys(const std::wstring& p, bool on) {
+    int after = 0, test = 0, rel = 0, part = 0, runs = 0; float dark = -1.0f;
+    if (on) {
+        std::wifstream f(p.c_str());
+        std::wstring line;
+        while (std::getline(f, line)) {
+            std::wistringstream s(line);
+            std::wstring k; double v = 0;
+            if (!(s >> k >> v)) continue;
+            if (k == L"after" && v >= 0 && v <= 2) after = (int)v;
+            else if (k == L"after_dark" && v >= 0 && v <= 1) dark = (float)v;
+            else if (k == L"after_test" && v >= 0 && v <= 2) test = (int)v;
+            else if (k == L"after_rel") rel = v != 0 ? 1 : 0;
+            else if (k == L"part") part = v != 0 ? 1 : 0;
+            else if (k == L"runs" && v >= 0 && v <= 1) runs = (int)v;
+        }
+    }
+    if (after != g_after.load() || test != g_after_test.load() || rel != g_after_rel.load() || part != g_part.load() || runs != g_runs.load() || dark != g_after_dark.load())
+        LOGI("%s wirepaint: the second pass (after the engine's smoothing) %s, its darkness %s%.2f, its test view %d, its picture counted from %s; copies of %s; runs painted: %s", TAG,
+             after == 0 ? "off" : after == 1 ? "ON beside the first" : "ON ALONE (the first pass paints nothing)", dark < 0.0f ? "as the first pass's, " : "", dark < 0.0f ? g_dark.load() : dark, test,
+             rel ? "its own corner" : "the view's rectangle", part ? "the view's part only" : "the whole pictures", runs ? "the half-size run only" : "both");
+    g_after.store(after); g_after_test.store(test); g_after_rel.store(rel); g_part.store(part); g_runs.store(runs); g_after_dark.store(dark);
+}
 
 void read_switch() {
     const std::wstring p = profile(SWITCH_FILE);
@@ -93,6 +131,7 @@ void read_switch() {
     g_dark.store(dark); g_radius.store(radius); g_fog_cm.store(fog); g_range_cm = range; g_test.store(test); g_rel.store(rel); g_hit_mode.store(hit); g_depth_mode.store(depth); g_sharp.store(sharp); g_sharp_deg.store(within);
     g_on.store(on);
     gpu_probe(probe);
+    read_after_keys(p, on);
     if (changed) {
         if (on) LOGI("%s wirepaint: ON (sh2vr_wirepaint.txt): dark %.2f, radius %.2f cm, fog %.0f m, range %.0f m, test view %d, pixels counted from %s, the ray's own hit %s, the depth picture read as %s; sharp %.2f within %.0f degrees", TAG, dark, radius, fog / 100.0f, range / 100.0, test, rel ? "the view's corner" : "the buffer's corner", hit ? "ignored" : "respected", depth ? "the device's z" : "a distance in cm", sharp, within);
         else LOGI("%s wirepaint: off (no sh2vr_wirepaint.txt in the profile): no pass is added", TAG);
@@ -353,9 +392,21 @@ bool fill_slot(Slot& slot, const uint8_t* view, const uint8_t* frame) {
     n.view_min[0] = rel ? 0.0f : (float)rect[0] / (float)factor; n.view_min[1] = rel ? 0.0f : (float)rect[1] / (float)factor;
     n.count = (uint32_t)g_pub.count[set]; n.test = (uint32_t)g_test.load();
     n.dark = g_dark.load(); n.fog_cm = g_fog_cm.load(); n.znear = g_depth_mode.load() != 0 ? (float)p[14] : 0.0f; n.hit_mode = (float)g_hit_mode.load();
-    n.sharp = g_sharp.load(); n.sharp_cos = (float)std::cos(g_sharp_deg.load() * 3.14159265358979 / 180.0); n.pad2 = n.pad3 = 0.0f;
+    n.sharp = g_sharp.load(); n.sharp_cos = (float)std::cos(g_sharp_deg.load() * 3.14159265358979 / 180.0); n.second = n.pad3 = 0.0f;
     slot.span_set = set;
     slot.region_w = rel ? (uint32_t)vsize[0] : (uint32_t)bsize[0]; slot.region_h = rel ? (uint32_t)vsize[1] : (uint32_t)bsize[1];
+    // b154: the second pass works on full-size pixels of the view, with the mirror direction only
+    const int after = g_after.load(std::memory_order_relaxed), after_test = g_after_test.load(std::memory_order_relaxed);
+    const float after_dark = g_after_dark.load(std::memory_order_relaxed);
+    slot.n2 = n;
+    slot.n2.pix = 1.0f / ((float)w * n.p00); slot.n2.view_min[0] = slot.n2.view_min[1] = 0.0f; slot.n2.second = 1.0f; slot.n2.sharp = 1.0f;
+    slot.n2.test = after_test == 1 ? 1u : after_test == 2 ? 10u : 0u;
+    if (after_dark >= 0.0f) slot.n2.dark = after_dark;
+    std::memcpy(slot.rect, rect, sizeof rect);
+    int32_t trace_ext[2] = {};
+    std::memcpy(trace_ext, g_cur.desc[RAY] + settings::WIREPAINT_DESC_EXTENT, sizeof trace_ext);
+    slot.trace_w = (uint32_t)trace_ext[0]; slot.trace_h = (uint32_t)trace_ext[1];
+    slot.after = after != 0 ? 1u : 0u; slot.first = after == 2 ? 0u : 1u; slot.final_rel = (uint32_t)g_after_rel.load(std::memory_order_relaxed);
     return true;
 }
 
@@ -396,14 +447,16 @@ bool cull_flag_ready() {
     return true;
 }
 
-void add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
-    if (!cull_flag_ready()) return;
+// returns the slot the view's numbers went into, -1 = nothing was added
+int add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
+    if (!cull_flag_ready()) return -1;
     const int slot_no = g_next_slot;
     Slot& slot = g_slots[slot_no];
     slot.ready.store(0, std::memory_order_release);
     const bool ok = fill_slot(slot, view, frame);
     say_shape(view, frame, ok);
-    if (!ok) { g_no_view.fetch_add(1, std::memory_order_relaxed); return; }
+    if (!ok) { g_no_view.fetch_add(1, std::memory_order_relaxed); return -1; }
+    if (g_runs.load(std::memory_order_relaxed) == 1 && slot.n.factor < 1.5f) return -1;   // "runs 1": the full-size run is left alone
     slot.ready.store(1, std::memory_order_release);
     g_next_slot = (slot_no + 1) % settings::WIREPAINT_SLOTS;
     const auto make = reinterpret_cast<MakeFn>(exe() + settings::RDGLIST_CREATE_RVA);
@@ -415,7 +468,7 @@ void add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
         const int32_t extent[2] = {(int32_t)settings::WIREPAINT_MARK_W, (int32_t)(settings::WIREPAINT_MARK_H0 + settings::WIREPAINT_MARK_H_STEP * k)};
         std::memcpy(d + settings::WIREPAINT_DESC_EXTENT, extent, sizeof extent);
         mark[k] = make(builder, reinterpret_cast<const uint64_t*>(d), MARK_NAME, 0);
-        if (mark[k] == nullptr) return;
+        if (mark[k] == nullptr) return -1;
     }
     // One pixel of each trace picture into its marker, then one pixel of the radiance marker back (our pass runs there).
     // 2026-12-22 live: the copies were first kept alive by copying every marker back, but the full-size run of the
@@ -429,12 +482,98 @@ void add_passes(void* builder, const uint8_t* view, const uint8_t* frame) {
     std::memcpy(info + settings::WIREPAINT_INFO_SLICES, &single, sizeof single);
     std::memcpy(info + settings::WIREPAINT_INFO_MIPS, &single, sizeof single);
     *g_cull_flag = settings::WIREPAINT_PASS_FLAG_KEPT;
+    // b154, "part 1": the copies into the markers carry the slot too (from-x = slot, from-y = 1), so the RHI thread can
+    // copy only the view's part of each picture instead of all of it
+    if (g_part.load(std::memory_order_relaxed) != 0) { const int32_t at[2] = {slot_no, 1}; std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, at, sizeof at); }
     for (int k = 0; k < KINDS; ++k) copy(builder, g_cur.tex[k], mark[k], info);
+    { const int32_t at[2] = {0, 0}; std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, at, sizeof at); }
     const int32_t from_x = slot_no;
     std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, &from_x, sizeof from_x);
     copy(builder, mark[RADIANCE], g_cur.tex[RADIANCE], info);
     *g_cull_flag = settings::WIREPAINT_PASS_FLAG_GAME;
     g_added.fetch_add(1, std::memory_order_relaxed);
+    return slot_no;
+}
+
+// ---- b154: the second pass's two copy passes, added where the reflections function's filter branch ends ----
+struct Last { void* builder = nullptr; const void* frame = nullptr; int slot = -1; void* picture = nullptr; uint8_t desc[settings::WIREPAINT_DESC_BYTES] = {}; };
+Last g_last;   // the reflections call the first pass's copies were last added for (render thread)
+
+void on_after(void* builder, const uint8_t* frame) {
+    const Last last = g_last;
+    g_last = Last{};
+    if (!g_on.load(std::memory_order_relaxed) || g_after.load(std::memory_order_relaxed) == 0 || last.slot < 0 || builder == nullptr || frame == nullptr) return;
+    void* fin = nullptr;
+    if (last.builder != builder || last.frame != frame || !copy_guarded(&fin, frame + settings::WIREPAINT_FRAME_FINAL, sizeof fin) || fin == nullptr || fin != last.picture) { g_after_other.fetch_add(1, std::memory_order_relaxed); return; }
+    if (g_slots[last.slot].after == 0 || !cull_flag_ready()) return;
+    alignas(8) uint8_t d[settings::WIREPAINT_DESC_BYTES];
+    std::memcpy(d, last.desc, sizeof d);
+    const int32_t extent[2] = {(int32_t)settings::WIREPAINT_MARK_W, (int32_t)settings::WIREPAINT_MARK_FINAL_H};
+    std::memcpy(d + settings::WIREPAINT_DESC_EXTENT, extent, sizeof extent);
+    const auto make = reinterpret_cast<MakeFn>(exe() + settings::RDGLIST_CREATE_RVA);
+    const auto copy = reinterpret_cast<CopyPassFn>(exe() + settings::WIREPAINT_COPY_PASS_RVA);
+    void* mark = make(builder, reinterpret_cast<const uint64_t*>(d), MARK_NAME, 0);
+    if (mark == nullptr) return;
+    // one pixel of the handed-back picture into the marker (there the RHI thread copies the view's part of it into a
+    // picture of ours), one pixel back (there our pass runs and its result is copied over the view's part). Both
+    // carry the slot number in their from-x.
+    alignas(4) uint8_t info[settings::WIREPAINT_INFO_BYTES] = {};
+    const int32_t one[3] = {1, 1, 1};
+    std::memcpy(info, one, sizeof one);
+    const uint32_t single = 1;
+    std::memcpy(info + settings::WIREPAINT_INFO_SLICES, &single, sizeof single);
+    std::memcpy(info + settings::WIREPAINT_INFO_MIPS, &single, sizeof single);
+    const int32_t from_x = last.slot;
+    std::memcpy(info + settings::WIREPAINT_INFO_FROM_X, &from_x, sizeof from_x);
+    *g_cull_flag = settings::WIREPAINT_PASS_FLAG_KEPT;
+    copy(builder, fin, mark, info);
+    copy(builder, mark, fin, info);
+    *g_cull_flag = settings::WIREPAINT_PASS_FLAG_GAME;
+    g_after_added.fetch_add(1, std::memory_order_relaxed);
+}
+
+// the stand-in for the call at exe + 0x3505F0B: the game's own call first, then on_after(r14 = the builder, rbp = the frame)
+void after_stand_in(void* builder, const uint8_t* frame) { on_after(builder, frame); }
+
+uint8_t* g_after_stub = nullptr;
+bool g_after_patched = false, g_after_bad = false;
+int32_t g_after_original = 0;
+
+// game thread: the one call written (or put back). Four aligned bytes in one step: no thread can see half of it.
+void after_site(bool want) {
+    if (want == g_after_patched || g_after_bad) return;
+    uint8_t* call = exe() + settings::WIREPAINT_AFTER_CALL_RVA;
+    if (g_after_stub == nullptr) {
+        static const uint8_t BEFORE[6] = {0x48, 0x8B, 0xD6, 0x49, 0x8B, 0xCE};   // mov rdx, rsi; mov rcx, r14
+        uint8_t now[11] = {};
+        int32_t rel = 0;
+        if (!copy_guarded(now, call - sizeof BEFORE, sizeof now) || std::memcmp(now, BEFORE, sizeof BEFORE) != 0 || now[6] != 0xE8) { g_after_bad = true; LOGW("%s wirepaint: the call the second pass stands in is not the bytes it was found in (another game version): the second pass stays off", TAG); return; }
+        std::memcpy(&rel, now + 7, 4);
+        if (call + 5 + rel != exe() + settings::WIREPAINT_AFTER_TARGET_RVA || (reinterpret_cast<uintptr_t>(call + 1) & 3) != 0) { g_after_bad = true; LOGW("%s wirepaint: the second pass's call does not go where it did (another game version): the second pass stays off", TAG); return; }
+        uint8_t* page = reflwipe::stub_page();
+        if (page == nullptr) return;   // reflwipe has not made its page yet: tried again at the next look
+        uint8_t* p = page + settings::WIREPAINT_STUB_SPARE;
+        // sub rsp, 0x28 ; call [rip + 0x1A] (the game's own) ; mov rcx, r14 ; mov rdx, rbp ; call [rip + 0x16] (ours) ; add rsp, 0x28 ; ret
+        static const uint8_t CODE[27] = {0x48, 0x83, 0xEC, 0x28, 0xFF, 0x15, 0x1A, 0x00, 0x00, 0x00, 0x4C, 0x89, 0xF1, 0x48, 0x89, 0xEA,
+                                         0xFF, 0x15, 0x16, 0x00, 0x00, 0x00, 0x48, 0x83, 0xC4, 0x28, 0xC3};
+        const uintptr_t game = reinterpret_cast<uintptr_t>(exe() + settings::WIREPAINT_AFTER_TARGET_RVA), ours = reinterpret_cast<uintptr_t>(&after_stand_in);
+        std::memcpy(p, CODE, sizeof CODE);
+        std::memcpy(p + 0x24, &game, 8);
+        std::memcpy(p + 0x2C, &ours, 8);
+        FlushInstructionCache(GetCurrentProcess(), p, 0x40);
+        const int64_t far_ = p - (call + 5);
+        if (far_ > INT32_MAX || far_ < INT32_MIN) { g_after_bad = true; return; }
+        g_after_original = rel;
+        g_after_stub = p;
+    }
+    const int32_t rel = want ? static_cast<int32_t>(g_after_stub - (call + 5)) : g_after_original;
+    DWORD old = 0;
+    if (!VirtualProtect(call + 1, 4, PAGE_EXECUTE_READWRITE, &old)) return;
+    InterlockedExchange(reinterpret_cast<volatile LONG*>(call + 1), rel);
+    VirtualProtect(call + 1, 4, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), call + 1, 4);
+    g_after_patched = want;
+    LOGI("%s wirepaint: the call at exe + 0x%X %s", TAG, settings::WIREPAINT_AFTER_CALL_RVA, want ? "stood in: the second pass's copies are added after the smoothing filter" : "put back as it was");
 }
 } // namespace
 
@@ -460,13 +599,17 @@ void on_make(void* builder, const uint64_t* description, const wchar_t* name, vo
     if (name != name_at(settings::WIREPAINT_NAME_RESOLVED_RVA)) return;
     const Current cur = g_cur;
     const bool whole = cur.builder == builder && cur.tex[RAY] != nullptr && cur.tex[DEPTH] != nullptr && cur.tex[HIT] != nullptr && cur.tex[RADIANCE] != nullptr;
-    if (whole && gpustate::installed() && !gpu_failed(nullptr) && view != nullptr && frame != nullptr) add_passes(builder, static_cast<const uint8_t*>(view), static_cast<const uint8_t*>(frame));
+    g_last = Last{};
+    if (whole && gpustate::installed() && !gpu_failed(nullptr) && view != nullptr && frame != nullptr) {
+        const int slot = add_passes(builder, static_cast<const uint8_t*>(view), static_cast<const uint8_t*>(frame));
+        if (slot >= 0) { g_last.builder = builder; g_last.frame = frame; g_last.slot = slot; g_last.picture = picture; std::memcpy(g_last.desc, description, sizeof g_last.desc); }
+    }
     g_cur = Current{};
 }
 
 void tick(float delta) {
     g_file_in -= delta;
-    if (g_file_in <= 0.0f) { g_file_in = settings::WIREPAINT_FILE_S; read_switch(); }
+    if (g_file_in <= 0.0f) { g_file_in = settings::WIREPAINT_FILE_S; read_switch(); after_site(g_on.load() && g_after.load() != 0); }
     if (!g_on.load()) return;
     g_scan_in -= delta;
     if (g_scan_in <= 0.0f) { g_scan_in = settings::WIREPAINT_SCAN_S; load_table(); if (g_table_ok) scan(); }
@@ -478,6 +621,7 @@ void tick(float delta) {
         unsigned painted = 0, taken = 0, skip_list = 0, skip_other = 0;
         gpu_counts(painted, taken, skip_list, skip_other);
         const unsigned added = g_added.exchange(0), no_view = g_no_view.exchange(0);
+        if (g_after.load() != 0 && g_said < 2000) LOGI("%s wirepaint: the second pass in the same time: copies added for %u views, %u views painted, %u calls not matched", TAG, g_after_added.exchange(0), gpu_after_count(), g_after_other.exchange(0));
         const char* why = nullptr;
         static bool said_fail = false;
         if (gpu_failed(&why) && !said_fail) { said_fail = true; LOGW("%s wirepaint: the pass switched itself off: %s", TAG, why != nullptr ? why : "?"); }

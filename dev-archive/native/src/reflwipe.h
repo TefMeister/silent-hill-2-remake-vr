@@ -34,5 +34,6 @@
 namespace sh2vr::reflwipe {
 
 void tick(float delta);   // the game thread
+unsigned char* stub_page();   // wirepaint's second stand-in lives in the same page (within reach of the exe's calls); nullptr = not made yet
 
 } // namespace sh2vr::reflwipe

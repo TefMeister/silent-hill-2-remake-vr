@@ -48,6 +48,17 @@ constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM =
 constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 6.0f;
 constexpr double WIREPAINT_CAMERA_NEAR_PAWN_CM = 10000.0;     // the matrix taken for "eye to world" must put the eye this near James
 
+// ---- b154 (2026-12-22, SH2-065): the SECOND painting pass, after the engine's smoothing; the cost keys ----
+// The reflections function's filter branch ends with the call at exe + 0x3505F0B (to exe + 0x4006000, rcx = the frame
+// builder in r14): by then the resolve, the time blend and the smoothing filter passes are all added, and
+// [rbp - 0x48] is the picture the function hands back (0x143505F10). The time blend keeps ITS OWN output as next
+// frame's history (not this picture), so darkening here does not pile up from frame to frame.
+constexpr unsigned WIREPAINT_AFTER_CALL_RVA = 0x3505F0B;
+constexpr unsigned WIREPAINT_AFTER_TARGET_RVA = 0x4006000;
+constexpr int WIREPAINT_FRAME_FINAL = -0x48;                  // the reflections function's frame: the picture handed back
+constexpr unsigned WIREPAINT_MARK_FINAL_H = 27;               // the fifth marker's height (19 + 2 x 4): the handed-back picture
+constexpr size_t WIREPAINT_STUB_SPARE = 64;                   // our second stand-in sits this far into reflwipe's stub page
+
 constexpr float DEVTURN_LOOK_S = 0.5f;                        // devturn.cpp: how often sh2vr_turn.txt is looked for
 
 } // namespace sh2vr::settings

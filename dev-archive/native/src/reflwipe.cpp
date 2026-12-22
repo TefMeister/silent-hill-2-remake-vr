@@ -203,6 +203,8 @@ int asked() {
 }
 } // namespace
 
+unsigned char* stub_page() { return g_stub; }
+
 void tick(float delta) {
     if (g_gave_up) return;
     if (g_level > 0) {
