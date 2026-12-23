@@ -29,7 +29,7 @@ Not looked at live today (no puddle stands in view at the street save). What is 
 
 ## 2. The double picture: what the two pictures show, what was tried, what is NOT known
 
-Read from the pictures `[inferred from the pictures, n=2]`:
+Read from the pictures `[hypothesis]` (from the pictures, n=2):
 - The second picture lies only over a rectangle that ends in a straight vertical edge at about 88 % of the width;
   right of it the 3D picture goes on alone (bright blue). That rectangle is the injector's MENU LAYER (the flat sheet
   the game's HUD and menus are drawn on: 4.78 m x 2 m at 2 m, read from the simulator; its half width is 50 degrees).

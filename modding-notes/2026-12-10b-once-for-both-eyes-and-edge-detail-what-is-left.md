@@ -27,8 +27,8 @@ other made by the frame warp): no upscaler 32.5 against 23.0 ms; DLSS Quality 20
 eye is about 6 to 9.5 ms, a third of the frame, and the warp's own work hides a little more. The other two thirds
 are already paid once.
 
-**What is in that third** `[inferred: the measured tables of 2026-11-10 and 2026-12-03, and how this engine is built;
-the pass list itself could not be captured]`:
+**What is in that third** `[hypothesis]` (from the measured tables of 2026-11-10 and 2026-12-03, and how this engine is built;
+the pass list itself could not be captured):
 - Work done for every pixel of each eye: the surfaces, the bounce light's gathering (6.0 ms of 25.2 at full size,
   2.6 with one eye), shadow lookups, reflections, the upscaler, the finishing passes. Two eyes are two sets of
   pixels; no sharing possible short of re-using one eye's picture for the other, which IS the frame warp.

@@ -45,7 +45,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   healing item's line just above sets it to true, which is the right pattern.
   What the game does with that press is the comment's word, not seen in this check `[reported]`.
   Proof: sawn-off, one shot, trigger held, the right hand's lever flick: the log shows the slot taken back by the game
-  or a melee draw. On the board as SH2-108 (F-529).
+  or a melee draw. On the board as SH2-108 (F-529). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
 
 - **DC-004 · CERTAIN · one of our guns cannot be swapped for another of ours** `[inferred-static 2026-12-23]`
   What the player would see: the revolver in hand, a held grip at the right shoulder for the sawn-off (or a short grip
@@ -53,7 +53,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   hand. Any pair of the three new guns.
   Where: `newgun.cpp` draw(), line 388: with another of ours out it writes "it goes away first" and returns; nothing
   puts the first one away. `holsters.cpp` draw_long / draw_short then mark the new spot as the one held.
-  The last run's log never has that line: the robot always put a gun back before drawing the next. On the board as SH2-109 (F-530).
+  The last run's log never has that line: the robot always put a gun back before drawing the next. On the board as SH2-109 (F-530). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
 
 - **DC-005 · CERTAIN · the three new guns get no hand smoothing** `[measured 2026-12-23, the b177 run's own log, n=1 run]`
   What the player would see: the revolver, the sawn-off and the tommy gun shake with the hand like a melee weapon
@@ -61,7 +61,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Where: `smooth.cpp` look_up(): it asks the weapon manager for the name of what is in hand; for a gun of ours that
   name is "None" (the log: "its name for it: None", 5 of 5), and "None" means raw.
   The log: "gun in hand, strength 4.0" for the game's shotgun, then "raw in hand, strength 0.0" the moment the
-  sawn-off is drawn, and raw all through the tommy gun. On the board as SH2-110 (F-531).
+  sawn-off is drawn, and raw all through the tommy gun. On the board as SH2-110 (F-531). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
 
 - **DC-006 · SUSPECTED · the rifle left crooked in the right hand** `[inferred-static 2026-12-23]`
   What the player would see: the rifle locked in the left hand (left grip + left trigger), then the left GRIP let go:

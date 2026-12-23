@@ -1,0 +1,15 @@
+# trigger-held.txt (SH2-108): FIRST ng.sh "sawnoff draw". A shot with the trigger KEPT held through the right hand's lever
+# flick, held on for 1.5 s, let go, then a fresh pull. The left hand is on the fore-end (sawnoff-front.txt's place).
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+0.6 L=0.15,1.30,-0.42 say=to-fore-end
+0.8 lg say=grip-the-fore-end
+0.5 lg lt
+0.4 lg lt rt say=shot-1-and-keep-holding
+0.2 lg lt rt rg say=flick-with-the-trigger-held
+1.5 lg lt rt say=still-held
+0.6 lg lt say=trigger-let-go
+0.25 lg lt rt say=fresh-pull
+0.8 lg lt
+0.5 say=hands-off
+0.6 L=-0.20,1.20,-0.25
+1.0

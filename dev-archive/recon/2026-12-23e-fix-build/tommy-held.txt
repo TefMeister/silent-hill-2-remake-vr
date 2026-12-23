@@ -1,0 +1,23 @@
+# tommy-held.txt (SH2-108): FIRST ng.sh "tommy draw" and ng.sh "tommy rounds 3". Shot empty, a new magazine, the bolt, all
+# with the trigger KEPT held; it must not start by itself when the bolt is home. Then let go and a fresh pull: a burst.
+# (tommy-bolt.txt's places.)
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+1.0 rt say=empty-it-and-keep-holding
+0.3 rt b say=magazine-out
+0.8 rt
+1.0 L=-0.20,1.35,-0.10 rt say=to-pouch
+0.5 lg rt say=magazine
+1.2 L=0.15,1.24,-0.30 lg rt say=to-well
+0.6 lg rt
+0.6 rt say=let-go-of-the-magazine
+0.6 L=0.15,1.33,-0.30 rt say=to-bolt
+0.4 lg rt say=grip-the-bolt
+0.5 L=0.15,1.33,-0.17 lg rt say=full-pull
+0.4 lg rt
+0.5 L=0.15,1.33,-0.30 lg rt say=forward
+0.3 lg rt
+0.6 rt say=bolt-let-go
+0.8 L=-0.20,1.20,-0.25 rt say=still-held
+0.6 say=trigger-let-go
+0.4 rt say=fresh-burst
+1.0
