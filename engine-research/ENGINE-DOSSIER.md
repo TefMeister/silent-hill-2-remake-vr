@@ -1573,6 +1573,17 @@ Tags inside each file are the reader's own.
   (`SetupHZBScreenTraceParameters` 0x355B560: View + 0xAE28, else + 0xAC78 with the rectangle at + 0xA4A0, else this
   frame's picture), the see-through reflections' reader 0x3932520 (prefers + 0xAC98 = the DLSS sheet, rectangle + 0xACB0),
   the paused "read-only" gate on the kept pictures (View + 0xA490 bit 0). Live use: note 2026-12-19d.
+- (Drained 2026-12-23 by /pd.) `2026-12-22-reader-evp-code-read.md`, `-evp-fly-camera.md`, `-evp-grip-zones.md`: Enhanced VR
+  Presence's game half (SH2-105): six defects found by reading, what turns and walks James after the head, and which
+  zone names the app shows (pump and bolt go out as `part`, the loading port as `well`, the front hold as `grip`). The
+  grip zones are still to be built (prompt AK).
+- `2026-12-22-reader-new-weapons-class-lists-and-pistol-values.md`, `-new-weapons-reload-and-pickup.md`: the weapon tables'
+  class lists and the pistol's values (SH2-107); the second file CORRECTS the first: the gun blueprints' own variable
+  counts are 9 / 15 / 9, not 10 / 16 / 10. The rifle's and shotgun's hand reload is the pack's Lua, not our C++.
+- `2026-12-22-reader-sawn-off-static-plan.md`, `2026-12-23-reader-pack-stand-down-for-our-shotgun-class-gun.md`,
+  `2026-12-23-reader-sawn-off-standin-and-second-shotgun-hazards.md`: the sawn-off's plan, the pack's stand-down, the nine
+  hazards of a second shotgun-class actor. Used in b174 to b177; hazard 5 (the left hand and the pump slide) is built
+  after b177, not run; hazard 7 is still open.
 
 ## 32. The right eye's paused mess with full Lumen reflections (SH2-045): where it is made (2026-12-19, /lm, the real headset on the desk; note 2026-12-19f)
 
@@ -1812,3 +1823,17 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **Three kept actors at once** (two of the pistol's class, one of the shotgun's) made at the level's start and hidden:
   no fault in two starts.
 - `IN` and `OUT` are Windows macros: never enum names in this code base.
+
+### 38 (addition, 2026-12-23, /pd, no game run; notes 2026-12-23c, 2026-12-23d): the left hand on our guns, a gun's own pictures
+
+- **The game's pump hold as numbers** `[measured 2026-12-23, the kept log of the shotgun's sockets]`: in the shotgun mesh's
+  frame `bone_forearm` sits at 0 / 23.25 / 1.29 cm and `Holder_L` at 5.73 / 26.14 / -1.42, pitch -3.3 yaw 149.3 roll -46.8.
+  `handspot.h` keeps "the hand against the handle" and puts it on any handle, in either mesh frame
+  `[verified-numerically 2026-12-23]`; how it looks in the hand is not known.
+- **One grip must have one owner:** the sawn-off's lever (reach 16 cm) and fore-end are 13.5 cm apart, so a grip there was
+  both. Rule in the code now: the nearer part wins, asked by both sides through the same function.
+- **The ammo read-out's two numbers** are TextBlocks on the widget: `NotificationText_CurrentAmmo` and
+  `NotificationText_InventoryAmmo` `[inferred-static: the widget's own strings]`.
+- **Pictures from a file while the game runs:** the exe holds `ImportFileAsTexture2D`, `ImportBufferAsTexture2D` and
+  `SetTextureParameterValue`; the pistol's `Handgun_02_A_MI` (parent `/Game/Shared/Materials/Simple/Standard`) names its
+  picture slots `Albedo0` and `Normalmap0` `[inferred-static 2026-12-23]`. That the import works here: `[hypothesis]`.

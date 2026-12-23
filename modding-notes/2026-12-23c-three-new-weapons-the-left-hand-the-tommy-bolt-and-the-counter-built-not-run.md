@@ -46,7 +46,16 @@ Checks: the plugin builds, both exports present; 14 test programs, all passed `[
 - A search on model shop licences did not settle whether the raw files may be shipped in a mod. Until the licence of
   the exact model has been read: bought models never go to GitHub.
 
+## Self-review, same day
+
+- A left grip that missed the owed bolt said nothing in the log: now it says how far off it was.
+- The trigger waits as long as the hand is ON the bolt, also after the bolt is home; the log line said "it fires again"
+  too early. The words were put right, the behaviour kept.
+- The bolt needs its own robot run with the gun put away while the bolt is owed: by reading, it stays owed.
+
 ## Next
 
-Desk: robot step files for the new holds and the bolt; the list for Tefa's models; the pickups in the world.
-Then a run on the pretend headset: install the new build, repeat part 4's step files first, then the new ones.
+The robot's step files are written, unplayed: `dev-archive/recon/2026-12-23c-left-hand-and-bolt/` (its README has the order
+and what each outcome means). The list for the bought models: note 2026-12-23d. Desk: a gun's own pictures on its parts
+(note 2026-12-23d, last section). Waiting for Tefa: WHERE in the game world each new gun and its ammo should lie; the
+lying gun and the ammo boxes themselves have worked since b173, one place per gun.

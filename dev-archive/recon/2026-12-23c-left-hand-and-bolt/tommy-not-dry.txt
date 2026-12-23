@@ -1,0 +1,13 @@
+# tommy-not-dry.txt (after b177): a magazine changed with rounds still in the gun: NO bolt owed, it fires at once.
+# FIRST ng.sh "tommy draw" and ng.sh "tommy rounds 20".
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+0.3 b say=magazine-out
+0.8
+1.0 L=-0.20,1.35,-0.10 say=to-pouch
+0.5 lg say=magazine
+1.2 L=0.15,1.24,-0.30 lg say=to-well
+0.6 lg
+0.6 say=let-go
+0.6 L=-0.20,1.20,-0.25
+0.4 rt say=burst-at-once
+1.0

@@ -1,0 +1,13 @@
+# tommy-front.txt (after b177): the tommy gun ALREADY in the hand (ng.sh "tommy draw"), 30 rounds. The left hand takes the
+# foregrip (LG), a burst in two hands, lets go, a burst in one hand. Expected log: "TWO HANDS", then "back in the right hand alone".
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+0.6 L=0.13,1.29,-0.45 say=to-foregrip
+0.6 lg say=grip
+0.5 rt lg say=burst-two-hands
+1.5 lg say=hold-for-the-picture
+0.6 R=0.15,1.36,-0.20 L=0.13,1.35,-0.45 lg say=both-hands-up
+0.6 R=0.15,1.30,-0.20 L=0.13,1.29,-0.45 lg say=both-hands-down
+0.5 say=let-go
+0.6 L=-0.20,1.20,-0.25
+0.4 rt say=burst-one-hand
+1.0

@@ -8,7 +8,7 @@
 //     elsewhere = nothing spent;
 //   - b178, the bolt: owed only after a magazine went into a gun that had run dry (Tefa's rule for every game: a rack only
 //     when it ran empty). A fresh left grip near the bolt's knob puts the hand on it, the hand and the bolt go back
-//     together, forward again (or let go) and it fires; the trigger waits until then. As the pistol's slide (rack.cpp);
+//     together, forward again and let go (or just let go) and it fires; the trigger waits until then. As the pistol's slide (rack.cpp);
 //   - b178: the left hand on the foregrip while the left grip is held (twohand.cpp, newgun_hold.cpp).
 #pragma once
 

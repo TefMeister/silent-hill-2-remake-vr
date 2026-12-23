@@ -69,7 +69,7 @@ void bolt_home(const char* how) {
     g_bolt_owed = false;
     gun::buzz(controllers::LEFT, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
     ghosthand::event("bolt", "done");
-    LOGI("%s tommy: BOLT WORKED (%s): it fires again", TAG, how);
+    LOGI("%s tommy: BOLT WORKED (%s): it fires once the hand is off it", TAG, how);
 }
 void bolt_off(const char* why) {
     if (!g_bolt_on) return;
@@ -94,7 +94,14 @@ void hand_on_bolt(API::UObject* w) {
 void bolt_tick(API::UObject* w, const Vec3& left) {
     if (!g_bolt_on) {
         g_bolt.spring(settings::RACK_SPRING_STEP);
-        if (g_st == St::SEATED && input::grip_pressed(false) && !twohand::gun_two_handed() && tommy::bolt_takes(left)) {
+        const bool grab = g_st == St::SEATED && input::grip_pressed(false) && !twohand::gun_two_handed();
+        const bool takes = grab && tommy::bolt_takes(left);
+        if (grab && !takes && g_bolt_owed) {   // a miss says how far off it was
+            Vec3 knob, front;
+            const double to_knob = newgun::part_place(GUN, BOLT_PART, knob) ? dist(left, knob) : -1.0, to_front = newgun::front_place(front) ? dist(left, front) : -1.0;
+            LOGI("%s tommy: the bolt is owed, but the left grip closed %.0f cm from it (needs %.0f; the foregrip %.0f cm away)", TAG, to_knob, BOLT_REACH_CM, to_front);
+        }
+        if (takes) {
             gun::Transform m;
             if (ue::call_ret(gun::mesh(w), L"K2_GetComponentToWorld", {}, m)) {
                 g_bolt_on = true;
