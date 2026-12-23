@@ -770,7 +770,12 @@ void tick(float delta) {
 
     // the Lua's 200 ms hide check: the UI / montage modules answer is_hands_hidden; the bridge script publishes it
     const bool hidden = bridge::hands_hidden() || traversalview::arms_hidden();   // traversalview.cpp: gone from a move's first look
-    if (hidden != rig.hidden) { rig.hidden = hidden; ue::call(rig.mesh, L"SetVisibility", {!hidden, true}); }
+    if (hidden != rig.hidden) {
+        rig.hidden = hidden;
+        ue::call(rig.mesh, L"SetVisibility", {!hidden, true});
+        static int said = 0;   // F-555: the times this happens, to line up with a gun of ours found switched off
+        if (said++ < 40) LOGI("%s ik: the arms and all that hangs on them %s (%s)", TAG, hidden ? "HIDDEN" : "shown again", bridge::hands_hidden() ? "the pack asks" : traversalview::arms_hidden() ? "a move plays" : "nobody asks any more");
+    }
 
     // tickFn, coupling 1: the mesh rides at the pawn's capsule height
     if (auto** r = ue::prop<API::UObject*>(rig.pawn, L"RootComponent"); r != nullptr && *r != nullptr) {

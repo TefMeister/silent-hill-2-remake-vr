@@ -29,6 +29,7 @@ struct Part {
     ue::Rot rot;            // the rest turn
     bool is_mesh = false;   // from a file (false: an engine shape)
     bool on_crane = false;  // the drum, hung on the crane: `at` is relative to the crane
+    bool off = false;       // switched off on purpose (newgun::show_part): the watch over the pieces leaves it alone
 };
 
 struct Built {

@@ -199,7 +199,11 @@ void tick(float delta) {
         }
         break;
     case Phase::HANDOVER:
-        if (g_now - g_t0 >= settings::RH_HANDOVER_S) to_off();
+        if (g_now - g_t0 >= settings::RH_HANDOVER_S) {
+            const bool placed = ue::alive(g_mesh) && twohand::put_in_place(g_mesh);
+            say(placed ? "the hand-over is done: the rifle back in its place in the right hand" : "the hand-over is done (two hands still place the rifle)");
+            to_off();
+        }
         break;
     }
 
@@ -227,6 +231,9 @@ void tick(float delta) {
 
 void on_view() {
     if (!settings::RH_BOLT_ON || g_phase == Phase::OFF || !ue::alive(g_mesh)) return;
+    // DC-006 (2026-12-23): the left grip let go before the trigger: nobody re-places the gun each view any more, so the blend
+    // below eased toward its own last write and the rifle stayed where it trailed. The place comes first, then the blend
+    if (g_phase == Phase::HANDOVER) twohand::put_in_place(g_mesh);
     Transform mw;
     if (!world_of(g_mesh, mw)) return;
     if (!g_captured) {   // the first view after LT: twohand / UEVR have placed the gun this frame

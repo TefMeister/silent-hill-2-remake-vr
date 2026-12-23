@@ -93,6 +93,7 @@
 #include "params.h"
 #include "settings.h"
 #include "startsafe.h"
+#include "stuckreload.h"
 #include "uevr/Plugin.hpp"
 
 using namespace sh2vr;
@@ -132,6 +133,7 @@ public:
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
         { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
+        stuckreload::tick(delta);   // 2026-12-23 (F-554): the game's reload state never left on (before the holsters: a refused draw)
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
         newgun::tick(delta);   // 2026-12-22 (SH2-107): the second-gun probe (dev only: no file, nothing)

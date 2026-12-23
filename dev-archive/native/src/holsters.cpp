@@ -445,6 +445,26 @@ void draw_long(int spot, char* line, size_t size, bool held = true) {
     if (held) std::snprintf(line, size, "right grip HELD at the %s: the long press: the %s drawn", narrow(g_spots[spot].def->name).c_str(), long_gun(spot));
     else std::snprintf(line, size, "right grip let go at the %s: the short press: the game has no gun for it, the %s drawn", narrow(g_spots[spot].def->name).c_str(), long_gun(spot));
 }
+// F-554: a draw the game refused is asked again for a moment
+struct Retry { int spot = -1; float left = 0.0f, next = 0.0f; } g_retry;
+void retry_tick(float delta, bool pressed) {
+    if (g_retry.spot < 0) return;
+    if (pressed || g_heal) { g_retry.spot = -1; return; }
+    g_retry.left -= delta;
+    if ((g_retry.next -= delta) > 0.0f) return;
+    g_retry.next = settings::HOLSTER_RETRY_STEP_S;
+    const auto& s = *g_spots[g_retry.spot].def;
+    std::string what = narrow(s.row);
+    if (equip(s, what)) {
+        g_holding = true; g_holding_spot = g_retry.spot;
+        gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
+        LOGI("%s holsters: the refused draw came %.1f s later: drew the %s at the %s", TAG, settings::HOLSTER_RETRY_S - g_retry.left, what.c_str(), narrow(s.name).c_str());
+        g_retry.spot = -1;
+    } else if (g_retry.left <= 0.0f) {
+        LOGI("%s holsters: the refused draw of the %s given up after %.1f s; the game's combat state: %s", TAG, what.c_str(), settings::HOLSTER_RETRY_S, fire::combat_state().c_str());
+        g_retry.spot = -1;
+    }
+}
 void draw_short(int spot, char* line, size_t size) {
     const auto& s = *g_spots[spot].def;
     if (!g_force_game_row && short_gun_owned(spot)) {   // b176: the short press is the plugin's own gun here (the tommy gun)
@@ -467,6 +487,7 @@ void draw_short(int spot, char* line, size_t size) {
     }
     std::snprintf(line, size, "right grip at the %s: %s %s (had: %s)", narrow(s.name).c_str(), ok ? "drew the" : "could not draw the", what.c_str(), had.c_str());
     // 2026-10-31 evening: after the shotgun ran empty on 10-31 every draw was refused; say what state the game was in
+    if (!ok && item_count(ue::name(s.row)) != 0) g_retry = {spot, settings::HOLSTER_RETRY_S, settings::HOLSTER_RETRY_STEP_S};   // -1 = not known: asked again too
     if (!ok && g_refusals_logged++ < 5) LOGI("%s holsters: the game refused the draw; its combat state: %s", TAG, fire::combat_state().c_str());
 }
 
@@ -507,7 +528,7 @@ void tick(float delta) {
     if (!settings::HOLSTERS_ON) return;
     API::UObject* pawn = gun::pawn();
     if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_press_spot = -1; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
-    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_started = false; g_press_spot = -1; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
+    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_retry.spot = -1; g_started = false; g_press_spot = -1; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
     left_tick(delta);
     holsterfile::tick(delta);   // 2026-12-22 (SH2-105): the spots' places and the reach from sh2vr_holsters.txt; no file = the table
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
@@ -516,6 +537,8 @@ void tick(float delta) {
     const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !sawnoff::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
     const bool released = !grip && g_grip_was;
     g_grip_was = grip;
+
+    retry_tick(delta, pressed);
 
     // the hands begin empty: a weapon the game put in the hand with no grip held goes back once per pawn
     if (!g_started) {

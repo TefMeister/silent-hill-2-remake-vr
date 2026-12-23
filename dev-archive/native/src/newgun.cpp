@@ -40,6 +40,8 @@
 //   - hammer and trigger move on every gun that has those parts; `part <name> <degrees>` holds a named part turned
 //     (for pictures; `part - 0` lets go).
 #include "newgun.h"
+#include "bridge.h"
+#include "traversalview.h"
 
 #include <windows.h>
 
@@ -528,6 +530,7 @@ bool turn_part(const char* gun, const char* part, double pitch_deg) {
 bool show_part(const char* gun, const char* part, bool show) {
     Gun* g = by_name(gun);
     gunparts::Part* p = g != nullptr ? g->look.find(part) : nullptr;
+    if (p != nullptr) p->off = !show;
     return p != nullptr && ue::alive(p->comp) && ue::call(p->comp, L"SetVisibility", {show, false});
 }
 int take_carried(const char* gun, int n) {
@@ -544,8 +547,33 @@ void request_draw(const char* gun) {
 }
 void request_away() { if (Gun* g = gun_out()) away(*g); }
 
+// F-555 (2026-12-23): the sawn-off was once found with all its pieces switched off: it fired and reloaded unseen, through every
+// put-away and draw, until it was made anew [verified-live 2026-12-23, robot, n=1; the cause not found]. Whatever hides the arms
+// hides all that hangs on them, a gun of ours too, and a gun moved off the arms meanwhile misses the switching on. So: the
+// pieces of every gun of ours looked at once a second, and one switched off by somebody else switched on again, with a line
+void pieces_tick(float delta) {
+    static float since = 0.0f;
+    static int said = 0;
+    if ((since += delta) < settings::GUN_PIECES_CHECK_S) return;
+    since = 0.0f;
+    if (bridge::hands_hidden() || traversalview::arms_hidden()) return;   // the arms are gone on purpose: so is what they hold
+    for (auto& g : g_guns) {
+        if (!ue::alive(g.actor)) continue;
+        int found = 0;
+        for (auto& p : g.look.parts) {
+            bool seen = true;
+            if (p.off || !ue::alive(p.comp) || !ue::call_ret(p.comp, L"IsVisible", {}, seen) || seen) continue;
+            ue::call(p.comp, L"SetVisibility", {true, false});
+            ue::call(p.comp, L"SetHiddenInGame", {false, false});
+            ++found;
+        }
+        if (found > 0 && said++ < 20) LOGW("%s newgun: %d of %d piece(s) of %s were switched off by somebody else (%s): switched on again", TAG, found, (int)g.look.parts.size(), g.def->label, out(g) ? "in hand" : "put away");
+    }
+}
+
 void tick(float delta) {
     if (!g_state_read) read_state();
+    pieces_tick(delta);
     for (auto& g : g_guns) watch(g);
     pickup_tick(delta);
     // b175: James in play for WARM_AFTER_S: every gun he owns that is not there yet is made, given its look and kept hidden

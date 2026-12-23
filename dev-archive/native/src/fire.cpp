@@ -23,6 +23,7 @@
 
 #include "ammo.h"
 #include "bridge.h"
+#include "buttons.h"
 #include "gun.h"
 #include "holsters.h"
 #include "rack.h"
@@ -47,6 +48,8 @@ bool g_force_ready = false;         // F11: answer "yes" to the game's own "is t
 int g_force_ready_calls = 0;
 int g_offsets_checked = 0;          // 0 not yet, 1 agree, -1 disagree (then the doors stay shut)
 std::set<API::UClass*> g_hooked_classes;   // weapon classes whose OnFirePerformed / OnShellEjected are hooked
+bool g_menu_pull = false;            // DC-007: this pull began or was held while a menu was open
+int g_menu_pulls = 0;
 TriggerHold g_hold;                 // whose the held right trigger is: the game's, ours, or used up (triggerhold.h)
 bool g_was_blocked = false;         // the last poll's pull waited for a lever / rack / magazine
 int g_held_through = 0;
@@ -238,6 +241,17 @@ void on_input(XINPUT_STATE& state) {
     const bool was_blocked = g_was_blocked;
     g_was_blocked = false;
     if (rt && holsters::heal_in_hand()) { state.Gamepad.bRightTrigger = 0; g_hold.spend(); return; }   // RT uses the healing item (holsters.cpp); kept from the game until it is let go
+    // DC-007 (2026-12-23): in the inventory, the map, a note or a pause the trigger is the menu's: until now it spent a real round.
+    // A pull begun in the menu and still held when it closes is used up (the game would swap to the melee weapon)
+    if (!rt) g_menu_pull = false;
+    if (rt && buttons::menu_open()) {
+        if (edge) { g_hold.leave_to_game(); if (g_menu_pulls++ < 6) LOGI("%s fire: a trigger pull with a menu open: the menu's, no shot (#%d)", TAG, g_menu_pulls); }
+        else if (g_hold.may_repeat()) g_hold.spend();
+        g_menu_pull = true;
+        if (g_hold.kept_from_game()) state.Gamepad.bRightTrigger = 0;
+        return;
+    }
+    if (g_menu_pull) { g_menu_pull = false; g_hold.spend(); }
     if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire() || sawnoff::blocks_fire() || tommy::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_hold.spend(); g_was_blocked = true; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
     if (!rt) return;
     if (was_blocked && g_held_through++ < 20) LOGI("%s fire: the trigger was still held when the wait for the lever / rack / magazine ended: kept from the game until it is let go (#%d)", TAG, g_held_through);   // SH2-108

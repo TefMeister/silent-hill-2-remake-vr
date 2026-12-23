@@ -344,6 +344,15 @@ constexpr int HOLSTER_SPOT_COUNT = 5;
 //   left shoulder: short = the tommy gun, long = the rifle (until the tommy gun exists both are the rifle).
 // The chest spot of b170 / b171 (REVOLVER_SPOT 0 / -15 / 18) is gone.
 constexpr float HOLSTER_LONG_PRESS_S = 0.4f;
+// 2026-12-23 (F-554): a draw the game refuses (still busy with a chambering, or its reload state being ended) is asked again
+// every HOLSTER_RETRY_STEP_S for HOLSTER_RETRY_S; a new press of the grip ends the asking
+constexpr float HOLSTER_RETRY_S = 1.5f, HOLSTER_RETRY_STEP_S = 0.1f;
+// the game's reload state (GetCombatInputMode 14) on with nothing playing for STUCK_RELOAD_S = stuck: stuckreload.cpp ends it.
+// The game's own tail after a move was 0.13 to 0.33 s [measured 2026-12-23, n=9]
+constexpr bool STUCK_RELOAD_ON = true;
+constexpr int COMBAT_MODE_RANGED_RELOAD = 14, STUCK_RELOAD_TRIES = 3, STUCK_RELOAD_LOG_MAX = 12;
+constexpr float STUCK_RELOAD_S = 0.6f, STUCK_RELOAD_CHECK_S = 0.1f;
+constexpr float GUN_PIECES_CHECK_S = 1.0f;   // F-555: the pieces of our own guns looked at this often (newgun.cpp pieces_tick)
 constexpr float HOLSTER_LONG_BUZZ_S = 0.18f;   // the buzz when the long press trips (the short draw's is BUZZ_S)
 // the plugin's own gun on each spot's LONG press, by the spot's place in HOLSTER_SPOTS ("" = none yet).
 // To come: "sawn-off" at the right shoulder; the left shoulder is the other way round (the NEW gun, the tommy gun,

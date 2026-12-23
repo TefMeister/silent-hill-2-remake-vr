@@ -145,6 +145,8 @@ bool g_left_rel_due = false;       // take it on the first write after the grab
 bool g_gun_is_shotgun = false;     // the hand slides with the pump only on the shotgun
 double g_front_cm = 0;             // the right hand to the drawn left hand at the start: the left hand stays this far up the gun
 bool g_gun_have_rel = false;
+Transform g_last_rel{};            // DC-006: the same place, kept after the hold ends, and the gun it is for
+API::UObject* g_last_rel_mesh = nullptr;
 
 // the map
 API::UObject* g_map_mesh = nullptr;
@@ -195,6 +197,9 @@ API::UObject* map_mesh() {
 } // namespace
 
 bool gun_two_handed() { return g_gun; }
+bool put_in_place(API::UObject* mesh) {
+    return !g_gun && mesh != nullptr && mesh == g_last_rel_mesh && ue::alive(mesh) && ue::call(mesh, L"K2_SetRelativeTransform", {g_last_rel, false});
+}
 
 void tick(float delta) {
     if (!settings::TWO_HAND_ON) return;
@@ -210,6 +215,7 @@ void tick(float delta) {
         // put the gun back where it sat in the right hand: the pack places it on the hand once, not every frame, so our turn
         // would stay (Tefa's first wear, 2026-10-31: "the weapon stays at the angle it was left")
         const bool back = g_gun_have_rel && ue::alive(g_gun_mesh) && ue::call(g_gun_mesh, L"K2_SetRelativeTransform", {g_gun_rel, false});
+        if (back) { g_last_rel = g_gun_rel; g_last_rel_mesh = g_gun_mesh; }
         std::snprintf(line, sizeof line, "%s; its place in the right hand %s", !lg ? "left grip let go: the long gun back in the right hand alone" : "the long gun went away: two hands off",
                       back ? "put back" : g_gun_have_rel ? "could NOT be put back" : "was never read");
         say(line);
@@ -297,7 +303,7 @@ void tick(float delta) {
 void on_view() {
     if (!settings::TWO_HAND_ON) return;
 
-    if (g_gun && g_gun_mesh != nullptr) {
+    if (g_gun && g_gun_mesh != nullptr && ue::alive(g_gun_mesh)) {   // DC-001: the gun may have gone with its level since the tick
         Transform mw, r, l;
         // 2026-11-19 (Tefa, b031: a two-handed gun "starts moving on its own like curving upwards and stays"): every view
         // used to start from the gun as the LAST view left it. Where it points was re-aimed each time, but each view's two
