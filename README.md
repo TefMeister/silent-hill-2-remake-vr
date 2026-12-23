@@ -43,12 +43,20 @@ Our launcher follows the steps of praydog's UEVR injector, uevr-frontend, which 
 https://github.com/praydog/uevr-frontend
 
 
+Where it stands (2026-12-23)
+
+
+Played in a real headset since October 2026; still being built, now at build 177. Newest: three extra guns, a revolver, a
+lever-action sawn-off whose lever is worked by hand and a tommy gun, each drawn with a short or a long press at a holster.
+They use stand-in models for now and were checked on a pretend headset, not worn yet.
+
+
 Main features
 
 
 - Full first-person VR with hands, by jbusfield, with our own C++ plugin on top: weapons on the body, fire without
   aiming, two hands on the long guns, the map in your hand, the pistol reloaded by hand
-- Manual reloads for the shotgun and rifle, by LukasBlaster7 (being reworked to work by hand)
+- Manual reloads for the shotgun and rifle, by LukasBlaster7, with the pump and the bolt worked by hand
 - Engine and graphics tweaks for better performance, by VynnGfx
 - One launcher that installs, updates, starts the game in VR and uninstalls
 
