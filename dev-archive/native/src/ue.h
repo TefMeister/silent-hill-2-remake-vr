@@ -91,6 +91,10 @@ API::FName name(std::wstring_view s);               // an FName from text
 std::wstring str(const API::FName& n);              // and back
 bool is_none(const API::FName& n);                  // the "None" name GetParentBone returns past the root
 
+// a TextBlock (UMG) shows this whole number: KismetTextLibrary.Conv_IntToText -> SetText, the engine's text carried as bytes
+// from one call to the other (b178, the ammo counter). Each number's text is made once and kept for the run.
+bool set_number_text(API::UObject* text_block, int32_t n);
+
 // a property in place on an object, or nullptr (no write past a missing property)
 template <typename T>
 T* prop(API::UObject* o, std::wstring_view name) { return o != nullptr ? o->get_property_data<T>(name) : nullptr; }

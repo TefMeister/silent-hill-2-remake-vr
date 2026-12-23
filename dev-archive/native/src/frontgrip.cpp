@@ -25,6 +25,7 @@
 #include "fingers.h"
 #include "gun.h"
 #include "ik.h"
+#include "newgun.h"
 #include "params.h"
 #include "settings.h"
 
@@ -119,6 +120,7 @@ bool write_file(const std::string& key, const Captured& c) {
 
 void capture() {
     API::UObject* w = gun::equipped();
+    if (newgun::in_hand()) { LOGW("%s frontgrip: F2: a gun of ours is in hand (%s): only the game's own guns are captured", TAG, newgun::name_in_hand()); return; }   // b178
     const std::string key = key_of(w);
     if (key.empty()) { LOGW("%s frontgrip: F2: no shotgun or rifle in hand (%s)", TAG, ue::name_of(w).c_str()); return; }
     auto** body = ue::prop<API::UObject*>(gun::pawn(), L"Mesh");
@@ -182,20 +184,28 @@ void on_message(unsigned msg, unsigned long long wparam) {
 
 std::string key_of(API::UObject* weapon) {
     if (!ue::alive(weapon)) return "";
+    if (weapon == newgun::actor()) return newgun::two_hands() ? "Shotgun" : "";   // b178: the fingers of the game's pump hold, the place is our own (spot)
     const std::string n = ue::name_of((API::UObject*)weapon->get_class());
     if (n.find("Shotgun") != std::string::npos) return "Shotgun";
     if (n.find("Rifle") != std::string::npos) return "Rifle";
     return "";
 }
 
+bool spot(API::UObject* gun_mesh, const Transform& gun_world, Vec3& pos, Quat& rot) {
+    if (newgun::two_hands() && gun_mesh == gun::mesh(newgun::actor())) return newgun::front_spot(gun_world, pos, rot);
+    Transform s;
+    if (!gun::socket_xform(gun_mesh, settings::FRONT_GRIP_SOCKET, s)) return false;
+    pos = s.pos;
+    rot = s.rot;
+    return true;
+}
+
 bool target(const std::string& key, API::UObject* gun_mesh, const Transform& gun_world, double slide_cm, Vec3& pos, Quat& rot) {
     if (!settings::FRONT_GRIP_ON || key.empty()) return false;
     const Vec3 back = qrot(gun_world.rot, Vec3{settings::TWO_HAND_BARREL_AXIS[0] * slide_cm, settings::TWO_HAND_BARREL_AXIS[1] * slide_cm,
                                                settings::TWO_HAND_BARREL_AXIS[2] * slide_cm});
-    Transform s;
-    if (gun::socket_xform(gun_mesh, settings::FRONT_GRIP_SOCKET, s)) {   // the game's own grip, live
-        pos = {s.pos.x - back.x, s.pos.y - back.y, s.pos.z - back.z};
-        rot = s.rot;
+    if (spot(gun_mesh, gun_world, pos, rot)) {   // the game's own grip, live (b178: or our gun's own handle)
+        pos = {pos.x - back.x, pos.y - back.y, pos.z - back.z};
         return true;
     }
     const json::Value* e = entry(key);

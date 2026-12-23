@@ -3,7 +3,9 @@
 
 #include <windows.h>
 
+#include <algorithm>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
@@ -225,6 +227,54 @@ API::UClass* load_class(std::wstring_view asset_path) {
     std::memcpy(&c, b3.data() + load.ret_off, sizeof c);
     LOGI("%s ue: load_class %s: %s (path struct %d bytes, soft reference %d bytes)", TAG, narrow(path).c_str(), c != nullptr ? name_of((API::UObject*)c).c_str() : "NOT loaded", make.ret_size, conv.ret_size);
     return c;
+}
+
+bool set_number_text(API::UObject* text_block, int32_t n) {
+    constexpr int32_t MIN_DIGITS = 1, MAX_DIGITS = 324;   // the function's own defaults (0 digits would print nothing)
+    constexpr size_t KEEP_MAX = 2000;
+    // the texts are the engine's shared objects: what Conv_IntToText hands back is never given up by us, so it is made once a
+    // number and kept, instead of one left behind at every refresh
+    static std::map<int32_t, std::vector<uint8_t>> made;
+    if (text_block == nullptr) return false;
+    auto it = made.find(n);
+    if (it == made.end()) {
+        if (made.size() >= KEEP_MAX) return refuse(L"Conv_IntToText", "too many different numbers");
+        API::UObject* lib = cdo(L"Class /Script/Engine.KismetTextLibrary");
+        auto* lc = lib != nullptr ? lib->get_class() : nullptr;
+        auto* conv = lc != nullptr ? lc->find_function(L"Conv_IntToText") : nullptr;
+        if (conv == nullptr) return refuse(L"Conv_IntToText", "no such function");
+        const Arg args[] = {Arg(n), Arg(false), Arg(false), Arg(MIN_DIGITS), Arg(MAX_DIGITS)};   // value, always a sign, thousands marks, fewest digits, most
+        const int32_t size = conv->get_properties_size();
+        std::vector<uint8_t> buf((size_t)std::max<int32_t>(size, 1), 0);
+        API::FProperty* ret = nullptr;
+        size_t i = 0;
+        for (auto* fld = conv->get_child_properties(); fld != nullptr; fld = fld->get_next()) {
+            auto* p = (API::FProperty*)fld;
+            if (!p->is_param()) continue;
+            if (p->is_return_param()) { ret = p; continue; }
+            if (i >= std::size(args) || !put(buf.data(), p, args[i])) return refuse(L"Conv_IntToText", "its parameters are not as expected");
+            ++i;
+        }
+        if (i != std::size(args) || ret == nullptr || class_of(ret) != L"TextProperty" || size - ret->get_offset() < 16) return refuse(L"Conv_IntToText", "its parameters are not as expected");
+        lib->process_event(conv, buf.data());
+        it = made.emplace(n, std::vector<uint8_t>(buf.begin() + ret->get_offset(), buf.end())).first;
+    }
+    auto* bc = text_block->get_class();
+    auto* set = bc != nullptr ? bc->find_function(L"SetText") : nullptr;
+    if (set == nullptr) return refuse(L"SetText", "no such function on this object's class");
+    API::FProperty* in = nullptr;
+    int n_in = 0;
+    for (auto* fld = set->get_child_properties(); fld != nullptr; fld = fld->get_next()) {
+        auto* p = (API::FProperty*)fld;
+        if (p->is_param()) { in = p; ++n_in; }
+    }
+    if (n_in != 1 || class_of(in) != L"TextProperty") return refuse(L"SetText", "not one text parameter");
+    const int32_t room = set->get_properties_size() - in->get_offset();
+    if (room < 16 || (size_t)room != it->second.size()) return refuse(L"SetText", "the text is a different size than Conv_IntToText's");
+    std::vector<uint8_t> buf((size_t)set->get_properties_size(), 0);
+    std::memcpy(buf.data() + in->get_offset(), it->second.data(), it->second.size());
+    text_block->process_event(set, buf.data());
+    return true;
 }
 
 API::UObject* cdo(std::wstring_view class_path) {

@@ -57,7 +57,9 @@ METAL = (0.045, 0.05, 0.065)                             # dark blued steel
 COLOURS = {"grip": WOOD, "stock": WOOD, "foregrip": WOOD}
 # clip = rounds in the stick magazine; bolt_cm = how far the bolt's knob slides back; trigger_deg = the trigger's
 # pitch when pulled (the revolver's own number and sign, seen right with the game running)
-SETS = {"clip": 30, "bolt_cm": 4.0, "trigger_deg": -18.0}
+# hand_* = the left hand on the foregrip (src/handspot.h): cm along the gun and degrees about its axes, added to the
+# game's own pump hold; worked out for a handle that hangs down, a rough start for Tefa's own pose
+SETS = {"clip": 30, "bolt_cm": 4.0, "trigger_deg": -18.0, "hand_fwd": -6.5, "hand_right": -0.7, "hand_up": -2.1, "hand_pitch": 40.3, "hand_yaw": -23.1, "hand_roll": 26.3}
 
 
 def box(bm, lo, hi, bevel=0.07, turn=None, about=None):

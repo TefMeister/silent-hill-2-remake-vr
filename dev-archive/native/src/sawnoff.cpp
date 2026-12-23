@@ -25,6 +25,7 @@ using gun::Vec3;
 constexpr const char* GUN = "sawnoff";          // its name in newgun.cpp's table
 constexpr const char* LEVER_PART = "lever";
 constexpr const char* GATE_PART = "gate";
+constexpr const char* FRONT_PART = "foreend";
 constexpr const wchar_t* GATE_FALLBACK_SOCKET = L"bone_forearm";   // no gate part in the parts file
 constexpr double LEVER_REACH_CM = 16.0;     // a left grip this close to the lever takes it
 constexpr double LEVER_PULL_CM = 9.0;       // the hand this far from where it took the lever = fully open
@@ -82,6 +83,14 @@ bool gate_place(API::UObject* w, Vec3& out) {
 
 bool managed() { return newgun::in_hand(GUN) && gun::hmd_active(); }
 bool blocks_fire() { return managed() && (g_owed || g_pos > 0.05 || g_shell); }
+// b178: the short fore-end is 13.5 cm from the lever, inside the lever's reach: one grip there took the lever AND started the
+// two-handed hold. The nearer part wins now; twohand.cpp asks the same question.
+bool lever_takes(const Vec3& left) {
+    Vec3 lever, front;
+    if (!managed() || !newgun::part_place(GUN, LEVER_PART, lever)) return false;
+    const double d = dist(left, lever);
+    return d <= LEVER_REACH_CM && (!newgun::part_place(GUN, FRONT_PART, front) || d <= dist(left, front));
+}
 bool claims_rg() { return managed() && twohand::gun_two_handed() && input::left_trigger(); }
 
 void tick(float delta) {
@@ -120,8 +129,6 @@ void tick(float delta) {
     if (claims_rg() && input::grip_pressed(true) && !g_shell && !g_lever_held) { g_flick_t = 0.0f; LOGI("%s sawnoff: right grip with the left hand holding the front: the lever flicks", TAG); return; }
 
     // ---- the left hand on the lever ----
-    Vec3 lever;
-    const bool have_lever = newgun::part_place(GUN, LEVER_PART, lever);
     if (g_lever_held) {
         const double pulled = dist(left, g_grab_at);
         if (input::grip(false)) {
@@ -137,9 +144,19 @@ void tick(float delta) {
         }
         return;
     }
-    if (!g_shell && input::grip_pressed(false) && !g_in_pouch && have_lever) {
-        const double reach = dist(left, lever);
-        if (reach <= LEVER_REACH_CM) { g_lever_held = true; g_opened = false; g_done_this_grab = false; g_grab_at = left; gun::buzz(controllers::LEFT, settings::BUZZ_DENY_AMP, settings::BUZZ_S); LOGI("%s sawnoff: left grip on the lever (%.0f cm from it)", TAG, reach); return; }
+    if (!g_shell && input::grip_pressed(false) && !g_in_pouch && !twohand::gun_two_handed()) {
+        if (lever_takes(left)) {
+            Vec3 lever;
+            newgun::part_place(GUN, LEVER_PART, lever);
+            const double reach = dist(left, lever);
+            g_lever_held = true;
+            g_opened = false;
+            g_done_this_grab = false;
+            g_grab_at = left;
+            gun::buzz(controllers::LEFT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
+            LOGI("%s sawnoff: left grip on the lever (%.0f cm from it)", TAG, reach);
+            return;
+        }
     }
 
     // ---- shells, its own ----

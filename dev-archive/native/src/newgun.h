@@ -34,6 +34,12 @@ void give_carried(const char* gun, int n);  // puts n back (a magazine taken out
 double setting(const char* gun, const char* key, double fallback);   // a `set` line of its parts file
 bool turn_part(const char* gun, const char* part, double pitch_deg); // a named part turned from its rest by this pitch
 bool show_part(const char* gun, const char* part, bool show);        // a named part shown or hidden
+// b178 (newgun_hold.cpp): the left hand on the front handle of the one of ours in hand, and parts that slide
+bool two_hands();                           // it has a front handle (a part named `foreend` or `foregrip`): twohand.cpp may hold it in two hands
+ue::Vec3 barrel_axis();                     // its barrel in its mesh's own frame
+bool front_place(ue::Vec3& place);          // the front handle's place in the world
+bool front_spot(const ue::Transform& mesh_world, ue::Vec3& pos, ue::Quat& rot);   // where the left hand BONE goes, with the gun's mesh at mesh_world
+bool slide_part(const char* gun, const char* part, double back_cm);   // a named part moved back along the barrel from its rest
 void request_draw(const char* gun);         // the holster spot: into the hand (only when owned)
 void request_away();                        // the holster spot: the one in hand back, its rounds kept
 } // namespace sh2vr::newgun

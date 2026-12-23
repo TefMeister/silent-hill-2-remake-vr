@@ -1,6 +1,6 @@
 // newgun_impl.h -- what newgun.cpp (the guns) and newgun_lying.cpp (the lying pickups and ammo boxes) share:
 // the numbers, the table of guns, a gun's state block, and the few calls one file makes into the other.
-// Split out of newgun.cpp on 2026-12-23, move-only (tag pre-split-2026-12-23). Nothing else includes this.
+// Split out of newgun.cpp on 2026-12-23, move-only (tag pre-split-2026-12-23). newgun_hold.cpp (two hands, sliding parts; b178) uses it too; nothing else does.
 #pragma once
 
 #include <windows.h>
@@ -123,6 +123,7 @@ std::wstring file(const Gun& g, const wchar_t* end);
 std::string text_of(const std::wstring& path);
 void save_state();
 void draw(Gun& g);
+Gun* gun_out();   // the one of ours in the manager's slot, or nullptr
 // ---- newgun_lying.cpp ----
 void make_pickup(Gun& g, API::UObject* pawn);
 void make_boxes(Gun& g, API::UObject* pawn);

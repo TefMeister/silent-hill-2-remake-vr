@@ -34,9 +34,12 @@
 #include "gun.h"
 #include "holsters.h"
 #include "ik.h"
+#include "newgun.h"
 #include "rack.h"
 #include "input.h"
+#include "sawnoff.h"
 #include "settings.h"
+#include "tommy.h"
 #include "torch.h"
 #include "ue.h"
 
@@ -165,8 +168,14 @@ float g_report_in = 0.0f;
 
 bool is_long_gun(API::UObject* w) {
     if (!ue::alive(w)) return false;
+    if (w == newgun::actor()) return newgun::two_hands();   // b178: ours by its front handle, whatever class it stands on (the tommy gun: the pistol's)
     const std::string n = ue::name_of((API::UObject*)w->get_class());
     return n.find("Shotgun") != std::string::npos || n.find("Rifle") != std::string::npos;
+}
+// the barrel in the gun mesh's own frame: the game's long guns along +Y, a gun of ours along its own mesh's
+Vec3 barrel_axis() {
+    if (newgun::in_hand()) return newgun::barrel_axis();
+    return {settings::TWO_HAND_BARREL_AXIS[0], settings::TWO_HAND_BARREL_AXIS[1], settings::TWO_HAND_BARREL_AXIS[2]};
 }
 
 // the map being looked at: pawn.Items.ItemExecutive (named Map...) . ItemContext . Mesh, as the pack's main.lua finds it
@@ -219,11 +228,13 @@ void tick(float delta) {
         if (world_of(m, mw) && hand(controllers::RIGHT, r) && hand(controllers::LEFT, l)) {
             const Vec3 line_rl = sub(front_hand(l), r.pos);
             const double d = len(line_rl);
-            const Vec3 barrel = qrot(mw.rot, {settings::TWO_HAND_BARREL_AXIS[0], settings::TWO_HAND_BARREL_AXIS[1], settings::TWO_HAND_BARREL_AXIS[2]});
+            const Vec3 barrel = qrot(mw.rot, barrel_axis());
             const double a = angle_deg(barrel, line_rl);
-            const bool ok = d >= settings::TWO_HAND_MIN_CM && d <= settings::TWO_HAND_MAX_CM && a <= settings::TWO_HAND_CONE_DEG;
+            // b178: one grip, one thing: a left grip that is nearer the sawn-off's lever or the tommy gun's bolt is theirs
+            const bool part = sawnoff::lever_takes(l.pos) || tommy::bolt_takes(l.pos);
+            const bool ok = !part && d >= settings::TWO_HAND_MIN_CM && d <= settings::TWO_HAND_MAX_CM && a <= settings::TWO_HAND_CONE_DEG;
             std::snprintf(line, sizeof line, "left grip pressed with the %s out: the left hand %.0f cm from the right, %.0f deg off the barrel -> %s",
-                          ue::name_of((API::UObject*)w->get_class()).c_str(), d, a, ok ? "TWO HANDS" : "not on the gun's front");
+                          ue::name_of((API::UObject*)w->get_class()).c_str(), d, a, ok ? "TWO HANDS" : part ? "the lever's / the bolt's grip" : "not on the gun's front");
             say(line);
             const Vec3 ax[6] = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
             std::snprintf(line, sizeof line, "  the hands' line against the gun mesh's axes: +X %.0f -X %.0f +Y %.0f -Y %.0f +Z %.0f -Z %.0f deg",
@@ -306,7 +317,7 @@ void on_view() {
                 g_grip_local = to_local(mw, r.pos);
                 g_gun_capture = false;
                 g_left_rel_due = true;
-                g_gun_is_shotgun = ue::name_of(g_gun_mesh).find("Shotgun") != std::string::npos || ue::name_of(gun::equipped()).find("Shotgun") != std::string::npos;
+                g_gun_is_shotgun = newgun::in_hand() ? false : ue::name_of(g_gun_mesh).find("Shotgun") != std::string::npos || ue::name_of(gun::equipped()).find("Shotgun") != std::string::npos;
             }
             // aimed at the target, not added to the last write: run again on a gun already turned, it turns no further.
             // This is the PREDICTED gun (aimed at the fresh controller): the hands' targets for the next solve come from it.
@@ -353,7 +364,7 @@ void on_view() {
                     // frame; the target above still comes from the predicted gun, so the hand keeps following the controller.
                     if (settings::TWO_HAND_DRAW_AT_DRAWN_HAND && have_drawn) {
                         Transform s;
-                        if (gun::socket_xform(g_gun_mesh, settings::FRONT_GRIP_SOCKET, s)) {
+                        if (frontgrip::spot(g_gun_mesh, t, s.pos, s.rot)) {
                             const Vec3 back = qrot(t.rot, {settings::TWO_HAND_BARREL_AXIS[0] * g_slide_prev, settings::TWO_HAND_BARREL_AXIS[1] * g_slide_prev, settings::TWO_HAND_BARREL_AXIS[2] * g_slide_prev});
                             const Vec3 spot = sub(s.pos, back);                  // where the hand would sit on the predicted gun
                             const Quat qd = from_to(sub(spot, grip), sub(drawn_l, grip));
@@ -364,7 +375,7 @@ void on_view() {
                                 g_gun_written = td;
                                 // the proof's "seen" half: the drawn hand against the drawn gun's grip spot (radial play along the line stays)
                                 Transform s2;
-                                if (gun::socket_xform(g_gun_mesh, settings::FRONT_GRIP_SOCKET, s2)) {
+                                if (frontgrip::spot(g_gun_mesh, td, s2.pos, s2.rot)) {
                                     const Vec3 back2 = qrot(td.rot, {settings::TWO_HAND_BARREL_AXIS[0] * g_slide_prev, settings::TWO_HAND_BARREL_AXIS[1] * g_slide_prev, settings::TWO_HAND_BARREL_AXIS[2] * g_slide_prev});
                                     const double d = len(sub(drawn_l, sub(s2.pos, back2)));
                                     g_m_seen_sum += d; if (d > g_m_seen_max) g_m_seen_max = d; ++g_m_n;

@@ -22,6 +22,10 @@ std::string key_of(API::UObject* weapon);
 // pump), else the saved place; `slide_cm` moves it back along the barrel (the shotgun's pump by hand). False: no grip.
 bool target(const std::string& key, API::UObject* gun_mesh, const ue::Transform& gun_world, double slide_cm, ue::Vec3& pos, ue::Quat& rot);
 
+// The same place, live, for a gun drawn at gun_world: a gun of ours (newgun) = its own front handle, a game gun = the
+// Holder_L of gun_mesh as it stands now (so gun_mesh must have been put at gun_world first). False: neither.
+bool spot(API::UObject* gun_mesh, const ue::Transform& gun_world, ue::Vec3& pos, ue::Quat& rot);
+
 void set_active(const std::string& key);   // the gun whose fingers are held in the game's pose, "" for none
 void tick();                               // after fingers::tick: the left fingers in the game's pose while active
 

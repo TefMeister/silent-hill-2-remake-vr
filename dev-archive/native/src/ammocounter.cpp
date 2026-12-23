@@ -13,6 +13,7 @@
 #include "common.h"
 #include "controllers.h"
 #include "gun.h"
+#include "newgun.h"
 #include "settings.h"
 #include "ue.h"
 
@@ -138,15 +139,24 @@ void tick(float delta) {
     // The copy is not listening to the game (the HUD's own one is bound by the HUD): its numbers are refreshed by
     // the game's own event whenever the gun, its rounds or the rounds carried change, and once a second besides
     API::UObject* w = gun::equipped();
-    const int rounds = ammo::rounds(w), carried = ammo::carried(w);
+    const bool ours = newgun::in_hand();   // b178: a gun of ours has its own count; the game's read-out would show the pistol's or the shotgun's
+    const int rounds = ammo::rounds(w), carried = ours ? newgun::carried_in_hand() : ammo::carried(w);
     g_again_in -= delta;
-    if (w != g_gun || rounds != g_rounds || carried != g_carried || g_again_in <= 0.0f) {
+    const bool changed = w != g_gun || rounds != g_rounds || carried != g_carried;
+    if (changed || g_again_in <= 0.0f) {
         g_gun = w; g_rounds = rounds; g_carried = carried; g_again_in = 1.0f;
         auto** combat = ue::prop<API::UObject*>(pawn, L"Combat");
         auto* wm_cls = ue::find_class(settings::WEAPON_MANAGER_CLASS);
         API::UObject* wm = nullptr;
         if (combat != nullptr && *combat != nullptr && wm_cls != nullptr && ue::call_ret(*combat, L"FindSubcomponentByClass", {(API::UObject*)wm_cls}, wm) && ue::alive(wm))
             ue::call(g_widget, L"ProcessEquippedWeaponModifiedEvent", {wm});
+        if (ours) {   // after the game's own refresh, over its two numbers (the read-out's own text fields)
+            auto** now = ue::prop<API::UObject*>(g_widget, L"NotificationText_CurrentAmmo");
+            auto** kept = ue::prop<API::UObject*>(g_widget, L"NotificationText_InventoryAmmo");
+            const bool ok = now != nullptr && kept != nullptr && ue::alive(*now) && ue::alive(*kept) && ue::set_number_text(*now, rounds) && ue::set_number_text(*kept, carried);
+            static int said = 0;
+            if (said < 12 && (changed || !ok)) { ++said; LOGI("%s ammo counter: %s in hand: its own numbers %d | %d %s", TAG, newgun::name_in_hand(), rounds, carried, ok ? "shown" : "could NOT be shown"); }
+        }
     }
 }
 
