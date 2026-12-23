@@ -1,0 +1,6 @@
+15:29:58.641 === shell
+15:29:58.659     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 49 cm from the right, 98 deg off the barrel -> not on the gun's f
+15:29:58.659     twohand:   the hands' line against the gun mesh's axes: +X 15 -X 165 +Y 98 -Y 82 +Z 77 -Z 103 deg
+15:30:00.457 === let-go
+15:30:01.480 === robot: 5 steps x 1 done in 3.6 s
+15:30:01.500     smooth: gun, strength 4.0: hand held still 465 frames, turn per frame raw 0.002 deg, drawn 0.007 deg

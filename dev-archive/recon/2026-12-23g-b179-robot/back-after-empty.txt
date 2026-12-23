@@ -1,0 +1,63 @@
+# back-after-empty.txt: the sawn-off EMPTY. D = pulled empty, tommy gun, revolver, away; E = pulled empty, away at once; F = drawn, not pulled, away
+0.1 say=START-D
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=empty-pull-D
+0.7
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.7
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.5
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-D
+2.6 say=empty-expected-D
+0.1 say=START-E
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=empty-pull-E
+0.7
+0.4 R=0.15,1.60,0.10
+0.15 rg say=away-E
+2.6 say=empty-expected-E
+0.1 say=START-F
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.4 R=0.15,1.60,0.10
+0.15 rg say=away-F
+2.6 say=empty-expected-F
+0.1 say=START-D
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=empty-pull-D
+0.7
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.7
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.5
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-D
+2.6 say=empty-expected-D
+0.1 say=START-E
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=empty-pull-E
+0.7
+0.4 R=0.15,1.60,0.10
+0.15 rg say=away-E
+2.6 say=empty-expected-E
+0.1 say=START-F
+0.4 R=0.15,1.60,0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.4 R=0.15,1.60,0.10
+0.15 rg say=away-F
+2.6 say=empty-expected-F

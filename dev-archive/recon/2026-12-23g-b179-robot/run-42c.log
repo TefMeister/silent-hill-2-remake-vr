@@ -1,0 +1,6 @@
+15:30:45.353 === shot
+15:30:45.391     fire: shot performed #25 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147437106
+15:30:45.391     ammo: shot, before: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 84 checks disagreed)
+15:30:45.391     ammo: shot, after: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 85 checks disagreed)
+15:30:45.460     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147437106
+15:30:47.324 === robot: 3 steps x 1 done in 2.6 s

@@ -1,0 +1,65 @@
+# back-by-itself.txt: what makes the game draw its pistol after one of ours is put away. A = revolver, one shot; B = tommy gun then revolver, no shot; C = tommy gun, a burst, then revolver
+0.1 say=START-A
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=shot-A
+0.7
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-A
+1.8 say=empty-expected-A
+0.1 say=START-B
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.7
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-B
+1.8 say=empty-expected-B
+0.1 say=START-C
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.5
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=burst-C
+0.6
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-C
+1.8 say=empty-expected-C
+0.1 say=START-A
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=shot-A
+0.7
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-A
+1.8 say=empty-expected-A
+0.1 say=START-B
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.7
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-B
+1.8 say=empty-expected-B
+0.1 say=START-C
+0.4 R=-0.15,1.60,0.10
+0.15 rg
+0.5
+0.4 R=0.15,1.30,-0.20
+0.25 rt say=burst-C
+0.6
+0.4 R=0.20,1.35,-0.10
+0.8 rg
+0.4
+0.4 R=0.20,1.35,-0.10
+0.15 rg say=away-C
+1.8 say=empty-expected-C

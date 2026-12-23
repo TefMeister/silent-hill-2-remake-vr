@@ -1,0 +1,27 @@
+# swap-ours.txt (SH2-109, SH2-110): all three new guns owned, empty hands. Each of ours drawn straight over another of
+# ours, a shot with each, never put back in between: revolver -> sawn-off -> tommy gun -> revolver, then back at the hip.
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.9 rg say=long-press
+1.5 R=0.15,1.30,-0.20 say=revolver-expected
+0.25 rt say=shot
+0.6
+0.8 R=0.15,1.60,0.10 say=to-right-shoulder
+0.9 rg say=long-press
+1.5 R=0.15,1.30,-0.20 say=sawnoff-expected
+0.25 rt say=shot
+0.6
+0.8 R=-0.15,1.60,0.10 say=to-left-shoulder
+0.15 rg say=short-press
+1.5 R=0.15,1.30,-0.20 say=tommy-expected
+0.25 rt say=short-burst
+0.6
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.9 rg say=long-press
+1.5 R=0.15,1.30,-0.20 say=revolver-expected
+0.3
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.15 rg say=put-back
+2.0 say=empty-hands-expected
+1.0 R=0.15,1.30,-0.20 say=rest
+0.5

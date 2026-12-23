@@ -1,0 +1,7 @@
+15:31:55.218 === shot
+15:31:55.254     fire: shot performed #27 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147434532
+15:31:55.254     ammo: shot, before: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 88 checks disagreed)
+15:31:55.255     ammo: shot, after: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 89 checks disagreed)
+15:31:55.275     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:31:56.217     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#7)
+15:31:57.191 === robot: 3 steps x 1 done in 2.6 s

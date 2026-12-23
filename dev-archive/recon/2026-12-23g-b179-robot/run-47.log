@@ -1,0 +1,12 @@
+15:37:06.674 === across
+15:37:07.677 === grip
+15:37:07.691     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C out: the left hand 20 cm from the right, 23 deg off the barrel -> TWO HANDS
+15:37:07.691     twohand:   the hands' line against the gun mesh's axes: +X 23 -X 157 +Y 106 -Y 74 +Z 74 -Z 106 deg
+15:37:07.691     twohand: status: the gun's start line is 1.1 deg off the left hand (0 = following it), 1960 writes
+15:37:07.691     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 0.1 cm, max 5.9 (seen); to its last target: mean 0.1, max 9.3 (the one-frame lag), 250 views
+15:37:07.691     twohand: status: the gun turned out of its place in the right hand: mean 1.3 deg, max 18.0 (follows the hands; must not creep), each view from its place: yes
+15:37:08.491 === two-hands-side
+15:37:10.145     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:37:11.412 === one-hand-side
+15:37:11.886     smooth: gun, strength 4.0: hand held still 506 frames, turn per frame raw 0.002 deg, drawn 0.003 deg
+15:37:13.335 === robot: 6 steps x 1 done in 6.7 s

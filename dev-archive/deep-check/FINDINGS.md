@@ -20,6 +20,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Not proven: that a view call still comes in the frame that unloads the level.
   Test: on the pretend headset, two hands on the shotgun, the left grip kept held, load a save; 5 times. Or simply put
   the alive check in front (one line) and skip the test.
+  **GUARDED IN BUILD 179**: the alive check stands in front of the call (`twohand.cpp` on_view), as the test above allowed.
+  The crash itself was never seen, so nothing says it was real `[compile-verified 2026-12-23]`; the build ran 20 minutes with it.
 
 - **DC-002 · SUSPECTED · crash or dropped presses** `[inferred-static 2026-12-23]`
   What the player would see: nothing most of the time; a rare crash with no pattern, or a hold that lets go for one
@@ -84,6 +86,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   **Seen in b178** (`recon/2026-12-23f-b178-robot/` run-25, run-29, run-30, pictures rifle-lock-*): crooked and too high. Two things
   the reading missed: the trigger let go first does it too when the grip follows within the 0.3 s hand-over, and it ADDS UP:
   the next hold takes the crooked place for the gun's own (bolt to right hand 18 cm at one lock, 30 cm at the next). F-558.
+  **FIXED IN BUILD 179** `[verified-live 2026-12-23, robot, n=3: both orders of letting go]`: the gun's place in the hand is put back
+  before the blend and once more at its end; bolt to right hand 18 cm at all three locks, pictures before = after. `recon/2026-12-23g-b179-robot/` run-34.
 
 - **DC-007 · CERTAIN · the trigger fires in the inventory** `[verified-live 2026-12-23, robot, b178, two pulls, two rounds: 10 to 8]`
   What the player would see: a gun in hand, the inventory or the pause menu open, the right trigger pressed: a real
@@ -93,6 +97,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Not proven: whether the weapon's own fire does anything while the game is paused.
   Test: pistol in hand, open the inventory, pull the trigger, read the rounds.
   **Seen in b178** (`recon/2026-12-23f-b178-robot/` run-28): both pulls fired. F-559.
+  **FIXED IN BUILD 179** `[verified-live 2026-12-23, robot, n=3 pulls]`: two pulls in the inventory, 10 rounds stay 10; a pull held
+  while the inventory closes: no shot, no iron pipe, and the next ordinary pull fires. `recon/2026-12-23g-b179-robot/` run-35.
 
 - **DC-008 · CLEARED: the rounds come back · the magazine out, then the pistol put away** `[verified-live 2026-12-23, robot, b178, n=1]`
   What the player would see: Quest B drops the magazine, the pistol goes back to the hip, and at the next draw the
@@ -111,12 +117,16 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Where: `holsters.cpp` tick, the healing branch (551-556): "is something in hand" is `gun::equipped()`, which knows
   ranged weapons only (the file's own status comment says so). The same question is asked the same way for "the hands
   begin empty" after a load. On the board as SH2-111 (F-532).
+  Seen in an old log too (b137, 2 of 2). A fix is written and waits for the build after 179 (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
+  Its second half is another matter: "the hands begin empty" looks on the first tick, the weapon comes about 10 s later; the
+  start line is in none of 91 kept runs `[measured 2026-12-23]`: its own board row.
 
 - **DC-010 · CERTAIN · an owed slide rack is forgiven by putting the pistol away** `[inferred-static 2026-12-23]`
   What the player would see: a fresh magazine into an empty pistol, no rack, hip and out again: it fires.
   Where: `rack.cpp` tick (92-93): no pistol in hand, or another pistol actor (the game makes a fresh one at every
   draw), resets everything, the owed rack included. The sawn-off's lever and the tommy gun's bolt stay owed across a
   put-away, so the guns disagree. On the board as SH2-112 (F-533).
+  True by a second reading; a fix with its own test is written and waits for the build after 179 (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
 
 - **DC-011 · CERTAIN, small · the revolver's cylinder after the headset was off** `[inferred-static 2026-12-23]`
   What the player would see: the cylinder swung out, the headset taken off and on: the cylinder is still drawn open,
@@ -131,6 +141,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   walks them all twice, writes a log line, and does it again every 10 s for as long as the item is in the hand.
   Not measured.
   Test: time the call in the log once (as the new guns' draw was timed); if over a millisecond, keep the found model.
+  A line that times it is written and waits for the build after 179; by its size, 1 to 4 ms a call `[hypothesis]`.
 
 ### Leftover
 

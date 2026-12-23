@@ -1,0 +1,23 @@
+15:30:31.983 === start
+15:30:32.988 === mag-out
+15:30:33.025     reload: magazine seated -> out (Quest B)
+15:30:33.025     reload: magazine out with 9 round(s) in it, 42 carried
+15:30:34.198 === to-pouch
+15:30:35.218 === grab
+15:30:35.281     reload: the hand magazine is the pistol's own model, 2 of 16 bones kept
+15:30:35.281     call refused: UpdateBounds: no such function on this object's class
+15:30:35.281     reload: magazine out -> in the left hand (taken from the ammo spot)
+15:30:35.726 === to-seat
+15:30:36.394     ammo: filled: 10 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 83 checks disagreed)
+15:30:36.394     reload: magazine in the left hand -> seated (brought to the gun)
+15:30:36.394     reload: the left hand stays on the magazine until the left grip lets go
+15:30:36.394     reload: new magazine: 10 round(s) (1 from the carried ammo, capacity 10), 41 carried now
+15:30:37.751 === let-go
+15:30:37.781     reload: the left hand leaves the magazine
+15:30:38.363 === to-slide
+15:30:39.168 === slide-grab
+15:30:39.672 === pull-back
+15:30:41.187 === push-forward
+15:30:41.524     smooth: gun, strength 4.0: hand held still 521 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:30:42.697 === rest
+15:30:44.004 === robot: 15 steps x 1 done in 12.0 s

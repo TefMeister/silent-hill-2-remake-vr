@@ -1836,4 +1836,22 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   `NotificationText_InventoryAmmo` `[inferred-static: the widget's own strings]`.
 - **Pictures from a file while the game runs:** the exe holds `ImportFileAsTexture2D`, `ImportBufferAsTexture2D` and
   `SetTextureParameterValue`; the pistol's `Handgun_02_A_MI` (parent `/Game/Shared/Materials/Simple/Standard`) names its
-  picture slots `Albedo0` and `Normalmap0` `[inferred-static 2026-12-23]`. That the import works here: `[hypothesis]`.
+  picture slots `Albedo0` and `Normalmap0` `[inferred-static 2026-12-23]`. The import works here: see the next addition.
+
+### 38 (addition, 2026-12-23 15:38, /lm, pretend headset; note 2026-12-23f): the stuck reload, unseen pieces, own pictures
+
+- **The combat state is one number:** `GetCombatInputMode` on the pawn's `Combat` part: 0 free, 2 EquipWeapon, 4 ChangeWeapon, 10 MeleeAttack,
+  12 RangedAim, 13 RangedFire, **14 RangedReload**. While it is 14 the game refuses every `RequestEquipWeapon`
+  `[verified-live 2026-12-23]`.
+- **14 stays on for good after a shot with the game's own shotgun or rifle** when the pack stops the after-shot move: the move's end
+  is what ends the state `[verified-live 2026-12-23: shotgun n=10, rifle n=2]`. The game's own way out: `InteruptCombat()` on the same
+  part (its spelling); the gun stays in the hand `[verified-live 2026-12-23, n=13]`. A normal tail with no move playing lasts 0.13 to
+  0.33 s `[measured 2026-12-23, n=9]`: 0.6 s is a safe limit.
+- **`SetVisibility(x, true)` on the arms reaches everything hung on them,** a gun of ours included; what is hung on or taken off
+  in between can miss the switching back. `newgun.cpp` looks at its pieces once a second.
+- **A picture from a file on a gun part, on the running game** `[verified-live 2026-12-23, n=3 pictures]`:
+  `KismetRenderingLibrary.ImportFileAsTexture2D(world object, file)`, `CreateDynamicMaterialInstance(0, Handgun_02_A_MI, None)` on the mesh
+  part, `SetTextureParameterValue("Albedo0", picture)`. A model without `vt` lines takes one spot of the picture for the whole part.
+- **The rifle's hand-over:** whoever blends a held gun must be given the gun's place first; blending toward the place read back from
+  the gun itself eases toward its own last write, and the error adds up with every hold.
+- Open: the game sometimes draws its pistol by itself (state 2) after a gun of ours is put away, 2 of 9 full changes (F-560).
