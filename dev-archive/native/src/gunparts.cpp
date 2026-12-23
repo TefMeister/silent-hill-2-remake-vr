@@ -68,14 +68,29 @@ API::UObject* add_component(API::UObject* owner, const wchar_t* class_path) {
     return comp;
 }
 
-// a part from a mesh file; nullptr with one log line when the file or the engine says no
-API::UObject* mesh_part(API::UObject* owner, const std::wstring& path, double scale, bool flip, int& triangles) {
+// 2026-12-23: a mesh file read and understood once is kept, until the file's time, its scale or its flip changes
+// (a pickup, an ammo box and every new build of a gun's look ask for the same few files)
+struct Kept { FILETIME written{}; double scale = 1.0; bool flip = false; objmesh::Mesh mesh; };
+std::map<std::wstring, Kept> g_kept;
+const objmesh::Mesh* mesh_of(const std::wstring& path, double scale, bool flip) {
+    WIN32_FILE_ATTRIBUTE_DATA a{};
+    if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &a)) { LOGW("%s gunparts: no mesh file %s", TAG, narrow(path).c_str()); return nullptr; }
+    if (auto it = g_kept.find(path); it != g_kept.end() && CompareFileTime(&it->second.written, &a.ftLastWriteTime) == 0 && it->second.scale == scale && it->second.flip == flip) return &it->second.mesh;
     std::ifstream f(path, std::ios::binary);
     if (!f) { LOGW("%s gunparts: no mesh file %s", TAG, narrow(path).c_str()); return nullptr; }
     const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-    objmesh::Mesh m;
+    Kept k;
     std::string err;
-    if (!objmesh::parse(text, m, err, scale, flip)) { LOGW("%s gunparts: %s: %s", TAG, narrow(path).c_str(), err.c_str()); return nullptr; }
+    if (!objmesh::parse(text, k.mesh, err, scale, flip)) { LOGW("%s gunparts: %s: %s", TAG, narrow(path).c_str(), err.c_str()); return nullptr; }
+    k.written = a.ftLastWriteTime; k.scale = scale; k.flip = flip;
+    return &(g_kept[path] = std::move(k)).mesh;
+}
+
+// a part from a mesh file; nullptr with one log line when the file or the engine says no
+API::UObject* mesh_part(API::UObject* owner, const std::wstring& path, double scale, bool flip, int& triangles) {
+    const objmesh::Mesh* kept = mesh_of(path, scale, flip);
+    if (kept == nullptr) return nullptr;
+    const objmesh::Mesh& m = *kept;
     API::UObject* comp = add_component(owner, MESH_COMPONENT_CLASS);
     if (comp == nullptr) { LOGW("%s gunparts: the engine made no mesh component (is %ls in this game?)", TAG, MESH_COMPONENT_CLASS); return nullptr; }
     const int32_t n = (int32_t)m.pos.size();

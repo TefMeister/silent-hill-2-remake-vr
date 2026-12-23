@@ -1776,3 +1776,24 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   manager's slot is in hand, fires through the weapon's own fire and hurts (50 a hit), without the game's equip ever running.
 - `SHCharacterPlayItemsComponent.GetItemCount(row)` is 0 for a weapon James does not own.
 - Dead end avoided, not a fault: building seven mesh parts from disk at each draw costs 40-55 ms; build once and keep.
+
+### 38 (addition, 2026-12-23, /lm, real headset on the desk + pretend headset; note 2026-12-23a): a table of guns, kept actors, the shotgun's class
+
+- **A gun of ours put away can be KEPT**: hidden with `SetActorHiddenInGame(true)`, still hung on the body's hand socket,
+  its run-time parts alive. The game tolerates it across draws, shots and the game's own equips (2 guns, about 12 draws)
+  `[verified-live 2026-12-23, n=1 session, both headsets]`. A draw then costs 0.2 - 0.5 ms instead of 40 - 115 ms.
+  Whether a kept actor survives a level change was not run; the code drops a dead one and makes it new.
+- **`IsVisible` of a component says yes while its actor is hidden**: never proof that something is drawn.
+- **The pack moves the slot gun's mesh onto the VR arm every 200 ms** (attach parent becomes the arm's
+  `PoseableMeshComponent`); measured 47 - 167 ms after our swap `[measured, n=5]`. Until then anything hung on that mesh
+  sits at the body's hand.
+- **The shotgun's class takes a second actor in the slot like the pistol's did** `[verified-live 2026-12-23, n=1]`: the
+  ranged part names ours, the weapon's own fire shoots it (two shots 0.5 s apart on that route: no "prepare" hold),
+  its rounds are its own, the real shotgun's rounds and the carried `ShotgunAmmo` are untouched by draws, shots and
+  put-aways. To the pack's Lua it is the shotgun (pump owed after a trigger shot, the pump gesture frees it).
+- **The shotgun mesh's own frame** `[measured 2026-12-23]`, cm: barrel along +Y, up +Z, the gun's left +X, origin at
+  the trigger (`bone_trigger` 0 / 1.05 / 0.67); `FX_muzzle` 0 / 60.35 / 5.40; `bone_forearm` 0 / 23.25 / 1.29;
+  `Holder_L` 5.73 / 26.14 / -1.42; `FX_Chamber` -1.55 / 12.13 / 5.30. A parts set written x-forward needs yaw +90.
+- Dead end avoided: a photo of the hand on the real headset on the desk (the controllers asleep: the hand is at the
+  tracking origin, the gun seen muzzle-first). Use a drawn-against-away picture difference there, the pretend headset
+  for the look.

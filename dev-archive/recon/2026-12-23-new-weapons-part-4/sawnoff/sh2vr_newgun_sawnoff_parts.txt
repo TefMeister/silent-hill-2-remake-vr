@@ -1,0 +1,24 @@
+# the stand-in lever-action sawn-off from mesh files (made by sawnoff_standin.py; do not edit the numbers of the
+# mesh lines by hand: change the script). Written like the revolver's: cm, x forward, y right, z up.
+# !! the game's long guns have the barrel along their mesh's +Y: this set needs one whole-set turn on the shotgun's mesh.
+# mesh[:name] <socket or -> x y z  pitch yaw roll  <file> [scale] [flip]     (x y z = the part's pivot)
+# clip = shells in the tube. The moving parts: how far each goes, in degrees (change a sign here if one moves
+# the wrong way, then `look`): lever down and forward, hammer cocked, trigger pulled, gate pushed in
+set clip 5
+set lever_deg 60
+set hammer_deg 38
+set trigger_deg -18
+set gate_deg 25
+colour 0.045 0.05 0.065
+mesh - 0 0 0  0 0 0  sh2vr_newgun_sawnoff/receiver.obj
+colour 0.2 0.1 0.045
+mesh - 0.5 0 3.2  0 0 0  sh2vr_newgun_sawnoff/stock.obj
+colour 0.045 0.05 0.065
+mesh - 15 0 5  0 0 0  sh2vr_newgun_sawnoff/barrel.obj
+colour 0.2 0.1 0.045
+mesh:foreend - 23 0 2.9  0 0 0  sh2vr_newgun_sawnoff/foreend.obj
+colour 0.045 0.05 0.065
+mesh:lever - 9.5 0 1  0 0 0  sh2vr_newgun_sawnoff/lever.obj
+mesh:hammer - 1.5 0 5.6  0 0 0  sh2vr_newgun_sawnoff/hammer.obj
+mesh:trigger - 5.5 0 1.3  0 0 0  sh2vr_newgun_sawnoff/trigger.obj
+mesh:gate - 10.2 0 1.2  0 0 0  sh2vr_newgun_sawnoff/gate.obj

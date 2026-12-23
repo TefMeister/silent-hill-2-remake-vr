@@ -1,0 +1,18 @@
+# sawnoff-fire-pump.txt: the sawn-off in hand (the pack's Lua untouched: to it this IS the shotgun): a shot, a second
+# pull at once (must be refused: the pump is owed), the pump by the left hand, a third pull (must fire).
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+0.25 rt say=shot-1
+1.2
+0.25 rt say=pull-with-the-pump-owed
+1.0
+0.6 L=0.13,1.32,-0.58
+0.4 lg
+0.3 lg lt
+0.6 L=0.13,1.32,-0.42 lg lt
+0.3 lg lt
+0.6 L=0.13,1.32,-0.58 lg lt
+0.3 lg
+0.4 L=-0.20,1.20,-0.25
+0.5
+0.25 rt say=shot-after-the-pump
+1.5

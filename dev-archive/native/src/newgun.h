@@ -7,6 +7,9 @@
 //   draw | away | status | rounds N | own 0/1 | look | sockets | where | pickup | fire | spawn | swap | unswap | clip N | destroy
 //   carried N (its own ammo) | boxes N (the taken bits; 0 = every ammo box lies again) | shot (the moving parts, no shot fired)
 //   open 0/1 (the cylinder) | load (the pistol's class through the engine's loader, alone)
+// Part 4 (2026-12-23): a table of guns. A command's first word may name the gun (`sawnoff draw`; none = the revolver):
+//   revolver (the pistol's class) | sawnoff (the shotgun's class).  keep 0/1: a gun put away is kept hidden with its
+//   parts (1, the default: the next draw builds nothing) or destroyed as until b173 (0).
 #pragma once
 
 #include "common.h"
@@ -14,14 +17,19 @@
 
 namespace sh2vr::newgun {
 void tick(float delta);
-API::UObject* actor();   // our gun, or nullptr
-bool in_hand();          // our gun is what the game's weapon manager holds
-bool part_place(const char* name, ue::Vec3& out);   // a named part's place in the world (a parts line "mesh:drum ...")
-void open_cylinder(bool open);   // the drum swung out to the left (on its crane), or back
-bool pickup_in_reach();  // the right hand is within reach of the lying revolver or an ammo box: a right grip is the pickup's, not a holster's
-bool owned();            // the revolver was picked up (or given by the dev command `own 1`)
-int carried();           // its own ammo, carried (the plugin's count: never the pistol's rounds)
-int take_carried(int n); // takes up to n of it; returns what was taken
-void request_draw();     // the holster spot: into the hand (only when owned)
-void request_away();     // the holster spot: back, its rounds kept
+// the guns are named as in the table of newgun.cpp: "revolver", "sawnoff"
+API::UObject* actor();                  // the gun of ours in hand (whichever), or nullptr
+API::UObject* actor(const char* gun);   // that gun's actor while it is in hand, or nullptr
+bool in_hand();                         // a gun of ours is what the game's weapon manager holds
+bool in_hand(const char* gun);
+const char* name_in_hand();             // its name, or ""
+bool part_place(const char* gun, const char* part, ue::Vec3& out);   // a named part's place in the world (a parts line "mesh:drum ...")
+void open_cylinder(bool open);   // the revolver's drum swung out to the left (on its crane), or back
+bool pickup_in_reach();          // the right hand is within reach of a lying gun or an ammo box: a right grip is the pickup's, not a holster's
+bool owned(const char* gun);     // it was picked up (or given by the dev command `own 1`)
+int carried(const char* gun);    // its own ammo, carried (the plugin's count: never the game's rounds)
+int carried_in_hand();           // the same for the gun of ours in hand (0 with none)
+int take_carried(const char* gun, int n);   // takes up to n of it; returns what was taken
+void request_draw(const char* gun);         // the holster spot: into the hand (only when owned)
+void request_away();                        // the holster spot: the one in hand back, its rounds kept
 } // namespace sh2vr::newgun

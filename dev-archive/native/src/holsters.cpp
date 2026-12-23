@@ -408,9 +408,10 @@ void left_tick(float delta) {
 
 
 // ---- SH2-107: a spot's second gun (the plugin's own), and the two draws ----
-bool long_gun_is(int spot, const char* name) { return spot >= 0 && spot < settings::HOLSTER_SPOT_COUNT && std::string_view(settings::HOLSTER_LONG_GUN[spot]) == name; }
-bool long_gun_owned(int spot) { return long_gun_is(spot, "revolver") && newgun::owned(); }
-bool long_gun_in_hand(int spot) { return long_gun_is(spot, "revolver") && newgun::in_hand(); }
+// 2026-12-23: by the gun's name in newgun.cpp's table ("" = the spot has no second gun)
+const char* long_gun(int spot) { return spot >= 0 && spot < settings::HOLSTER_SPOT_COUNT ? settings::HOLSTER_LONG_GUN[spot] : ""; }
+bool long_gun_owned(int spot) { return long_gun(spot)[0] != 0 && newgun::owned(long_gun(spot)); }
+bool long_gun_in_hand(int spot) { return long_gun(spot)[0] != 0 && newgun::in_hand(long_gun(spot)); }
 // how many of an item James carries (-1 = could not be asked): a weapon he owns counts [hypothesis: weapons are given
 // through the same component's CollectItem, modding-notes/2026-12-22f; not read back yet]
 int item_count(const API::FName& row) {
@@ -419,12 +420,15 @@ int item_count(const API::FName& row) {
     if (items == nullptr || !ue::alive(*items) || !ue::call_ret(*items, L"GetItemCount", {row}, n)) return -1;
     return n;
 }
-void draw_long(int spot, char* line, size_t size) {
-    newgun::request_draw();
+// `held`: the grip was kept held (the long press); false = the short press fell through to this gun
+void draw_long(int spot, char* line, size_t size, bool held = true) {
+    newgun::request_draw(long_gun(spot));
     g_holding = true;
     g_holding_spot = spot;
     gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::HOLSTER_LONG_BUZZ_S);
-    std::snprintf(line, size, "right grip HELD at the %s: the long press: the %s drawn", narrow(g_spots[spot].def->name).c_str(), settings::HOLSTER_LONG_GUN[spot]);
+    LOGI("%s holsters: the long buzz sent to the right hand (%.2f s, strength %.2f; the short draw's is %.2f s)", TAG, settings::HOLSTER_LONG_BUZZ_S, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
+    if (held) std::snprintf(line, size, "right grip HELD at the %s: the long press: the %s drawn", narrow(g_spots[spot].def->name).c_str(), long_gun(spot));
+    else std::snprintf(line, size, "right grip let go at the %s: the short press: the game has no gun for it, the %s drawn", narrow(g_spots[spot].def->name).c_str(), long_gun(spot));
 }
 void draw_short(int spot, char* line, size_t size) {
     const auto& s = *g_spots[spot].def;
@@ -435,7 +439,7 @@ void draw_short(int spot, char* line, size_t size) {
     else if (long_gun_owned(spot) && item_count(ue::name(s.row)) == 0) {
         // James has no gun of the game's for this spot yet, but he has ours: the short press draws that (as a long
         // press for a gun not owned does the short press's draw)
-        draw_long(spot, line, size);
+        draw_long(spot, line, size, false);
         LOGI("%s holsters: the game has no %s to draw: the spot's other gun instead", TAG, what.c_str());
         return;
     }
@@ -668,7 +672,7 @@ void tick(float delta) {
     if (show && !g_showing) {
         API::UObject* w = gun::equipped();
         std::snprintf(line, sizeof line, "right grip held with the gun out: show the ammo, %d in the gun of %d, %d carried (the on-screen counter is still to come)",
-                      ammo::rounds(w), ammo::clip_size(w), newgun::in_hand() ? newgun::carried() : ammo::carried(w));   // the revolver's own ammo
+                      ammo::rounds(w), ammo::clip_size(w), newgun::in_hand() ? newgun::carried_in_hand() : ammo::carried(w));   // the revolver's own ammo
         say(line);
     } else if (!show && g_showing && released) {
         say("right grip let go: the ammo hides again; the weapon stays in the hand");
