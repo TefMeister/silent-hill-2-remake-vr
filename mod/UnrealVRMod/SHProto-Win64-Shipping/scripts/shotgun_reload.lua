@@ -124,6 +124,11 @@ local function isShotgunWeapon(weapon)
 	if weapon == nil then
 		return false
 	end
+	-- 2026-12-23 (SH2-107): a gun of the plugin's own on the shotgun's class is out (sh2vr_bridge.lua, "sh2vr_newgun"):
+	-- it is not the pack's shotgun; the plugin works it. Nothing in hand = the pack resets itself as at an unequip.
+	if SH2VR_NEWGUN ~= nil and SH2VR_NEWGUN ~= "" then
+		return false
+	end
 	local ok, name = pcall(function()
 		return weapon:get_full_name()
 	end)

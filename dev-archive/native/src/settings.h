@@ -348,6 +348,11 @@ constexpr float HOLSTER_LONG_BUZZ_S = 0.18f;   // the buzz when the long press t
 // the plugin's own gun on each spot's LONG press, by the spot's place in HOLSTER_SPOTS ("" = none yet).
 // To come: "sawn-off" at the right shoulder; the left shoulder is the other way round (the NEW gun, the tommy gun,
 // takes the short press and the game's rifle moves to the long one): that needs a short-press entry here too.
+// b176: a spot's SHORT press may be the plugin's own gun too ("" = the game's row): the left shoulder's short press is
+// the tommy gun and the game's rifle moves to the long press there (Tefa 2026-12-22: "short press for tommy gun, long
+// for rifle"). While the tommy gun is not owned the spot draws the rifle at the press, as before.
+constexpr const char* HOLSTER_SHORT_GUN[] = {"", "", "tommy", "", ""};
+constexpr float TOMMY_INTERVAL_S = 0.09f;   // the tommy gun's pace with the trigger held (about 670 rounds a minute)
 constexpr const char* HOLSTER_LONG_GUN[] = {"revolver", "sawnoff", "", "", ""};   // 2026-12-23 (b175): the sawn-off at the right shoulder (names as in newgun.cpp's table)
 constexpr const wchar_t* MELEE_ROW = L"Melee";   // a spot with this row draws the game's last-used melee weapon (IronPipe, WoodenPlank, Chainsaw...)
 constexpr double HOLSTER_ENTER_CM = 18.0, HOLSTER_LEAVE_CM = 26.0;   // the hand counts as in the spot / out of it

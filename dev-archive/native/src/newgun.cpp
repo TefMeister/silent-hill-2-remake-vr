@@ -123,8 +123,12 @@ constexpr Def DEFS[] = {
     // 2026-12-23: the lever-action sawn-off on the shotgun's class. Its clip is a stand-in number until Tefa says
     // how many shells it holds (asked 2026-12-22)
     {"sawnoff", "the sawn-off", L"BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C",
-     L"/Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C", L"Shotgun", "WeaponShotgun", L"sh2vr_newgun_sawnoff", 5, 5,
+     L"/Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C", L"Shotgun", "WeaponShotgun", L"sh2vr_newgun_sawnoff", 4, 4,   // Tefa 2026-12-23: "4 shells"
      "colour 0.50 0.10 0.08\ncube - 0 0 0  0 0 0  9.0 6.0 5.0\n", Motion::NONE},      // a red shell box
+    // b176: the tommy gun on the pistol's class (tommy.cpp: a held trigger, a magazine by hand)
+    {"tommy", "the tommy gun", L"BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C",
+     L"/Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C", L"Pistol", "WeaponPistol", L"sh2vr_newgun_tommy", 30, 30,
+     "colour 0.30 0.32 0.20\ncube - 0 0 0  0 0 0  10.0 5.0 6.0\n", Motion::NONE},
 };
 constexpr int GUN_COUNT = (int)(sizeof(DEFS) / sizeof(DEFS[0]));
 
@@ -627,7 +631,7 @@ void watch(Gun& g) {
     }
     if (ue::alive(g.actor)) { const int n = ammo::rounds(g.actor); if (n >= 0) g.rounds = n; }
     API::UObject* theirs = g.theirs;
-    destroy_ours(g);
+    put_by(g);   // b176: kept, hidden, like a put-away of our own (the next draw builds nothing)
     g.theirs = nullptr;
     g.was_in_hand = false;
     save_state();
@@ -717,6 +721,18 @@ bool pickup_in_reach() {
 bool owned(const char* gun) { Gun* g = by_name(gun); return g != nullptr && g->owned; }
 int carried(const char* gun) { Gun* g = by_name(gun); return g != nullptr ? g->carried : 0; }
 int carried_in_hand() { Gun* g = gun_out(); return g != nullptr ? g->carried : 0; }
+void give_carried(const char* gun, int n) { if (Gun* g = by_name(gun); g != nullptr && n > 0) { g->carried = std::min(CARRIED_MAX, g->carried + n); save_state(); } }
+double setting(const char* gun, const char* key, double fallback) { Gun* g = by_name(gun); return g != nullptr ? g->look.get(key, fallback) : fallback; }
+bool turn_part(const char* gun, const char* part, double pitch_deg) {
+    Gun* g = by_name(gun);
+    gunparts::Part* p = g != nullptr ? g->look.find(part) : nullptr;
+    return p != nullptr && ue::alive(p->comp) && ue::call(p->comp, L"K2_SetRelativeLocationAndRotation", {p->at, ue::Rot{p->rot.pitch + pitch_deg, p->rot.yaw, p->rot.roll}, false});
+}
+bool show_part(const char* gun, const char* part, bool show) {
+    Gun* g = by_name(gun);
+    gunparts::Part* p = g != nullptr ? g->look.find(part) : nullptr;
+    return p != nullptr && ue::alive(p->comp) && ue::call(p->comp, L"SetVisibility", {show, false});
+}
 int take_carried(const char* gun, int n) {
     Gun* g = by_name(gun);
     if (g == nullptr) return 0;

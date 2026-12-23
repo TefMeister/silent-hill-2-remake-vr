@@ -28,6 +28,8 @@
 #include "rack.h"
 #include "reload.h"
 #include "revolver.h"
+#include "sawnoff.h"
+#include "tommy.h"
 #include "settings.h"
 #include "ue.h"
 
@@ -228,12 +230,12 @@ void on_message(UINT msg, WPARAM wparam) {
 // the game keeps its trigger untouched
 void on_input(XINPUT_STATE& state) {
     if (!settings::FIRE_LOWERED_ON || !g_installed) return;
-    if (reload::managed() || revolver::managed()) state.Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_X;   // the game's own reload stays out while a pistol reloads by hand
+    if (reload::managed() || revolver::managed() || tommy::managed()) state.Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_X;   // the game's own reload stays out while a pistol reloads by hand
     const bool rt = state.Gamepad.bRightTrigger > settings::TRIGGER_PRESSED_OVER;
     const bool edge = rt && !g_rt_was;
     g_rt_was = rt;
     if (rt && holsters::heal_in_hand()) { state.Gamepad.bRightTrigger = 0; g_eating_rt = true; return; }   // RT uses the healing item (holsters.cpp); kept from the game until it is let go
-    if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_eating_rt = false; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
+    if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire() || sawnoff::blocks_fire() || tommy::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_eating_rt = false; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
     if (!rt) { g_eating_rt = false; return; }
     if (edge) {
         Parts p;
@@ -247,6 +249,8 @@ void on_input(XINPUT_STATE& state) {
         else if (!gun::is_pistol(p.weapon) && bridge::long_gun_gate()) { if (g_gate_refusals++ < 10) LOGI("%s fire: trigger refused: the %s needs its pump / bolt first", TAG, ue::name_of(p.weapon).find("Rifle") != std::string::npos ? "rifle" : "shotgun"); }
         else if (g_since_shot >= min_interval(p.weapon)) g_fire_queued = true;
     }
+    // b176 (SH2-107): the tommy gun keeps firing while the trigger stays held (the press that began it was ours)
+    else if (g_eating_rt && !g_fire_queued && g_since_shot >= settings::TOMMY_INTERVAL_S && tommy::auto_fire()) g_fire_queued = true;
     if (g_eating_rt) state.Gamepad.bRightTrigger = 0;
 }
 

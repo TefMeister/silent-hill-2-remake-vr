@@ -1,5 +1,6 @@
 // ammo.cpp -- see ammo.h
 #include "ammo.h"
+#include "gun.h"
 
 #include <cstring>
 #include <string>
@@ -88,6 +89,7 @@ int take_carried(API::UObject* weapon, int n) {
 }
 
 void out_of_ammo_visual(API::UObject* weapon, bool empty) {
+    if (!gun::is_pistol(weapon)) return;   // 2026-12-23: the empty pose is the pistol's alone (a refusal line per sawn-off draw before)
     auto** m = ue::prop<API::UObject*>(weapon, L"Mesh");
     auto** anim = m != nullptr && ue::alive(*m) ? ue::prop<API::UObject*>(*m, L"AnimScriptInstance") : nullptr;
     if (anim != nullptr && ue::alive(*anim)) ue::call(*anim, L"SetOutOfAmmo", {empty});

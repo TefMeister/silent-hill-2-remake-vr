@@ -37,6 +37,7 @@
 
 #include "holsters.h"
 #include "newgun.h"
+#include "sawnoff.h"
 #include "rhbolt.h"
 
 #include "fire.h"
@@ -408,10 +409,15 @@ void left_tick(float delta) {
 
 
 // ---- SH2-107: a spot's second gun (the plugin's own), and the two draws ----
+bool g_force_game_row = false;   // b176: draw_short asked for the game's row whatever the spot's short gun is
 // 2026-12-23: by the gun's name in newgun.cpp's table ("" = the spot has no second gun)
 const char* long_gun(int spot) { return spot >= 0 && spot < settings::HOLSTER_SPOT_COUNT ? settings::HOLSTER_LONG_GUN[spot] : ""; }
-bool long_gun_owned(int spot) { return long_gun(spot)[0] != 0 && newgun::owned(long_gun(spot)); }
-bool long_gun_in_hand(int spot) { return long_gun(spot)[0] != 0 && newgun::in_hand(long_gun(spot)); }
+const char* short_gun(int spot) { return spot >= 0 && spot < settings::HOLSTER_SPOT_COUNT ? settings::HOLSTER_SHORT_GUN[spot] : ""; }
+// b176: "ours" = the plugin's own gun on either press of the spot
+bool short_gun_owned(int spot) { return short_gun(spot)[0] != 0 && newgun::owned(short_gun(spot)); }
+bool long_gun_owned(int spot) { return (long_gun(spot)[0] != 0 && newgun::owned(long_gun(spot))) || short_gun_owned(spot); }   // the spot holds two guns
+bool long_gun_in_hand(int spot) { return (long_gun(spot)[0] != 0 && newgun::in_hand(long_gun(spot))) || (short_gun(spot)[0] != 0 && newgun::in_hand(short_gun(spot))); }
+const char* ours_name(int spot) { return short_gun(spot)[0] != 0 && (newgun::in_hand(short_gun(spot)) || long_gun(spot)[0] == 0) ? short_gun(spot) : long_gun(spot); }
 // how many of an item James carries (-1 = could not be asked): a weapon he owns counts [hypothesis: weapons are given
 // through the same component's CollectItem, modding-notes/2026-12-22f; not read back yet]
 int item_count(const API::FName& row) {
@@ -421,7 +427,16 @@ int item_count(const API::FName& row) {
     return n;
 }
 // `held`: the grip was kept held (the long press); false = the short press fell through to this gun
+void draw_short(int spot, char* line, size_t size);
 void draw_long(int spot, char* line, size_t size, bool held = true) {
+    if (long_gun(spot)[0] == 0) {   // b176: the long press is the GAME's gun here (the left shoulder's rifle): its draw, with the long buzz
+        gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::HOLSTER_LONG_BUZZ_S);
+        LOGI("%s holsters: the long buzz sent to the right hand: the long press draws the game's own gun here", TAG);
+        g_force_game_row = true;
+        draw_short(spot, line, size);
+        g_force_game_row = false;
+        return;
+    }
     newgun::request_draw(long_gun(spot));
     g_holding = true;
     g_holding_spot = spot;
@@ -432,11 +447,18 @@ void draw_long(int spot, char* line, size_t size, bool held = true) {
 }
 void draw_short(int spot, char* line, size_t size) {
     const auto& s = *g_spots[spot].def;
+    if (!g_force_game_row && short_gun_owned(spot)) {   // b176: the short press is the plugin's own gun here (the tommy gun)
+        newgun::request_draw(short_gun(spot));
+        g_holding = true; g_holding_spot = spot;
+        gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
+        std::snprintf(line, size, "right grip let go at the %s: the short press: the %s drawn", narrow(s.name).c_str(), short_gun(spot));
+        return;
+    }
     const std::string had = equipped_name(weapon_manager());
     std::string what = narrow(s.row);
     const bool ok = equip(s, what);
     if (ok) { g_holding = true; g_holding_spot = spot; gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S); }
-    else if (long_gun_owned(spot) && item_count(ue::name(s.row)) == 0) {
+    else if (long_gun(spot)[0] != 0 && long_gun_owned(spot) && item_count(ue::name(s.row)) == 0) {
         // James has no gun of the game's for this spot yet, but he has ours: the short press draws that (as a long
         // press for a gun not owned does the short press's draw)
         draw_long(spot, line, size, false);
@@ -491,7 +513,7 @@ void tick(float delta) {
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
 
     const bool grip = grip_now();
-    const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
+    const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !sawnoff::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
     const bool released = !grip && g_grip_was;
     g_grip_was = grip;
 
@@ -569,7 +591,7 @@ void tick(float delta) {
             newgun::request_away();
             g_holding = false; g_holding_spot = -1;
             gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
-            std::snprintf(line, sizeof line, "right grip at the %s: put back the %s", narrow(s.name).c_str(), settings::HOLSTER_LONG_GUN[in_spot]);
+            std::snprintf(line, sizeof line, "right grip at the %s: put back the %s", narrow(s.name).c_str(), ours_name(in_spot));
         } else if (own) {
             const bool ok = unequip();
             std::snprintf(line, sizeof line, "right grip at the %s: %s the %s", narrow(s.name).c_str(), ok ? "put back" : "could not put back", in_hand.c_str());
@@ -578,7 +600,7 @@ void tick(float delta) {
             // two guns live here: the let-go (short) or the hold (long) decides, below
             g_press_spot = in_spot;
             g_press_s = 0.0f;
-            std::snprintf(line, sizeof line, "right grip at the %s: let go = the %s, kept held %.1f s = the %s", narrow(s.name).c_str(), narrow(s.row).c_str(), settings::HOLSTER_LONG_PRESS_S, settings::HOLSTER_LONG_GUN[in_spot]);
+            std::snprintf(line, sizeof line, "right grip at the %s: let go = the %s, kept held %.1f s = the %s", narrow(s.name).c_str(), short_gun_owned(in_spot) ? short_gun(in_spot) : narrow(s.row).c_str(), settings::HOLSTER_LONG_PRESS_S, long_gun(in_spot)[0] != 0 ? long_gun(in_spot) : narrow(s.row).c_str());
         } else {
             draw_short(in_spot, line, sizeof line);
         }

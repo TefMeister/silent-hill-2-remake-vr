@@ -158,6 +158,11 @@ local function isShotgunWeapon(weapon)
 	if weapon == nil then
 		return false
 	end
+	-- 2026-12-23 (SH2-107): a gun of the plugin's own on the shotgun's class is out (sh2vr_bridge.lua, "sh2vr_newgun"):
+	-- it is not the pack's shotgun; the plugin works it. Nothing in hand = the pack resets itself as at an unequip.
+	if SH2VR_NEWGUN ~= nil and SH2VR_NEWGUN ~= "" then
+		return false
+	end
 	local ok, name = pcall(function()
 		return weapon:get_full_name()
 	end)
@@ -311,6 +316,18 @@ local function saveAndStrip(weapon)
 end
 
 local function restorePrepare(weapon)
+	-- 2026-12-23 (SH2-107): the stripped gun may be gone (an actor of the plugin's, destroyed): never write into it
+	if state.strippedWeapon ~= nil and uevrUtils.getValid(state.strippedWeapon) == nil then
+		if weapon == state.strippedWeapon then
+			weapon = nil
+		end
+		state.strippedWeapon = nil
+		state.savedPrepareWeaponAnimBytes = nil
+		state.savedPrepareAnimDataBytes = nil
+	end
+	if weapon ~= nil and uevrUtils.getValid(weapon) == nil then
+		weapon = nil
+	end
 	weapon = weapon or state.strippedWeapon
 	if weapon == nil then
 		state.strippedWeapon = nil
@@ -1089,6 +1106,17 @@ function M.init()
 		if weapon == nil then
 			M.reset("unequipped")
 			return
+		end
+		-- 2026-12-23 (SH2-107): the lock was for ANOTHER shotgun actor than the one in hand now (two can be alive: the
+		-- game's and one of the plugin's): the lock is dropped and the stripped one put right, as at an unequip.
+		-- Compared by full name; a name that cannot be read counts as "the same" (no reset).
+		if state.strippedWeapon ~= nil and weapon ~= state.strippedWeapon then
+			local okA, nameA = pcall(function() return weapon:get_full_name() end)
+			local okB, nameB = pcall(function() return state.strippedWeapon:get_full_name() end)
+			if uevrUtils.getValid(state.strippedWeapon) == nil or (okA and okB and nameA ~= nil and nameB ~= nil and nameA ~= nameB) then
+				M.reset("another shotgun in hand")
+				return
+			end
 		end
 		stopPrepareVisuals(weapon)
 	end)

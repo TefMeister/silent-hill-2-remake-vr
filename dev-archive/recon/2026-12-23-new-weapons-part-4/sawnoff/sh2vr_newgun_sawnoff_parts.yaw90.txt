@@ -5,7 +5,7 @@
 # mesh[:name] <socket or -> x y z  pitch yaw roll  <file> [scale] [flip]     (x y z = the part's pivot)
 # clip = shells in the tube. The moving parts: how far each goes, in degrees (change a sign here if one moves
 # the wrong way, then `look`): lever down and forward, hammer cocked, trigger pulled, gate pushed in
-set clip 5
+set clip 4
 set lever_deg 60
 set hammer_deg 38
 set trigger_deg -18

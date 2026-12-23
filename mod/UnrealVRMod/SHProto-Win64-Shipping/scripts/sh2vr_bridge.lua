@@ -17,6 +17,9 @@ local LEFT, RIGHT = 0, 1   -- Handed.Left / Handed.Right
 SH2VR_IK_MESH_NAME = SH2VR_IK_MESH_NAME or nil
 SH2VR_GRIP_L = SH2VR_GRIP_L or nil   -- nil until the plugin speaks: the scripts then read the pad as before
 SH2VR_GRIP_R = SH2VR_GRIP_R or nil
+-- 2026-12-23 (SH2-107): the name of the plugin's own gun in hand on the shotgun's class ("sawnoff"), nil = none:
+-- shotgun_pump.lua and shotgun_reload.lua then see no shotgun in hand
+SH2VR_NEWGUN = SH2VR_NEWGUN or nil
 
 -- the pump / bolt gate, from the pack's own modules (main.lua required them first; require hands back the same table)
 local okPump, shotgunPump = pcall(require, "shotgun_pump")
@@ -136,6 +139,14 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 				print("[sh2vr_bridge] the view turned to world yaw " .. tostring(yaw) .. " (a dev helper)")
 			end)
 		end
+	elseif eventName == "sh2vr_newgun" then
+		-- 2026-12-23 (SH2-107, newgun.cpp): data = the name of the plugin's gun in hand that the pack must leave alone,
+		-- empty = none. Sent on a change and again every second (a script reset forgets it).
+		local name = (eventData ~= nil and eventData ~= "") and eventData or nil
+		if name ~= SH2VR_NEWGUN then
+			print("[sh2vr_bridge] the plugin's own gun in hand: " .. tostring(name) .. " (the pack's shotgun pump and shells " .. (name ~= nil and "stand down" or "are back") .. ")")
+		end
+		SH2VR_NEWGUN = name
 	elseif eventName == "sh2vr_ik_mesh" then
 		if eventData ~= nil and eventData ~= "" then SH2VR_IK_MESH_NAME = eventData else SH2VR_IK_MESH_NAME = nil end
 	end

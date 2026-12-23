@@ -30,6 +30,10 @@ bool owned(const char* gun);     // it was picked up (or given by the dev comman
 int carried(const char* gun);    // its own ammo, carried (the plugin's count: never the game's rounds)
 int carried_in_hand();           // the same for the gun of ours in hand (0 with none)
 int take_carried(const char* gun, int n);   // takes up to n of it; returns what was taken
+void give_carried(const char* gun, int n);  // puts n back (a magazine taken out with rounds in it)
+double setting(const char* gun, const char* key, double fallback);   // a `set` line of its parts file
+bool turn_part(const char* gun, const char* part, double pitch_deg); // a named part turned from its rest by this pitch
+bool show_part(const char* gun, const char* part, bool show);        // a named part shown or hidden
 void request_draw(const char* gun);         // the holster spot: into the hand (only when owned)
 void request_away();                        // the holster spot: the one in hand back, its rounds kept
 } // namespace sh2vr::newgun

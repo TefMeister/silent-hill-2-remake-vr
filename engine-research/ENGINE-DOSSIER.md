@@ -1797,3 +1797,18 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - Dead end avoided: a photo of the hand on the real headset on the desk (the controllers asleep: the hand is at the
   tracking origin, the gun seen muzzle-first). Use a drawn-against-away picture difference there, the pretend headset
   for the look.
+
+### 38 (addition, 2026-12-23 10:50, /lm, pretend headset; note 2026-12-23b): the pack's stand-down, three guns
+
+- **The pack can be told a shotgun-class gun is not its shotgun** `[verified-live 2026-12-23, n=1 session]`: the bridge
+  event `sh2vr_newgun` (data = our gun's name, or empty) sets the Lua global `SH2VR_NEWGUN`; `shotgun_pump.lua` and
+  `shotgun_reload.lua` answer "no shotgun" while it names a gun. Our gun then fires without the pack's pump gate, the
+  pack's shell script spends no 12 gauge, and the game's own shotgun behaves as before in the same run.
+- With the pack stood down the game did not start a reload of its own on our gun and spent no `ShotgunAmmo`
+  `[measured: 51 before and after]`. Whether the game's own after-shot "prepare" moves James is NOT settled (his actor
+  rotation read 0 / 0 / 0 at every moment; a worn test decides).
+- **A held trigger for one gun** is two lines in `fire.cpp` (the press that began it was ours; another shot is queued
+  whenever the pace has passed): 9 shots a second on a pistol-class actor through the weapon's own fire.
+- **Three kept actors at once** (two of the pistol's class, one of the shotgun's) made at the level's start and hidden:
+  no fault in two starts.
+- `IN` and `OUT` are Windows macros: never enum names in this code base.

@@ -1,0 +1,26 @@
+# real-shotgun-pump.txt (b176): the GAME's shotgun after the pack's scripts were edited for the stand-down: a short
+# press at the right shoulder draws it; a shot; a pull at once (refused: its pump is owed); the pump; a shot; back.
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.8 R=0.15,1.60,0.10
+0.15 rg say=short-press
+2.0
+0.8 R=0.15,1.30,-0.20
+0.25 rt say=shot-1
+1.2
+0.25 rt say=pull-owed
+1.0
+0.6 L=0.13,1.32,-0.58
+0.4 lg
+0.3 lg lt
+0.6 L=0.13,1.32,-0.42 lg lt
+0.3 lg lt
+0.6 L=0.13,1.32,-0.58 lg lt
+0.3 lg
+0.4 L=-0.20,1.20,-0.25
+0.5
+0.25 rt say=shot-2
+1.2
+0.8 R=0.15,1.60,0.10
+0.15 rg say=put-back
+1.5
+0.8 R=0.15,1.30,-0.20
