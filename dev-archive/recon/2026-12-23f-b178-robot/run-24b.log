@@ -1,0 +1,9 @@
+15:09:27.921     smooth: gun, strength 4.0: hand held still 422 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:09:28.061 === shot
+15:09:28.092     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Rifle/WeaponRifle_BP.WeaponRifle_BP_C: OnFirePerformed set, OnShellEjected set
+15:09:28.100     fire: shot performed #57 by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147422273
+15:09:28.100     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 151 checks disagreed)
+15:09:28.101     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 152 checks disagreed)
+15:09:28.125     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:09:28.660     fire: shell ejected by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147422273
+15:09:30.041 === robot: 3 steps x 1 done in 2.6 s

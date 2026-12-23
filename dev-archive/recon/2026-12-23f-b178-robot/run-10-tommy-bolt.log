@@ -1,0 +1,70 @@
+14:56:43.332 >>> tommy rounds 3
+14:56:43.510     newgun: command 'tommy rounds 3' (the tommy gun)
+14:56:43.511     ammo: filled: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 70 checks disagreed)
+14:56:45.112 === rest
+14:56:45.923 === empty-it
+14:56:45.991     fire: shot performed #29 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:45.991     ammo: shot, before: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 71 checks disagreed)
+14:56:45.992     ammo: shot, after: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 72 checks disagreed)
+14:56:46.043     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:46.142     fire: shot performed #30 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:46.143     ammo: shot, before: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 73 checks disagreed)
+14:56:46.143     ammo: shot, after: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 74 checks disagreed)
+14:56:46.200     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:46.302     fire: shot performed #31 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:46.302     ammo: shot, before: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 75 checks disagreed)
+14:56:46.303     ammo: shot, after: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 76 checks disagreed)
+14:56:46.351     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:56:46.851     smooth: gun, strength 4.0: hand held still 299 frames, turn per frame raw 0.023 deg, drawn 0.011 deg
+14:56:47.548 === magazine-out
+14:56:47.618     ammo: filled: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 77 checks disagreed)
+14:56:47.618     tommy: the magazine out with 0 round(s) in it: back to the carried count (82 now)
+14:56:47.618     tommy: magazine in -> magazine out (B: the magazine drops)
+14:56:48.666 === to-pouch
+14:56:49.669 === magazine
+14:56:49.684     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C out: the left hand 49 cm from the right, 98 deg off the barrel -> not on the gun's front
+14:56:49.684     twohand:   the hands' line against the gun mesh's axes: +X 98 -X 82 +Y 165 -Y 15 +Z 77 -Z 103 deg
+14:56:49.685     tommy: magazine out -> a magazine in the left hand (left grip at the ammo spot)
+14:56:50.174 === to-well
+14:56:51.991 === let-go
+14:56:52.069     ammo: filled: 30 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 78 checks disagreed)
+14:56:52.070     tommy: MAGAZINE IN at 9.9 cm: 30 round(s) in it of 30; carried 82 -> 52
+14:56:52.070     tommy: a magazine in the left hand -> magazine in (the magazine seated)
+14:56:52.070     tommy: the gun had run dry: the bolt is OWED, the trigger waits
+14:56:52.598 === pull-with-the-bolt-owed
+14:56:52.671     fire: click: the WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182 is empty (sound played)
+14:56:53.462 === to-bolt
+14:56:54.066 === grip-the-bolt
+14:56:54.097     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C out: the left hand 12 cm from the right, 72 deg off the barrel -> the lever's / the bolt's grip
+14:56:54.097     twohand:   the hands' line against the gun mesh's axes: +X 72 -X 108 +Y 134 -Y 46 +Z 50 -Z 130 deg
+14:56:54.098     tommy: left grip on the bolt: pull it back along the barrel, then forward (or let go)
+14:56:54.472 === half-a-pull
+14:56:54.877 === let-go-half-way
+14:56:54.952     tommy: the bolt let go at 45 % of its way (left grip let go): not worked
+14:56:55.399 === pull-still-owed
+14:56:55.478     fire: click: the WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182 is empty (sound played)
+14:56:56.797 === grip-the-bolt-again
+14:56:56.820     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C out: the left hand 13 cm from the right, 74 deg off the barrel -> the lever's / the bolt's grip
+14:56:56.820     twohand:   the hands' line against the gun mesh's axes: +X 74 -X 106 +Y 136 -Y 44 +Z 50 -Z 130 deg
+14:56:56.820     tommy: left grip on the bolt: pull it back along the barrel, then forward (or let go)
+14:56:56.862     smooth: gun, strength 4.0: hand held still 261 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+14:56:57.201 === full-pull
+14:56:57.636     tommy: the bolt is fully back (9.7 cm)
+14:56:58.119 === forward
+14:56:58.600     tommy: BOLT WORKED (pushed forward again): it fires once the hand is off it
+14:56:58.946 === let-go
+14:56:59.018     tommy: the hand off the bolt (left grip let go)
+14:57:00.069 === burst-after-the-bolt
+14:57:00.133     fire: shot performed #32 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:00.133     ammo: shot, before: 29 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 79 checks disagreed)
+14:57:00.134     ammo: shot, after: 29 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 80 checks disagreed)
+14:57:00.185     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:00.283     fire: shot performed #33 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:00.283     ammo: shot, before: 28 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 81 checks disagreed)
+14:57:00.283     ammo: shot, after: 28 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 82 checks disagreed)
+14:57:00.327     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:00.432     fire: shot performed #34 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:00.432     ammo: shot, before: 27 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 83 checks disagreed)
+14:57:00.433     ammo: shot, after: 27 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 84 checks disagreed)
+14:57:00.482     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+14:57:01.992 === robot: 28 steps x 1 done in 16.9 s

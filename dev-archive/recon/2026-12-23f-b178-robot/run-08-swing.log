@@ -1,0 +1,12 @@
+14:54:56.641     smooth: melee, strength 1.5: hand held still 352 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+14:54:56.907 === draw-shotgun
+14:54:56.929     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:54:57.153     holsters: right grip at the right shoulder: drew the Shotgun (had: IronPipe)
+14:54:57.298     smooth: gun in hand, strength 4.0
+14:55:00.082 === slow-down
+14:55:02.593 === slow-up
+14:55:05.098 === brisk-down
+14:55:06.685     smooth: gun, strength 4.0: hand held still 299 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+14:55:06.738 === brisk-up
+14:55:08.358 === brisk-down-2
+14:55:10.484 === robot: 14 steps x 1 done in 14.9 s

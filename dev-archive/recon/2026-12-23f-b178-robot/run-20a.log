@@ -1,0 +1,6 @@
+15:06:13.235 === shot
+15:06:13.281     fire: shot performed #52 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147430233
+15:06:13.281     ammo: shot, before: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 139 checks disagreed)
+15:06:13.282     ammo: shot, after: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 140 checks disagreed)
+15:06:13.311     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:06:15.201 === robot: 3 steps x 1 done in 2.6 s

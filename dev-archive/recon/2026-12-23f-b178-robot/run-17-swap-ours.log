@@ -1,0 +1,82 @@
+14:59:49.175 === start
+14:59:49.687 === to-hip
+14:59:50.503 === long-press
+14:59:50.520     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+14:59:50.907     newgun: draw: asked the game for its Pistol first (it said 1)
+14:59:50.908     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+14:59:50.908     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+14:59:50.908     newgun: ours swapped INTO the manager's slot
+14:59:50.916     ammo: filled: 6 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 123 checks disagreed)
+14:59:50.916     newgun: DRAWN: the revolver is the weapon in hand, 6 round(s) of 6, 18 of its own carried; the draw took 7.5 ms (the actor kept from before, the parts kept)
+14:59:51.008     newgun: the revolver shown 92 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+14:59:51.414 === revolver-expected
+14:59:52.920 === shot
+14:59:52.959     fire: shot performed #49 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579
+14:59:52.959     ammo: shot, before: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 124 checks disagreed)
+14:59:52.960     ammo: shot, after: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 125 checks disagreed)
+14:59:53.020     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579
+14:59:53.785 === to-right-shoulder
+14:59:54.587 === long-press
+14:59:54.597     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:59:54.976     newgun: the game's own gun put back
+14:59:54.976     newgun: draw: the revolver steps aside with 5 round(s) for the sawn-off
+14:59:54.978     newgun: draw: asked the game for its Shotgun first (it said 1)
+14:59:54.979     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+14:59:54.979     holsters: right grip HELD at the right shoulder: the long press: the sawnoff drawn
+14:59:54.979     newgun: ours swapped INTO the manager's slot
+14:59:54.979     ammo: filled: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 126 checks disagreed)
+14:59:54.979     newgun: DRAWN: the sawn-off is the weapon in hand, 2 round(s) of 4, 10 of its own carried; the draw took 0.3 ms (the actor kept from before, the parts kept)
+14:59:54.980     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+14:59:54.980     sawnoff: in hand: 2 of 4 shell(s), 10 of its own carried, lever owed 1
+14:59:55.008     newgun: the sawn-off shown 29 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+14:59:55.489 === sawnoff-expected
+14:59:57.012 === shot
+14:59:57.052     fire: click: the WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208 is empty (sound played)
+14:59:57.134     smooth: gun, strength 4.0: hand held still 411 frames, turn per frame raw 0.003 deg, drawn 0.002 deg
+14:59:57.877 === to-left-shoulder
+14:59:58.693 === short-press
+14:59:58.707     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+14:59:58.855 === tommy-expected
+14:59:58.909     newgun: the game's own gun put back
+14:59:58.910     newgun: draw: the sawn-off steps aside with 2 round(s) for the tommy gun
+14:59:58.912     newgun: draw: asked the game for its Pistol first (it said 1)
+14:59:58.912     holsters: right grip let go at the left shoulder: the short press: the tommy drawn
+14:59:58.913     newgun: ours swapped INTO the manager's slot
+14:59:58.913     ammo: filled: 26 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 127 checks disagreed)
+14:59:58.913     newgun: DRAWN: the tommy gun is the weapon in hand, 26 round(s) of 30, 12 of its own carried; the draw took 0.4 ms (the actor kept from before, the parts kept)
+14:59:58.915     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+14:59:58.915     sawnoff: reset (not in hand); lever owed: 1
+14:59:58.915     tommy: in hand: 26 of 30 round(s), 12 of its own carried, the magazine in, the bolt ready
+14:59:58.995     newgun: the tommy gun shown 82 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+15:00:00.356 === short-burst
+15:00:00.407     fire: shot performed #50 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+15:00:00.407     ammo: shot, before: 25 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 128 checks disagreed)
+15:00:00.407     ammo: shot, after: 25 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 129 checks disagreed)
+15:00:00.473     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+15:00:00.543     fire: shot performed #51 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+15:00:00.543     ammo: shot, before: 24 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 130 checks disagreed)
+15:00:00.544     ammo: shot, after: 24 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 131 checks disagreed)
+15:00:00.601     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474182
+15:00:01.226 === to-hip
+15:00:02.039 === long-press
+15:00:02.062     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+15:00:02.454     newgun: the game's own gun put back
+15:00:02.454     newgun: draw: the tommy gun steps aside with 24 round(s) for the revolver
+15:00:02.454     newgun: ours swapped INTO the manager's slot
+15:00:02.455     ammo: filled: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 132 checks disagreed)
+15:00:02.455     newgun: DRAWN: the revolver is the weapon in hand, 5 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+15:00:02.456     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+15:00:02.456     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+15:00:02.593     newgun: the revolver shown 139 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+15:00:02.951 === revolver-expected
+15:00:04.455 === hold-still-for-the-smoothing-line
+15:00:07.140     smooth: gun, strength 4.0: hand held still 411 frames, turn per frame raw 0.017 deg, drawn 0.004 deg
+15:00:15.467 === to-hip
+15:00:16.281 === put-back
+15:00:16.309     newgun: the game's own gun put back
+15:00:16.309     newgun: AWAY: the revolver put away with 5 round(s) (kept, hidden); the game's unequip said 1
+15:00:16.310     holsters: right grip at the right hip: put back the revolver
+15:00:16.433 === empty-hands-expected
+15:00:16.459     smooth: raw in hand, strength 0.0
+15:00:18.448 === rest
+15:00:20.459 === robot: 25 steps x 1 done in 31.3 s

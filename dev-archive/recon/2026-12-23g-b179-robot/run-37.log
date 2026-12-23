@@ -1,0 +1,55 @@
+15:25:17.627 === clear-the-hand
+15:25:17.659     holsters: right grip at the right hip: put back the Pistol
+15:25:17.813     smooth: raw in hand, strength 0.0
+15:25:19.001 === draw-1
+15:25:19.019     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+15:25:19.412     newgun: draw: asked the game for its Pistol first (it said 1)
+15:25:19.412     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+15:25:19.412     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+15:25:19.412     newgun: ours swapped INTO the manager's slot
+15:25:19.413     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 23 checks disagreed)
+15:25:19.413     newgun: DRAWN: the revolver is the weapon in hand, 4 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+15:25:19.432     ammo counter: revolver in hand: its own numbers 4 | 18 shown
+15:25:19.455     newgun: the revolver shown 42 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147474971.PoseableMeshComponent_2147474970
+15:25:19.498     smooth: gun in hand, strength 4.0
+15:25:20.707 === away-1
+15:25:20.724     newgun: the game's own gun put back
+15:25:20.724     newgun: AWAY: the revolver put away with 4 round(s) (kept, hidden); the game's unequip said 1
+15:25:20.725     holsters: right grip at the right hip: put back the revolver
+15:25:20.768     smooth: raw in hand, strength 0.0
+15:25:20.864 === empty-1
+15:25:22.276 === draw-2
+15:25:22.292     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+15:25:22.672     newgun: draw: asked the game for its Pistol first (it said 1)
+15:25:22.673     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+15:25:22.673     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+15:25:22.673     newgun: ours swapped INTO the manager's slot
+15:25:22.673     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 24 checks disagreed)
+15:25:22.673     newgun: DRAWN: the revolver is the weapon in hand, 4 round(s) of 6, 18 of its own carried; the draw took 0.4 ms (the actor kept from before, the parts kept)
+15:25:22.701     ammo counter: revolver in hand: its own numbers 4 | 18 shown
+15:25:22.701     smooth: gun in hand, strength 4.0
+15:25:22.856     newgun: the revolver shown 182 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147474971.PoseableMeshComponent_2147474970
+15:25:23.985 === away-2
+15:25:23.995     newgun: the game's own gun put back
+15:25:23.995     newgun: AWAY: the revolver put away with 4 round(s) (kept, hidden); the game's unequip said 1
+15:25:23.996     holsters: right grip at the right hip: put back the revolver
+15:25:24.146 === empty-2
+15:25:24.178     smooth: raw in hand, strength 0.0
+15:25:25.559 === draw-3
+15:25:25.574     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+15:25:25.971     newgun: draw: asked the game for its Pistol first (it said 1)
+15:25:25.972     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+15:25:25.972     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+15:25:25.972     newgun: ours swapped INTO the manager's slot
+15:25:25.972     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 25 checks disagreed)
+15:25:25.972     newgun: DRAWN: the revolver is the weapon in hand, 4 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+15:25:25.992     ammo counter: revolver in hand: its own numbers 4 | 18 shown
+15:25:26.054     newgun: the revolver shown 82 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147474971.PoseableMeshComponent_2147474970
+15:25:26.094     smooth: gun in hand, strength 4.0
+15:25:27.266 === away-3
+15:25:27.284     newgun: the game's own gun put back
+15:25:27.285     newgun: AWAY: the revolver put away with 4 round(s) (kept, hidden); the game's unequip said 1
+15:25:27.285     holsters: right grip at the right hip: put back the revolver
+15:25:27.348     smooth: raw in hand, strength 0.0
+15:25:27.433 === empty-3
+15:25:29.349 === robot: 15 steps x 1 done in 12.3 s

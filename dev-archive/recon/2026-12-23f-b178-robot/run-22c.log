@@ -1,0 +1,15 @@
+15:07:30.933 === put-back
+15:07:30.954     holsters: right grip at the right shoulder: put back the Shotgun
+15:07:30.957     smooth: raw in hand, strength 0.0
+15:07:30.958     bridge: the pack's pump / bolt gate open
+15:07:33.429 === ask-rifle
+15:07:33.441     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+15:07:33.833     holsters: the long buzz sent to the right hand: the long press draws the game's own gun here
+15:07:33.835     holsters: right grip at the left shoulder: drew the Rifle (had: None)
+15:07:33.981     smooth: gun in hand, strength 4.0
+15:07:34.336 === rifle-expected
+15:07:36.148 === put-back-2
+15:07:36.171     holsters: right grip at the left shoulder: put back the Rifle
+15:07:36.362     smooth: raw in hand, strength 0.0
+15:07:37.825 === rest
+15:07:38.946 === robot: 9 steps x 1 done in 8.8 s

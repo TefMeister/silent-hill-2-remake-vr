@@ -1,0 +1,20 @@
+14:58:52.595     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 18 cm from the right, 30 deg off the barrel -> TWO HANDS
+14:58:52.595     twohand:   the hands' line against the gun mesh's axes: +X 70 -X 110 +Y 30 -Y 150 +Z 69 -Z 111 deg
+14:58:52.596     twohand: status: the gun's start line is 0.9 deg off the left hand (0 = following it), 1416 writes
+14:58:52.596     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.3 cm, max 5.4 (seen); to its last target: mean 9.4, max 9.7 (the one-frame lag), 68 views
+14:58:52.596     twohand: status: the gun turned out of its place in the right hand: mean 17.3 deg, max 17.5 (follows the hands; must not creep), each view from its place: yes
+14:58:53.396 === flick
+14:58:53.422     sawnoff: right grip with the left hand holding the front: the lever flicks
+14:58:53.741     sawnoff: LEVER WORKED (the right hand's flick): the next shot is free
+14:58:54.469     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:58:55.727 === grip
+14:58:55.746     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 18 cm from the right, 28 deg off the barrel -> TWO HANDS
+14:58:55.746     twohand:   the hands' line against the gun mesh's axes: +X 70 -X 110 +Y 28 -Y 152 +Z 72 -Z 108 deg
+14:58:55.747     twohand: status: the gun's start line is 18.8 deg off the left hand (0 = following it), 1560 writes
+14:58:55.747     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.7 cm, max 11.5 (seen); to its last target: mean 9.7, max 14.0 (the one-frame lag), 144 views
+14:58:55.747     twohand: status: the gun turned out of its place in the right hand: mean 17.5 deg, max 19.8 (follows the hands; must not creep), each view from its place: yes
+14:58:56.537 === two-hands-side
+14:58:57.053     smooth: gun, strength 4.0: hand held still 340 frames, turn per frame raw 0.006 deg, drawn 0.009 deg
+14:58:57.999     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:58:59.060 === one-hand-side
+14:59:01.469 === robot: 13 steps x 1 done in 9.4 s

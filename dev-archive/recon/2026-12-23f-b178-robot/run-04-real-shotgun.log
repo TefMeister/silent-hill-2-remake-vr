@@ -1,0 +1,44 @@
+14:49:16.420 >>> sawnoff away
+14:49:16.469     newgun: command 'sawnoff away' (the sawn-off)
+14:49:16.470     newgun: the game's own gun put back
+14:49:16.470     newgun: AWAY: the sawn-off put away with 2 round(s) (kept, hidden); the game's unequip said 1
+14:49:16.472     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+14:49:16.472     sawnoff: reset (not in hand); lever owed: 1
+14:49:16.624     smooth: raw in hand, strength 0.0
+14:49:19.341 === short-press
+14:49:19.360     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:49:19.546     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+14:49:19.615     smooth: gun in hand, strength 4.0
+14:49:22.309 === shot-1
+14:49:22.376     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466790; input mode 0, pose 1, in ranged aim 0, rounds 6, ammo in clip 1, fire ready 0, shots so far 4
+14:49:22.378     fire: shot performed #5 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466790
+14:49:22.378     ammo: shot, before: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 15 checks disagreed)
+14:49:22.378     ammo: shot, after: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 16 checks disagreed)
+14:49:22.379     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 5, ammo in clip 1, fire ready 0, shots so far 5
+14:49:22.379     fire: trigger with the gun lowered: FIRED (lowered shot #5)
+14:49:22.472     fire: the pack is told that the shotgun fired: its pump is owed
+14:49:22.473     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+14:49:23.766 === pull-owed
+14:49:23.806     fire: trigger refused: the shotgun needs its pump / bolt first
+14:49:25.650     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 34 deg off the barrel -> TWO HANDS
+14:49:25.650     twohand:   the hands' line against the gun mesh's axes: +X 67 -X 113 +Y 34 -Y 146 +Z 67 -Z 113 deg
+14:49:25.650     twohand: status: the gun's start line is 0.5 deg off the left hand (0 = following it), 254 writes
+14:49:25.650     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.7 cm, max 5.8 (seen); to its last target: mean 9.9, max 12.2 (the one-frame lag), 116 views
+14:49:25.650     twohand: status: the gun turned out of its place in the right hand: mean 17.5 deg, max 24.6 (follows the hands; must not creep), each view from its place: yes
+14:49:26.203     smooth: gun, strength 4.0: hand held still 209 frames, turn per frame raw 0.014 deg, drawn 0.010 deg
+14:49:26.855     bridge: the pack's pump / bolt gate open
+14:49:27.057     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466790
+14:49:28.257     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:49:29.093 === shot-2
+14:49:29.147     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466790; input mode 14, pose 1, in ranged aim 0, rounds 5, ammo in clip 1, fire ready 0, shots so far 5
+14:49:29.150     fire: shot performed #6 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466790
+14:49:29.150     ammo: shot, before: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 17 checks disagreed)
+14:49:29.151     ammo: shot, after: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 18 checks disagreed)
+14:49:29.152     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 14, pose 1, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 6
+14:49:29.152     fire: trigger with the gun lowered: FIRED (lowered shot #6)
+14:49:29.186     fire: the pack is told that the shotgun fired: its pump is owed
+14:49:31.374 === put-back
+14:49:31.422     holsters: right grip at the right shoulder: put back the Shotgun
+14:49:31.425     bridge: the pack's pump / bolt gate open
+14:49:31.453     smooth: raw in hand, strength 0.0
+14:49:34.372 === robot: 24 steps x 1 done in 16.3 s

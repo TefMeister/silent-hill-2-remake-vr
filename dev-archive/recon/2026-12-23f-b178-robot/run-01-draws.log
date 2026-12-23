@@ -1,0 +1,73 @@
+14:48:07.912 === start
+14:48:08.433 === to-hip
+14:48:09.243 === short-press
+14:48:09.256     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+14:48:09.394 === pistol-expected
+14:48:09.448     holsters: right grip at the right hip: drew the Pistol (had: None)
+14:48:09.479     ammo counter: made: the game's own read-out (RangedWeaponDetails_Widget_C /Engine/Transient.GameEngine_2147482555.SHGameInstance_BP_C_2147482518.RangedWeaponDetails_Widget_C_2147469355) on the right controller
+14:48:09.505     smooth: gun in hand, strength 4.0
+14:48:11.005 === put-back
+14:48:11.043     holsters: right grip at the right hip: put back the Pistol
+14:48:11.189     smooth: raw in hand, strength 0.0
+14:48:12.673 === long-press
+14:48:12.685     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+14:48:13.085     newgun: draw: asked the game for its Pistol first (it said 1)
+14:48:13.086     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+14:48:13.086     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+14:48:13.086     newgun: ours swapped INTO the manager's slot
+14:48:13.087     ammo: filled: 6 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 1 checks disagreed)
+14:48:13.087     newgun: DRAWN: the revolver is the weapon in hand, 6 round(s) of 6, 18 of its own carried; the draw took 0.4 ms (the actor kept from before, the parts kept)
+14:48:13.087     newgun: status (revolver): the manager holds WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579 (its name for it: None); the ranged part's gun: WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579; ours in hand: YES; rounds kept 6; own ammo carri
+14:48:13.087     newgun: the game's: WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147469207 | row Pistol | rounds 10 of 10 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire ready 0 | mesh
+14:48:13.087     newgun: ours: WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579 | row None | rounds 6 of 6 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire ready 0 | mesh hidden 1 
+14:48:13.087     smooth: gun in hand, strength 4.0
+14:48:13.114     ammo counter: revolver in hand: its own numbers 6 | 18 shown
+14:48:13.207     newgun: the revolver shown 120 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+14:48:13.583 === revolver-expected
+14:48:15.190 === put-back
+14:48:15.223     newgun: the game's own gun put back
+14:48:15.223     newgun: AWAY: the revolver put away with 6 round(s) (kept, hidden); the game's unequip said 1
+14:48:15.223     newgun: status (revolver): the manager holds null (its name for it: None); the ranged part's gun: null; ours in hand: no; rounds kept 6; own ammo carried 18; parts 7 (1620 triangle(s) from files); boxes lying 0; our actor kept, hidden
+14:48:15.223     newgun: the game's: none
+14:48:15.223     newgun: ours: WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147474579 | row None | rounds 6 of 6 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire ready 0 | mesh hidden 1 
+14:48:15.224     holsters: right grip at the right hip: put back the revolver
+14:48:15.251     smooth: raw in hand, strength 0.0
+14:48:16.857 === to-right-shoulder
+14:48:17.671 === short-press
+14:48:17.680     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:48:17.831 === shotgun-expected
+14:48:17.893     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+14:48:18.051     smooth: gun in hand, strength 4.0
+14:48:19.657 === put-back
+14:48:19.686     holsters: right grip at the right shoulder: put back the Shotgun
+14:48:19.771     smooth: raw in hand, strength 0.0
+14:48:20.273     meleesound: report: the game's sound notify seen 319 time(s) through its function; in melee 0 refused, 0 kept
+14:48:21.329 === long-press
+14:48:21.357     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:48:21.736     newgun: draw: asked the game for its Shotgun first (it said 1)
+14:48:21.737     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+14:48:21.737     holsters: right grip HELD at the right shoulder: the long press: the sawnoff drawn
+14:48:21.737     newgun: ours swapped INTO the manager's slot
+14:48:21.737     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 2 checks disagreed)
+14:48:21.737     newgun: DRAWN: the sawn-off is the weapon in hand, 4 round(s) of 4, 12 of its own carried; the draw took 0.3 ms (the actor kept from before, the parts kept)
+14:48:21.737     newgun: status (sawnoff): the manager holds WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208 (its name for it: None); the ranged part's gun: WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208; ours in hand: YES; ro
+14:48:21.738     newgun: the game's: WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468874 | row Shotgun | rounds 6 of 6 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire r
+14:48:21.739     newgun: ours: WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208 | row None | rounds 4 of 4 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire ready 0 | 
+14:48:21.741     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+14:48:21.741     sawnoff: in hand: 4 of 4 shell(s), 12 of its own carried, lever owed 0
+14:48:21.767     ammo counter: sawnoff in hand: its own numbers 4 | 12 shown
+14:48:21.802     newgun: the sawn-off shown 65 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+14:48:21.919     smooth: gun in hand, strength 4.0
+14:48:22.235 === sawnoff-expected
+14:48:24.046 === put-back
+14:48:24.071     newgun: the game's own gun put back
+14:48:24.072     newgun: AWAY: the sawn-off put away with 4 round(s) (kept, hidden); the game's unequip said 1
+14:48:24.072     newgun: status (sawnoff): the manager holds null (its name for it: None); the ranged part's gun: null; ours in hand: no; rounds kept 4; own ammo carried 12; parts 8 (1160 triangle(s) from files); boxes lying 0; our actor kept, hidden
+14:48:24.072     newgun: the game's: none
+14:48:24.072     newgun: ours: WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208 | row None | rounds 4 of 4 | on SkeletalMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.SHCharacterPlay_BP_C_2147475418.CharacterMesh0 socket hand_r_socket | owner character set | fire ready 0 | 
+14:48:24.072     holsters: right grip at the right shoulder: put back the sawnoff
+14:48:24.075     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+14:48:24.075     sawnoff: reset (not in hand); lever owed: 0
+14:48:24.075     smooth: raw in hand, strength 0.0
+14:48:25.712 === rest
+14:48:27.242 === robot: 20 steps x 1 done in 19.3 s

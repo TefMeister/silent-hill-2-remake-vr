@@ -1,0 +1,15 @@
+# swing-shotgun.txt: the game's shotgun drawn, nothing fired, no button: the hand goes chest -> shoulder -> chest slowly, then briskly
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.8 R=0.15,1.60,0.10
+0.15 rg say=draw-shotgun
+3.0
+2.0 R=0.15,1.30,-0.20 say=slow-down
+0.5
+2.0 R=0.15,1.60,0.10 say=slow-up
+0.5
+0.8 R=0.15,1.30,-0.20 say=brisk-down
+0.8
+0.8 R=0.15,1.60,0.10 say=brisk-up
+0.8
+0.8 R=0.15,1.30,-0.20 say=brisk-down-2
+0.8

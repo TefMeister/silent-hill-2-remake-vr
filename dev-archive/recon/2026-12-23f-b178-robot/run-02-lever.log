@@ -1,0 +1,70 @@
+14:48:36.935 >>> sawnoff draw
+14:48:37.054     newgun: command 'sawnoff draw' (the sawn-off)
+14:48:37.057     newgun: draw: asked the game for its Shotgun first (it said 1)
+14:48:37.086     newgun: ours swapped INTO the manager's slot
+14:48:37.087     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 3 checks disagreed)
+14:48:37.087     newgun: DRAWN: the sawn-off is the weapon in hand, 4 round(s) of 4, 12 of its own carried; the draw took 0.5 ms (the actor kept from before, the parts kept)
+14:48:37.087     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+14:48:37.087     sawnoff: in hand: 4 of 4 shell(s), 12 of its own carried, lever owed 0
+14:48:37.087     smooth: gun in hand, strength 4.0
+14:48:37.109     ammo counter: sawnoff in hand: its own numbers 4 | 12 shown
+14:48:37.189     newgun: the sawn-off shown 102 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+14:48:38.438 >>> sawnoff rounds 4
+14:48:38.666     newgun: command 'sawnoff rounds 4' (the sawn-off)
+14:48:38.666     ammo: filled: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 4 checks disagreed)
+14:48:40.020 === rest
+14:48:40.837 === shot-1
+14:48:40.885     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C: OnFirePerformed set, OnShellEjected set
+14:48:40.895     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208; input mode 0, pose 1, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 0
+14:48:40.895     fire: offset check: IsInRangedAim() 0 vs byte +0x118 0; IsFireReady() 0 vs virtual slot 0x718 0; ready threshold +0x690 = 0.500 -> AGREE, the doors are open
+14:48:40.904     fire: shot performed #1 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:40.904     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 5 checks disagreed)
+14:48:40.905     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 6 checks disagreed)
+14:48:40.906     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 1
+14:48:40.906     fire: trigger with the gun lowered: FIRED (lowered shot #1)
+14:48:40.906     ammo counter: sawnoff in hand: its own numbers 3 | 12 shown
+14:48:40.906     sawnoff: a shot (4 -> 3): the lever is owed
+14:48:40.933     fire: the pack is told that the shotgun fired: its pump is owed
+14:48:41.218     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:42.108 === pull-with-the-lever-owed
+14:48:42.193     fire: click: the WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208 is empty (sound played)
+14:48:43.166 === left-to-lever
+14:48:43.805     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 10 cm from the right, 79 deg off the barrel -> the lever's / the 
+14:48:43.805     twohand:   the hands' line against the gun mesh's axes: +X 12 -X 168 +Y 79 -Y 101 +Z 85 -Z 95 deg
+14:48:43.805     sawnoff: left grip on the lever (8 cm from it)
+14:48:44.088 === lever-down
+14:48:44.898 === lever-back
+14:48:45.320     sawnoff: LEVER WORKED (the left hand, out and back): the next shot is free
+14:48:45.450     sawnoff: the lever let go
+14:48:46.111 === shot-2
+14:48:46.128     smooth: gun, strength 4.0: hand held still 300 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+14:48:46.157     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208; input mode 0, pose 5, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 1
+14:48:46.159     fire: shot performed #2 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:46.159     ammo: shot, before: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 7 checks disagreed)
+14:48:46.159     ammo: shot, after: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 8 checks disagreed)
+14:48:46.160     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 5, in ranged aim 0, rounds 2, ammo in clip 1, fire ready 0, shots so far 2
+14:48:46.160     fire: trigger with the gun lowered: FIRED (lowered shot #2)
+14:48:46.160     ammo counter: sawnoff in hand: its own numbers 2 | 12 shown
+14:48:46.160     sawnoff: a shot (3 -> 2): the lever is owed
+14:48:46.189     fire: the pack is told that the shotgun fired: its pump is owed
+14:48:46.497     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:47.372 === left-to-front
+14:48:48.019     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 26 cm from the right, 33 deg off the barrel -> TWO HANDS
+14:48:48.019     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 33 -Y 147 +Z 66 -Z 114 deg
+14:48:48.020     twohand: status: the gun's start line is 2.6 deg off the left hand (0 = following it), 0 writes
+14:48:48.799 === flick
+14:48:48.825     sawnoff: right grip with the left hand holding the front: the lever flicks
+14:48:49.138     sawnoff: LEVER WORKED (the right hand's flick): the next shot is free
+14:48:49.857     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:48:50.520 === shot-3
+14:48:50.569     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208; input mode 0, pose 5, in ranged aim 0, rounds 2, ammo in clip 1, fire ready 0, shots so far 2
+14:48:50.571     fire: shot performed #3 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:50.571     ammo: shot, before: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 9 checks disagreed)
+14:48:50.572     ammo: shot, after: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 10 checks disagreed)
+14:48:50.573     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 5, in ranged aim 0, rounds 1, ammo in clip 1, fire ready 0, shots so far 3
+14:48:50.573     fire: trigger with the gun lowered: FIRED (lowered shot #3)
+14:48:50.574     ammo counter: sawnoff in hand: its own numbers 1 | 12 shown
+14:48:50.574     sawnoff: a shot (2 -> 1): the lever is owed
+14:48:50.599     fire: the pack is told that the shotgun fired: its pump is owed
+14:48:50.907     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:48:52.292 === robot: 23 steps x 1 done in 12.3 s

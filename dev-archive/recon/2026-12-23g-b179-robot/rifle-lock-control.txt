@@ -1,0 +1,13 @@
+# rifle-lock-control.txt: as rifle-lock.txt, but the TRIGGER is let go first, then the grip (the way that worked by reading)
+# right hand goes to the bolt, then the left GRIP is let go first: is the gun back in its place in the right hand (picture 'after')?
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+1.0 say=before
+0.7 L=0.13,1.32,-0.58
+0.4 lg say=grip
+0.4 lg lt say=lock
+0.8 R=0.24,1.18,-0.08 lg lt say=right-hand-off
+0.6 lg lt say=trailing
+0.7 lg say=trigger-let-go-first
+1.0
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+1.6 say=after

@@ -1,0 +1,19 @@
+14:53:55.631 === put-back
+14:53:55.656     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:53:55.712     smooth: melee in hand, strength 1.5
+14:53:55.831     holsters: right grip at the right shoulder: drew the Shotgun (had: IronPipe)
+14:53:55.916     smooth: gun in hand, strength 4.0
+14:53:56.183     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147455512
+14:53:56.576     smooth: gun, strength 4.0: hand held still 287 frames, turn per frame raw 0.012 deg, drawn 0.020 deg
+14:53:57.653     smooth: melee in hand, strength 1.5
+14:53:58.095 === ask-rifle
+14:53:58.118     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+14:53:58.513     holsters: the long buzz sent to the right hand: the long press draws the game's own gun here
+14:53:58.515     holsters: right grip at the left shoulder: drew the Rifle (had: IronPipe)
+14:53:58.521     smooth: gun in hand, strength 4.0
+14:53:59.015 === rifle-expected
+14:54:00.817 === put-back-2
+14:54:00.837     holsters: right grip at the left shoulder: put back the Rifle
+14:54:00.902     smooth: raw in hand, strength 0.0
+14:54:02.472 === rest
+14:54:03.593 === robot: 9 steps x 1 done in 8.8 s

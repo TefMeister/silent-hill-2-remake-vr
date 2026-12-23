@@ -1,0 +1,11 @@
+# menu-held.txt (DC-007): the trigger pulled in the inventory and STILL HELD while Y closes it, let go, then an ordinary pull.
+# Good: no shot in the menu, no iron pipe after it closes, the ordinary pull fires
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.15 y say=open
+1.4
+0.6 rt say=pull-and-hold
+0.15 rt y say=close-while-held
+1.6 rt say=closed-still-held
+0.6 say=let-go
+0.25 rt say=ordinary-pull
+1.0

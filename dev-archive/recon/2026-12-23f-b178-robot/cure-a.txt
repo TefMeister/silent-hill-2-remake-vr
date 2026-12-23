@@ -1,0 +1,8 @@
+# cure-a.txt: the tommy gun put away first; the game's shotgun drawn, one shot (its pump is now owed)
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.8 R=0.15,1.60,0.10
+0.15 rg say=draw-shotgun
+1.8
+0.8 R=0.15,1.30,-0.20
+0.25 rt say=shot
+1.0

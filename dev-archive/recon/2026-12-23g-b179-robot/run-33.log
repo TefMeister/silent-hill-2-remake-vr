@@ -1,0 +1,20 @@
+15:21:02.845 === shot
+15:21:02.876     fire: trigger refused: the shotgun needs its pump / bolt first
+15:21:04.720 === put-back
+15:21:04.739     holsters: right grip at the right shoulder: put back the Shotgun
+15:21:04.742     bridge: the pack's pump / bolt gate open
+15:21:04.880     smooth: raw in hand, strength 0.0
+15:21:05.683 === draw-again
+15:21:05.711     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+15:21:05.875     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+15:21:05.939     smooth: gun in hand, strength 4.0
+15:21:06.196     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147466631
+15:21:06.306 === ask-rifle-hasty
+15:21:06.321     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+15:21:06.706     holsters: the long buzz sent to the right hand: the long press draws the game's own gun here
+15:21:06.707     holsters: the game refused the draw; its combat state: input mode 14, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 4
+15:21:06.707     holsters: right grip at the left shoulder: could not draw the Rifle (had: Shotgun)
+15:21:06.908 === rifle-expected
+15:21:06.945     holsters: the refused draw came 0.2 s later: drew the Rifle at the left shoulder
+15:21:07.504     fire: shell ejected by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147466564
+15:21:10.035 === robot: 11 steps x 1 done in 7.7 s

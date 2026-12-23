@@ -1,0 +1,8 @@
+# empty-pull.txt: a trigger pull with empty hands (the game brings its last hand weapon), a wait, then a second one
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.25 rt say=pull-empty
+2.0
+0.25 rt say=pull-again
+2.0
+0.8 R=0.15,1.60,0.10 say=up
+0.6 R=0.15,1.30,-0.20

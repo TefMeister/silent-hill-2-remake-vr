@@ -1,0 +1,10 @@
+# inventory-pull.txt (DC-007): the pistol in hand, Y opens the inventory, two trigger pulls in it, Y closes it. Are rounds spent?
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.15 y say=open
+1.8 say=inventory
+0.25 rt say=pull-1
+0.8
+0.25 rt say=pull-2
+0.8 say=after-pulls
+0.15 y say=close
+1.8 say=closed

@@ -1,0 +1,13 @@
+15:10:30.834 === magazine-out
+15:10:30.866     reload: magazine seated -> out (Quest B)
+15:10:30.866     reload: magazine out with 10 round(s) in it, 42 carried
+15:10:32.653 === robot: 3 steps x 1 done in 2.3 s
+15:10:35.153 === hip
+15:10:35.164     holsters: right grip at the right hip: put back the Pistol
+15:10:35.165     reload: magazine put back as it was (no pistol in hand): 10 round(s)
+15:10:35.235     smooth: raw in hand, strength 0.0
+15:10:37.949 === robot: 4 steps x 1 done in 3.5 s
+15:10:39.372 === hip
+15:10:39.392     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+15:10:39.679     smooth: gun in hand, strength 4.0
+15:10:42.168 === robot: 4 steps x 1 done in 3.5 s

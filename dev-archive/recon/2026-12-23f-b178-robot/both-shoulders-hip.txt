@@ -1,0 +1,21 @@
+# hip-short-long.txt and shoulder-short-long.txt in one, the waits shortened: every gun's draw and put-back
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.15 rg say=short-press
+1.6 say=pistol-expected
+0.15 rg say=put-back
+1.5
+0.9 rg say=long-press
+1.6 say=revolver-expected
+0.15 rg say=put-back
+1.5
+0.8 R=0.15,1.60,0.10 say=to-right-shoulder
+0.15 rg say=short-press
+1.8 say=shotgun-expected
+0.15 rg say=put-back
+1.5
+0.9 rg say=long-press
+1.8 say=sawnoff-expected
+0.15 rg say=put-back
+1.5
+1.0 R=0.15,1.30,-0.20 say=rest

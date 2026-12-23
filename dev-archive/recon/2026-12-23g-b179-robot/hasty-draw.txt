@@ -1,0 +1,13 @@
+# hasty-draw.txt (F-554): the shotgun shot, put back, drawn again (the game chambers it, about a second) and the rifle asked for at once.
+# Good: "the game refused the draw" and then "the refused draw came N s later", or the rifle drawn straight away
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.25 rt say=shot
+1.0
+0.6 R=0.15,1.60,0.10
+0.15 rg say=put-back
+0.8
+0.15 rg say=draw-again
+0.45 R=-0.15,1.60,0.10
+0.6 rg say=ask-rifle-hasty
+2.0 say=rifle-expected
+0.6 R=0.15,1.30,-0.20

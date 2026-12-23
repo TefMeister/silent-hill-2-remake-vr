@@ -1,0 +1,26 @@
+# pump-and-draws.txt (F-554): the game's shotgun shot, the pull while owed refused, NO pump, put back, the rifle asked for; the rifle
+# shot, put back at once, the shotgun asked for. Good: "stuckreload: ... 14 -> 0" after each shot, every draw comes, pump still owed.
+0.6 R=0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.15 rg say=draw-shotgun
+1.6
+0.6 R=0.15,1.30,-0.20
+0.25 rt say=shot
+1.2
+0.25 rt say=pull-owed
+0.8
+0.6 R=0.15,1.60,0.10
+0.15 rg say=put-back
+1.0
+0.6 R=-0.15,1.60,0.10
+0.9 rg say=ask-rifle
+1.2 say=rifle-expected
+0.7 R=0.15,1.30,-0.20
+0.25 rt say=rifle-shot
+0.3
+0.5 R=-0.15,1.60,0.10
+0.15 rg say=put-back-at-once
+0.4
+0.5 R=0.15,1.60,0.10
+0.15 rg say=ask-shotgun-at-once
+2.0 say=shotgun-expected
+0.6 R=0.15,1.30,-0.20

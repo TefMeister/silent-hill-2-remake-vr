@@ -1,0 +1,54 @@
+15:20:17.329 === draw-shotgun
+15:20:17.357     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+15:20:17.526     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+15:20:17.548     ammo counter: made: the game's own read-out (RangedWeaponDetails_Widget_C /Engine/Transient.GameEngine_2147482555.SHGameInstance_BP_C_2147482518.RangedWeaponDetails_Widget_C_2147469153) on the right controller
+15:20:17.605     smooth: gun in hand, strength 4.0
+15:20:19.715 === shot
+15:20:19.748     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C: OnFirePerformed set, OnShellEjected set
+15:20:19.755     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147469160; input mode 0, pose 1, in ranged aim 0, rounds 6, ammo in clip 1, fire ready 0, shots so far 0
+15:20:19.755     fire: offset check: IsInRangedAim() 0 vs byte +0x118 0; IsFireReady() 0 vs virtual slot 0x718 0; ready threshold +0x690 = 0.500 -> AGREE, the doors are open
+15:20:19.756     fire: shot performed #1 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147469160
+15:20:19.756     ammo: shot, before: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 1 checks disagreed)
+15:20:19.756     ammo: shot, after: 5 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 2 checks disagreed)
+15:20:19.757     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 5, ammo in clip 1, fire ready 0, shots so far 1
+15:20:19.757     fire: trigger with the gun lowered: FIRED (lowered shot #1)
+15:20:19.816     fire: the pack is told that the shotgun fired: its pump is owed
+15:20:19.818     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:20:20.773     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#1)
+15:20:20.839     smooth: gun, strength 4.0: hand held still 141 frames, turn per frame raw 0.002 deg, drawn 0.008 deg
+15:20:21.198 === pull-owed
+15:20:21.231     fire: trigger refused: the shotgun needs its pump / bolt first
+15:20:22.867 === put-back
+15:20:22.896     holsters: right grip at the right shoulder: put back the Shotgun
+15:20:22.902     smooth: raw in hand, strength 0.0
+15:20:22.982     bridge: the pack's pump / bolt gate open
+15:20:24.658 === ask-rifle
+15:20:24.678     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+15:20:25.072     holsters: the long buzz sent to the right hand: the long press draws the game's own gun here
+15:20:25.074     holsters: right grip at the left shoulder: drew the Rifle (had: None)
+15:20:25.245     smooth: gun in hand, strength 4.0
+15:20:25.564 === rifle-expected
+15:20:27.487 === rifle-shot
+15:20:27.519     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Rifle/WeaponRifle_BP.WeaponRifle_BP_C: OnFirePerformed set, OnShellEjected set
+15:20:27.530     fire trigger (lowered): before: weapon WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147468769; input mode 0, pose 1, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 1
+15:20:27.531     fire: shot performed #2 by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147468769
+15:20:27.531     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 3 checks disagreed)
+15:20:27.531     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 4 checks disagreed)
+15:20:27.531     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 2
+15:20:27.531     fire: trigger with the gun lowered: FIRED (lowered shot #2)
+15:20:27.557     fire: the pack is told that the rifle fired: its bolt is owed
+15:20:27.558     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:20:28.084     fire: shell ejected by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147468769
+15:20:28.291     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#2)
+15:20:28.564 === put-back-at-once
+15:20:28.583     holsters: right grip at the left shoulder: put back the Rifle
+15:20:28.625     bridge: the pack's pump / bolt gate open
+15:20:28.662     smooth: raw in hand, strength 0.0
+15:20:29.650 === ask-shotgun-at-once
+15:20:29.668     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+15:20:29.810 === shotgun-expected
+15:20:29.849     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+15:20:29.918     smooth: gun in hand, strength 4.0
+15:20:30.172     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538
+15:20:30.852     smooth: gun, strength 4.0: hand held still 271 frames, turn per frame raw 0.001 deg, drawn 0.000 deg
+15:20:32.935 === robot: 24 steps x 1 done in 16.2 s

@@ -1,0 +1,24 @@
+14:53:45.301 === pull-owed
+14:53:45.331     fire: trigger refused: the shotgun needs its pump / bolt first
+14:53:46.553     smooth: gun, strength 4.0: hand held still 260 frames, turn per frame raw 0.003 deg, drawn 0.004 deg
+14:53:46.977 === grip-pump
+14:53:46.999     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 33 deg off the barrel -> TWO HANDS
+14:53:46.999     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 33 -Y 147 +Z 67 -Z 113 deg
+14:53:47.000     twohand: status: the gun's start line is 0.5 deg off the left hand (0 = following it), 610 writes
+14:53:47.000     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 4.9 cm, max 8.3 (seen); to its last target: mean 8.1, max 16.0 (the one-frame lag), 210 views
+14:53:47.000     twohand: status: the gun turned out of its place in the right hand: mean 13.1 deg, max 27.1 (follows the hands; must not creep), each view from its place: yes
+14:53:47.696 === pump-back
+14:53:48.078     bridge: the pack's pump / bolt gate open
+14:53:48.409     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141
+14:53:48.409     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141
+14:53:48.611 === pump-forward
+14:53:49.574     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:53:50.443 === shot-after-pump
+14:53:50.507     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141; input mode 0, pose 1, in ranged aim 0, rounds 2, ammo in clip 1, fire ready 0, shots so far 19
+14:53:50.510     fire: shot performed #20 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141
+14:53:50.510     ammo: shot, before: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 50 checks disagreed)
+14:53:50.511     ammo: shot, after: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 51 checks disagreed)
+14:53:50.512     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 1, ammo in clip 1, fire ready 0, shots so far 20
+14:53:50.512     fire: trigger with the gun lowered: FIRED (lowered shot #20)
+14:53:50.547     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+14:53:52.397 === robot: 14 steps x 1 done in 7.4 s

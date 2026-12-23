@@ -32,6 +32,10 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   slot the game asks about, and a slot that answers "nothing" (another slot, or a lapse that `padhold` turns into an
   empty pad) reads as every button and trigger let go.
   Test: one log line, once a run: the thread id of the pad call against the tick's, and how many calls came per slot.
+  (b) is nearly cleared for steady play: 1.00 pad reads a frame over all four slots together in seven kept runs
+  `[measured 2026-12-23]`, and in the b177 run each blocked pull gave exactly one click line, so no other slot broke a
+  held trigger. Not covered: the moment a pad comes or goes. (a) is open: the log line is written, waiting for the next
+  build (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
 
 ### Wrong in play
 
@@ -45,7 +49,9 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   healing item's line just above sets it to true, which is the right pattern.
   What the game does with that press is the comment's word, not seen in this check `[reported]`.
   Proof: sawn-off, one shot, trigger held, the right hand's lever flick: the log shows the slot taken back by the game
-  or a melee draw. On the board as SH2-108 (F-529). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
+  or a melee draw. On the board as SH2-108 (F-529).
+  **FIXED IN BUILD 178** `[verified-live 2026-12-23, robot, n=1 each: the sawn-off's lever, the tommy gun's bolt]`: still held = kept from the
+  game (log: "the trigger was still held when the wait ... ended"), no iron pipe, a fresh pull fires. `recon/2026-12-23f-b178-robot/` run-15, run-16.
 
 - **DC-004 · CERTAIN · one of our guns cannot be swapped for another of ours** `[inferred-static 2026-12-23]`
   What the player would see: the revolver in hand, a held grip at the right shoulder for the sawn-off (or a short grip
@@ -53,7 +59,9 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   hand. Any pair of the three new guns.
   Where: `newgun.cpp` draw(), line 388: with another of ours out it writes "it goes away first" and returns; nothing
   puts the first one away. `holsters.cpp` draw_long / draw_short then mark the new spot as the one held.
-  The last run's log never has that line: the robot always put a gun back before drawing the next. On the board as SH2-109 (F-530). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
+  The last run's log never has that line: the robot always put a gun back before drawing the next. On the board as SH2-109 (F-530).
+  **FIXED IN BUILD 178** `[verified-live 2026-12-23, robot, 4 changes of 4]`: revolver, sawn-off, tommy gun, revolver: each "steps aside"
+  and the next is in the hand (pictures; the sawn-off's was unseen for another reason, F-555). `recon/2026-12-23f-b178-robot/` run-17.
 
 - **DC-005 · CERTAIN · the three new guns get no hand smoothing** `[measured 2026-12-23, the b177 run's own log, n=1 run]`
   What the player would see: the revolver, the sawn-off and the tommy gun shake with the hand like a melee weapon
@@ -61,9 +69,11 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Where: `smooth.cpp` look_up(): it asks the weapon manager for the name of what is in hand; for a gun of ours that
   name is "None" (the log: "its name for it: None", 5 of 5), and "None" means raw.
   The log: "gun in hand, strength 4.0" for the game's shotgun, then "raw in hand, strength 0.0" the moment the
-  sawn-off is drawn, and raw all through the tommy gun. On the board as SH2-110 (F-531). **Written 2026-12-23, not run** (the build after b177; note 2026-12-23e, steps in `recon/2026-12-23e-fix-build/`).
+  sawn-off is drawn, and raw all through the tommy gun. On the board as SH2-110 (F-531).
+  **FIXED IN BUILD 178** `[measured 2026-12-23, robot, the sawn-off, two 10 s lines]`: a tremble of 0.126 / 0.121 degrees a frame is
+  drawn as 0.030 / 0.029; all three guns log "gun in hand, strength 4.0". `recon/2026-12-23f-b178-robot/` run-27.
 
-- **DC-006 · SUSPECTED · the rifle left crooked in the right hand** `[inferred-static 2026-12-23]`
+- **DC-006 · CERTAIN · the rifle left crooked in the right hand** `[verified-live 2026-12-23, robot, b178, n=3 of 3]`
   What the player would see: the rifle locked in the left hand (left grip + left trigger), then the left GRIP let go:
   the rifle stays at the angle it trailed at instead of going back to its place in the right hand, until it is put away.
   Where: `rhbolt.cpp` on_view, the HANDOVER blend (255-260): it eases from the trail toward "where the gun is now",
@@ -71,16 +81,20 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   re-places the gun every view and the blend works.
   Not proven: that nothing else re-places the gun each frame (`twohand.cpp`'s own note of 2026-10-31 says nothing does).
   Test: robot, lock the rifle, let go of the left grip, one picture a second later.
+  **Seen in b178** (`recon/2026-12-23f-b178-robot/` run-25, run-29, run-30, pictures rifle-lock-*): crooked and too high. Two things
+  the reading missed: the trigger let go first does it too when the grip follows within the 0.3 s hand-over, and it ADDS UP:
+  the next hold takes the crooked place for the gun's own (bolt to right hand 18 cm at one lock, 30 cm at the next). F-558.
 
-- **DC-007 · SUSPECTED · the trigger fires in the inventory** `[inferred-static 2026-12-23]`
+- **DC-007 · CERTAIN · the trigger fires in the inventory** `[verified-live 2026-12-23, robot, b178, two pulls, two rounds: 10 to 8]`
   What the player would see: a gun in hand, the inventory or the pause menu open, the right trigger pressed: a real
   round is spent.
   Where: `fire.cpp` on_input has no "a menu is open" check (`buttons.cpp` passes the trigger in menus, except with the
   map held); the queued shot is fired by `fire::tick` whatever is on screen.
   Not proven: whether the weapon's own fire does anything while the game is paused.
   Test: pistol in hand, open the inventory, pull the trigger, read the rounds.
+  **Seen in b178** (`recon/2026-12-23f-b178-robot/` run-28): both pulls fired. F-559.
 
-- **DC-008 · SUSPECTED · rounds lost: the magazine out, then the pistol put away** `[inferred-static 2026-12-23]`
+- **DC-008 · CLEARED: the rounds come back · the magazine out, then the pistol put away** `[verified-live 2026-12-23, robot, b178, n=1]`
   What the player would see: Quest B drops the magazine, the pistol goes back to the hip, and at the next draw the
   rounds that were in that magazine are gone.
   Where: `reload.cpp` drop() writes 0 rounds into the gun; `holsters.cpp` asks the game to put the gun away earlier in
@@ -89,6 +103,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Not proven: when the game notes a gun's rounds for the next draw.
   Test: 7 rounds in the pistol, Quest B, put it away, draw it, read the rounds. The same test tells whether rounds
   loaded by hand survive a put-away at all.
+  **Run on b178** with 10 rounds: 0 with the magazine out, "magazine put back as it was: 10 round(s)", 10 at the next draw.
 
 - **DC-009 · CERTAIN · the drink and the melee weapon in one hand** `[inferred-static 2026-12-23]`
   What the player would see: with the pipe or the plank in hand, a grip at the healing spot brings the drink into the

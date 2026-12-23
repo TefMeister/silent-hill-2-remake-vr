@@ -1,0 +1,16 @@
+15:11:03.519 >>> sawnoff draw
+15:11:03.692     newgun: command 'sawnoff draw' (the sawn-off)
+15:11:03.695     newgun: draw: asked the game for its Shotgun first (it said 1)
+15:11:03.715     newgun: ours swapped INTO the manager's slot
+15:11:03.716     ammo: filled: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 153 checks disagreed)
+15:11:03.716     newgun: DRAWN: the sawn-off is the weapon in hand, 0 round(s) of 4, 10 of its own carried; the draw took 0.4 ms (the actor kept from before, the parts kept)
+15:11:03.716     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+15:11:03.716     sawnoff: in hand: 0 of 4 shell(s), 10 of its own carried, lever owed 0
+15:11:03.782     newgun: the sawn-off shown 66 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+15:11:04.014     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147417861
+15:11:05.106 === rest
+15:11:05.916 === tremble
+15:11:08.031     smooth: gun, strength 4.0: hand held still 384 frames, turn per frame raw 0.025 deg, drawn 0.006 deg
+15:11:18.042     smooth: gun, strength 4.0: hand held still 366 frames, turn per frame raw 0.126 deg, drawn 0.030 deg
+15:11:28.039     smooth: gun, strength 4.0: hand held still 380 frames, turn per frame raw 0.121 deg, drawn 0.029 deg
+15:11:28.933 === robot: 3 steps x 1 done in 23.8 s

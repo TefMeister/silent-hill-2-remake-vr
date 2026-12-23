@@ -1,0 +1,24 @@
+15:20:55.858 === grip-pump
+15:20:55.874     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 34 deg off the barrel -> TWO HANDS
+15:20:55.874     twohand:   the hands' line against the gun mesh's axes: +X 67 -X 113 +Y 34 -Y 146 +Z 66 -Z 114 deg
+15:20:55.874     twohand: status: the gun's start line is 0.5 deg off the left hand (0 = following it), 224 writes
+15:20:55.875     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 4.8 cm, max 8.2 (seen); to its last target: mean 8.1, max 15.8 (the one-frame lag), 224 views
+15:20:55.875     twohand: status: the gun turned out of its place in the right hand: mean 13.4 deg, max 26.8 (follows the hands; must not creep), each view from its place: yes
+15:20:56.573 === pump-back
+15:20:56.973     bridge: the pack's pump / bolt gate open
+15:20:57.276     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538
+15:20:57.276     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538
+15:20:57.492 === pump-forward
+15:20:58.451     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:20:59.431 === shot-after-pump
+15:20:59.467     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538; input mode 0, pose 1, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 3
+15:20:59.468     fire: shot performed #4 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538
+15:20:59.468     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 7 checks disagreed)
+15:20:59.468     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 8 checks disagreed)
+15:20:59.469     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 4
+15:20:59.469     fire: trigger with the gun lowered: FIRED (lowered shot #4)
+15:20:59.485     fire: the pack is told that the shotgun fired: its pump is owed
+15:20:59.487     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:21:00.431     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#4)
+15:21:00.892     smooth: gun, strength 4.0: hand held still 408 frames, turn per frame raw 0.011 deg, drawn 0.021 deg
+15:21:01.412 === robot: 11 steps x 1 done in 6.1 s

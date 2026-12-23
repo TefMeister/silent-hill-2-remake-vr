@@ -1,0 +1,16 @@
+15:12:17.921 === open
+15:12:18.078 === inventory
+15:12:18.104     smooth: gun, strength 4.0: hand held still 269 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:12:19.894 === pull-1
+15:12:19.951     fire: shot performed #58 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147415024
+15:12:19.951     ammo: shot, before: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 154 checks disagreed)
+15:12:19.952     ammo: shot, after: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 155 checks disagreed)
+15:12:20.986 === pull-2
+15:12:21.029     fire: shot performed #59 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147415024
+15:12:21.029     ammo: shot, before: 8 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 156 checks disagreed)
+15:12:21.030     ammo: shot, after: 8 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 157 checks disagreed)
+15:12:21.260 === after-pulls
+15:12:22.072 === close
+15:12:22.232 === closed
+15:12:22.589     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147415024
+15:12:24.534 === robot: 9 steps x 1 done in 7.1 s

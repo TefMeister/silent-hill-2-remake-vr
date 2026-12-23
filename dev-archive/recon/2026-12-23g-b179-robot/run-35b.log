@@ -1,0 +1,11 @@
+15:22:09.514 === open
+15:22:09.673 === inventory
+15:22:10.972     smooth: gun, strength 4.0: hand held still 243 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:22:11.481 === pull-1
+15:22:11.505     fire: a trigger pull with a menu open: the menu's, no shot (#1)
+15:22:12.548 === pull-2
+15:22:12.570     fire: a trigger pull with a menu open: the menu's, no shot (#2)
+15:22:12.805 === after-pulls
+15:22:13.612 === close
+15:22:13.767 === closed
+15:22:16.070 === robot: 9 steps x 1 done in 7.1 s

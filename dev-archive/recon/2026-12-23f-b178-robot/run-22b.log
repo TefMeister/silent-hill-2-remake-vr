@@ -1,0 +1,21 @@
+15:07:20.484 === pull-owed
+15:07:20.523     fire: trigger refused: the shotgun needs its pump / bolt first
+15:07:22.163 === grip-pump
+15:07:22.184     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 33 deg off the barrel -> TWO HANDS
+15:07:22.184     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 33 -Y 147 +Z 66 -Z 114 deg
+15:07:22.184     twohand: status: the gun's start line is 5.3 deg off the left hand (0 = following it), 2326 writes
+15:07:22.184     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 0.2 cm, max 14.6 (seen); to its last target: mean 0.2, max 16.0 (the one-frame lag), 148 views
+15:07:22.184     twohand: status: the gun turned out of its place in the right hand: mean 2.4 deg, max 15.3 (follows the hands; must not creep), each view from its place: yes
+15:07:22.885 === pump-back
+15:07:23.235     bridge: the pack's pump / bolt gate open
+15:07:23.564     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147427378
+15:07:23.564     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147427378
+15:07:23.801 === pump-forward
+15:07:24.779     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:07:25.639 === shot-after-pump
+15:07:25.693     fire: shot performed #54 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147427378
+15:07:25.693     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 143 checks disagreed)
+15:07:25.694     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 144 checks disagreed)
+15:07:25.733     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:07:27.624 === robot: 14 steps x 1 done in 7.4 s
+15:07:27.753     smooth: gun, strength 4.0: hand held still 330 frames, turn per frame raw 0.007 deg, drawn 0.015 deg

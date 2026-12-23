@@ -1,0 +1,14 @@
+15:09:59.672 === before
+15:10:01.390 === grip
+15:10:01.425     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Rifle/WeaponRifle_BP.WeaponRifle_BP_C out: the left hand 27 cm from the right, 34 deg off the barrel -> TWO HANDS
+15:10:01.425     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 34 -Y 146 +Z 66 -Z 114 deg
+15:10:01.425     twohand: status: the gun's start line is 49.4 deg off the left hand (0 = following it), 2654 writes
+15:10:01.425     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.6 cm, max 5.7 (seen); to its last target: mean 9.6, max 12.2 (the one-frame lag), 122 views
+15:10:01.425     twohand: status: the gun turned out of its place in the right hand: mean 17.3 deg, max 24.6 (follows the hands; must not creep), each view from its place: yes
+15:10:01.796 === lock
+15:10:02.203 === right-hand-off
+15:10:03.020 === trailing
+15:10:03.623 === grip-let-go
+15:10:03.676     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:10:05.057 === after
+15:10:07.167 === robot: 11 steps x 1 done in 8.3 s

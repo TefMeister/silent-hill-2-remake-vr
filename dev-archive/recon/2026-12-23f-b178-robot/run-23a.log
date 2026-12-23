@@ -1,0 +1,48 @@
+15:08:30.432 >>> sawnoff draw
+15:08:30.697     newgun: command 'sawnoff draw' (the sawn-off)
+15:08:30.699     newgun: draw: asked the game for its Shotgun first (it said 1)
+15:08:30.723     newgun: ours swapped INTO the manager's slot
+15:08:30.723     ammo: filled: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 145 checks disagreed)
+15:08:30.723     newgun: DRAWN: the sawn-off is the weapon in hand, 2 round(s) of 4, 10 of its own carried; the draw took 0.4 ms (the actor kept from before, the parts kept)
+15:08:30.724     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+15:08:30.724     sawnoff: in hand: 2 of 4 shell(s), 10 of its own carried, lever owed 0
+15:08:30.724     smooth: gun in hand, strength 4.0
+15:08:30.805     newgun: the sawn-off shown 82 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147475035.PoseableMeshComponent_2147475034
+15:08:31.019     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147424358
+15:08:31.936 >>> sawnoff rounds 2
+15:08:32.017     newgun: command 'sawnoff rounds 2' (the sawn-off)
+15:08:32.017     ammo: filled: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 146 checks disagreed)
+15:08:33.507 === rest
+15:08:34.318 === shot-1
+15:08:34.385     fire: shot performed #55 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147439535
+15:08:34.385     ammo: shot, before: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 147 checks disagreed)
+15:08:34.385     ammo: shot, after: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 148 checks disagreed)
+15:08:34.385     sawnoff: a shot (2 -> 1): the lever is owed
+15:08:34.699     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147439535
+15:08:35.595 === pull-with-the-lever-owed
+15:08:36.663 === left-to-lever
+15:08:37.316     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 10 cm from the right, 79 deg off the barrel -> the lever's / the 
+15:08:37.316     twohand:   the hands' line against the gun mesh's axes: +X 12 -X 168 +Y 79 -Y 101 +Z 85 -Z 95 deg
+15:08:37.318     sawnoff: left grip on the lever (8 cm from it)
+15:08:37.589 === lever-down
+15:08:37.849     smooth: gun, strength 4.0: hand held still 247 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:08:38.407 === lever-back
+15:08:38.857     sawnoff: LEVER WORKED (the left hand, out and back): the next shot is free
+15:08:38.971     sawnoff: the lever let go
+15:08:39.648 === shot-2
+15:08:39.710     fire: shot performed #56 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147439535
+15:08:39.710     ammo: shot, before: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 149 checks disagreed)
+15:08:39.711     ammo: shot, after: 0 round(s) at +0xBB4, the game says ammo in clip 0 -> agree (0 of 150 checks disagreed)
+15:08:39.713     sawnoff: a shot (1 -> 0): the lever is owed
+15:08:40.912 === left-to-front
+15:08:41.555     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 34 deg off the barrel -> TWO HANDS
+15:08:41.555     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 34 -Y 146 +Z 66 -Z 114 deg
+15:08:41.556     twohand: status: the gun's start line is 0.1 deg off the left hand (0 = following it), 2532 writes
+15:08:41.556     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.0 cm, max 8.4 (seen); to its last target: mean 8.2, max 16.0 (the one-frame lag), 206 views
+15:08:41.556     twohand: status: the gun turned out of its place in the right hand: mean 13.1 deg, max 27.2 (follows the hands; must not creep), each view from its place: yes
+15:08:42.337 === flick
+15:08:42.352     sawnoff: right grip with the left hand holding the front: the lever flicks
+15:08:42.672     sawnoff: LEVER WORKED (the right hand's flick): the next shot is free
+15:08:43.419     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:08:44.077 === shot-3
+15:08:45.853 === robot: 23 steps x 1 done in 12.3 s

@@ -1,0 +1,13 @@
+14:53:37.869 === draw-shotgun
+14:53:37.900     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+14:53:38.087     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+14:53:38.231     smooth: gun in hand, strength 4.0
+14:53:40.656 === shot
+14:53:40.710     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141; input mode 0, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 18
+14:53:40.713     fire: shot performed #19 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147456141
+14:53:40.713     ammo: shot, before: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 48 checks disagreed)
+14:53:40.714     ammo: shot, after: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 49 checks disagreed)
+14:53:40.715     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 2, ammo in clip 1, fire ready 0, shots so far 19
+14:53:40.715     fire: trigger with the gun lowered: FIRED (lowered shot #19)
+14:53:40.748     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+14:53:42.448 === robot: 7 steps x 1 done in 5.9 s

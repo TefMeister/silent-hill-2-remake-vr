@@ -1,0 +1,12 @@
+15:07:13.206 === draw-shotgun
+15:07:13.231     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+15:07:13.425     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+15:07:13.454     smooth: gun in hand, strength 4.0
+15:07:13.761     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147427378
+15:07:15.993 === shot
+15:07:16.055     fire: shot performed #53 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147427378
+15:07:16.055     ammo: shot, before: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 141 checks disagreed)
+15:07:16.055     ammo: shot, after: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 142 checks disagreed)
+15:07:16.093     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:07:17.748     smooth: gun, strength 4.0: hand held still 155 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:07:17.764 === robot: 7 steps x 1 done in 5.9 s

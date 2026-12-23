@@ -1,0 +1,21 @@
+15:20:47.016 >>> revolver status
+15:20:47.138     newgun: command 'revolver status' (the revolver)
+15:20:49.082 === grip-pump
+15:20:49.099     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 33 deg off the barrel -> TWO HANDS
+15:20:49.099     twohand:   the hands' line against the gun mesh's axes: +X 67 -X 113 +Y 33 -Y 147 +Z 67 -Z 113 deg
+15:20:49.100     twohand: status: the gun's start line is 2.9 deg off the left hand (0 = following it), 0 writes
+15:20:49.798 === pump-back
+15:20:50.713 === pump-forward
+15:20:50.893     smooth: gun, strength 4.0: hand held still 513 frames, turn per frame raw 0.001 deg, drawn 0.003 deg
+15:20:51.665     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+15:20:52.654 === shot-after-pump
+15:20:52.694     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538; input mode 0, pose 1, in ranged aim 0, rounds 5, ammo in clip 1, fire ready 0, shots so far 2
+15:20:52.695     fire: shot performed #3 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147468538
+15:20:52.695     ammo: shot, before: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 5 checks disagreed)
+15:20:52.695     ammo: shot, after: 4 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 6 checks disagreed)
+15:20:52.696     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 3
+15:20:52.696     fire: trigger with the gun lowered: FIRED (lowered shot #3)
+15:20:52.719     fire: the pack is told that the shotgun fired: its pump is owed
+15:20:52.722     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+15:20:53.635     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#3)
+15:20:54.638 === robot: 11 steps x 1 done in 6.1 s

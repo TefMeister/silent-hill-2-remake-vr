@@ -1,0 +1,12 @@
+15:08:46.537 >>> sawnoff away
+15:08:46.655     newgun: command 'sawnoff away' (the sawn-off)
+15:08:46.656     newgun: the game's own gun put back
+15:08:46.656     newgun: AWAY: the sawn-off put away with 0 round(s) (kept, hidden); the game's unequip said 1
+15:08:46.658     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+15:08:46.658     sawnoff: reset (not in hand); lever owed: 0
+15:08:46.760     smooth: raw in hand, strength 0.0
+15:08:48.639 === pull-empty
+15:08:48.732     smooth: melee in hand, strength 1.5
+15:08:50.913 === pull-again
+15:08:53.177 === up
+15:08:55.112 === robot: 7 steps x 1 done in 7.0 s

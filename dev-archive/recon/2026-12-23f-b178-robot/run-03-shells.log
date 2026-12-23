@@ -1,0 +1,44 @@
+14:48:53.043 === rest
+14:48:54.469     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 27 cm from the right, 33 deg off the barrel -> TWO HANDS
+14:48:54.469     twohand:   the hands' line against the gun mesh's axes: +X 68 -X 112 +Y 33 -Y 147 +Z 67 -Z 113 deg
+14:48:54.469     twohand: status: the gun's start line is 0.6 deg off the left hand (0 = following it), 138 writes
+14:48:54.470     twohand: status: the drawn left hand to the drawn gun's grip spot: mean 5.6 cm, max 5.7 (seen); to its last target: mean 9.7, max 12.3 (the one-frame lag), 138 views
+14:48:54.470     twohand: status: the gun turned out of its place in the right hand: mean 17.2 deg, max 24.7 (follows the hands; must not creep), each view from its place: yes
+14:48:55.267 === flick
+14:48:55.301     sawnoff: right grip with the left hand holding the front: the lever flicks
+14:48:55.616     sawnoff: LEVER WORKED (the right hand's flick): the next shot is free
+14:48:56.167     smooth: gun, strength 4.0: hand held still 349 frames, turn per frame raw 0.007 deg, drawn 0.008 deg
+14:48:56.328     twohand: left grip let go: the long gun back in the right hand alone; its place in the right hand put back
+14:48:56.697 === to-pouch
+14:48:57.719 === shell-1
+14:48:57.744     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 49 cm from the right, 98 deg off the barrel -> not on the gun's f
+14:48:57.744     twohand:   the hands' line against the gun mesh's axes: +X 15 -X 165 +Y 98 -Y 82 +Z 77 -Z 103 deg
+14:48:57.744     sawnoff: a shell in the left hand (left grip at the ammo spot)
+14:48:58.230 === to-gate
+14:49:00.053 === let-go
+14:49:00.099     ammo: filled: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 11 checks disagreed)
+14:49:00.100     sawnoff: SHELL IN at 8.6 cm: 1 -> 2 of 4; carried 12 -> 11
+14:49:00.127     ammo counter: sawnoff in hand: its own numbers 2 | 11 shown
+14:49:00.653 === to-pouch
+14:49:01.668 === shell-2
+14:49:01.730     twohand: left grip pressed with the BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Shotgun/WeaponShotgun_Alt_D_BP.WeaponShotgun_Alt_D_BP_C out: the left hand 49 cm from the right, 98 deg off the barrel -> not on the gun's f
+14:49:01.730     twohand:   the hands' line against the gun mesh's axes: +X 15 -X 165 +Y 98 -Y 82 +Z 77 -Z 103 deg
+14:49:01.734     sawnoff: a shell in the left hand (left grip at the ammo spot)
+14:49:02.183 === to-gate
+14:49:04.001 === let-go
+14:49:04.053     ammo: filled: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 12 checks disagreed)
+14:49:04.053     sawnoff: SHELL IN at 8.6 cm: 2 -> 3 of 4; carried 11 -> 10
+14:49:04.083     ammo counter: sawnoff in hand: its own numbers 3 | 10 shown
+14:49:05.223 === shot
+14:49:05.276     fire trigger (lowered): before: weapon WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208; input mode 0, pose 1, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 3
+14:49:05.278     fire: shot performed #4 by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:49:05.278     ammo: shot, before: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 13 checks disagreed)
+14:49:05.279     ammo: shot, after: 2 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 14 checks disagreed)
+14:49:05.280     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 2, ammo in clip 1, fire ready 0, shots so far 4
+14:49:05.280     fire: trigger with the gun lowered: FIRED (lowered shot #4)
+14:49:05.281     ammo counter: sawnoff in hand: its own numbers 2 | 10 shown
+14:49:05.281     sawnoff: a shot (3 -> 2): the lever is owed
+14:49:05.321     fire: the pack is told that the shotgun fired: its pump is owed
+14:49:05.607     fire: shell ejected by WeaponShotgun_Alt_D_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponShotgun_Alt_D_BP_C_2147474208
+14:49:06.163     smooth: gun, strength 4.0: hand held still 296 frames, turn per frame raw 0.005 deg, drawn 0.005 deg
+14:49:07.000 === robot: 20 steps x 1 done in 14.0 s

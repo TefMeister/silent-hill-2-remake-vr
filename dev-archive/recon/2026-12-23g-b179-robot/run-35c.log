@@ -1,0 +1,17 @@
+15:22:18.300 === open
+15:22:19.863 === pull-and-hold
+15:22:19.887     fire: a trigger pull with a menu open: the menu's, no shot (#3)
+15:22:20.465 === close-while-held
+15:22:20.618 === closed-still-held
+15:22:20.997     smooth: gun, strength 4.0: hand held still 484 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+15:22:22.228 === let-go
+15:22:22.836 === ordinary-pull
+15:22:22.867     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C: OnFirePerformed set, OnShellEjected set
+15:22:22.877     fire trigger (lowered): before: weapon WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147463963; input mode 0, pose 1, in ranged aim 0, rounds 10, ammo in clip 1, fire ready 0, shots so far 4
+15:22:22.878     fire: shot performed #5 by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147463963
+15:22:22.878     ammo: shot, before: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 9 checks disagreed)
+15:22:22.879     ammo: shot, after: 9 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 10 checks disagreed)
+15:22:22.879     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 1, in ranged aim 0, rounds 9, ammo in clip 1, fire ready 0, shots so far 5
+15:22:22.879     fire: trigger with the gun lowered: FIRED (lowered shot #5)
+15:22:22.931     fire: shell ejected by WeaponPistol_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponPistol_BP_C_2147463963
+15:22:24.619 === robot: 9 steps x 1 done in 6.8 s

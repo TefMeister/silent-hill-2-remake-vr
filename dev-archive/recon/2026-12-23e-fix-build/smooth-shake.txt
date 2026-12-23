@@ -1,0 +1,5 @@
+# smooth-shake.txt (SH2-110): FIRST ng.sh "sawnoff draw" (or tommy / the revolver's draw). The right hand trembles 0.12 degrees for 11 s:
+# the log's 10-second line must read "smooth: gun, strength 4.0 ... raw N deg, drawn M deg" with M clearly under N.
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+22 shake=0.12 say=tremble
+0.5
