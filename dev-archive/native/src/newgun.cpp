@@ -366,7 +366,10 @@ void put_by(Gun& g) {
 void finish_draw(Gun& g) {   // the game's gun is in the slot (or the game has none: the slot is empty): ours takes the place
     const auto t0 = Clock::now();
     const bool kept = ue::alive(g.actor);
-    if (!spawn(g)) return;
+    if (!spawn(g)) {   // no gun of ours to show: whatever the game has in the slot must be seen (step_aside left it hidden)
+        if (auto** slot = held_slot(); slot != nullptr && ue::alive(*slot)) ue::call(*slot, L"SetActorHiddenInGame", {false});
+        return;
+    }
     swap(g, true);
     const bool stands = look_stands(g, text_of(file(g, PARTS_END)));
     if (stands) reset_motion(g); else look(g);
@@ -383,12 +386,26 @@ void finish_draw(Gun& g) {   // the game's gun is in the slot (or the game has n
     status(g);
 }
 
+// the one of ours in hand leaves it: its rounds kept, the game's own gun back in the slot, still hidden (or the slot empty)
+void step_aside(Gun& g) {
+    g.rounds = ammo::rounds(g.actor);
+    save_state();
+    swap(g, false, false);
+    put_by(g);
+}
+
 void draw(Gun& g) {
     if (out(g)) { LOGI("%s newgun: draw: already in hand", TAG); return; }
-    if (Gun* other = gun_out()) { LOGW("%s newgun: draw: %s is in hand: it goes away first (one of ours at a time)", TAG, other->def->label); return; }
     API::UObject* wm = manager();
     auto** slot = held_slot();
     if (wm == nullptr || slot == nullptr) { LOGW("%s newgun: draw: no weapon manager", TAG); return; }
+    for (auto& o : g_guns) if (&o != &g) o.draw_wait = -1.0f;   // the last one asked for is the one that comes
+    // SH2-109 (2026-12-23): another of ours in hand makes room by itself (until then the draw stopped here and only the buzz
+    // came). The game's gun behind it is back in the slot by then, so the rest is the game's ordinary change of weapon
+    if (Gun* other = gun_out()) {
+        step_aside(*other);
+        LOGI("%s newgun: draw: %s steps aside with %d round(s) for %s", TAG, other->def->label, other->rounds, g.def->label);
+    }
     if (ue::alive(*slot) && of_class(*slot, g)) { finish_draw(g); return; }
     bool ok = false;
     ue::call_ret(wm, L"RequestEquipWeapon", {ue::name(g.def->base_row), true}, ok);
@@ -399,10 +416,7 @@ void draw(Gun& g) {
 
 void away(Gun& g) {
     if (!out(g)) { LOGI("%s newgun: away: not in hand", TAG); return; }
-    g.rounds = ammo::rounds(g.actor);
-    save_state();
-    swap(g, false, false);   // the game's own gun back in the slot, still hidden, so the game's unequip is its ordinary one
-    put_by(g);
+    step_aside(g);   // the game's own gun is back in the slot, still hidden, so the game's unequip is its ordinary one
     bool ok = false;
     if (API::UObject* wm = manager()) ue::call_ret(wm, settings::UNEQUIP_FN, {true}, ok);
     if (!ok) { auto** slot = held_slot(); if (slot != nullptr && ue::alive(*slot)) ue::call(*slot, L"SetActorHiddenInGame", {false}); }   // the game kept its gun out: it must be seen

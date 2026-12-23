@@ -30,6 +30,7 @@
 #include "revolver.h"
 #include "sawnoff.h"
 #include "tommy.h"
+#include "triggerhold.h"
 #include "settings.h"
 #include "ue.h"
 
@@ -46,8 +47,9 @@ bool g_force_ready = false;         // F11: answer "yes" to the game's own "is t
 int g_force_ready_calls = 0;
 int g_offsets_checked = 0;          // 0 not yet, 1 agree, -1 disagree (then the doors stay shut)
 std::set<API::UClass*> g_hooked_classes;   // weapon classes whose OnFirePerformed / OnShellEjected are hooked
-bool g_rt_was = false;              // the right trigger last frame (on_input)
-bool g_eating_rt = false;           // the press is being kept from the game until it is let go
+TriggerHold g_hold;                 // whose the held right trigger is: the game's, ours, or used up (triggerhold.h)
+bool g_was_blocked = false;         // the last poll's pull waited for a lever / rack / magazine
+int g_held_through = 0;
 bool g_fire_queued = false;         // on_input asked for a shot; tick fires it on the game thread
 float g_since_shot = 999.0f;        // seconds since our last door-B shot (the game's own cooldown is skipped)
 int g_lowered_shots = 0;
@@ -232,15 +234,17 @@ void on_input(XINPUT_STATE& state) {
     if (!settings::FIRE_LOWERED_ON || !g_installed) return;
     if (reload::managed() || revolver::managed() || tommy::managed()) state.Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_X;   // the game's own reload stays out while a pistol reloads by hand
     const bool rt = state.Gamepad.bRightTrigger > settings::TRIGGER_PRESSED_OVER;
-    const bool edge = rt && !g_rt_was;
-    g_rt_was = rt;
-    if (rt && holsters::heal_in_hand()) { state.Gamepad.bRightTrigger = 0; g_eating_rt = true; return; }   // RT uses the healing item (holsters.cpp); kept from the game until it is let go
-    if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire() || sawnoff::blocks_fire() || tommy::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_eating_rt = false; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
-    if (!rt) { g_eating_rt = false; return; }
+    const bool edge = g_hold.poll(rt);
+    const bool was_blocked = g_was_blocked;
+    g_was_blocked = false;
+    if (rt && holsters::heal_in_hand()) { state.Gamepad.bRightTrigger = 0; g_hold.spend(); return; }   // RT uses the healing item (holsters.cpp); kept from the game until it is let go
+    if (rt && (rack::needed() || reload::blocks_fire() || revolver::blocks_fire() || sawnoff::blocks_fire() || tommy::blocks_fire())) { state.Gamepad.bRightTrigger = 0; g_hold.spend(); g_was_blocked = true; if (edge) g_click_queued = true; return; }   // the trigger waits for the rack / the magazine: the empty click
+    if (!rt) return;
+    if (was_blocked && g_held_through++ < 20) LOGI("%s fire: the trigger was still held when the wait for the lever / rack / magazine ended: kept from the game until it is let go (#%d)", TAG, g_held_through);   // SH2-108
     if (edge) {
         Parts p;
-        if (!lowered_gun_out(p)) { g_eating_rt = false; return; }   // aiming, or no gun: the game's own trigger
-        g_eating_rt = true;
+        if (!lowered_gun_out(p)) { g_hold.leave_to_game(); return; }   // aiming, or no gun: the game's own trigger
+        g_hold.take();
         // 2026-10-31 evening: an empty gun clicks and never calls the weapon's fire. After the shotgun ran empty on 10-31 the game
         // refused every draw and the map: our fire on an empty long gun most likely started the game's own reload, which
         // the pack's shotgun_reload.lua then blocks, leaving the game mid-reload [hypothesis]
@@ -250,8 +254,8 @@ void on_input(XINPUT_STATE& state) {
         else if (g_since_shot >= min_interval(p.weapon)) g_fire_queued = true;
     }
     // b176 (SH2-107): the tommy gun keeps firing while the trigger stays held (the press that began it was ours)
-    else if (g_eating_rt && !g_fire_queued && g_since_shot >= settings::TOMMY_INTERVAL_S && tommy::auto_fire()) g_fire_queued = true;
-    if (g_eating_rt) state.Gamepad.bRightTrigger = 0;
+    else if (g_hold.may_repeat() && !g_fire_queued && g_since_shot >= settings::TOMMY_INTERVAL_S && tommy::auto_fire()) g_fire_queued = true;
+    if (g_hold.kept_from_game()) state.Gamepad.bRightTrigger = 0;
 }
 
 std::string combat_state() {

@@ -7,6 +7,7 @@
 
 #include "gun.h"
 #include "holsters.h"
+#include "newgun.h"
 #include "settings.h"
 #include "smooth_math.h"
 
@@ -35,6 +36,7 @@ float g_since_kind = settings::SMOOTH_KIND_EVERY_S, g_since_report = 0.0f;
 
 Kind look_up() {
     if (!settings::SMOOTH_ON || !gun::hmd_active() || holsters::heal_in_hand()) return Kind::RAW;
+    if (newgun::in_hand()) return Kind::GUN;   // 2026-12-23 (SH2-110): the weapon manager calls a gun of ours "None", which below means empty hands
     const std::string n = holsters::in_hand();
     if (n.empty() || n == "None" || n == "?") return Kind::RAW;
     return gun::equipped() != nullptr ? Kind::GUN : Kind::MELEE;
