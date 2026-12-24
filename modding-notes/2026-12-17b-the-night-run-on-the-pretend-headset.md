@@ -63,7 +63,7 @@ earlier stick turn. A crawl spot there is disabled by the game at that point of 
 
 0 boxes in about 40 minutes of two runs, with connector stick commands, VR Bench sticks, and Tefa's real pad plugged in
 at 01:45 (one pause then, and UEVR's "spoofed gamepad connection" line). The reader's study:
-`inbox/2026-12-17-reader-pad-box.md` (UEVR keeps the fake pad only while a VR button or stick was used in the last 5
+`engine-research/readers/2026-12-17-reader-pad-box.md` (UEVR keeps the fake pad only while a VR button or stick was used in the last 5
 minutes; the cure is to hold the slot "connected" in our XInput callback, behind a switch, with a counter).
 
 ## 6. Power lines [ID SH2-065]
@@ -71,11 +71,11 @@ minutes; the cure is to hold the slot "connected" in our XInput callback, behind
 Read live: the cables are merged static meshes (`SM_MERGED_CableConnect_BPnn`, StaticMeshComponent) with distance-field
 lighting, ray tracing, reflection captures and shadows all ON `[verified-live 2026-12-17]`: nothing is switched off;
 they are too thin for the rough reflected scene. The reader's study and order of tries:
-`inbox/2026-12-17-reader-power-lines.md`.
+`engine-research/readers/2026-12-17-reader-power-lines.md`.
 
 ## 7. The board
 
-The reader audited every row (`inbox/2026-12-17-reader-board-tidy-plan.md`). Done tonight: 67 older headset rows put
+The reader audited every row (`engine-research/readers/2026-12-17-reader-board-tidy-plan.md`). Done tonight: 67 older headset rows put
 on hold (nothing closed by that); answered rows closed with Tefa's own words through featureid.py; the live list for this
 game is 5 tests. One mistake of mine: closing the b078 row (SH2-008) also closed the older polish row of the same
 feature; it is back as the b088 row.

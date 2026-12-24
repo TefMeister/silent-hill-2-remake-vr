@@ -123,7 +123,7 @@ enough; the wire's own distance field is just too thin to hold. The stand-in giv
 Cost guess `[hypothesis]`: a few dozen to a few hundred plain cylinders near James, a few more cards in the stand-in
 scene: expected small; `TraceDistance` is the one to watch. Which step runs last: the engine's own reflection trace,
 after our objects are placed; nothing of ours touches the picture, so fog, ripples and the road's roughness apply by
-themselves. If try 1 or 3 fails, what is left is the reader's painted mirror image (`inbox/2026-12-17-reader-power-lines.md`
+themselves. If try 1 or 3 fails, what is left is the reader's painted mirror image (`engine-research/readers/2026-12-17-reader-power-lines.md`
 section 5): `MODEL: FABLE`, several sessions, Tefa's decision.
 
 ## 4. Not done

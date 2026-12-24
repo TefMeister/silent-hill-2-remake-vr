@@ -7,7 +7,7 @@ pack's main.lua stops loading). Built and installed with the game closed as **b1
 
 ## 1. The pad box [SH2-062]: the reader's cure, built (`padhold.cpp`)
 
-Source: `inbox/2026-12-17-reader-pad-box.md` (kept: the row links it). In short: with no real pad, the game's only pad is
+Source: `engine-research/readers/2026-12-17-reader-pad-box.md` (kept: the row links it). In short: with no real pad, the game's only pad is
 UEVR's pretence, which (mainline source) lapses 5 minutes after the last VR button press or the moment the hands drop
 out of tracking; XInput then answers "not connected", the game sees the slot flip, raises the box and pauses.
 
