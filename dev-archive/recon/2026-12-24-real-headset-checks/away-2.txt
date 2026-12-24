@@ -1,0 +1,8 @@
+# away-2.txt (F-560): the shotgun put away and watched 1.5 s, twice (a press each time: puts away what is in hand, else draws)
+0.4 R=0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.15 rg say=press-1
+1.6 say=watch-1
+0.15 rg say=press-2
+1.6 say=watch-2
+0.15 rg say=press-3
+1.6 say=watch-3

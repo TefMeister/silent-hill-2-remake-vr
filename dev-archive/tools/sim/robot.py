@@ -10,9 +10,12 @@ next step names them again. `say=` prints the word and the clock time when the s
 tremble: without it the mod's hand steadying has nothing to steady and its log reads 0.000).
 Places are in ROOM space, metres: x to the right, y up, z BACK (forward is minus z); the simulator's head rests at
 (0, 1.7, 0). Angles in degrees. Lines starting with # and empty lines are skipped.
+On the REAL headset lying on the desk (2026-12-24) the room's zero is at the headset itself, not on a floor 1.7 m under
+it: with SH2_ROBOT_HEAD=real in the environment every place is moved by (where the real headset is) - (0, 1.7, 0), asked
+once from the game's connector at the start, so the same step files work on both headsets (head level, looking ahead).
 A 2 mm wobble is added (a controller held perfectly still goes to sleep). One writer at a time for VR Bench's input.
 Read this header; do not run it with --help."""
-import math, os, sys, time
+import json, math, os, sys, time, urllib.request
 sys.path.insert(0, os.path.expanduser("~/github-backups/_lanes-next-wt/plugins/lanes/tools/vrbench"))
 import vb_input as I, vb_settings as S
 
@@ -48,7 +51,28 @@ def parse(path):
     return steps
 
 
+SIM_HEAD = (0.0, 1.7, 0.0)
+MAX_HEAD_TURN_DEG = 10.0   # a headset lying more askew than this: the shift alone would put the hands wrong
+
+
+def head_shift():
+    """(x, y, z) to add to every place: zero on the simulator, the real headset's place minus the simulator's else"""
+    if os.environ.get("SH2_ROBOT_HEAD", "") != "real":
+        return (0.0, 0.0, 0.0)
+    h = json.load(urllib.request.urlopen("http://127.0.0.1:8899/api/vr/poses", timeout=10))["hmd"]
+    q, p = h["rotation"], h["position"]
+    turn = math.degrees(2.0 * math.acos(min(1.0, abs(q["w"]))))
+    print("robot: the real headset is at %.3f %.3f %.3f, turned %.1f degrees" % (p["x"], p["y"], p["z"], turn), flush=True)
+    if turn > MAX_HEAD_TURN_DEG:
+        sys.exit("robot: the headset lies %.0f degrees askew: set it level first" % turn)
+    return tuple(p[k] - SIM_HEAD[i] for i, k in enumerate("xyz"))
+
+
+SHIFT = head_shift()
+
+
 def write(r, l, held, t, shake=0.0):
+    r, l = ([v[i] + SHIFT[i] if i < 3 else v[i] for i in range(6)] for v in (r, l))
     w = WOBBLE_M * math.sin(t * WOBBLE_RATE)
     inp = I.Input().mode(poses="set", buttons="set")
     s = shake * math.sin(t * SHAKE_RATE)

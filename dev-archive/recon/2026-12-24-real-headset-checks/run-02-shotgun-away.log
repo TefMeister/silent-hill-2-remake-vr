@@ -1,0 +1,30 @@
+17:07:31.790 === robot: the real headset is at -0.000 -0.000 -0.001, turned 0.5 degrees
+17:07:31.792 === start
+17:07:32.914 === draw-1
+17:07:32.932     holsters: right grip at the right shoulder: put back the Shotgun
+17:07:33.000     smooth: raw in hand, strength 0.0
+17:07:34.276 === away-1
+17:07:34.285     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:07:34.438 === empty-expected-1
+17:07:34.468     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:07:34.484     smooth: gun in hand, strength 4.0
+17:07:34.653     smooth: gun, strength 4.0: hand held still 563 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+17:07:36.251 === draw-2
+17:07:36.262     holsters: right grip at the right shoulder: put back the Shotgun
+17:07:36.366     smooth: raw in hand, strength 0.0
+17:07:37.622 === away-2
+17:07:37.631     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:07:37.804     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:07:37.834     smooth: gun in hand, strength 4.0
+17:07:38.173 === empty-expected-2-hand-low
+17:07:39.994 === draw-3
+17:07:40.004     holsters: right grip at the right shoulder: put back the Shotgun
+17:07:40.098     smooth: raw in hand, strength 0.0
+17:07:41.354 === away-3
+17:07:41.365     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:07:41.521 === empty-expected-3
+17:07:41.548     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:07:41.564     smooth: gun in hand, strength 4.0
+17:07:43.324 === rest
+17:07:44.336 === robot: 17 steps x 1 done in 12.5 s
+17:07:44.653     smooth: gun, strength 4.0: hand held still 443 frames, turn per frame raw 0.000 deg, drawn 0.000 deg

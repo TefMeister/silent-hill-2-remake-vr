@@ -1,0 +1,51 @@
+17:06:46.232 === robot: the real headset is at 0.000 0.000 -0.001, turned 0.5 degrees
+17:06:46.233 === start
+17:06:46.742 === to-hip
+17:06:47.559 === short-press
+17:06:47.570     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+17:06:47.714 === pistol-expected
+17:06:47.746     holsters: right grip at the right hip: drew the Pistol (had: None)
+17:06:47.766     ammo counter: made: the game's own read-out (RangedWeaponDetails_Widget_C /Engine/Transient.GameEngine_2147482555.SHGameInstance_BP_C_2147482518.RangedWeaponDetails_Widget_C_2147468972) on the right controller
+17:06:47.781     smooth: gun in hand, strength 4.0
+17:06:49.315 === put-back
+17:06:49.330     holsters: right grip at the right hip: put back the Pistol
+17:06:49.451     smooth: raw in hand, strength 0.0
+17:06:50.986 === long-press
+17:06:50.998     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+17:06:51.389     newgun: draw: asked the game for its Pistol first (it said 1)
+17:06:51.389     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+17:06:51.389     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+17:06:51.390     newgun: ours swapped INTO the manager's slot
+17:06:51.390     ammo: filled: 6 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 1 checks disagreed)
+17:06:51.390     newgun: DRAWN: the revolver is the weapon in hand, 6 round(s) of 6, 18 of its own carried; the draw took 0.3 ms (the actor kept from before, the parts kept)
+17:06:51.408     ammo counter: revolver in hand: its own numbers 6 | 18 shown
+17:06:51.507     newgun: the revolver shown 117 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147474978.PoseableMeshComponent_2147474977
+17:06:51.571     smooth: gun in hand, strength 4.0
+17:06:51.889 === revolver-expected
+17:06:53.498 === put-back
+17:06:53.513     newgun: the game's own gun put back
+17:06:53.513     newgun: AWAY: the revolver put away with 6 round(s) (kept, hidden); the game's unequip said 1
+17:06:53.513     holsters: right grip at the right hip: put back the revolver
+17:06:53.645     smooth: raw in hand, strength 0.0
+17:06:55.169 === to-right-shoulder
+17:06:55.973 === short-press
+17:06:55.985     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:06:56.124 === shotgun-expected
+17:06:56.155     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:06:56.155     smooth: gun in hand, strength 4.0
+17:06:57.931 === put-back
+17:06:57.943     holsters: right grip at the right shoulder: put back the Shotgun
+17:06:58.059     smooth: raw in hand, strength 0.0
+17:06:58.471     smooth: gun in hand, strength 4.0
+17:06:59.612 === long-press
+17:06:59.622     holsters: right grip at the right shoulder: put back the Shotgun
+17:06:59.707     smooth: raw in hand, strength 0.0
+17:06:59.913     smooth: gun in hand, strength 4.0
+17:07:00.526 === sawnoff-expected
+17:07:02.328 === put-back
+17:07:02.343     holsters: right grip at the right shoulder: put back the Shotgun
+17:07:02.413     smooth: raw in hand, strength 0.0
+17:07:02.829     smooth: gun in hand, strength 4.0
+17:07:03.991 === rest
+17:07:04.637     smooth: gun, strength 4.0: hand held still 438 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+17:07:05.507 === robot: 20 steps x 1 done in 19.3 s

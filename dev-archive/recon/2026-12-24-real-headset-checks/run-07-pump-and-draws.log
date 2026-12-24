@@ -1,0 +1,43 @@
+17:10:33.989 === robot: the real headset is at -0.000 -0.000 -0.001, turned 0.5 degrees
+17:10:34.600 === draw-shotgun
+17:10:34.616     newgun: the game's own gun put back
+17:10:34.617     newgun: AWAY: the sawn-off put away with 1 round(s) (kept, hidden); the game's unequip said 1
+17:10:34.617     holsters: right grip at the right shoulder: put back the sawnoff
+17:10:34.618     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+17:10:34.618     sawnoff: reset (not in hand); lever owed: 1
+17:10:34.634     smooth: raw in hand, strength 0.0
+17:10:36.994 === shot
+17:10:37.116     smooth: melee in hand, strength 1.5
+17:10:38.460 === pull-owed
+17:10:40.154 === put-back
+17:10:40.163     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:10:40.343     holsters: right grip at the right shoulder: drew the Shotgun (had: IronPipe)
+17:10:40.452     smooth: gun in hand, strength 4.0
+17:10:41.940 === ask-rifle
+17:10:41.952     holsters: right grip at the left shoulder: let go = the tommy, kept held 0.4 s = the Rifle
+17:10:42.340     holsters: the long buzz sent to the right hand: the long press draws the game's own gun here
+17:10:42.341     holsters: right grip at the left shoulder: drew the Rifle (had: Shotgun)
+17:10:42.845 === rifle-expected
+17:10:44.770 === rifle-shot
+17:10:44.789     fire: hooks on BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Rifle/WeaponRifle_BP.WeaponRifle_BP_C: OnFirePerformed set, OnShellEjected set
+17:10:44.797     fire trigger (lowered): before: weapon WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147453082; input mode 0, pose 5, in ranged aim 0, rounds 4, ammo in clip 1, fire ready 0, shots so far 16
+17:10:44.797     fire: shot performed #17 by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147453082
+17:10:44.797     ammo: shot, before: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 42 checks disagreed)
+17:10:44.797     ammo: shot, after: 3 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 43 checks disagreed)
+17:10:44.797     fire trigger (lowered): weapon fire (slot 0x750, manual) returned 1; right after: input mode 0, pose 5, in ranged aim 0, rounds 3, ammo in clip 1, fire ready 0, shots so far 17
+17:10:44.797     fire: trigger with the gun lowered: FIRED (lowered shot #17)
+17:10:44.797     smooth: gun, strength 4.0: hand held still 488 frames, turn per frame raw 0.000 deg, drawn 0.000 deg
+17:10:44.813     fire: the pack is told that the rifle fired: its bolt is owed
+17:10:44.814     bridge: the pack's pump / bolt gate SHUT (a pump or bolt is owed)
+17:10:45.350     fire: shell ejected by WeaponRifle_BP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.WeaponRifle_BP_C_2147453082
+17:10:45.515     stuckreload: the game sat in its reload with nothing playing for 0.6 s: InteruptCombat() called, its combat mode 14 -> 0 (#1)
+17:10:45.833 === put-back-at-once
+17:10:45.849     holsters: right grip at the left shoulder: put back the Rifle
+17:10:45.880     bridge: the pack's pump / bolt gate open
+17:10:46.026     smooth: raw in hand, strength 0.0
+17:10:46.894 === ask-shotgun-at-once
+17:10:46.906     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:10:47.056 === shotgun-expected
+17:10:47.087     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:10:47.282     smooth: gun in hand, strength 4.0
+17:10:50.189 === robot: 24 steps x 1 done in 16.2 s

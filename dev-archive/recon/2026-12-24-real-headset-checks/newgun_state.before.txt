@@ -1,0 +1,12 @@
+owned 1
+rounds 6
+carried 18
+boxes 1
+sawnoff.owned 1
+sawnoff.rounds 4
+sawnoff.carried 12
+sawnoff.boxes 0
+tommy.owned 1
+tommy.rounds 30
+tommy.carried 90
+tommy.boxes 0

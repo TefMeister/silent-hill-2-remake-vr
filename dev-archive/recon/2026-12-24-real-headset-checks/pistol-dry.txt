@@ -1,0 +1,46 @@
+# pistol-dry.txt: empty hands; the pistol from the hip, shot EMPTY (11 pulls), a new magazine by hand, a pull that must wait for the slide,
+# the slide by the left hand (LG on it, back, forward), then it must fire. (rack.cpp: the slide is only owed when the gun ran dry)
+0.5 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.15 rg say=pistol
+0.8
+0.5 R=0.15,1.30,-0.20 say=empty-it
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.12 rt
+0.28
+0.3 b say=mag-out
+0.6
+0.7 L=-0.20,1.35,-0.10
+0.4 lg say=grab
+0.9 L=0.15,1.22,-0.22 lg say=to-seat
+0.5 lg
+0.4 say=let-go
+0.2 rt say=pull-while-slide-owed
+0.5
+0.7 L=0.15,1.36,-0.30 say=to-slide
+0.4 lg say=slide-grab
+0.7 L=0.15,1.36,-0.14 lg say=pull-back
+0.3 lg
+0.7 L=0.15,1.36,-0.30 lg say=push-forward
+0.3 lg
+0.6 L=-0.20,1.20,-0.25
+0.25 rt say=must-fire
+0.8

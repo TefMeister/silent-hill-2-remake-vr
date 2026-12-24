@@ -1,0 +1,33 @@
+# the rifle put back, the sawn-off drawn (long press), then the lever and shells as 2026-12-23b
+0.5 R=-0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.15 rg say=rifle-away
+1.2
+0.6 R=0.15,1.60,0.10
+0.9 rg say=sawnoff-draw
+1.0
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=rest
+0.25 rt say=shot-1
+1.0
+0.25 rt say=pull-with-the-lever-owed
+0.8
+0.6 L=0.15,1.26,-0.27 say=left-to-lever
+0.3 lg
+0.5 L=0.15,1.15,-0.27 lg say=lever-down
+0.3 lg
+0.5 L=0.15,1.26,-0.27 lg say=lever-back
+0.3
+0.4 L=-0.20,1.20,-0.25
+0.25 rt say=shot-2
+1.0
+0.6 L=0.13,1.32,-0.58 say=left-to-front
+0.4 lg
+0.4 lg lt
+0.2 lg lt rg say=flick
+0.8 lg lt
+0.3
+0.4 L=-0.20,1.20,-0.25
+0.25 rt say=shot-3
+1.0
+0.7 R=0.10,1.62,-0.42,90,0,0 say=side
+1.4
+0.5 R=0.15,1.30,-0.20 say=end

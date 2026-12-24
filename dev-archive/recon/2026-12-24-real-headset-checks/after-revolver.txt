@@ -1,0 +1,26 @@
+# after-revolver.txt (F-560 / SH2-117): starts with the shotgun IN HAND. Control: put away, drawn, put away (twice, the shotgun alone).
+# Then the revolver drawn (long press at the hip) and put back, then the shotgun drawn and put away three times.
+0.5 R=0.15,1.60,0.10 L=-0.20,1.20,-0.25 say=start
+0.15 rg say=c-away-1
+1.6
+0.15 rg say=c-draw
+1.2
+0.15 rg say=c-away-2
+1.6
+0.6 R=0.20,1.35,-0.10 say=to-hip
+0.9 rg say=revolver
+1.2
+0.15 rg say=revolver-back
+1.6
+0.6 R=0.15,1.60,0.10
+0.15 rg say=t-draw-1
+1.2
+0.15 rg say=t-away-1
+1.8
+0.15 rg say=t-press-2
+1.2
+0.15 rg say=t-press-3
+1.8
+0.15 rg say=t-press-4
+1.2
+0.5 R=0.15,1.30,-0.20 say=rest

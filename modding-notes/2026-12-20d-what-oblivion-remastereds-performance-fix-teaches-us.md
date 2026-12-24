@@ -1,5 +1,8 @@
 # 2026-12-20d: what the Oblivion Remastered performance fix teaches us (SH2-049 and more)
 
+> **2026-12-24, measured on the real headset (note 2026-12-24): their explanation holds (the worker way alone loses 0.7 ms, bundling
+> removes the loss), but against the game's own way SH2 gains nothing. Stays off.**
+
 Tefa (2026-12-20): *"the mod that increases performance massively for Oblivion Remastered ... is there anything you can
 use in this game from these mods, as they are for UE5 games"*. Read, nothing run: the three downloads (2.0.2 Steam, OBSE64,
 GamePass; the Steam zip's hash matches the author's own GitHub release, so they are genuine), the 2,591-line settings file

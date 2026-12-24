@@ -1,0 +1,23 @@
+16:56:00  phase A: 14.65 ms (14.5, 14.8)
+16:56:19  phase B: 15.25 ms (15.3, 15.2)
+    r.RDG.ParallelExecute.PassMin now 16.0
+    r.RDG.ParallelExecute.PassMax now 128.0
+    r.RHICmdMinDrawsPerParallelCmdList now 64.0
+16:56:37  phase C: 14.55 ms (14.5, 14.6)
+    r.RDG.ParallelExecute.PassMin now 16.0
+    r.RDG.ParallelExecute.PassMax now 128.0
+    r.RHICmdMinDrawsPerParallelCmdList now 256.0
+16:56:55  phase D: 14.30 ms (14.2, 14.4)
+16:57:13  phase A: 14.35 ms (14.6, 14.1)
+16:57:31  phase B: 15.00 ms (14.9, 15.1)
+16:57:49  phase C: 14.20 ms (14.3, 14.1)
+16:58:07  phase D: 14.05 ms (14.0, 14.1)
+16:58:25  phase A: 14.25 ms (14.2, 14.3)
+16:58:43  phase B: 15.25 ms (15.3, 15.2)
+16:59:01  phase C: 14.50 ms (14.5, 14.5)
+16:59:19  phase D: 14.45 ms (14.2, 14.7)
+16:59:37  phase A: 14.60 ms (14.7, 14.5)
+SUMMARY A: 14.65, 14.35, 14.25, 14.60  mean 14.46 ms
+SUMMARY B: 15.25, 15.00, 15.25  mean 15.17 ms
+SUMMARY C: 14.55, 14.20, 14.50  mean 14.42 ms
+SUMMARY D: 14.30, 14.05, 14.45  mean 14.27 ms

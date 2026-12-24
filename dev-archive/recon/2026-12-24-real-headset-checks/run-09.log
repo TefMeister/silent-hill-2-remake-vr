@@ -1,0 +1,55 @@
+17:12:26.741 === robot: the real headset is at -0.000 -0.000 -0.001, turned 0.5 degrees
+17:12:26.742 === start
+17:12:27.250 === to-hip
+17:12:28.061 === short-press
+17:12:28.072     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+17:12:28.216 === pistol-expected
+17:12:28.244     holsters: right grip at the right hip: drew the Pistol (had: None)
+17:12:28.262     smooth: gun in hand, strength 4.0
+17:12:29.824 === put-back
+17:12:29.839     holsters: right grip at the right hip: put back the Pistol
+17:12:29.933     smooth: raw in hand, strength 0.0
+17:12:31.503 === long-press
+17:12:31.516     holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+17:12:31.917     newgun: draw: asked the game for its Pistol first (it said 1)
+17:12:31.917     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+17:12:31.917     holsters: right grip HELD at the right hip: the long press: the revolver drawn
+17:12:31.917     newgun: ours swapped INTO the manager's slot
+17:12:31.918     ammo: filled: 6 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 51 checks disagreed)
+17:12:31.918     newgun: DRAWN: the revolver is the weapon in hand, 6 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+17:12:32.019     smooth: gun in hand, strength 4.0
+17:12:32.116     newgun: the revolver shown 198 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147443132.PoseableMeshComponent_2147443131
+17:12:32.365     ammo counter: made: the game's own read-out (RangedWeaponDetails_Widget_C /Engine/Transient.GameEngine_2147482555.SHGameInstance_BP_C_2147482518.RangedWeaponDetails_Widget_C_2147436552) on the right controller
+17:12:32.415 === revolver-expected
+17:12:34.032 === put-back
+17:12:34.044     newgun: the game's own gun put back
+17:12:34.044     newgun: AWAY: the revolver put away with 6 round(s) (kept, hidden); the game's unequip said 1
+17:12:34.044     holsters: right grip at the right hip: put back the revolver
+17:12:34.077     smooth: raw in hand, strength 0.0
+17:12:35.706 === to-right-shoulder
+17:12:36.515 === short-press
+17:12:36.527     holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+17:12:36.672 === shotgun-expected
+17:12:36.704     holsters: right grip at the right shoulder: drew the Shotgun (had: None)
+17:12:36.737     smooth: gun in hand, strength 4.0
+17:12:38.486 === put-back
+17:12:38.617     smooth: raw in hand, strength 0.0
+17:12:40.157 === long-press
+17:12:40.555     newgun: draw: asked the game for its Shotgun first (it said 1)
+17:12:40.555     holsters: the long buzz sent to the right hand (0.18 s, strength 1.00; the short draw's is 0.08 s)
+17:12:40.556     newgun: ours swapped INTO the manager's slot
+17:12:40.556     ammo: filled: 1 round(s) at +0xBB4, the game says ammo in clip 1 -> agree (0 of 52 checks disagreed)
+17:12:40.556     newgun: DRAWN: the sawn-off is the weapon in hand, 1 round(s) of 4, 12 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+17:12:40.556     sawnoff: the pack is told: the sawn-off is in hand, its shotgun scripts stand down
+17:12:40.556     sawnoff: in hand: 1 of 4 shell(s), 12 of its own carried, lever owed 1
+17:12:40.687     smooth: gun in hand, strength 4.0
+17:12:40.703     newgun: the sawn-off shown 147 ms after the draw (the pack has put it on the arm); its mesh hangs on PoseableMeshComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Actor_2147443132.PoseableMeshComponent_2147443131
+17:12:41.070 === sawnoff-expected
+17:12:42.873 === put-back
+17:12:42.898     newgun: the game's own gun put back
+17:12:42.898     newgun: AWAY: the sawn-off put away with 1 round(s) (kept, hidden); the game's unequip said 1
+17:12:42.899     sawnoff: the pack is told: no gun of ours on the shotgun's class is out
+17:12:42.899     sawnoff: reset (not in hand); lever owed: 1
+17:12:42.990     smooth: raw in hand, strength 0.0
+17:12:44.543 === rest
+17:12:46.055 === robot: 20 steps x 1 done in 19.3 s
