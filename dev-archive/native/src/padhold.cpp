@@ -20,6 +20,15 @@ std::atomic<int> g_held_spells{0};        // times a run of such polls began (a 
 std::atomic<bool> g_holding{false};       // the last poll of the lowest slot was one of ours
 std::atomic<bool> g_spell_started{false}, g_spell_ended{false};   // edges, logged by the tick (no logging inside the poll)
 
+// ---- who reads the pad, and which slots (DC-002, 2026-12-23): counted in the poll, said by the tick; it changes nothing ----
+std::atomic<DWORD> g_poll_thread{0};          // the thread of the first poll
+std::atomic<int> g_polls_elsewhere{0};        // polls on any other thread than that one
+std::atomic<int> g_slot_polls[XUSER_MAX_COUNT]{}, g_slot_empty[XUSER_MAX_COUNT]{};   // by slot: polls, and those answered "not connected"
+std::atomic<bool> g_slot_held{false};         // the slot in use last had a button or a trigger down
+std::atomic<int> g_let_go{0};                 // an answer with nothing down (another slot's, or a lapse) came right after that: read as "let go"
+float g_watch_s = 0.0f;
+int g_watch_ticks = 0, g_watch_lines = 0, g_said_elsewhere = 0, g_said_let_go = 0;
+
 // ---- the box watch (tick) ----
 bool g_dismiss_on = true;                 // sh2vr_padbox_off.txt absent
 float g_since_files = settings::PADHOLD_FILES_S;   // read the switch files on the first tick
@@ -50,6 +59,41 @@ uint32_t lowest_slot() {
 }
 
 bool say_ok() { return g_lines++ < settings::PADHOLD_LOG_MAX; }
+
+void count_poll(DWORD answer, uint32_t slot, uint32_t in_use, const XINPUT_STATE& s) {
+    const DWORD me = GetCurrentThreadId();
+    DWORD first = 0;
+    if (!g_poll_thread.compare_exchange_strong(first, me) && first != me) g_polls_elsewhere.fetch_add(1, std::memory_order_relaxed);
+    const bool lapse = answer != ERROR_SUCCESS;
+    if (slot < XUSER_MAX_COUNT) {
+        g_slot_polls[slot].fetch_add(1, std::memory_order_relaxed);
+        if (lapse) g_slot_empty[slot].fetch_add(1, std::memory_order_relaxed);
+    }
+    const bool held = !lapse && (s.Gamepad.wButtons != 0 || s.Gamepad.bLeftTrigger > settings::TRIGGER_PRESSED_OVER || s.Gamepad.bRightTrigger > settings::TRIGGER_PRESSED_OVER);
+    if (slot == in_use && !lapse) g_slot_held.store(held, std::memory_order_relaxed);
+    else if (!held && g_slot_held.load(std::memory_order_relaxed)) {
+        g_let_go.fetch_add(1, std::memory_order_relaxed);
+        if (slot == in_use) g_slot_held.store(false, std::memory_order_relaxed);   // a lapse lets go once, however long it lasts
+    }
+}
+
+void say_polls(float delta) {
+    const DWORD poll = g_poll_thread.load(std::memory_order_relaxed);
+    if (poll == 0 || g_watch_lines >= settings::PADWATCH_LINES) return;   // the game has not asked for the pad yet
+    g_watch_s += delta;
+    ++g_watch_ticks;
+    const int elsewhere = g_polls_elsewhere.load(std::memory_order_relaxed), let_go = g_let_go.load(std::memory_order_relaxed);
+    const bool news = (elsewhere > 0 && g_said_elsewhere == 0) || let_go > g_said_let_go;
+    if (g_watch_lines == 0 ? g_watch_s < settings::PADWATCH_FIRST_S : (!news || g_watch_s < settings::PADWATCH_AGAIN_S)) return;
+    ++g_watch_lines;
+    g_watch_s = 0.0f;
+    g_said_elsewhere = elsewhere;
+    g_said_let_go = let_go;
+    const DWORD me = GetCurrentThreadId();
+    LOGI("%s padwatch: the pad is read on thread %lu, our tick runs on %lu: %s; %d poll(s) on other threads; %d tick(s) since the first poll, polls by slot %d %d %d %d, of them 'not connected' %d %d %d %d, the slot in use is %u; a held button read as let go %d time(s)", TAG,
+         poll, me, poll == me ? "THE SAME" : "DIFFERENT", elsewhere, g_watch_ticks, g_slot_polls[0].load(), g_slot_polls[1].load(), g_slot_polls[2].load(), g_slot_polls[3].load(),
+         g_slot_empty[0].load(), g_slot_empty[1].load(), g_slot_empty[2].load(), g_slot_empty[3].load(), lowest_slot(), let_go);
+}
 
 bool box_visible() {
     auto* cls = ue::find_class(settings::PADBOX_NATIVE_CLASS);   // native: always loaded, so no 85 ms failed lookups
@@ -105,7 +149,9 @@ void clean_up(float delta) {
 
 void on_state(uint32_t* retval, uint32_t user_index, XINPUT_STATE* state) {
     if (retval == nullptr || state == nullptr) return;
-    if (user_index != lowest_slot()) return;
+    const uint32_t in_use = lowest_slot();
+    count_poll(*retval, user_index, in_use, *state);   // DC-002: before anything is changed
+    if (user_index != in_use) return;
     const bool lapse = *retval != ERROR_SUCCESS;
     if (lapse && g_hold_on.load(std::memory_order_relaxed) && g_hmd.load(std::memory_order_relaxed)) {
         const DWORD packet = state->dwPacketNumber;
@@ -131,6 +177,7 @@ void tick(float delta) {
     const auto* vr = API::get()->param()->vr;
     const bool hmd = vr != nullptr && vr->is_hmd_active();
     g_hmd = hmd;
+    say_polls(delta);
 
     g_since_files += delta;
     if (g_since_files >= settings::PADHOLD_FILES_S) {

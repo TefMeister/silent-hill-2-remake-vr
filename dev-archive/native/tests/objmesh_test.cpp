@@ -53,6 +53,27 @@ int main() {
     check(!parse("v 0 0 0\nv 1 0 0\n", m, err), "places without faces are refused");
     check(parse("v 0 0 0\nv 0 1 0\nv 1 0 0\nf 1 2 9\nf 1 2 3\n", m, err) && m.tri.size() == 3 && m.skipped == 1, "a face naming a corner that is not there is skipped, the rest reads");
 
+    // the tangents (2026-12-24): a square seen from +z, clockwise. In the file v counts from the bottom; the picture's u runs along +x,
+    // its (engine) v along -y or +y, so the second one is the mirrored layout
+    {
+        const char* SQUARE = "v 0 0 0\nv 0 1 0\nv 1 1 0\nv 1 0 0\nvn 0 0 1\n%s f 1/1/1 4/4/1 3/3/1 2/2/1\n";
+        char text[400];
+        std::snprintf(text, sizeof text, SQUARE, "vt 0 0\nvt 0 1\nvt 1 1\nvt 1 0\n");
+        check(parse(text, m, err) && m.uv.size() == 4, "a square with a picture layout reads");
+        auto t = tangents(m);
+        check(t.size() == 4 && near(t[0].x.x, 1) && near(t[0].x.y, 0) && near(t[0].x.z, 0), "u runs along +x");
+        check(t[0].flip && t[2].flip, "the engine's v runs along -y there: against cross(normal, u)");
+        std::snprintf(text, sizeof text, SQUARE, "vt 0 1\nvt 0 0\nvt 1 0\nvt 1 1\n");
+        check(parse(text, m, err), "the mirrored layout reads");
+        t = tangents(m);
+        check(near(t[1].x.x, 1) && !t[1].flip, "mirrored: v runs along +y, no flip");
+        std::snprintf(text, sizeof text, SQUARE, "vt 0 0\nvt 0 0\nvt 0 0\nvt 0 0\n");
+        check(parse(text, m, err), "a layout with no room reads");
+        t = tangents(m);
+        check(near(dot(t[0].x, m.nrm[0]), 0) && near(dot(t[0].x, t[0].x), 1), "no room in the picture: still a direction on the surface");
+        check(parse(CUBE, m, err) && tangents(m).empty(), "no layout, no tangents");
+    }
+
     // the real files: every part of the stand-in revolver reads, faces out, and sits inside a sane box around its pivot
     std::string here = __FILE__;
     here = here.substr(0, here.find_last_of("/\\"));

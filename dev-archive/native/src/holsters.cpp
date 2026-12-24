@@ -44,6 +44,7 @@
 
 #include <atomic>
 #include <cctype>
+#include <chrono>
 #include <initializer_list>
 #include <cmath>
 #include <cstdio>
@@ -51,6 +52,7 @@
 #include <string_view>
 
 #include "common.h"
+#include "emptywatch.h"
 #include "controllers.h"
 #include "gun.h"
 #include "holsterfile.h"
@@ -77,7 +79,9 @@ bool g_holding = false;            // the right grip holds a weapon drawn from a
 int g_holding_spot = -1;
 int g_press_spot = -1;             // SH2-107: a press at a spot with two guns waits here: let go = the short one, held = the long one
 float g_press_s = 0.0f;
-bool g_started = false;            // the first-frame "hands begin empty" done for this pawn
+bool g_started = false;            // the "hands begin empty" watch begun for this pawn
+float g_play_s = 0.0f;             // since this pawn's first tick
+EmptyWatch g_empty;                // after a load and after a put-away: a weapon nobody gripped for goes back (emptywatch.h)
 API::UObject* g_pawn_seen = nullptr;
 bool g_pretend_grip = false;       // F6
 bool g_grip_was = false;
@@ -178,6 +182,10 @@ std::string equipped_name(API::UObject* wm) {
     return (wm != nullptr && ue::call_ret(wm, L"GetEquippedWeaponName", {}, eq)) ? narrow(ue::str(eq)) : "?";
 }
 
+// 2026-12-23 (SH2-111): something is in the hand, whatever it is. gun::equipped() alone knows ranged weapons only (ours too),
+// the manager's name alone knows a melee weapon but calls a gun of ours "None" (smooth.cpp asks the same two questions)
+bool hand_full(const std::string& name) { return gun::equipped() != nullptr || !(name.empty() || name == "None" || name == "?"); }
+
 bool grip_now() { return g_pretend_grip || input::grip(true); }
 
 // ---- the left grip's item: the map (held open); and the right hand's healing item ---------------------------------
@@ -211,10 +219,16 @@ API::UObject* g_heal_mesh = nullptr;   // the StaticMeshComponent on the right c
 bool g_heal_mesh_syringe = false;      // which model it shows
 float g_heal_search_s = 0.0f;          // since the last search that found nothing
 
+// DC-012 (2026-12-23): how long a take of the healing item holds the game up, said on the line each take has anyway
+using Clock = std::chrono::steady_clock;
+double ms_since(Clock::time_point t0) { return std::chrono::duration<double, std::milli>(Clock::now() - t0).count(); }
+constexpr int HEAL_MISS_LINES = 6;     // a model that is not loaded is said this often in a run (it is looked for again every 10 s)
+
 // a loaded StaticMesh whose own name ends with ".<short>" ("StaticMesh /Game/.../HealthDrink_01_B.HealthDrink_01_B")
 API::UObject* find_static_mesh(std::initializer_list<const wchar_t*> shorts, bool log_misses) {
     auto* cls = ue::find_class(L"Class /Script/Engine.StaticMesh");
     if (cls == nullptr) return nullptr;
+    const auto t0 = Clock::now();
     const auto all = API::UObjectHook::get_objects_by_class(cls, false);
     std::string candidates;
     int listed = 0;
@@ -225,12 +239,14 @@ API::UObject* find_static_mesh(std::initializer_list<const wchar_t*> shorts, boo
             if (n.size() >= want.size() && n.compare(n.size() - want.size(), want.size(), want) == 0) return o;
         }
     }
-    if (!log_misses) return nullptr;
+    const double ms = ms_since(t0);   // the search alone, without the list of look-alikes below
+    static int misses = 0;
+    if (!log_misses || misses++ >= HEAL_MISS_LINES) return nullptr;
     for (API::UObject* o : all) {
         const std::string n = ue::name_of(o);
         if ((n.find("Health") != std::string::npos || n.find("Syringe") != std::string::npos || n.find("Drink") != std::string::npos || n.find("Ampoule") != std::string::npos) && listed++ < 10) candidates += "; " + n;
     }
-    LOGI("%s holsters: the healing item's model is not loaded (%zu static meshes looked at); look-alikes:%s", TAG, all.size(), candidates.empty() ? " none" : candidates.c_str());
+    LOGI("%s holsters: the healing item's model is not loaded (%zu static meshes looked at in %.2f ms); look-alikes:%s", TAG, all.size(), ms, candidates.empty() ? " none" : candidates.c_str());
     return nullptr;
 }
 
@@ -243,8 +259,10 @@ void heal_mesh_on(bool syringe) {
     if (ue::alive(g_heal_mesh) && g_heal_mesh_syringe == syringe) return;
     heal_mesh_off();
     if (g_heal_search_s > 0.0f) return;   // nothing was found a moment ago
+    const auto t0 = Clock::now();
     API::UObject* asset = syringe ? find_static_mesh({settings::HEAL_SYRINGE_MESH_NAMES[0], settings::HEAL_SYRINGE_MESH_NAMES[1]}, true)
                                   : find_static_mesh({settings::HEAL_DRINK_MESH_NAME}, true);
+    const double search_ms = ms_since(t0);
     if (asset == nullptr) { g_heal_search_s = settings::HEAL_MESH_SEARCH_RETRY_S; return; }
     API::UObject* ctrl = controllers::find(controllers::RIGHT);
     auto* cls = ue::find_class(L"Class /Script/Engine.StaticMeshComponent");
@@ -264,7 +282,7 @@ void heal_mesh_on(bool syringe) {
     ue::call(comp, L"SetHiddenInGame", {false});
     g_heal_mesh = comp;
     g_heal_mesh_syringe = syringe;
-    LOGI("%s holsters: the %s's model in the right hand: %s", TAG, syringe ? "syringe" : "drink", ue::name_of(asset).c_str());
+    LOGI("%s holsters: the %s's model in the right hand: %s (the search %.2f ms, all of it %.2f ms)", TAG, syringe ? "syringe" : "drink", ue::name_of(asset).c_str(), search_ms, ms_since(t0));
 }
 bool g_pretend_lg = false;         // F5
 bool g_pretend_at_torch = false;   // F4: "the left hand is at the flashlight's spot" (the simulator)
@@ -535,7 +553,7 @@ void tick(float delta) {
 
     const bool grip = grip_now();
     const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !sawnoff::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
-    const bool released = !grip && g_grip_was;
+    const bool released = !grip && g_grip_was, squeezed = grip && !g_grip_was;
     g_grip_was = grip;
 
     retry_tick(delta, pressed);
@@ -543,9 +561,22 @@ void tick(float delta) {
     // the hands begin empty: a weapon the game put in the hand with no grip held goes back once per pawn
     if (!g_started) {
         g_started = true;
-        if (gun::equipped() != nullptr && !grip) {
-            say(unequip() ? "start: the game's weapon put back, the hands begin empty" : "start: could not put the game's weapon back");
-        }
+        g_empty.after_load(settings::START_EMPTY_WATCH_S);
+        g_play_s = 0.0f;
+    }
+    g_play_s += delta;
+    if (g_empty.on()) {
+        const std::string name = equipped_name(weapon_manager());
+        // a NEW squeeze (the one that put the weapon away is still held), or a menu opened in play (a weapon picked there is his)
+        const bool his = squeezed || (g_play_s > settings::START_EMPTY_MENU_S && buttons::menu_open());
+        const auto what = g_empty.tick(delta, hand_full(name), his);
+        char w[160];
+        if (what == EmptyWatch::PUT_BACK) {
+            const bool ours = newgun::in_hand();      // ours never comes by itself; if one ever does, it goes its own way
+            if (ours) newgun::request_away();
+            std::snprintf(w, sizeof w, "the game drew the %s by itself: %s (try %d)", ours ? "plugin's gun" : name.c_str(), ours || unequip() ? "put back, the hand stays empty" : "could not put it back", g_empty.tries);
+            say(w);
+        } else if (what == EmptyWatch::GAVE_UP) say("a weapon the game drew by itself will not go back: left in the hand");
     }
 
     TV hand{};
@@ -572,10 +603,11 @@ void tick(float delta) {
         // without rg being held, then RT to use it. right now i had both pistol and the syrenge in the same hand"):
         // a press puts the gun away and the drink in the hand, a press again swaps it for the syringe, a third puts it back
         if (!g_heal) {
-            if (gun::equipped() != nullptr) {
+            if (const std::string had = equipped_name(weapon_manager()); hand_full(had)) {   // SH2-111: a melee weapon too
                 const bool ok = unequip();
                 if (ok) { g_holding = false; g_holding_spot = -1; }
-                say(ok ? "right grip at the healing spot: the gun put away first" : "right grip at the healing spot: could not put the gun away");
+                std::snprintf(line, sizeof line, "right grip at the healing spot: %s the %s%s", ok ? "put away" : "could not put away", had == "None" || had == "?" ? "gun" : had.c_str(), ok ? " first" : "");
+                say(line);
             }
             g_heal_spot = in_spot;
             if (settings::HEAL_TAKE_ON_RELEASE) {
@@ -612,13 +644,14 @@ void tick(float delta) {
         g_press_spot = -1;
         if (long_gun_in_hand(in_spot)) {   // SH2-107: the spot's second gun (the plugin's own) goes back like the first
             newgun::request_away();
+            g_empty.after_put_away();
             g_holding = false; g_holding_spot = -1;
             gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S);
             std::snprintf(line, sizeof line, "right grip at the %s: put back the %s", narrow(s.name).c_str(), ours_name(in_spot));
         } else if (own) {
             const bool ok = unequip();
             std::snprintf(line, sizeof line, "right grip at the %s: %s the %s", narrow(s.name).c_str(), ok ? "put back" : "could not put back", in_hand.c_str());
-            if (ok) { g_holding = false; g_holding_spot = -1; gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S); }
+            if (ok) { g_empty.after_put_away(); g_holding = false; g_holding_spot = -1; gun::buzz(controllers::RIGHT, settings::BUZZ_DENY_AMP, settings::BUZZ_S); }
         } else if (long_gun_owned(in_spot)) {
             // two guns live here: the let-go (short) or the hold (long) decides, below
             g_press_spot = in_spot;

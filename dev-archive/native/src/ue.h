@@ -34,7 +34,7 @@ static_assert(sizeof(Vec2) == 16);
 // not keep or resize the array (CreateMeshSection copies it). The element kind is checked against the parameter's
 // inner property; an EMPTY one fits any array parameter.
 struct Array {
-    enum Elem { EMPTY, VEC3, VEC2, INT } elem = EMPTY;
+    enum Elem { EMPTY, VEC3, VEC2, INT, TANGENT } elem = EMPTY;   // TANGENT: FProcMeshTangent, 32 bytes (objmesh.h Tangent)
     const void* data = nullptr;
     int32_t count = 0;
 };
@@ -42,12 +42,15 @@ inline Array arr(const std::vector<Vec3>& v) { return {Array::VEC3, v.data(), (i
 inline Array arr(const std::vector<Vec2>& v) { return {Array::VEC2, v.data(), (int32_t)v.size()}; }
 inline Array arr(const std::vector<int32_t>& v) { return {Array::INT, v.data(), (int32_t)v.size()}; }
 
+// 2026-12-24 (SH2-107): a text parameter the game only READS (const FString&), our own memory for the length of the call
+struct Text { const std::wstring* s = nullptr; };
+
 #pragma warning(push)
 #pragma warning(disable : 4324)   // padded for Transform's 16-byte alignment: intended
 struct Arg {
-    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM, COLOR, ARRAY } kind;
+    enum Kind { BOOL, INT, FLOAT, DOUBLE, OBJECT, NAME, VEC3, ROT, TRANSFORM, COLOR, ARRAY, TEXT } kind;
     bool b = false; int32_t i = 0; float f = 0; double d = 0; API::UObject* o = nullptr; API::FName name;
-    Vec3 v; Rot r; Transform t; Color c; Array arr;
+    Vec3 v; Rot r; Transform t; Color c; Array arr; Text text;
     Arg(bool x) : kind(BOOL), b(x) {}
     Arg(int32_t x) : kind(INT), i(x) {}
     Arg(float x) : kind(FLOAT), f(x) {}
@@ -59,6 +62,7 @@ struct Arg {
     Arg(Transform x) : kind(TRANSFORM), t(x) {}
     Arg(Color x) : kind(COLOR), c(x) {}   // FLinearColor (2026-12-04, the ammo counter's brightness)
     Arg(Array x) : kind(ARRAY), arr(x) {}   // a list the game reads (2026-12-22, the mesh from a file)
+    Arg(Text x) : kind(TEXT), text(x) {}   // a text the game reads (2026-12-24, a picture file's name)
     // an out-parameter: the game writes it and the value comes back into the caller's variable
     Arg(Vec3* x) : kind(VEC3), v(*x), out(x) {}
     Arg(Rot* x) : kind(ROT), r(*x), out(x) {}

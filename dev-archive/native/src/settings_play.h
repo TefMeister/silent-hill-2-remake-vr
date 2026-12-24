@@ -9,6 +9,11 @@ constexpr const wchar_t* PADHOLD_OFF_FILE = L"sh2vr_padhold_off.txt";   // prese
 constexpr const wchar_t* PADBOX_OFF_FILE = L"sh2vr_padbox_off.txt";     // present = the box is only logged, not dismissed
 constexpr const wchar_t* PADBOX_NATIVE_CLASS = L"Class /Script/GameBase.LostPadWidget";   // parent of LostPadWidget_BP_C
 constexpr float PADHOLD_FILES_S = 1.0f;      // how often the two switch files are read
+constexpr float PADWATCH_FIRST_S = 60.0f;     // DC-002: the first count of who reads the pad, this long after the first poll
+constexpr float PADWATCH_AGAIN_S = 10.0f;     // and again only when something new was seen, at most this often
+constexpr float START_EMPTY_WATCH_S = 25.0f;  // SH2-118: a weapon the game hands out this long after a load goes back (it came within 25 s in 20 of 91 kept runs)
+constexpr float START_EMPTY_MENU_S = 2.0f;    // a menu open earlier than this belongs to the load, not to the player
+constexpr int PADWATCH_LINES = 6;             // and never more lines than this in a run
 constexpr float PADBOX_LOOK_S = 0.5f;        // how often the box is looked for
 constexpr float PADBOX_LOOK_UP_S = 0.25f;    // and while it is up
 constexpr int PADBOX_TRIES = 3;              // pad A presses per box at most

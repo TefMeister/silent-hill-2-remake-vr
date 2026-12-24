@@ -122,6 +122,40 @@ inline bool parse(const std::string& text, Mesh& out, std::string& err, double s
     return true;
 }
 
+// 2026-12-24 (SH2-107, the bumps): which way the picture runs over the surface at each corner, as the engine's FProcMeshTangent
+// lays it out: the direction of the picture's u, and whether its v runs against cross(normal, u). Without it every bump is lit
+// from a wrong side (the engine's stand-in is "u runs along the gun" for every face). Empty when the file has no vt lines.
+struct Tangent { V3 x; bool flip = false; char pad[7]{}; };
+static_assert(sizeof(Tangent) == 32);
+inline std::vector<Tangent> tangents(const Mesh& m) {
+    if (m.uv.empty()) return {};
+    std::vector<V3> along(m.pos.size()), down(m.pos.size());
+    for (size_t i = 0; i + 2 < m.tri.size(); i += 3) {
+        const size_t a = (size_t)m.tri[i], b = (size_t)m.tri[i + 1], c = (size_t)m.tri[i + 2];
+        const V3 e1 = sub(m.pos[b], m.pos[a]), e2 = sub(m.pos[c], m.pos[a]);
+        const double u1 = m.uv[b].x - m.uv[a].x, v1 = m.uv[b].y - m.uv[a].y, u2 = m.uv[c].x - m.uv[a].x, v2 = m.uv[c].y - m.uv[a].y;
+        const double area = u1 * v2 - u2 * v1;
+        if (std::fabs(area) < 1e-14) continue;      // this triangle has no room in the picture
+        const double k = 1.0 / area;
+        const V3 t{(e1.x * v2 - e2.x * v1) * k, (e1.y * v2 - e2.y * v1) * k, (e1.z * v2 - e2.z * v1) * k};
+        const V3 d{(e2.x * u1 - e1.x * u2) * k, (e2.y * u1 - e1.y * u2) * k, (e2.z * u1 - e1.z * u2) * k};
+        for (const size_t q : {a, b, c}) {
+            along[q] = {along[q].x + t.x, along[q].y + t.y, along[q].z + t.z};
+            down[q] = {down[q].x + d.x, down[q].y + d.y, down[q].z + d.z};
+        }
+    }
+    std::vector<Tangent> out(m.pos.size());
+    for (size_t i = 0; i < out.size(); ++i) {
+        const V3 n = m.nrm[i];
+        const double on_n = dot(along[i], n);
+        V3 t{along[i].x - n.x * on_n, along[i].y - n.y * on_n, along[i].z - n.z * on_n};      // flat on the surface
+        if (dot(t, t) < 1e-20) t = std::fabs(n.x) < 0.9 ? cross(n, V3{1, 0, 0}) : cross(n, V3{0, 1, 0});   // no picture here: any direction on the surface
+        out[i].x = unit(t);
+        out[i].flip = dot(cross(n, out[i].x), down[i]) < 0;
+    }
+    return out;
+}
+
 // how many triangles face the way their corners' normals say (the front as the engine draws it), and how many the
 // other way: a file written in the convention above has `back` 0 (the test and the mesh maker's log line use it)
 inline void facing(const Mesh& m, int& front, int& back) {

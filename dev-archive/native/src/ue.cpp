@@ -73,14 +73,23 @@ bool put(uint8_t* buf, API::FProperty* p, const Arg& a) {
         const std::wstring ic = class_of(inner);
         const bool fits = a.arr.elem == Array::INT ? ic == L"IntProperty"
                         : a.arr.elem == Array::VEC3 ? ic == L"StructProperty" && struct_of(inner) == L"Vector"
-                        : a.arr.elem == Array::VEC2 ? ic == L"StructProperty" && struct_of(inner) == L"Vector2D" : false;
+                        : a.arr.elem == Array::VEC2 ? ic == L"StructProperty" && struct_of(inner) == L"Vector2D"
+                        : a.arr.elem == Array::TANGENT ? ic == L"StructProperty" && struct_of(inner) == L"ProcMeshTangent" && ((API::FStructProperty*)inner)->get_struct()->get_properties_size() == 32 : false;
         if (!fits) return false;
         struct Raw { const void* data; int32_t num, max; } raw{a.arr.data, a.arr.count, a.arr.count};   // TArray: pointer, count, room
         static_assert(sizeof(Raw) == 16);
         std::memcpy(at, &raw, sizeof raw);
         return true;
     }
-    return false;   // strings, delegates: not needed yet; add when a module needs one
+    if (cls == L"StrProperty") {     // 2026-12-24: a text the game reads from our memory (ue.h Text)
+        if (a.kind != Arg::TEXT || a.text.s == nullptr) return false;
+        const int32_t n = (int32_t)a.text.s->size() + 1;               // the engine counts the closing zero
+        struct Raw { const wchar_t* data; int32_t num, max; } raw{a.text.s->c_str(), n, n};
+        static_assert(sizeof(Raw) == 16);
+        std::memcpy(at, &raw, sizeof raw);
+        return true;
+    }
+    return false;   // delegates: not needed yet; add when a module needs one
 }
 
 // the byte size the return value occupies, for the fit check

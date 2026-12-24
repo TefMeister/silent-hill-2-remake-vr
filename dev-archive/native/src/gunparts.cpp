@@ -15,6 +15,7 @@
 #include <iterator>
 #include <sstream>
 
+#include "gunpicture.h"
 #include "objmesh.h"
 #include "ue.h"
 #include "uevr/API.hpp"
@@ -70,12 +71,12 @@ API::UObject* add_component(API::UObject* owner, const wchar_t* class_path) {
 
 // 2026-12-23: a mesh file read and understood once is kept, until the file's time, its scale or its flip changes
 // (a pickup, an ammo box and every new build of a gun's look ask for the same few files)
-struct Kept { FILETIME written{}; double scale = 1.0; bool flip = false; objmesh::Mesh mesh; };
+struct Kept { FILETIME written{}; double scale = 1.0; bool flip = false; objmesh::Mesh mesh; std::vector<objmesh::Tangent> tan; };
 std::map<std::wstring, Kept> g_kept;
-const objmesh::Mesh* mesh_of(const std::wstring& path, double scale, bool flip) {
+const Kept* mesh_of(const std::wstring& path, double scale, bool flip) {
     WIN32_FILE_ATTRIBUTE_DATA a{};
     if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &a)) { LOGW("%s gunparts: no mesh file %s", TAG, narrow(path).c_str()); return nullptr; }
-    if (auto it = g_kept.find(path); it != g_kept.end() && CompareFileTime(&it->second.written, &a.ftLastWriteTime) == 0 && it->second.scale == scale && it->second.flip == flip) return &it->second.mesh;
+    if (auto it = g_kept.find(path); it != g_kept.end() && CompareFileTime(&it->second.written, &a.ftLastWriteTime) == 0 && it->second.scale == scale && it->second.flip == flip) return &it->second;
     std::ifstream f(path, std::ios::binary);
     if (!f) { LOGW("%s gunparts: no mesh file %s", TAG, narrow(path).c_str()); return nullptr; }
     const std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
@@ -83,21 +84,24 @@ const objmesh::Mesh* mesh_of(const std::wstring& path, double scale, bool flip) 
     std::string err;
     if (!objmesh::parse(text, k.mesh, err, scale, flip)) { LOGW("%s gunparts: %s: %s", TAG, narrow(path).c_str(), err.c_str()); return nullptr; }
     k.written = a.ftLastWriteTime; k.scale = scale; k.flip = flip;
-    return &(g_kept[path] = std::move(k)).mesh;
+    k.tan = objmesh::tangents(k.mesh);
+    return &(g_kept[path] = std::move(k));
 }
 
 // a part from a mesh file; nullptr with one log line when the file or the engine says no
-API::UObject* mesh_part(API::UObject* owner, const std::wstring& path, double scale, bool flip, int& triangles) {
-    const objmesh::Mesh* kept = mesh_of(path, scale, flip);
+API::UObject* mesh_part(API::UObject* owner, const std::wstring& path, double scale, bool flip, int& triangles, bool& laid_out) {
+    const Kept* kept = mesh_of(path, scale, flip);
     if (kept == nullptr) return nullptr;
-    const objmesh::Mesh& m = *kept;
+    const objmesh::Mesh& m = kept->mesh;
+    laid_out = !m.uv.empty();
     API::UObject* comp = add_component(owner, MESH_COMPONENT_CLASS);
     if (comp == nullptr) { LOGW("%s gunparts: the engine made no mesh component (is %ls in this game?)", TAG, MESH_COMPONENT_CLASS); return nullptr; }
     const int32_t n = (int32_t)m.pos.size();
     const ue::Array places{ue::Array::VEC3, m.pos.data(), n}, normals{ue::Array::VEC3, m.nrm.data(), n};
     const ue::Array uvs = m.uv.empty() ? ue::Array{} : ue::Array{ue::Array::VEC2, m.uv.data(), n};
+    const ue::Array along = kept->tan.empty() ? ue::Array{} : ue::Array{ue::Array::TANGENT, kept->tan.data(), n};
     // CreateMeshSection(SectionIndex, Vertices, Triangles, Normals, UV0, VertexColors, Tangents, bCreateCollision)
-    if (!ue::call(comp, L"CreateMeshSection", {(int32_t)0, places, ue::arr(m.tri), normals, uvs, ue::Array{}, ue::Array{}, false})) {
+    if (!ue::call(comp, L"CreateMeshSection", {(int32_t)0, places, ue::arr(m.tri), normals, uvs, ue::Array{}, along, false})) {
         ue::call(comp, L"K2_DestroyComponent", {comp});
         return nullptr;
     }
@@ -123,6 +127,7 @@ void build(API::UObject* owner, API::UObject* parent, const std::string& text, c
     Assets assets;
     bool coloured = false;
     ue::Color colour;
+    gunpicture::Wear wear;
     std::istringstream all(text);
     std::string line;
     while (std::getline(all, line)) {
@@ -139,7 +144,19 @@ void build(API::UObject* owner, API::UObject* parent, const std::string& text, c
             if (in >> g >> b) { colour = {(float)std::atof(first.c_str()), g, b, 1.0f}; coloured = true; } else ++out.bad;
             continue;
         }
+        if (kind == "picture" || kind == "bumps") {
+            std::string file;
+            if (!(in >> file)) { ++out.bad; continue; }
+            (kind == "picture" ? wear.picture : wear.bumps) = file == "off" ? std::wstring() : folder + L"\\" + std::wstring(file.begin(), file.end());
+            continue;
+        }
+        if (kind == "value") {
+            std::string k; double v = 0;
+            if (in >> k && k == "off") wear.values.clear(); else if (!k.empty() && in >> v) wear.values[k] = v; else ++out.bad;
+            continue;
+        }
         Part p;
+        bool laid_out = false;
         if (const size_t colon = kind.find(':'); colon != std::string::npos) { p.name = kind.substr(colon + 1); kind.resize(colon); }
         std::string sock;
         if (!(in >> sock >> p.at.x >> p.at.y >> p.at.z >> p.rot.pitch >> p.rot.yaw >> p.rot.roll)) { ++out.bad; continue; }
@@ -151,7 +168,7 @@ void build(API::UObject* owner, API::UObject* parent, const std::string& text, c
             if (!(in >> file)) { ++out.bad; continue; }
             while (in >> word) { if (word == "flip") flip = true; else if (std::atof(word.c_str()) > 0.0) scale = std::atof(word.c_str()); }
             p.is_mesh = true;
-            p.comp = mesh_part(owner, folder + L"\\" + std::wstring(file.begin(), file.end()), scale, flip, out.triangles);
+            p.comp = mesh_part(owner, folder + L"\\" + std::wstring(file.begin(), file.end()), scale, flip, out.triangles, laid_out);
         } else if (kind == "cube" || kind == "sphere" || kind == "cylinder") {
             API::UObject* shape = assets.shape(kind);
             if (!(in >> size.x >> size.y >> size.z) || shape == nullptr) { ++out.bad; continue; }
@@ -165,7 +182,10 @@ void build(API::UObject* owner, API::UObject* parent, const std::string& text, c
         ue::call(p.comp, L"K2_AttachToComponent", {parent, sn, ATTACH_KEEP_RELATIVE, ATTACH_KEEP_RELATIVE, ATTACH_KEEP_RELATIVE, false});
         ue::call(p.comp, L"K2_SetRelativeLocationAndRotation", {p.at, p.rot, false});
         if (!p.is_mesh) ue::call(p.comp, L"SetRelativeScale3D", {size});
-        if (p.is_mesh || coloured) paint(p.comp, paint_material(), p.is_mesh, coloured, colour);
+        const bool dressed = p.is_mesh && laid_out && wear.any() && gunpicture::wear(p.comp, parent, wear);
+        if (p.is_mesh && wear.any() && !laid_out) LOGW("%s gunparts: a part has a picture but no picture layout (vt lines): it keeps its colour", TAG);
+        if (dressed) ++out.pictured;
+        else if (p.is_mesh || coloured) paint(p.comp, paint_material(), p.is_mesh, coloured, colour);
         ue::call(p.comp, L"SetVisibility", {true, false});
         out.parts.push_back(p);
     }

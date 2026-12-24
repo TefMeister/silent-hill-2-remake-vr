@@ -11,6 +11,7 @@
 #include "ik.h"
 #include "ikmath.h"
 #include "input.h"
+#include "owedrack.h"
 #include "reload.h"
 #include "settings.h"
 
@@ -23,7 +24,8 @@ using gun::Vec3;
 
 namespace {
 API::UObject* g_weapon = nullptr;   // the pistol the state belongs to
-bool g_needed = false, g_parked = false, g_hand_on = false, g_armed = false, g_pulled = false;
+OwedRack g_owed;                    // the rack the pistol owes, kept across a put-away (owedrack.h, SH2-112)
+bool g_parked = false, g_hand_on = false, g_armed = false, g_pulled = false;
 double g_travel = 0.0, g_base = 0.0, g_max_pull = 0.0;
 Vec3 g_axis{1, 0, 0};              // slide -> muzzle, world, frozen when the pull is armed
 bool g_open_shown = false;         // the slide drawn open (the game's empty pose) by us
@@ -48,8 +50,9 @@ bool slide_world(API::UObject* w, Vec3& slide, Vec3& axis) {
 double along(const Vec3& left) { return dot(left, g_axis); }
 
 void complete(API::UObject* w) {
-    const bool was = g_needed;
-    g_needed = g_parked = g_pulled = g_armed = false;
+    const bool was = g_owed.owed;
+    g_owed.racked();
+    g_parked = g_pulled = g_armed = false;
     g_travel = 0.0;
     show_open(w, false);
     reload::on_racked();
@@ -68,29 +71,44 @@ void hand_off(API::UObject* w, const char* why) {
 }
 } // namespace
 
-bool needed() { return g_needed; }
+bool needed() { return g_owed.blocks(gun::hmd_active()); }   // the pistol in the hand, headset on
 bool active() { return g_hand_on; }
 double travel() { return g_travel; }
 
 void need(const char* why) {
-    if (!g_needed) LOGI("%s rack: slide NEEDED (%s): the trigger waits until it is racked", TAG, why);
-    g_needed = g_parked = true;
+    if (!g_owed.owed) LOGI("%s rack: slide NEEDED (%s): the trigger waits until it is racked", TAG, why);
+    g_owed.need();
+    g_parked = true;
 }
 
+// the gesture and the actor it was on; a rack still owed stays owed (SH2-112: until 2026-12-23 it was forgiven here, so a
+// fresh magazine into an empty pistol, to the hip and out again, fired without a rack)
 void reset(const char* why) {
     if (g_hand_on) ik::override_left(false, Vec3{}, Rot{});
-    if (g_needed || g_hand_on) LOGI("%s rack: reset (%s)", TAG, why);
-    g_needed = g_parked = g_hand_on = g_armed = g_pulled = false;
+    if (g_owed.owed || g_hand_on) LOGI("%s rack: reset (%s)%s", TAG, why, g_owed.owed ? ": the slide stays owed" : "");
+    g_parked = g_hand_on = g_armed = g_pulled = false;
     g_travel = g_base = g_max_pull = 0.0;
     g_open_shown = false;
     g_weapon = nullptr;
 }
 
-void tick(float) {
+void tick(float delta) {
     API::UObject* w = gun::equipped();
     if (w != nullptr && w == newgun::actor()) w = nullptr;   // 2026-12-22 (SH2-107): the revolver has no slide
-    if (!gun::is_pistol(w)) { if (g_weapon != nullptr) reset("no pistol in hand"); return; }
-    if (w != g_weapon) { reset("another pistol"); g_weapon = w; }
+    if (!gun::is_pistol(w)) w = nullptr;
+    const bool was_settled = g_owed.settled();
+    const auto what = g_owed.tick(gun::pawn(), w, ammo::rounds(w), reload::mag_out(), delta);
+    if (what != OwedRack::NOTHING) {
+        g_parked = false;
+        LOGI("%s rack: the owed slide is forgotten: %s", TAG, what == OwedRack::NEW_PLAYER ? "another player (a load)" : "the game's own reload filled the gun");
+    }
+    if (w == nullptr) { if (g_weapon != nullptr) reset("no pistol in hand"); return; }
+    if (w != g_weapon) {
+        if (g_weapon != nullptr) reset("another pistol");
+        g_weapon = w;
+        if (g_owed.owed) { g_parked = true; LOGI("%s rack: the pistol is drawn with its slide still owed: the trigger waits until it is racked", TAG); }
+    }
+    if (g_owed.settled() && !was_settled && g_open_shown) ammo::out_of_ammo_visual(w, true);   // the game may set the fresh pistol's pose after the draw: the open slide is shown once more
     if (!gun::hmd_active()) { hand_off(w, "no headset"); return; }
 
     Vec3 slide, axis, left;
@@ -101,7 +119,7 @@ void tick(float) {
     const int rounds = ammo::rounds(w);
     if (!g_parked && rounds == 0 && !reload::mag_out()) { g_parked = true; LOGI("%s rack: the pistol is empty: its slide can be racked", TAG); }
     const bool lg = input::grip(false), lt = input::left_trigger();
-    const bool may_rack = g_parked || g_needed;
+    const bool may_rack = g_parked || g_owed.owed;
 
     // 2026-10-31 fourth wear (Tefa: "after inserting the mag hand jumps on the slide automatically and needs LT to
     // rack"): the slide is taken only by a FRESH left grip press near it (the grip still held from the magazine never
@@ -161,7 +179,7 @@ void tick(float) {
         g_travel = std::fmax(0.0, g_travel - settings::RACK_SPRING_STEP);
     }
     // what the slide shows: open while a rack is owed or while it is pulled past half way
-    show_open(w, g_needed || g_parked || g_travel > 0.5);
+    show_open(w, g_owed.owed || g_parked || g_travel > 0.5);
 
     // the left hand rides the slide: the socket's frame, the pack's hand sliders on top, moved back with the pull
     if (g_hand_on) {
