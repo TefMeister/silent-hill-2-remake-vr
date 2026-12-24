@@ -1,0 +1,21 @@
+# melee-then-drink.txt: the live test of SH2-111 (patch 1). Hands empty at the start, the plank or pipe owned.
+# Expected in the log, in this order: the draw at the right back; "right grip at the healing spot: put away the WoodenPlank
+# first"; "the drink is in the hand"; the next status line equipped=None with the drink; the drink put back; the plank drawn.
+1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.9 R=0.22,1.35,0.30 say=to-right-back
+0.3 rg say=melee-expected
+0.8
+1.0 R=0.15,1.30,-0.20
+5.5 say=status-with-the-melee
+0.9 R=-0.20,1.35,-0.10 say=to-healing
+0.2 rg say=drink-expected
+0.8
+1.0 R=0.15,1.30,-0.20
+5.5 say=status-with-the-drink
+0.9 R=-0.20,1.35,-0.10 say=back-to-healing
+0.2 rg say=drink-put-back
+0.8
+0.9 R=0.22,1.35,0.30 say=to-right-back
+0.3 rg say=melee-again-expected
+0.8
+1.0 R=0.15,1.30,-0.20 say=rest

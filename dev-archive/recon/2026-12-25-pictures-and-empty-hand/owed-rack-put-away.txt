@@ -1,0 +1,31 @@
+# owed-rack-put-away.txt: the live test of SH2-112 (patch 2). The PISTOL in the right hand, shot EMPTY first (fire.txt in
+# loops), at least one spare magazine. Ends with the slide racked, so it can be run again after emptying the gun.
+# Expected: "slide NEEDED"; to the hip: "reset (no pistol in hand): the slide stays owed"; drawn: "drawn with its slide
+# still owed"; the first trigger pull fires NOTHING; after the rack ("slide home (was needed...") the second one fires.
+1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.4 b say=mag-out
+0.8
+1.0 L=-0.20,1.35,-0.10 say=to-pouch
+0.5 lg say=grab
+1.2 L=0.15,1.22,-0.22 lg say=to-seat
+0.8 lg
+0.6 say=let-go-slide-needed-expected
+0.8 L=-0.20,1.20,-0.25
+0.9 R=0.20,1.35,-0.10 say=to-right-hip
+0.3 rg say=put-away
+1.5
+0.3 rg say=draw-again
+1.0
+1.0 R=0.15,1.30,-0.20
+1.0 say=slide-open-expected
+0.3 rt say=NO-SHOT-expected
+1.0
+0.8 L=0.15,1.36,-0.30 say=to-slide
+0.5 lg say=slide-grab
+1.0 L=0.15,1.36,-0.14 lg say=pull-back
+0.5 lg
+1.0 L=0.15,1.36,-0.30 lg say=push-forward
+0.5 lg
+0.8 L=-0.20,1.20,-0.25 say=rest
+0.3 rt say=SHOT-expected
+1.0
