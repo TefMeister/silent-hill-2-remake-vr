@@ -67,4 +67,6 @@ mod today. Their three zips stay on this PC, never in a repo.
 
 2026-12-25: a message to the author was written for Tefa to send (what we used, which of the two permissions counts for the
 source, and a yes or no per fix: ViewRenameGuard, RdgSubmitBatch, LumenScanCull, LumenCardsNarrow, the two loading-screen
-ones). Not sent by us; until there is an answer the rule above stands.
+ones). The author answered the same day: **the source on their GitHub may be used under its
+MIT terms** (name, link and licence text with anything taken). The Nexus files are not part of that. The rule above is replaced
+by this for the GitHub source; what is worth porting is judged in `2026-12-25b`, section 2.
