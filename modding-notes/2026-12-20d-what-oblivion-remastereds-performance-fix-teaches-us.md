@@ -58,8 +58,13 @@ Everything above is LTSharpe's research (MIT); anything we port is credited in o
 
 ## 5. Permissions (added 2026-12-20 /ms, Tefa pasted the mod's Nexus permissions)
 
-The GitHub repo says MIT, but the author's Nexus page asks people to ask first before modifying the files, converting
-them to other games, using them with generative AI, or making forks. The two disagree, so we follow the stricter one:
+The GitHub repo says MIT, but the author's Nexus page asks people to ask first before modifying the files, using their
+assets, using them with generative AI, or making forks, and **does not allow converting them to other games under any
+circumstances** (corrected 2026-12-25: this note said "ask first" for that too). The two disagree, so we follow the stricter one:
 **the findings and ideas (which engine switches to try, why the worker way loses) are ours to use, with credit; none of
 their code is ported, and none of their files uploaded, until the author says yes.** Checked: nothing of theirs is in our
 mod today. Their three zips stay on this PC, never in a repo.
+
+2026-12-25: a message to the author was written for Tefa to send (what we used, which of the two permissions counts for the
+source, and a yes or no per fix: ViewRenameGuard, RdgSubmitBatch, LumenScanCull, LumenCardsNarrow, the two loading-screen
+ones). Not sent by us; until there is an answer the rule above stands.
