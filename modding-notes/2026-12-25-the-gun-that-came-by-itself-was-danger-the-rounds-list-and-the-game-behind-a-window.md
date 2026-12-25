@@ -74,6 +74,24 @@ After the save menu the revolver came out invisible, and once a second the log s
 empties the hand (here the save menu) it destroys the gun in its slot, which is ours. A destroyed gun stays in memory for a while and still
 answers, so we kept it "for the next draw". b189 asks the engine (`IsActorBeingDestroyed`) and makes a new one.
 
+b189 did NOT cure it: a destroyed object runs no function any more, its own `IsActorBeingDestroyed` came back "no" every time (3 of 3, `inhand.py`).
+b190 asks from outside, `KismetSystemLibrary.IsValid(gun)`: right for a living gun, a dead gun and James. Seen on the pretend headset: save menu with
+the revolver and the sawn-off in hand, "the game destroyed it: a new one is made", no "switched off by somebody else" line any more.
+
+## Our gun comes back after the save menu (SH2-129; b190)
+
+After the save menu the game gives back "the pistol" that stood behind ours, not the revolver James held. Only in danger, though: in peace the hand
+stays empty. b190 puts our gun back in its place, unless the player gripped at a holster within a second of it going. Seen: danger forced while the menu
+was open, the revolver came back by itself, visible, 4 | 18, no flat counter (n=1). In peace the hand stays empty after the menu, as the game does it
+with its own pistol too.
+
+## Real blows (SH2-127; b191)
+
+The engine's own `ApplyDamage` says "taken" and never reaches James (health stayed 100): the 21 "hits" of b188 were none. `devhit.cpp` now
+uses the enemies' road, `Combat.ReceiveDamage`. With it: 6 of 7 kinds take health (100 to 95; KnockDown takes none), with the revolver, the sawn-off
+and the tommy gun: 21 blows and 6 dodges, no crash (b191). With the name taken away the same 7 kinds did not crash either, so the crash belongs to the dodge
+alone. An automatic save asked for with a living gun of ours in hand holds no "NoWeapon" (n=2).
+
 ## Two ammo counters (SH2-128, F-598; b189)
 
 The simulator's own picture shows the flat panel, which our picture tool never does: the game's flat "10 | 42" hangs in the view beside the counter

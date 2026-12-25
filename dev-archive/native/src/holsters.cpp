@@ -606,6 +606,7 @@ void tick(float delta) {
     }
 
     char line[200];
+    if (pressed && in_spot >= 0) newgun::player_reached();
     if (pressed && in_spot >= 0 && is_heal_spot(*g_spots[in_spot].def)) {
         // the lower back (2026-10-31 fourth wear, Tefa: "this is supposed to holster the gun and have the medicine out
         // without rg being held, then RT to use it. right now i had both pistol and the syrenge in the same hand"):

@@ -749,6 +749,7 @@ constexpr size_t RANGED_IN_AIM_FLAG = 0x118;          // SHRangedCmbSubcomp: the
 constexpr size_t WEAPON_FIRE_READY_MIN = 0x690;       // SHItemWeaponRanged: float; IsFireReady() = held item's raise value >= this
 constexpr size_t WEAPON_VSLOT_IS_FIRE_READY = 0x718;  // the virtual IsFireReady the fire path calls (not the UFunction)
 constexpr size_t WEAPON_VSLOT_FIRE = 0x750;           // the weapon's own fire(bool manual): rounds check, trace, shot; no aim check
+constexpr unsigned long long GIVE_BACK_PLAYER_MS = 1000;  // the hand emptied within this of a grip at a holster = the player did it (newgun.cpp, SH2-129)
 constexpr size_t WEAPON_ROW_NAME_AT = 0x328;          // the weapon's row name, a plain field the game's tables are looked up by (gunname.cpp, SH2-127)
 
 // ---- no crosshair (crosshair.cpp) ----

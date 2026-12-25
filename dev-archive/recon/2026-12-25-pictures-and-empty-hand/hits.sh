@@ -11,7 +11,7 @@ for g in "$@"; do
   say "$g draw" 2.5; python "$HERE/gunname.py" read | cut -c1-90
   for k in ${KINDS:-FrontHitDamage StrongHitDamage LoseBalanceDamage KnockDownDamage GrabDamage PukeDamage SteamDamage}; do
     say "hit $k 5" "${WAIT:-2.2}"; alive "$g, hit $k"
-    grep -a "devhit: $k: asked" "$D/log.txt" | tail -1 | cut -d']' -f6- | cut -c1-110
+    echo "$(grep -a "devhit: $k: asked" "$D/log.txt" | tail -1 | cut -d']' -f6- | cut -c1-110) | $(python "$HERE/hurt.py" health 2>/dev/null | tail -1 | cut -c1-13)"
     python "$HERE/hurt.py" heal >/dev/null 2>&1
   done
   [ -n "${NODODGE:-}" ] || { python "$TOOLS/robot.py" "$D/../dodge2.txt" | grep -v "^$" | cut -c1-80; sleep 1; alive "$g, dodge"; }

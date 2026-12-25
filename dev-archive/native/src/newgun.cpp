@@ -124,8 +124,9 @@ API::UObject** held_slot() { return ue::prop<API::UObject*>(manager(), L"Equippe
 // slot, and that is ours. A destroyed actor stays in memory for up to a minute: it still answers, but has no name, hangs on nothing
 // and none of its pieces is drawn. Kept "for the next draw" it came out as an invisible gun
 bool dead(API::UObject* a) {
-    bool going = false;
-    return !ue::alive(a) || (ue::call_ret(a, L"IsActorBeingDestroyed", {}, going) && going);
+    // asked from outside: the engine runs no function of a destroyed object, its own IsActorBeingDestroyed comes back "no" (b189, 3 of 3)
+    bool valid = true;
+    return !ue::alive(a) || (ue::call_ret(ue::cdo(L"Class /Script/Engine.KismetSystemLibrary"), L"IsValid", {a}, valid) && !valid);
 }
 void forget(Gun& g) {   // the actor is gone or going: the next look makes a new one, hidden and ready (WARM_AFTER_S)
     g.actor = nullptr;
@@ -134,6 +135,16 @@ void forget(Gun& g) {   // the actor is gone or going: the next look makes a new
     g.open = false;
     g.warm_pawn = nullptr;
 }
+
+// 2026-12-25 (SH2-129): the game empties the hand for its save menu and afterwards gives back "the pistol": the one that stood behind
+// ours. The gun James held comes back instead, unless the player reached for a holster since
+struct GiveBack {
+    Gun* gun = nullptr;
+    API::UObject* pawn = nullptr;
+    unsigned long long player_at = 0;   // the last right grip at a holster: from then on the hand is as the player wants it
+    void game_took(Gun& g) { if (GetTickCount64() - player_at > settings::GIVE_BACK_PLAYER_MS) { gun = &g; pawn = gun::pawn(); } }
+    void player() { gun = nullptr; player_at = GetTickCount64(); }
+} g_give_back;
 
 bool out(const Gun& g) { auto** s = held_slot(); return s != nullptr && g.actor != nullptr && *s == g.actor; }
 Gun* gun_out() {   // the one of ours in the manager's slot, or nullptr
@@ -417,6 +428,7 @@ void step_aside(Gun& g) {
 
 unsigned long long g_draw_asked_at = 0;
 void draw(Gun& g) {
+    g_give_back.gun = nullptr;
     g_draw_asked_at = GetTickCount64();
     if (out(g)) { LOGI("%s newgun: draw: already in hand", TAG); return; }
     API::UObject* wm = manager();
@@ -464,6 +476,7 @@ void watch(Gun& g) {
     if (died) forget(g); else put_by(g);   // b176: kept, hidden, like a put-away of our own (the next draw builds nothing); b189: not a dead one
     g.theirs = nullptr;
     g.was_in_hand = false;
+    g_give_back.game_took(g);
     save_state();
     if (ue::alive(theirs) && (slot == nullptr || *slot != theirs)) ue::call(theirs, L"K2_DestroyActor", {});   // the hidden one nobody holds any more
     LOGI("%s newgun: the game took the slot back by itself: %s cleared away, %d round(s) kept%s", TAG, g.def->label, g.rounds, died ? "; the game destroyed it: a new one is made" : "");
@@ -572,6 +585,7 @@ void request_draw(const char* gun) {
     if (g == nullptr) { LOGW("%s newgun: no gun of ours is called '%s'", TAG, gun); return; }
     if (g->owned) draw(*g); else LOGI("%s newgun: no %s to draw: it has not been picked up", TAG, g->def->name);
 }
+void player_reached() { g_give_back.player(); }
 void request_away() { if (Gun* g = gun_out()) away(*g); }
 bool draw_asked() { return g_draw_asked_at != 0 && GetTickCount64() - g_draw_asked_at < (unsigned long long)((DRAW_WAIT_S + 0.5f) * 1000.0f); }
 
@@ -608,6 +622,18 @@ void tick(float delta) {
     if (!g_state_read) read_state();
     pieces_tick(delta);
     for (auto& g : g_guns) watch(g);
+    if (g_give_back.gun != nullptr) {
+        auto** slot = held_slot();
+        if (gun::pawn() != g_give_back.pawn) g_give_back.gun = nullptr;   // another save, another James
+        else if (slot != nullptr && ue::alive(*slot)) {
+            Gun& back = *g_give_back.gun;
+            g_give_back.gun = nullptr;
+            if (of_class(*slot, back) && gun_out() == nullptr) {
+                LOGI("%s newgun: the game gives back its %ls: %s takes its place again", TAG, back.def->base_row, back.def->label);
+                finish_draw(back);
+            }
+        }
+    }
     pickup_tick(delta);
     // b175: James in play for WARM_AFTER_S: every gun he owns that is not there yet is made, given its look and kept hidden
     API::UObject* pawn_now = gun::pawn();
