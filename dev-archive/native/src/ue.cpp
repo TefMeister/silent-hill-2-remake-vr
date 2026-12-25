@@ -63,6 +63,7 @@ bool put(uint8_t* buf, API::FProperty* p, const Arg& a) {
         if (s == L"Rotator" && a.kind == Arg::ROT) { std::memcpy(at, &a.r, sizeof a.r); return true; }
         if (s == L"Transform" && a.kind == Arg::TRANSFORM) { std::memcpy(at, &a.t, sizeof a.t); return true; }
         if (s == L"LinearColor" && a.kind == Arg::COLOR) { std::memcpy(at, &a.c, sizeof a.c); return true; }
+        if (s == L"SlateColor" && a.kind == Arg::COLOR) { std::memcpy(at, &a.c, sizeof a.c); return true; }   // the colour, then "use it as it is" = 0
         return false;
     }
     if (cls == L"ArrayProperty") {   // 2026-12-22: a list the game reads from our memory (ue.h Array)

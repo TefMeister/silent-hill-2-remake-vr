@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <utility>
 
 #include "ammo.h"
 #include "bridge.h"
@@ -178,6 +179,10 @@ void tick(float delta) {
         API::UObject* wm = nullptr;
         if (combat != nullptr && *combat != nullptr && wm_cls != nullptr && ue::call_ret(*combat, L"FindSubcomponentByClass", {(API::UObject*)wm_cls}, wm) && ue::alive(wm))
             ue::call(g_widget, L"ProcessEquippedWeaponModifiedEvent", {wm});
+        // an empty gun's 0 is painted red by an animation of the read-out; the HUD's own gets its white back when it shows itself anew,
+        // our copy never hides and so stayed red for every gun after it (SH2-041, 2026-12-25)
+        for (const auto& [field, n] : {std::pair{L"NotificationText_CurrentAmmo", rounds}, std::pair{L"NotificationText_InventoryAmmo", carried}})
+            if (auto** text = ue::prop<API::UObject*>(g_widget, field); n > 0 && text != nullptr && ue::alive(*text)) ue::call(*text, L"SetColorAndOpacity", {ue::Color{}});
         if (ours) {   // after the game's own refresh, over its two numbers (the read-out's own text fields)
             auto** now = ue::prop<API::UObject*>(g_widget, L"NotificationText_CurrentAmmo");
             auto** kept = ue::prop<API::UObject*>(g_widget, L"NotificationText_InventoryAmmo");

@@ -1,0 +1,12 @@
+# red-then-white.txt (SH2-041): the empty tommy gun (0, red), then the pistol and the revolver: their numbers white again
+0.8 R=-0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.15 rg say=tommy
+1.2
+0.8 R=0.12,1.50,-0.40
+0.3 rt
+2.0 say=tommy-empty
+0.8 R=0.20,1.35,-0.10
+0.15 rg say=pistol
+1.2
+0.8 R=0.12,1.50,-0.40
+2.0 say=pistol-in-hand
