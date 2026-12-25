@@ -152,9 +152,24 @@ then 1 s in. A camera cut in a scene's last 1.5 s no longer lifts the black. All
 stops when a fade track sets one by hand, the likely flicker at a start `[hypothesis]`. Skip (`cutskip.cpp`, rules in `skiphold.h`): from 80 per cent dark
 (1.2 s) it is settled, the button is held for the game until the scene ends, at most 5 s; after a let-go the game sees no press for 2.1 s.
 
-**White at the end** (Tefa: "or fade to white maybe") is a switch, not the default: at the switch from flat to VR the injector may drop a frame, black hides it and
+**White at the end** (superseded the same evening by b199, section 10: it is the default now) (Tefa: "or fade to white maybe") is a switch, not the default: at the switch from flat to VR the injector may drop a frame, black hides it and
 white shows it. `sh2vr_cutwhite.txt` in the profile = a scene that fades to a light colour by itself ends in that colour. The log names each scene's colour.
 
 **Log lines:** "cutfade: the end: black in N view(s); in M of them the game had changed it" (M > 0 = the cause of the flicker seen at work; 0 and still a
 flicker = it is not the fade: the menu layer or the injector's rebuild next), "cutfade: this cutscene fades by itself to the colour ...", "cutskip: ...".
 Undo: `build.sh --undo` with the backup of 2026-12-25 20:09. 27 desk test programs pass; `skiphold_test` plays the holds of the table.
+
+## 10. Build b199: a cutscene ends in the game's own light (SH2-092). Built, tested at the desk, installed 2026-12-25 21:24, NOT RUN
+
+Asked: "Cutscenes now end in black, which hides a dropped frame. Keep the black, or use the game's own light colour?" Tefa, 2026-12-25: **"game's own light"**.
+
+- A cutscene whose own fade is a light one (the fog scenes) now ends in that colour, held and faded back in exactly as the black was. The rule is one
+  line, `light_end` in `faderamp.h`, tested in `faderamp_test` (4 new checks, 22 in all; 28 desk test programs pass) `[compile-verified]`.
+- **Still black:** a scene with a dark fade, one where no fade of its own was seen, and a SKIPPED one. The skip dims the picture to black, so a light
+  end there would jump from black to light; found by reading the code before the change, not in a run.
+- **What it costs** `[hypothesis]`: black hides a frame the injector may drop at the switch from flat to VR; a light colour shows it as a dark blink.
+- **To compare:** `sh2vr_cutblack.txt` in the profile = every cutscene ends in black, as b198. (`sh2vr_cutwhite.txt` is gone.)
+- **Log:** "cutfade: the end in the game's own light colour" / "the end in black (... the picture was already dimmed: a skip)"; the hold's line now says
+  "the light colour in N view(s)" or "black in N view(s)".
+
+Undo: `build.sh --undo` with the backup of 2026-12-25 21:24, or `builds.py restore silent-hill-2-remake-vr 198`.

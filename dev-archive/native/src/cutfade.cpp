@@ -30,6 +30,7 @@ static_assert(sizeof(ue::Color) == 16 && sizeof(Fades) == 20);
 
 ue::Color g_colour = MARK;     // what we fade to
 float g_wish = -1.0f;          // this frame's darkness, under 0 = none of ours
+float g_wish_before = -1.0f;   // and the frame's before it
 FadeRamp g_ramp;
 int g_at = 0;                  // where the fade colour stands in the camera manager; 0 not looked, -1 not found
 int g_tries = 0, g_size = 0;
@@ -116,6 +117,7 @@ bool camera_fade(float from, float to, float seconds, bool hold) {
 
 // First thing in the frame, before anyone asks for a darkness.
 void frame_begin(float delta) {
+    g_wish_before = g_wish;
     g_wish = -1.0f;
     if (!g_ramp.on) return;
     if (!g_ramp.step(delta)) { apply(g_ramp.value()); return; }
@@ -145,10 +147,11 @@ void fade_at_view() {
 }
 
 void hold_report(const char* which) {
+    const char* shade = same(g_colour, MARK) ? "black" : "the light colour";
     if (g_views > 0 && say()) {
-        if (g_at <= 0) LOGI("%s cutfade: %s: black in %d view(s); whether anyone else set the fade meanwhile cannot be read", TAG, which, g_views);
-        else if (g_changed == 0) LOGI("%s cutfade: %s: black in %d view(s), nobody touched it", TAG, which, g_views);
-        else LOGI("%s cutfade: %s: black in %d view(s); in %d of them the game had changed it and it was put back before the view was drawn (the lightest: %.2f, colour %.2f %.2f %.2f)", TAG, which, g_views, g_changed, g_lightest, g_theirs.r, g_theirs.g, g_theirs.b);
+        if (g_at <= 0) LOGI("%s cutfade: %s: %s in %d view(s); whether anyone else set the fade meanwhile cannot be read", TAG, which, shade, g_views);
+        else if (g_changed == 0) LOGI("%s cutfade: %s: %s in %d view(s), nobody touched it", TAG, which, shade, g_views);
+        else LOGI("%s cutfade: %s: %s in %d view(s); in %d of them the game had changed it and it was put back before the view was drawn (the lightest: %.2f, colour %.2f %.2f %.2f)", TAG, which, shade, g_views, g_changed, g_lightest, g_theirs.r, g_theirs.g, g_theirs.b);
     }
     g_views = g_changed = 0; g_lightest = 1.0f; g_theirs = {};
 }
@@ -168,16 +171,18 @@ void note_game_fade() {
 void new_cutscene() { g_colour = MARK; g_game_have = false; g_game_most = 0.0f; g_views = g_changed = 0; g_lightest = 1.0f; }
 
 // Tefa 2026-12-21: "finish with a fade to black, oh or fade to white maybe, both other cutscenes were outside where the games own cutscenes
-// fade in and out going white not black to complement the fog!". Black unless the switch file is there: black hides a frame the injector drops at
-// the switch, white would show it. With the file a cutscene whose own fade is light ends in that colour.
+// fade in and out going white not black to complement the fog!"; 2026-12-25: "game's own light". So since b199 a cutscene whose own fade is light
+// ends in that colour (faderamp.h light_end). What it costs: black hides a frame the injector drops at the switch, a light colour shows it.
 void end_colour() {
     g_colour = MARK;
-    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_WHITE_FILE;
-    const bool wanted = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
-    const bool light_one = g_game_have && light(g_game) > settings::CUTSCENE_WHITE_FROM;
-    if (wanted && light_one) { g_colour = g_game; g_colour.a = 1.0f; }
-    if (say()) LOGI("%s cutfade: the end in %s (the game's own fade here: %s%s)", TAG, wanted && light_one ? "the game's own light colour" : "black", !g_game_have ? "none seen" : light_one ? "a light one" : "a dark one",
-                    light_one && !wanted ? "; sh2vr_cutwhite.txt would take it" : "");
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_BLACK_FILE;
+    const bool black_asked = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+    const bool game_light = g_game_have && light(g_game) > settings::CUTSCENE_WHITE_FROM;
+    const bool dark_already = g_wish > 0.0f || g_wish_before > 0.0f;   // the skip's dimming, this frame or the one before (its stop comes between two)
+    const bool to_light = light_end(black_asked, game_light, dark_already);
+    if (to_light) { g_colour = g_game; g_colour.a = 1.0f; }
+    if (say()) LOGI("%s cutfade: the end in %s (the game's own fade here: %s%s)", TAG, to_light ? "the game's own light colour" : "black", !g_game_have ? "none seen" : game_light ? "a light one" : "a dark one",
+                    !game_light || to_light ? "" : black_asked ? "; sh2vr_cutblack.txt asks for black" : "; the picture was already dimmed: a skip");
 }
 
 } // namespace sh2vr::cutscreen

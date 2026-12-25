@@ -37,7 +37,9 @@ constexpr float CUTSCENE_END_FADE_OUT_S = 0.1f;
 // (he holds the view and can move), which is waited for at most this long.
 constexpr float CUTSCENE_END_HOLD_S = 2.0f;
 constexpr float CUTSCENE_PLAY_WAIT_MAX_S = 4.0f;
-constexpr const wchar_t* CUTSCENE_WHITE_FILE = L"sh2vr_cutwhite.txt";   // in the profile = a cutscene that fades to a light colour by itself ends in it (cutfade.cpp)
+// b199 (Tefa 2026-12-25, asked black or the game's own light colour: "game's own light"): a cutscene that fades to a light colour by itself
+// ends in it (cutfade.cpp); one with a dark fade or none, and a skipped one, in black.
+constexpr const wchar_t* CUTSCENE_BLACK_FILE = L"sh2vr_cutblack.txt";   // in the profile = every cutscene ends in black (to compare)
 constexpr float CUTSCENE_WHITE_FROM = 0.25f;                            // how light that colour must be
 // b134 [ID SH2-092] (Tefa: "for skip a cutscene ... can we make this skip button dim the 2d screen as it gets full and go
 // completely to 0 at 95%?"): the skip button's ring (BaseSkipWidget_BP_C, a UCWProgressWidget: its float Percent 0..1,

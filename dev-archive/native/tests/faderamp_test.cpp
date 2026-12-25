@@ -34,6 +34,12 @@ int main() {
     check(at_view(0.4f, 0.0f, false, true) == AtView::PUT_BACK, "we fade in and the game's track says clear: ours, no jump to full picture");
     check(at_view(1.0f, 1.0f, true, false) == AtView::PUT_BACK, "black, ours, but switched off by the game: put back");
     check(at_view(-1.0f, 1.0f, true, false) == AtView::LEAVE, "nothing wanted and off: left alone");
+
+    // b199 (Tefa 2026-12-25: "game's own light"): in which colour a cutscene ends
+    check(light_end(false, true, false), "the scene fades to a light colour by itself: it ends in that");
+    check(!light_end(false, false, false), "a dark fade of its own, or none seen: black");
+    check(!light_end(false, true, true), "skipped, already dimmed to black: it stays black, no jump to light");
+    check(!light_end(true, true, false), "the switch file asks for black: black");
     std::printf("faderamp: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }

@@ -36,4 +36,8 @@ inline AtView at_view(float want, float there, bool ours, bool on) {
     return AtView::PUT_BACK;
 }
 
+// The colour a cutscene ends in (b199, Tefa 2026-12-25: "game's own light"): the game's own when this scene fades to a light one. Not when
+// the picture is already dimmed by us (a skip goes to black: no jump from black to light), nor when the switch file asks for black.
+inline bool light_end(bool black_asked, bool game_light, bool dark_already) { return !black_asked && game_light && !dark_already; }
+
 } // namespace sh2vr
