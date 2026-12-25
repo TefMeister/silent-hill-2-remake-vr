@@ -1,0 +1,183 @@
+// cutfade.cpp -- the darkness of the cutscene screen, held at the last step before a view is drawn (SH2-092, b198, 2026-12-25).
+//
+// Tefa 2026-12-21, worn b137: "there is still flickering when ending the cutscene"; "it has to hold strong until the game is handed back
+// to the player without any glitches in it".
+// Which step runs last: our tick comes BEFORE the engine's; a cutscene's own fade track and the game's end handlers set the camera's fade
+// inside the engine's tick, so theirs won for that frame. The view reads the fade when it is made, after all of that, and UEVR calls us at
+// the start of that very step (on_pre_calculate_stereo_view_offset) [inferred-static 2026-12-25, the exe read: exe+4C52AD1 calls the view's
+// projection, where UEVR's call comes from; exe+4C52B3E to 4C52B63 then reads the camera manager's fade: on or off, colour, amount]. So the wish of this frame is set in the tick AND put back there. The proof: each hold says in how many
+// views the fade had been changed by someone else before we put it back.
+//
+// The timed fades are ours too now: the engine's own (StartCameraFade) stops at once when a fade track sets a fade by hand, which showed the full
+// picture in the first frame of a fade-in ("the cutscene started with a flicker", Tefa, b135) [inferred, not measured].
+#include "cutscreen.h"
+#include "cutscreen_internal.h"
+
+#include <cstring>
+
+#include "faderamp.h"
+#include "settings.h"
+#include "ue.h"
+
+namespace sh2vr::cutscreen {
+
+namespace {
+// Our black carries a mark no eye can see, so that a fade set by somebody else is told from ours, and so that the camera
+// manager's fade colour, which has no name the engine tells, is found in it by looking for the mark.
+constexpr ue::Color MARK{1.1e-5f, 2.3e-5f, 3.7e-5f, 1.0f};
+struct Fades { ue::Color colour; float amount; };   // FadeColor, then FadeAmount (checked when it is found, not assumed)
+static_assert(sizeof(ue::Color) == 16 && sizeof(Fades) == 20);
+
+ue::Color g_colour = MARK;     // what we fade to
+float g_wish = -1.0f;          // this frame's darkness, under 0 = none of ours
+FadeRamp g_ramp;
+int g_at = 0;                  // where the fade colour stands in the camera manager; 0 not looked, -1 not found
+int g_tries = 0, g_size = 0;
+// [inferred-static 2026-12-25] SetManualCameraFade (exe+4E77430) writes the colour at 0x2DC, the amount at 0x2EC and the bits at 0x33F0 (4 = the
+// fade is on). The first two are found again by the mark at run time; the bits are read only when the colour stands where it did in that exe.
+constexpr int FADE_AT = 0x2DC, FADE_BITS_AT = 0x33F0;
+constexpr uint32_t FADE_ON_BIT = 4;
+
+// one hold, for its line in the log
+int g_views = 0, g_changed = 0;
+float g_lightest = 1.0f;
+ue::Color g_theirs{};
+
+// the game's own fade in this cutscene
+bool g_game_have = false;
+ue::Color g_game{};
+float g_game_most = 0.0f;
+int g_said_fade = 0;
+bool say() { return g_said_fade < 60 && ++g_said_fade > 0; }
+
+bool same(const ue::Color& a, const ue::Color& b) { return std::memcmp(&a, &b, sizeof a) == 0; }
+float light(const ue::Color& c) { return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b; }
+
+API::UObject* camera_manager() {
+    API::UObject* pc = API::get()->get_player_controller(0);
+    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
+    return cm != nullptr && ue::alive(*cm) ? *cm : nullptr;
+}
+
+// Called right after our marked black was set: the one place in the object that holds the mark and, behind it, our amount.
+void find(API::UObject* cm, float amount) {
+    if (g_at != 0 || g_tries >= 5) return;
+    ++g_tries;
+    auto* cls = cm->get_class();
+    const int size = cls != nullptr ? cls->get_properties_size() : 0;
+    int hits = 0, at = 0;
+    if (size > 0x100 && size < 0x20000) {
+        const auto* b = reinterpret_cast<const uint8_t*>(cm);
+        for (int o = 0x28; o + (int)sizeof(Fades) <= size; o += 4) {
+            Fades f;
+            std::memcpy(&f, b + o, sizeof f);
+            if (same(f.colour, MARK) && f.amount == amount) { ++hits; at = o; }
+        }
+    }
+    if (hits == 1) { g_at = at; g_size = size; LOGI("%s cutfade: the camera's fade stands at 0x%X of its manager (%d bytes long)", TAG, at, size); }
+    else if (g_tries >= 5) { g_at = -1; LOGW("%s cutfade: the camera's fade was not found in its manager (%d place(s) with the mark, %d bytes): it is set all the same, but who else sets it is not told", TAG, hits, size); }
+}
+bool read(API::UObject* cm, Fades& f) {
+    if (g_at <= 0) return false;
+    std::memcpy(&f, reinterpret_cast<const uint8_t*>(cm) + g_at, sizeof f);
+    return true;
+}
+bool switched_on(API::UObject* cm) {
+    if (g_at != FADE_AT || g_size < FADE_BITS_AT + 4) return true;   // not known: as before, taken for on
+    uint32_t bits = 0;
+    std::memcpy(&bits, reinterpret_cast<const uint8_t*>(cm) + FADE_BITS_AT, sizeof bits);
+    return (bits & FADE_ON_BIT) != 0;
+}
+bool set(API::UObject* cm, float amount) {
+    // SetManualCameraFade(FadeAmount, Color, bFadeAudio): set now, no animation, held until the next StartCameraFade.
+    // b122: it writes the amount the view reads each frame, so it also works with the world paused (the engine's own
+    // timed fade is moved on by the camera update, which a paused world skips [inferred, UE 5.1 source])
+    return ue::call(cm, L"SetManualCameraFade", {ue::Arg(amount), ue::Arg(g_colour), ue::Arg(false)});
+}
+bool apply(float amount) {
+    API::UObject* cm = camera_manager();
+    if (cm == nullptr || !set(cm, amount)) return false;
+    g_wish = amount;
+    if (g_at == 0 && amount > 0.0f && same(g_colour, MARK)) find(cm, amount);
+    return true;
+}
+} // namespace
+
+bool manual_fade(float amount) { g_ramp.stop(); return apply(amount); }
+bool manual_black() { return manual_fade(1.0f); }
+bool fade_running() { return g_ramp.on; }
+bool darken(float amount) { const float r = g_ramp.value(); return apply(r > amount ? r : amount); }   // a fade under way goes on: the darker of the two
+
+bool camera_fade(float from, float to, float seconds, bool hold) {
+    if (!apply(from)) return false;
+    g_ramp.start(from, to, seconds, hold);
+    return true;
+}
+
+// First thing in the frame, before anyone asks for a darkness.
+void frame_begin(float delta) {
+    g_wish = -1.0f;
+    if (!g_ramp.on) return;
+    if (!g_ramp.step(delta)) { apply(g_ramp.value()); return; }
+    // done, and nothing is held: the fade is switched off, unless the game has set its own meanwhile
+    API::UObject* cm = camera_manager();
+    Fades f{};
+    if (cm != nullptr && (!read(cm, f) || same(f.colour, g_colour)))
+        ue::call(cm, L"StartCameraFade", {ue::Arg(0.0f), ue::Arg(0.0f), ue::Arg(0.01f), ue::Arg(g_colour), ue::Arg(false), ue::Arg(false)});
+    g_colour = MARK;
+}
+
+// The last step before this view is drawn.
+void fade_at_view() {
+    if (g_wish < 0.0f) return;
+    API::UObject* cm = camera_manager();
+    if (cm == nullptr) return;
+    Fades f{};
+    if (!read(cm, f)) { set(cm, g_wish); return; }
+    const bool ours = same(f.colour, g_colour);
+    const bool on = switched_on(cm);
+    const AtView what = at_view(g_wish, f.amount, ours, on);
+    if (g_wish > 0.996f) {
+        ++g_views;
+        if (what == AtView::PUT_BACK) { ++g_changed; if (!on) g_lightest = 0.0f; else if (f.amount < g_lightest) g_lightest = f.amount; if (!ours) g_theirs = f.colour; }
+    }
+    if (what == AtView::PUT_BACK) set(cm, g_wish);
+}
+
+void hold_report(const char* which) {
+    if (g_views > 0 && say()) {
+        if (g_at <= 0) LOGI("%s cutfade: %s: black in %d view(s); whether anyone else set the fade meanwhile cannot be read", TAG, which, g_views);
+        else if (g_changed == 0) LOGI("%s cutfade: %s: black in %d view(s), nobody touched it", TAG, which, g_views);
+        else LOGI("%s cutfade: %s: black in %d view(s); in %d of them the game had changed it and it was put back before the view was drawn (the lightest: %.2f, colour %.2f %.2f %.2f)", TAG, which, g_views, g_changed, g_lightest, g_theirs.r, g_theirs.g, g_theirs.b);
+    }
+    g_views = g_changed = 0; g_lightest = 1.0f; g_theirs = {};
+}
+
+// While the cutscene plays with no fade of ours: what fade does it set itself? A fade track writes its colour from its first frame on.
+void note_game_fade() {
+    if (g_wish >= 0.0f) return;
+    API::UObject* cm = camera_manager();
+    Fades f{};
+    if (cm == nullptr || !read(cm, f) || same(f.colour, MARK)) return;
+    if (!g_game_have) {
+        g_game_have = true; g_game = f.colour;
+        if (say()) LOGI("%s cutfade: this cutscene fades by itself to the colour %.2f %.2f %.2f (now %.2f)", TAG, f.colour.r, f.colour.g, f.colour.b, f.amount);
+    }
+    if (f.amount > g_game_most) { g_game_most = f.amount; g_game = f.colour; }
+}
+void new_cutscene() { g_colour = MARK; g_game_have = false; g_game_most = 0.0f; g_views = g_changed = 0; g_lightest = 1.0f; }
+
+// Tefa 2026-12-21: "finish with a fade to black, oh or fade to white maybe, both other cutscenes were outside where the games own cutscenes
+// fade in and out going white not black to complement the fog!". Black unless the switch file is there: black hides a frame the injector drops at
+// the switch, white would show it. With the file a cutscene whose own fade is light ends in that colour.
+void end_colour() {
+    g_colour = MARK;
+    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_WHITE_FILE;
+    const bool wanted = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
+    const bool light_one = g_game_have && light(g_game) > settings::CUTSCENE_WHITE_FROM;
+    if (wanted && light_one) { g_colour = g_game; g_colour.a = 1.0f; }
+    if (say()) LOGI("%s cutfade: the end in %s (the game's own fade here: %s%s)", TAG, wanted && light_one ? "the game's own light colour" : "black", !g_game_have ? "none seen" : light_one ? "a light one" : "a dark one",
+                    light_one && !wanted ? "; sh2vr_cutwhite.txt would take it" : "");
+}
+
+} // namespace sh2vr::cutscreen

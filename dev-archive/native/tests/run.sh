@@ -27,6 +27,7 @@ one() {   # build and run one test; everything it says goes to its own log, its 
 }
 
 tests=("$HERE"/*_test.cpp "$HERE"/../../launcher/tests/*_test.cpp)
+if [ $# -gt 0 ]; then tests=(); for n in "$@"; do tests+=("$HERE/${n%_test}_test.cpp"); done; fi   # run.sh skiphold faderamp = only these (while working; the build runs them all)
 for t in "${tests[@]}"; do
     name="$(basename "$t" .cpp)"
     rm -f "$OUT/$name.verdict"

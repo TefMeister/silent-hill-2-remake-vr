@@ -38,17 +38,6 @@ bool g_ev_goes_on = false;       // a cutscene camera cut or a play while flat: 
 API::UObject* g_ev_player = nullptr;   // the cutscene player of the last camera cut (for the pause switch)
 double g_ev_clock = 0.0;               // seconds since the plugin started looking (the event lines' own clock)
 
-bool manual_fade(float amount) {
-    API::UObject* pc = API::get()->get_player_controller(0);
-    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
-    if (cm == nullptr || !ue::alive(*cm)) return false;
-    // SetManualCameraFade(FadeAmount, Color, bFadeAudio): set now, no animation, held until the next StartCameraFade.
-    // b122: it writes the amount the view reads each frame, so it also works with the world paused (the engine's own
-    // timed fade is moved on by the camera update, which a paused world skips [inferred, UE 5.1 source])
-    return ue::call(*cm, L"SetManualCameraFade", {ue::Arg(amount), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false)});
-}
-bool manual_black() { return manual_fade(1.0f); }
-
 // The first parameter of a hooked function called through ProcessEvent. The hook is handed the FFrame (UE5: the
 // FOutputDevice part 0x10, Node 0x10, Object 0x18, Code 0x20, Locals 0x28), and Locals holds the parameters. Node and
 // Object are checked against what the hook was handed, so a different layout reads nothing rather than garbage.
@@ -84,11 +73,11 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
         extra = cam == nullptr ? " (the camera could not be read: nothing done)" : (" to " + ue::name_of(owner != nullptr ? owner : cam) + (cine ? "" : " (James: nothing done)"));
         if (cine && g_flat) g_ev_goes_on = true;
         if (cine && !g_flat && !g_ev_start_black && !g_ev_freeze && g_fade != Fade::Freeze && fade_wanted() && !dev_forced()) {
-            if (g_fade == Fade::Idle && lastframe_wanted() != 0 && freeze_begin(owner)) {   // b123: only from idle   // b122: the last gameplay frame, frozen
+            if (g_fade == Fade::Idle && lastframe_wanted() == 1 && freeze_begin(owner)) {   // b123: only from idle   // b122: the last gameplay frame, frozen; b198: "2" (the world runs on) goes black at once below, Tefa 2026-12-21
                 g_ev_freeze = true;
                 g_ev_player = obj;
                 extra += ": THE LAST GAMEPLAY FRAME HELD, a fade to black over it follows";
-            } else if (manual_black()) {
+            } else if ((new_cutscene(), manual_black())) {
                 g_ev_start_black = true;
                 g_ev_player = obj;
                 extra += ": BLACK NOW, the flat screen follows";
@@ -98,6 +87,7 @@ bool on_event_pre(API::UFunction* fn, API::UObject* obj, void* frame, void*) {
         if (g_flat) g_ev_goes_on = true;
     } else if (k == 3 || k == 4 || k == 5) {
         if (k != 5) g_ev_stopped = true;   // a frozen sequence is not played on after this
+        if (g_flat) skip_over(k == 5 ? "the skip's own fade-out ended" : "the cutscene stopped");   // b198: the button is the player's again
         if (g_flat && !g_ev_end_black && g_fade != Fade::Holding && g_fade != Fade::ToBlack && fade_wanted() && manual_black()) {
             g_ev_end_black = true;   // the last frame, a stop or a skip, while flat: black at once
             extra = ": BLACK NOW, the flat screen goes off in it";

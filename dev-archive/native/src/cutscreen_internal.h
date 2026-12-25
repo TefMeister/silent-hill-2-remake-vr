@@ -34,6 +34,8 @@ extern int g_settle_still;
 extern double g_settle_first, g_settle_travel;
 bool camera_at_rest(float dt);
 int cutscene_playing();
+extern API::UObject* g_playing_cp;   // the last cutscene player found playing
+int move_ignored();                  // 1 the player cannot move, 0 he can, -1 could not ask
 bool sequence_left(double& left);
 void trace(float dt, bool flag);
 
@@ -41,9 +43,23 @@ void trace(float dt, bool flag);
 extern bool g_ev_start_black, g_ev_freeze, g_ev_end_black, g_ev_now, g_ev_stopped, g_ev_goes_on;
 extern API::UObject* g_ev_player;
 extern double g_ev_clock;
-bool manual_fade(float amount);
-bool manual_black();
 void hook_events();
+
+// cutfade.cpp (b198): this frame's darkness, set in the tick and put back at the last step before the view is drawn
+bool manual_fade(float amount);   // this dark now; a timed fade under way ends
+bool manual_black();
+bool darken(float amount);        // at least this dark; a timed fade under way goes on
+bool camera_fade(float from, float to, float seconds, bool hold);   // over some seconds; hold = stays there
+bool fade_running();              // a timed fade is under way or holds its last darkness
+void hold_report(const char* which);   // one line: was the black touched by the game?
+void note_game_fade();
+void new_cutscene();
+void end_colour();
+
+// cutskip.cpp (b198)
+void skip_dim(float delta);
+float skip_dark();
+void skip_over(const char* how);
 
 // cutfreeze.cpp
 extern bool g_fz_world_paused;

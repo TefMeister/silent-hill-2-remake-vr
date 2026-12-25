@@ -43,6 +43,7 @@
 #include <cstring>
 
 #include "common.h"
+#include "cutscreen.h"
 #include "input.h"
 #include "settings.h"
 #include "ue.h"
@@ -298,6 +299,7 @@ void on_input(XINPUT_STATE& state) {
         // B, the game's Cancel, so it passes as it is), Quest Y = inventory; Quest B (the pad's X) kept out
         set(state, XINPUT_GAMEPAD_B, down(raw, settings::QUEST_X));
         g_skip_down.store(down(raw, settings::QUEST_X));
+        if (cutscreen::skip_press()) set(state, XINPUT_GAMEPAD_B, true); else if (cutscreen::skip_keep_out()) set(state, XINPUT_GAMEPAD_B, false);   // b198 (SH2-092): cutskip.cpp
         set(state, XINPUT_GAMEPAD_X, false);
         set(state, XINPUT_GAMEPAD_BACK, down(raw, XINPUT_GAMEPAD_BACK) || down(raw, XINPUT_GAMEPAD_Y));
         set(state, XINPUT_GAMEPAD_Y, false);
@@ -357,6 +359,7 @@ void on_input(XINPUT_STATE& state) {
 
     // dodge: the left stick gives the direction, the right stick's click is the press (the game's B)
     if (rs_click) set(state, XINPUT_GAMEPAD_B, true);
+    if (cutscreen::skip_press()) set(state, XINPUT_GAMEPAD_B, true); else if (cutscreen::skip_keep_out()) set(state, XINPUT_GAMEPAD_B, false);   // b198 (SH2-092): cutskip.cpp; both only while a cutscene is on the flat screen
     if (rs_click && g_polls % settings::BUTTONS_LOG_EVERY_POLLS == 0) say("right stick click -> dodge (the game's B)");
 
     // quick turn: right stick up, a setting

@@ -18,6 +18,12 @@ void on_pre_view(int view_index, void* position, void* rotation, bool is_double)
 // 2026-12-25 (b196), for loadblack.cpp: the same black
 bool holds_black();   // a black of the cutscene screen's own is under way
 bool black_now();     // black this frame, until the next fade; false = no camera manager
-bool fade(float from, float to, float seconds, bool hold);   // the game's own timed fade
+bool fade(float from, float to, float seconds, bool hold);   // a timed fade (ours since b198, cutfade.cpp)
+
+// b198 (SH2-092): cutfade.cpp and cutskip.cpp
+void frame_begin(float delta);   // first in the frame, before anyone asks for a darkness
+void fade_at_view();             // at the start of each view: this frame's darkness put back if the game changed it
+bool skip_press();               // the pad's thread: hold the skip button for the game
+bool skip_keep_out();            // the pad's thread: the game is not to see a press yet
 
 } // namespace sh2vr::cutscreen

@@ -154,6 +154,7 @@ void freeze_end(bool to_cutscene) {
 }
 
 void on_pre_view(int view_index, void* position, void* rotation, bool is_double) {
+    fade_at_view();   // b198
     if (!is_double || position == nullptr || rotation == nullptr || view_index < 0 || view_index > 1) return;
     auto* p = static_cast<double*>(position);   // FVector: x, y, z
     auto* r = static_cast<double*>(rotation);   // FRotator: pitch, yaw, roll

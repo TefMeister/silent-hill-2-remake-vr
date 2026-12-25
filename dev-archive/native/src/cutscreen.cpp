@@ -135,74 +135,11 @@ void watch() {
 int g_player_looks = 0;
 bool g_lag_said = false;
 
-// b134 [ID SH2-092]: the skip button darkens the flat picture as its ring fills (settings: CUTSCENE_SKIP_DIM).
-// Which step runs last: SetManualCameraFade writes the amount the view reads when it draws; the game's own fades write
-// it only at a cutscene's ends, where this stands down (g_fade not Idle). The proof is the log line with the ring's
-// number and the amount set.
-std::vector<API::UObject*> g_skip_w;
-float g_skip_look = 1000.0f, g_skip_last = 0.0f, g_skip_file_t = 1000.0f;
-bool g_skip_dim = false, g_skip_off = false;
-float g_skip_held = 0.0f, g_skip_hold_s = 0.0f, g_skip_black_wait = 0.0f;
-bool g_skip_said_press = false;
-int g_skip_said = 0;
-bool camera_fade(float from, float to, float seconds, bool hold);
-void skip_dim(float delta) {
-    g_skip_file_t += delta;
-    if (g_skip_file_t >= 1.0f) { g_skip_file_t = 0.0f; g_skip_off = GetFileAttributesW((appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_noskipdim.txt").c_str()) != INVALID_FILE_ATTRIBUTES; }
-    if (!settings::CUTSCENE_SKIP_DIM || g_skip_off || !g_flat || g_fade != Fade::Idle) { g_skip_dim = false; return; }
-    g_skip_look += delta;
-    if (g_skip_look >= 0.5f) {   // the widgets looked up twice a second, their number read every frame
-        g_skip_look = 0.0f;
-        g_skip_w.clear();
-        if (auto* cls = ue::find_class(settings::CUTSCENE_SKIP_WIDGET_CLASS))
-            for (auto* o : cls->get_objects_matching<API::UObject>(false))
-                if (ue::alive(o) && ue::name_of(o).find("Default__") == std::string::npos && g_skip_w.size() < 8) g_skip_w.push_back(o);
-    }
-    // b135: the hold timed here too (the ring's Percent never moved on b134)
-    if (g_skip_hold_s <= 0.0f || g_skip_look == 0.0f) {
-        g_skip_hold_s = settings::CUTSCENE_SKIP_HOLD_DEFAULT_S;
-        if (auto* sc = ue::find_class(L"Class /Script/Cutscenes.CutsceneSkipWidget"))
-            for (auto* o : sc->get_objects_matching<API::UObject>(false)) {
-                if (!ue::alive(o) || ue::name_of(o).find("Default__") != std::string::npos) continue;
-                const float* h = ue::prop<float>(o, L"SkipHoldTime");
-                if (h != nullptr && *h > 0.2f && *h < 10.0f) { g_skip_hold_s = *h; break; }
-            }
-    }
-    const bool held = buttons::skip_button_down();
-    g_skip_held = held ? g_skip_held + delta : 0.0f;
-    float p = held ? g_skip_held / settings::CUTSCENE_SKIP_DARK_S * settings::CUTSCENE_SKIP_DIM_FULL : 0.0f;   // b136: black at CUTSCENE_SKIP_DARK_S
-    // b136: let go once black: the game skips anyway a moment later; stay black for it
-    if (!held && g_skip_dim && g_skip_last >= 0.999f) {
-        g_skip_black_wait += delta;
-        if (g_skip_black_wait < settings::CUTSCENE_SKIP_BLACK_WAIT_S) { manual_fade(1.0f); return; }
-    }
-    if (held || !g_skip_dim) g_skip_black_wait = 0.0f;
-    API::UObject* who = nullptr;
-    if (held && !g_skip_said_press && g_skip_said < 40) { ++g_skip_said; g_skip_said_press = true; LOGI("%s cutscreen: skip button down: timed against the game's hold of %.2f s; %zu ring widget(s) found", TAG, g_skip_hold_s, g_skip_w.size()); }
-    if (!held) g_skip_said_press = false;
-    for (auto* w : g_skip_w) {
-        if (!ue::alive(w)) continue;
-        const float* v = ue::prop<float>(w, L"Percent");
-        if (v != nullptr && *v > p) { p = *v; who = w; if (g_skip_said < 40 && !g_skip_dim) { ++g_skip_said; LOGI("%s cutscreen: the ring widget %s says %.2f", TAG, ue::name_of(w).c_str(), *v); } }
-    }
-    if (p > 1.0f) p = 1.0f;
-    if (p > settings::CUTSCENE_SKIP_DIM_FROM) {
-        float a = p / settings::CUTSCENE_SKIP_DIM_FULL;
-        if (a > 1.0f) a = 1.0f;
-        if (manual_fade(a)) {
-            if (!g_skip_dim && g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip held: at %.2f (%s), the picture darkened to %.2f (black at %.2f)", TAG, p, who != nullptr ? ue::name_of(who).c_str() : "timed hold", a, settings::CUTSCENE_SKIP_DIM_FULL); }
-            g_skip_dim = true; g_skip_last = a;
-        }
-    } else if (g_skip_dim) {
-        camera_fade(g_skip_last, 0.0f, 0.25f, false);
-        if (g_skip_said < 40) { ++g_skip_said; LOGI("%s cutscreen: skip let go at a darkening of %.2f: the picture comes back", TAG, g_skip_last); }
-        g_skip_dim = false;
-    }
-}
-
 // b117 (SH2-078): the fade around the switch. The game's own camera fade (PlayerCameraManager.StartCameraFade, as the
 // pack's fadeCamera does), so it lies in the game's picture: black in both eyes and on the flat screen alike.
 bool g_early_used = false;   // one early black per cutscene
+bool g_early_by_time = false;   // b198: that black came because the sequence is nearly over, not from a stop
+float g_play_wait = 0.0f;       // b198: how long the end's black has waited for the player to be back in play
 Fade g_fade = Fade::Idle;
 float g_fade_t = 0.0f;
 bool g_fade_to = false;   // the switch waiting for the black: true = flat on
@@ -210,12 +147,6 @@ bool fade_wanted() {
     if (!settings::CUTSCENE_FADE) return false;
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_nofade.txt";
     return GetFileAttributesW(p.c_str()) == INVALID_FILE_ATTRIBUTES;
-}
-bool camera_fade(float from, float to, float seconds, bool hold) {
-    API::UObject* pc = API::get()->get_player_controller(0);
-    auto** cm = pc != nullptr ? ue::prop<API::UObject*>(pc, L"PlayerCameraManager") : nullptr;
-    if (cm == nullptr || !ue::alive(*cm)) return false;
-    return ue::call(*cm, L"StartCameraFade", {ue::Arg(from), ue::Arg(to), ue::Arg(seconds), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false), ue::Arg(hold)});
 }
 bool holds_black() { return g_fade != Fade::Idle; }
 bool black_now() { return manual_black(); }
@@ -284,6 +215,9 @@ void tell_over(float dt, bool flag) {
     bridge::tell_lua("sh2vr_cutover", over ? "1" : "0");
 }
 
+// b198 (Tefa 2026-12-21: "straight black and frozen frame until back in gameplay"): James holds the view and can move again
+bool back_in_play() { return firstperson::view_is_player() && move_ignored() != 1; }
+
 void tick(float delta) {
     if (!settings::CUTSCENE_FLAT_SCREEN) return;
     g_since += delta;
@@ -299,13 +233,11 @@ void tick(float delta) {
     // cutscene finishes, so the hold showed the play view for 1.45 s and then our fade-in dipped it to black again. The
     // black of a hold and of a start is set again every frame until our own fade-in.
     if (g_fade == Fade::Holding || g_fade == Fade::StartBlack) manual_black();
-    // b137 [ID SH2-092] (Tefa worn b135: "the cutscene end was still a mess though, many flickers to go through"): the black
-    // before a cutscene's end was set once (a timed fade), so anything that writes the camera's fade meanwhile (the
-    // sequence's own fade track, the game's end handlers) lifted it for frames. Once the short fade-out is done it is
-    // set again every frame, as the hold and the start are (b124).
-    static float early_frames_t = 0.0f;
-    if (g_fade == Fade::Early) { early_frames_t += delta; if (early_frames_t >= settings::CUTSCENE_END_FADE_OUT_S) manual_black(); }
-    else early_frames_t = 0.0f;
+    // b137: the end's black set again every frame too; b198: its short fade-out is a ramp of ours that holds (cutfade.cpp), and the
+    // black of all three is put back at the view as well
+    if (g_fade == Fade::Early && !fade_running()) manual_black();
+    if (g_fade != Fade::Holding) g_play_wait = 0.0f;
+    if (g_fade == Fade::Idle && g_flat) note_game_fade();
     if (g_fz_unpause_retry > 0.0f) {   // b123: an unpause that was refused, again every frame for a while
         g_fz_unpause_retry -= delta;
         if (world_pause(false)) { g_fz_unpause_retry = 0.0f; if (fz_say()) LOGI("%s cutfreeze: the world on again on a retry (made)", TAG); }
@@ -332,7 +264,7 @@ void tick(float delta) {
         g_since = 0.0f;   // b135: the freeze's own time is not the black's (b134's 1.7 s freeze ran the 1.5 s black give-up at once)
         g_ev_now = true;
     }
-    skip_dim(delta);   // b134 [ID SH2-092], every frame
+    skip_dim(delta);   // b134 [ID SH2-092], every frame (cutskip.cpp)
     if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now) return;   // b119: an event of the cutscene player = look now
     g_ev_now = false;
     const float looked = g_since;
@@ -352,16 +284,22 @@ void tick(float delta) {
     if (g_ev_stopped) { g_ev_stopped = false; if (g_paused_sp != nullptr) { LOGI("%s cutevent: the frozen sequence was stopped: it will not be played on", TAG); g_paused_sp = nullptr; } }
     if (g_ev_start_black) {
         g_ev_start_black = false;
-        if (!g_flat && g_fade != Fade::Holding) { g_fade = Fade::StartBlack; g_fade_t = 0.0f; pause_sequence(); }
+        if (!g_flat) { g_fade = Fade::StartBlack; g_fade_t = 0.0f; pause_sequence(); }   // b198: also out of the black after the last one (a cutscene right behind a cutscene)
     }
     if (g_ev_end_black) {
         g_ev_end_black = false;
         g_ev_goes_on = false;
-        if (g_flat && (g_fade == Fade::Idle || g_fade == Fade::Early)) { g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true; }
+        if (g_flat && (g_fade == Fade::Idle || g_fade == Fade::Early)) {
+            if (g_fade == Fade::Idle) end_colour();
+            g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true; g_early_by_time = false;
+            manual_black();
+        }
     }
     if (g_ev_goes_on) {
         g_ev_goes_on = false;
-        if (g_flat && g_fade == Fade::Early && want) {
+        double left = 0.0;   // b198: a camera cut in the sequence's own last second and a half is not "it goes on" (the picture came back for a blink)
+        const bool last_cut = g_early_by_time && sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S + 0.1;
+        if (g_flat && g_fade == Fade::Early && want && !last_cut) {
             camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
             if (g_said < 40) { ++g_said; LOGI("%s cutscreen: a cutscene camera came back while black before an end: the cutscene goes on, fading back in", TAG); }
             g_fade = Fade::Idle; g_early_used = false;
@@ -386,16 +324,19 @@ void tick(float delta) {
     }
     if (g_fade == Fade::Holding) {
         if (g_busy.load()) return;
+        // b198: at the end the dark seconds count from the moment the game is the player's again
+        if (!g_flat && g_fade_t == 0.0f && !back_in_play() && g_play_wait < settings::CUTSCENE_PLAY_WAIT_MAX_S) { g_play_wait += looked; return; }
         g_fade_t += looked;
         // b119: a long hold when nothing of the cutscene is lost by it (frozen, or the cutscene over); else b117's short one
-        const float hold = (g_flat && g_paused_sp == nullptr) ? settings::CUTSCENE_FADE_HOLD_S : settings::CUTSCENE_SETTLE_HOLD_S;
+        const float hold = !g_flat ? settings::CUTSCENE_END_HOLD_S : g_paused_sp == nullptr ? settings::CUTSCENE_FADE_HOLD_S : settings::CUTSCENE_SETTLE_HOLD_S;
         if (g_fade_t < hold) return;
         // b119 (SH2-078, Tefa on b118: "James is without a head"): at a cutscene's start the black stays until his head is shown
         const bool head = !g_flat || shadows::head_shown();
         if (!head && g_fade_t < settings::CUTSCENE_HEAD_WAIT_MAX_S) return;
         const float in_s = g_flat ? settings::CUTSCENE_FADE_IN_S : settings::CUTSCENE_END_FADE_IN_S;   // b134 [ID SH2-092]: the world in slowly at the end
+        hold_report(g_flat ? "the start" : "the end");
         const bool ok = camera_fade(1.0f, 0.0f, in_s, false);
-        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in over %.1f s after %.2f s of black since the switch (%s%s)", TAG, in_s, g_fade_t, ok ? "the game's camera fade" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
+        if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in over %.1f s after %.2f s of black since the switch and %.2f s of waiting for the player to be back in play (%s%s)", TAG, in_s, g_fade_t, g_play_wait, ok ? "made" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
         resume_sequence();
         g_fade = Fade::Idle;
         return;
@@ -411,9 +352,9 @@ void tick(float delta) {
         }
     } else if (g_fade == Fade::Idle && g_flat && want && !g_early_used && fade_wanted() && !g_busy.load()) {
         double left = 0.0;
-        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && camera_fade(0.0f, 1.0f, settings::CUTSCENE_END_FADE_OUT_S, true)) {   // b134: a slow fade-out of the flat picture
+        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && (end_colour(), camera_fade(skip_dark(), 1.0f, settings::CUTSCENE_END_FADE_OUT_S, true))) {   // b134: a fade-out of the flat picture; b198: from where the skip has it, never lighter again
             if (g_said < 40) { ++g_said; LOGI("%s cutscreen: %.2f s left in the cutscene: black now, held until the game lets go", TAG, left); }
-            g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true;
+            g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true; g_early_by_time = true;
         }
     }
     if (g_busy.load()) return;
