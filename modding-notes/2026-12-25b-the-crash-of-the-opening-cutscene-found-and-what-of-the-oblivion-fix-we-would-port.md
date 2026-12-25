@@ -116,3 +116,45 @@ All four dumps: 0xC0000409 (a guard check that failed, code 0xA), one thread lef
 clean-up calls into `VirtualDesktop.LibOVRRT64_1.dll+0xE7D0`. Nothing is lost by it. Windows' own list has the same crash in 12 of 14 entries
 of 14 days; the other two: `openxr_simulator.dll+0x919bd` (12-22 16:50) and one in `ntdll` (12-23 10:37), neither read. Side effects: a 171 MB dump each time, and the
 collector labels such a run "crashed". A run labelled so is not proof of a crash in play: look at the dump's module first.
+
+## 9. Build b198: cutscenes in and out the way Tefa wrote it down (SH2-092). Built, tested at the desk, installed 20:09, NOT RUN
+
+Tefa's spec (2026-12-21, worn b137): black at once at the start with the sound running on; at the end "just straight black and frozen frame until
+back in gameplay and fade that in over 3 seconds, but so that the first 2 seconds are completely black"; "it has to hold strong until the game is
+handed back to the player without any glitches in it"; the skip "still works in one cutscene but not the 2 others".
+
+**What b137's own log of that evening says** (shelf, 2026-12-20 23:48 to 2026-12-21 01:11) `[measured]`:
+
+| Press, how long held | How long after the last let-go | Skipped? |
+| --- | --- | --- |
+| 23:56:24, held on | first press | yes, 3.02 s after the press |
+| 23:59:33, 1.47 s | first press | no |
+| 23:59:35, 1.72 s (then the scene's own end) | 0.53 s | no |
+| 00:07:14, 1.37 s | first press | no |
+| 00:07:15, 3.00 s | 0.53 s | **no** |
+| 00:07:21, 1.36 s | 2.75 s | no |
+| 00:07:23, 3.40 s | 0.93 s | **no** |
+| 00:07:29, held on | 2.08 s | yes, 3.01 s after the press |
+| 00:07:53, held on | first press of the next scene | yes, 3.01 s after the press |
+
+- **Our darkening was the fault in three of them:** black after 1.5 s, the game's skip after 3.0 s, so Tefa let go at 1.36, 1.37 and 1.47 s taking it for done.
+- **The two long holds that did nothing** both began under a second after a let-go. That a press is not counted while the game's prompt is still
+  going away fits all nine `[hypothesis]`. The other candidate: the scene was waiting for the world to load (`WaitForStreamingConditionsCompletion`); the
+  log line of the press now names both.
+- **A flash of ours at the end:** the end's fade-out always started from the full picture, also when the skip already had it black (23:59:37)
+  `[inferred-static]`.
+- **Why the black flickered:** it was set before the engine's tick; a cutscene's fade track and the game's end handlers set theirs inside it, so for that
+  frame theirs won. The view reads the fade only after UEVR's view call `[inferred-static, the exe read: dossier 42]`.
+
+**What b198 does.** Start: black in the frame of the first camera cut, no freeze (with "2" in `sh2vr_cutlastframe.txt`, as installed), 1 s in once the
+flat screen stands. End: black held in the tick and put back at the view; the 2 s count from James holding the view and able to move (waited for at most 4 s),
+then 1 s in. A camera cut in a scene's last 1.5 s no longer lifts the black. All timed fades are ours now (`cutfade.cpp`): the engine's own
+stops when a fade track sets one by hand, the likely flicker at a start `[hypothesis]`. Skip (`cutskip.cpp`, rules in `skiphold.h`): from 80 per cent dark
+(1.2 s) it is settled, the button is held for the game until the scene ends, at most 5 s; after a let-go the game sees no press for 2.1 s.
+
+**White at the end** (Tefa: "or fade to white maybe") is a switch, not the default: at the switch from flat to VR the injector may drop a frame, black hides it and
+white shows it. `sh2vr_cutwhite.txt` in the profile = a scene that fades to a light colour by itself ends in that colour. The log names each scene's colour.
+
+**Log lines:** "cutfade: the end: black in N view(s); in M of them the game had changed it" (M > 0 = the cause of the flicker seen at work; 0 and still a
+flicker = it is not the fade: the menu layer or the injector's rebuild next), "cutfade: this cutscene fades by itself to the colour ...", "cutskip: ...".
+Undo: `build.sh --undo` with the backup of 2026-12-25 20:09. 27 desk test programs pass; `skiphold_test` plays the holds of the table.

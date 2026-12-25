@@ -1952,3 +1952,12 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   `[hypothesis]`. The ring widget `BaseSkipWidget_BP_C` has a `Skip_ProgressBar` and a `ProgressMaterial` beside the `Percent` that never moved.
 - **A cutscene's own fade colour** is `MovieSceneFadeSection.FadeColor`, reached by `LevelSequence.MovieScene` > `MasterTracks` > a
   `MovieSceneFadeTrack`'s `Sections` (the track's base class holds them); the camera manager's live fade colour is not a reflected field.
+
+## 42. Where the view reads the camera's fade, and who can still change it (2026-12-25 /pd, SH2-092) `[inferred-static 2026-12-25, the exe read]`
+- `APlayerCameraManager::SetManualCameraFade` = exe+4E77430 (virtual, slot 0x8B0; its script entry exe+4728F30): colour to +0x2DC (four floats), amount to
+  +0x2EC, bits at +0x33F0 (4 = fading is on, 8 = the sound too, 0x1000 = the engine moves it on by itself, cleared here), time left +0x33AC = 0.
+- The view's set-up (function from exe+4C52A70): exe+4C52AD1 calls the projection (vtable +0x348), where UEVR's `on_pre_calculate_stereo_view_offset`
+  comes from; only then exe+4C52B3E tests the bit, exe+4C52B47 reads the colour, exe+4C52B63 the amount. **So a fade set in that callback is the last word**, for each eye.
+- Order in a frame: our tick, the engine's tick (fade tracks, end handlers), the views. What is set in our tick alone can be changed before it is drawn.
+- Two functions of the game's own read the same fields (exe+1B3A1B0, exe+1B3A5F0), not looked into. exe+431BA10 saves them before a fade track plays.
+- `cutfade.cpp` finds the colour's place again at run time by a mark in the black (1.1e-5, 2.3e-5, 3.7e-5), so a game update does not break it.
