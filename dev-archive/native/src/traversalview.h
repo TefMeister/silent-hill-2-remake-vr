@@ -16,5 +16,7 @@ namespace sh2vr::traversalview {
 void tick(float delta);
 bool arms_hidden();    // the VR arms are to be hidden now (a move is playing and the file says so); ik.cpp asks every tick
 bool in_traversal();   // a vault, squeeze, crawl or climb is playing now
+bool own_body();       // ... and James's own body and arms are shown for it (moveweapon.cpp)
+bool body_drawn();     // his body is not hidden by us now
 
 } // namespace sh2vr::traversalview

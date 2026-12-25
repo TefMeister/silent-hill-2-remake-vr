@@ -59,5 +59,11 @@ constexpr double DOORPUSH_MIN_CM_S = 15.0;       // slower = a resting hand: no 
 constexpr double DOORPUSH_JUMP_CM_S = 800.0;     // faster = a jump of the controller (recentre, teleport): ignored
 constexpr int DOORPUSH_LOG_MAX = 200;
 
+// ---- the weapon in James's own hand through a vault, squeeze, crawl or climb (moveweapon.cpp, SH2-097) ----
+constexpr bool MOVEWEAPON_ON = true;
+constexpr const wchar_t* MOVEWEAPON_OFF_FILE = L"sh2vr_nomoveweapon.txt";   // present = off (looked for at every move's start)
+constexpr float MOVEWEAPON_BACK_S = 1.0f;        // after the move the pack has this long to hang it on the VR arms again (it looks every 0.2 s)
+constexpr int MOVEWEAPON_LOG_MAX = 200;
+
 
 } // namespace sh2vr::settings

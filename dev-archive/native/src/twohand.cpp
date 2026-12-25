@@ -33,6 +33,7 @@
 #include "frontgrip.h"
 #include "gun.h"
 #include "holsters.h"
+#include "moveweapon.h"
 #include "ik.h"
 #include "newgun.h"
 #include "rack.h"
@@ -159,6 +160,7 @@ Quat g_map_rel_rot{};
 int g_map_writes = 0;
 
 bool g_lg_was = false;
+bool g_take_again = false;   // b197 [ID SH2-097]: a move took the long gun out of the two hands while the left grip was held: taken again after it
 bool g_fg_have = false;            // the game's grip spot given to the left hand this view (frontgrip.cpp), for the status line
 Vec3 g_fg_pos{};
 double g_slide_prev = 0;           // the pump slide the last target was pulled back by, so the drawn gun lands the hand on the same spot
@@ -198,7 +200,7 @@ API::UObject* map_mesh() {
 
 bool gun_two_handed() { return g_gun; }
 bool put_in_place(API::UObject* mesh) {
-    return !g_gun && mesh != nullptr && mesh == g_last_rel_mesh && ue::alive(mesh) && ue::call(mesh, L"K2_SetRelativeTransform", {g_last_rel, false});
+    return !g_gun && mesh != nullptr && mesh == g_last_rel_mesh && ue::alive(mesh) && ik::holds(mesh) && ue::call(mesh, L"K2_SetRelativeTransform", {g_last_rel, false});
 }
 
 void tick(float delta) {
@@ -210,11 +212,13 @@ void tick(float delta) {
 
     // ---- the long gun ----
     API::UObject* w = gun::equipped();
-    const bool long_gun = is_long_gun(w) && !buttons::menu_open() && !holsters::map_held() && !torch::in_hand();   // b055: "with it in the hand, no two-handed weapons"
+    const bool long_gun = is_long_gun(w) && !buttons::menu_open() && !holsters::map_held() && !torch::in_hand() && !moveweapon::away();   // b055: "with it in the hand, no two-handed weapons"
     if (g_gun && (!lg || !long_gun || gun::mesh(w) != g_gun_mesh)) {
         // put the gun back where it sat in the right hand: the pack places it on the hand once, not every frame, so our turn
         // would stay (Tefa's first wear, 2026-10-31: "the weapon stays at the angle it was left")
-        const bool back = g_gun_have_rel && ue::alive(g_gun_mesh) && ue::call(g_gun_mesh, L"K2_SetRelativeTransform", {g_gun_rel, false});
+        // b197: not while it hangs in James's own hand (a move): its place on the arms means nothing there, the pack puts it back itself
+        g_take_again = lg && moveweapon::away();
+        const bool back = g_gun_have_rel && ue::alive(g_gun_mesh) && ik::holds(g_gun_mesh) && ue::call(g_gun_mesh, L"K2_SetRelativeTransform", {g_gun_rel, false});
         if (back) { g_last_rel = g_gun_rel; g_last_rel_mesh = g_gun_mesh; }
         std::snprintf(line, sizeof line, "%s; its place in the right hand %s", !lg ? "left grip let go: the long gun back in the right hand alone" : "the long gun went away: two hands off",
                       back ? "put back" : g_gun_have_rel ? "could NOT be put back" : "was never read");
@@ -228,7 +232,10 @@ void tick(float delta) {
         g_left_rel_due = false;
         g_gun_mesh = nullptr;
     }
-    if (lg_pressed && long_gun && !g_gun) {
+    if (!lg) g_take_again = false;
+    const bool again = g_take_again && long_gun && ik::holds(gun::mesh(w));   // the move is over and the gun is on the VR arms again
+    if (again) g_take_again = false;   // one try: a left hand that is elsewhere now takes it with a fresh grip
+    if ((lg_pressed || again) && long_gun && !g_gun) {
         API::UObject* m = gun::mesh(w);
         Transform mw, r, l;
         if (world_of(m, mw) && hand(controllers::RIGHT, r) && hand(controllers::LEFT, l)) {
@@ -303,7 +310,7 @@ void tick(float delta) {
 void on_view() {
     if (!settings::TWO_HAND_ON) return;
 
-    if (g_gun && g_gun_mesh != nullptr && ue::alive(g_gun_mesh)) {   // DC-001: the gun may have gone with its level since the tick
+    if (g_gun && g_gun_mesh != nullptr && ue::alive(g_gun_mesh) && ik::holds(g_gun_mesh)) {   // DC-001: the gun may have gone with its level since the tick
         Transform mw, r, l;
         // 2026-11-19 (Tefa, b031: a two-handed gun "starts moving on its own like curving upwards and stays"): every view
         // used to start from the gun as the LAST view left it. Where it points was re-aimed each time, but each view's two

@@ -928,6 +928,7 @@ attachments.registerOnGripUpdateCallback(function()
 	if uevrUtils.isInCutscene() then return nil end
 
     local weaponMesh = getWeaponMesh()
+	if SH2VR_MOVE == true then weaponMesh = nil end   -- sh2vr b197 (SH2-097): in a move the weapon is in James's own hand; the library sends it home
 	local flashlightMesh = getFlashlightMesh()
 	if configui.getValue("light_type") == 1 or configui.getValue("light_type") == 3 then
 		flashlightMesh = nil
@@ -952,6 +953,20 @@ attachments.registerOnGripUpdateCallback(function()
     --print( weaponMesh, rightHandComponent, weaponAttachSocket, flashlightMesh, leftHandComponent, flashlightAttachSocket)
     return rightHandComponent and weaponMesh, rightHandComponent, weaponAttachSocket, leftHandComponent and flashlightMesh, flashlightMesh and leftHandComponent, flashlightAttachSocket, defaultAttachOptions --, controllers.getController(Handed.Right)
 end)
+
+-- sh2vr (2026-12-25, b197, SH2-097): the weapon changes hands in the same frame the plugin sees a move begin or end, instead of at
+-- the grip loop's next look (200 ms). The library's own two functions, so its book of what hangs where stays right. A global on
+-- purpose: this file is near Lua's limit of local names. After a vault or climb the pack still counts a cutscene for a moment:
+-- the loop hangs the weapon back then.
+function SH2VR_ON_MOVE(now)
+	if now == true then
+		attachments.detachGripAttachments(Handed.Right)
+		return
+	end
+	if uevrUtils.isInCutscene() or configui.getValue("hands_type") ~= HandsType.IKArms then return end
+	local weaponMesh, arms = getWeaponMesh(), ik.getCurrentMesh()
+	if weaponMesh ~= nil and arms ~= nil then attachments.attachToMesh(weaponMesh, arms, "hand_r_bn", Handed.Right, defaultAttachOptions) end
+end
 
 local snapTurnState = {
 	rxState = 0,

@@ -12,6 +12,7 @@ namespace sh2vr::ik {
 void tick(float delta);     // once a frame, before the engine tick: make the rig when missing, else solve
 bool exists();
 API::UObject* mesh();       // the arms' PoseableMeshComponent, for the modules that hang things on it
+bool holds(API::UObject* part);   // this component hangs on the arms now (true too when that cannot be read)
 void destroy();
 void override_left(bool on, const ue::Vec3& effector_ws, const ue::Rot& rot_ws);   // rack.cpp: the left hand rides a gun part
 void override_right_turn(bool on, const ue::Quat& turn_ws);                         // twohand.cpp: the right hand turns with the long gun

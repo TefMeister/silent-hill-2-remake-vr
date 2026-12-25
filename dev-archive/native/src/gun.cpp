@@ -26,6 +26,15 @@ API::UObject* equipped() {
     return ue::alive(w) ? w : nullptr;
 }
 
+API::UObject* held() {
+    auto** c = ue::prop<API::UObject*>(pawn(), L"Combat");
+    auto* cls = ue::find_class(settings::WEAPON_MANAGER_CLASS);
+    API::UObject* sub = nullptr;
+    if (c == nullptr || *c == nullptr || cls == nullptr || !ue::call_ret(*c, L"FindSubcomponentByClass", {(API::UObject*)cls}, sub) || !ue::alive(sub)) return nullptr;
+    auto** slot = ue::prop<API::UObject*>(sub, L"EquippedWeapon");
+    return slot != nullptr && ue::alive(*slot) ? *slot : nullptr;
+}
+
 bool is_pistol(API::UObject* weapon) {
     if (!ue::alive(weapon)) return false;
     return ue::name_of((API::UObject*)weapon->get_class()).find(narrow(settings::PISTOL_CLASS)) != std::string::npos;

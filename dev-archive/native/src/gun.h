@@ -18,6 +18,7 @@ using ue::Vec3;
 API::UObject* pawn();
 API::UObject* ranged_part();                 // SHRangedCmbSubcomp of the pawn's Combat component
 API::UObject* equipped();                    // GetEquippedRangedWeapon, or nullptr
+API::UObject* held();                        // whatever weapon is in hand, melee too (the weapon manager's slot), or nullptr
 bool is_pistol(API::UObject* weapon);        // WeaponPistol_BP_C
 API::UObject* mesh(API::UObject* weapon);    // the weapon's skeletal mesh component ("Mesh")
 

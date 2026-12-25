@@ -808,6 +808,10 @@ void tick(float delta) {
 
 bool exists() { return g_rig != nullptr; }
 API::UObject* mesh() { return g_rig != nullptr ? g_rig->mesh : nullptr; }
+bool holds(API::UObject* part) {
+    auto** at = ue::prop<API::UObject*>(part, L"AttachParent");
+    return at == nullptr || (*at != nullptr && *at == mesh());
+}
 void destroy() { destroy_rig(g_rig); g_rig = nullptr; bridge::tell_lua("sh2vr_ik_mesh", ""); }
 
 void override_left(bool on, const Vec3& effector_ws, const Rot& rot_ws) { g_ov_on = on; g_ov_pos = effector_ws; g_ov_rot = rot_ws; }

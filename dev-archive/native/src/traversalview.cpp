@@ -411,6 +411,8 @@ void own_tick(float dt) {
 } // namespace
 
 bool in_traversal() { return g_in; }
+bool own_body() { return g_in && g_own && g_mode != 0 && firstperson::on(); }
+bool body_drawn() { return !g_hidden; }
 bool arms_hidden() { return ((g_in && g_own) || ((g_in || g_returning) && g_hide_arms)) && g_mode != 0 && firstperson::on(); }   // b132: own-body moves give the VR arms back when the move is over
 
 // b099 (2026-12-18, row SH2-071, Tefa on b097: "i'm going through the left side of the wall again"): where the head stands

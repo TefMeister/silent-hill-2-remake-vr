@@ -116,6 +116,14 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 		-- 2026-12-22 (SH2-105, flyhold.cpp): Enhanced VR Presence's camera flies: main.lua keeps the head's turn as it was
 		-- (no re-centre, the control rotation from the kept turn), so James and the view do not turn with the flown head
 		SH2VR_FLY = (eventData == "1")
+	elseif eventName == "sh2vr_move" then
+		-- 2026-12-25, b197 (SH2-097, moveweapon.cpp): James vaults, squeezes, crawls or climbs in his own body: main.lua sends the
+		-- weapon home to his own hand for it, and back to the VR arms after it
+		SH2VR_MOVE = (eventData == "1")
+		if SH2VR_ON_MOVE ~= nil then
+			local ok, err = pcall(SH2VR_ON_MOVE, SH2VR_MOVE)
+			if not ok then pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", "the weapon's change of hands failed: " .. tostring(err)) end) end
+		end
 	elseif eventName == "sh2vr_freeze" then
 		-- 2026-12-20, b124 (SH2-081): the plugin holds the last gameplay frame as a frozen world before a cutscene; the pack
 		-- treats it as a cutscene from that frame (the VR hands and arms go at once, Tefa's clip "cutscene start 1")

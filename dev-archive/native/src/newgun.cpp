@@ -41,6 +41,7 @@
 //     (for pictures; `part - 0` lets go).
 #include "newgun.h"
 #include "bridge.h"
+#include "moveweapon.h"
 #include "traversalview.h"
 
 #include <windows.h>
@@ -597,7 +598,7 @@ void pieces_tick(float delta) {
     static int said = 0;
     if ((since += delta) < settings::GUN_PIECES_CHECK_S) return;
     since = 0.0f;
-    if (bridge::hands_hidden() || traversalview::arms_hidden()) return;   // the arms are gone on purpose: so is what they hold
+    if (bridge::hands_hidden() || traversalview::arms_hidden() || moveweapon::busy()) return;   // the arms are gone on purpose: so is what they hold
     for (auto& g : g_guns) {
         if (!ue::alive(g.actor)) continue;
         if (!out(g) && dead(g.actor)) {   // destroyed a moment after the hand was emptied

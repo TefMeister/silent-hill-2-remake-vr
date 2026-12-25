@@ -85,8 +85,12 @@ bool name_says_head(const std::string& material_name) {
 }
 
 // 1. the weapon in hand: lit and shadowed by the torch (channel 0 added, channel 1 kept for the body's fill lights)
+// b197 [ID SH2-094] (Tefa 2026-12-20, b132, the first-encounter room: James's shadow from the window "full body but no weapon"):
+// until now only guns were asked for; in that room James holds the plank, and a melee weapon stayed on channel 1 alone, where a
+// light on channel 0 (that window, SH2-084) casts no shadow of it. In all kept logs only pistol, rifle and shotgun were ever moved.
 void weapon_channel() {
-    API::UObject* m = gun::mesh(gun::equipped());
+    API::UObject* w = gun::held();
+    API::UObject* m = gun::mesh(w);
     if (m == nullptr || m == g_weapon_mesh_done) return;
     Channels ch;
     if (!channels_of(m, ch)) return;
@@ -94,7 +98,7 @@ void weapon_channel() {
         ue::call(m, L"SetLightingChannels", {true, true, ch.c2});   // 0 for the torch, 1 kept for the body's fill lights
         Channels after;
         channels_of(m, after);
-        LOGI("%s shadows: the %s's mesh put on the torch's lighting channel (channels %d%d%d -> %d%d%d)", TAG, ue::name_of((API::UObject*)gun::equipped()->get_class()).c_str(),
+        LOGI("%s shadows: the %s's mesh put on the torch's lighting channel (channels %d%d%d -> %d%d%d)", TAG, ue::name_of((API::UObject*)w->get_class()).c_str(),
              (int)ch.c0, (int)ch.c1, (int)ch.c2, (int)after.c0, (int)after.c1, (int)after.c2);
     }
     g_weapon_mesh_done = m;
