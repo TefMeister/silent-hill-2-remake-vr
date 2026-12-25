@@ -1,0 +1,5 @@
+# shotgun-short.txt: the right shoulder, a short press = the game's own shotgun (drawn or put back)
+0.8 R=0.15,1.60,0.10
+0.15 rg
+0.8 R=0.15,1.30,-0.20
+1.0

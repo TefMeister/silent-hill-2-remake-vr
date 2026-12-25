@@ -1,6 +1,8 @@
 // ammo.cpp -- see ammo.h
 #include "ammo.h"
 #include "gun.h"
+#include "loadedrounds.h"
+#include "newgun.h"
 
 #include <cstring>
 #include <string>
@@ -99,6 +101,48 @@ void fill(API::UObject* weapon, int n) {
     set_rounds(weapon, n);
     out_of_ammo_visual(weapon, n <= 0);
     check(weapon, "filled");
+}
+
+namespace {
+// The game's list of the rounds in every stored gun: a map from the weapon's row name to a count, 20 bytes an entry (name 8,
+// count 4, the map's own links 8), found by name on the ranged combat part [verified-live 2026-12-25: pistol, shotgun, rifle
+// and "None" in it; recon/2026-12-25-pictures-and-empty-hand/roundslist.py]. Only an entry that is there is written.
+struct RoundsEntry { int32_t name[2]; int32_t count; int32_t links[2]; };
+static_assert(sizeof(RoundsEntry) == 20 && sizeof(API::FName) == 8);
+struct RoundsMap { RoundsEntry* data; int32_t num, max; };
+
+RoundsEntry* listed_gun() {
+    API::UObject* sub = gun::ranged_part();
+    auto** combat = ue::prop<API::UObject*>(gun::pawn(), L"Combat");
+    auto* cls = ue::find_class(settings::WEAPON_MANAGER_CLASS);
+    API::UObject* manager = nullptr;
+    API::FName row{};
+    if (sub == nullptr || combat == nullptr || *combat == nullptr || cls == nullptr) return nullptr;
+    if (!ue::call_ret(*combat, L"FindSubcomponentByClass", {(API::UObject*)cls}, manager) || !ue::alive(manager)) return nullptr;
+    if (!ue::call_ret(manager, L"GetEquippedWeaponName", {}, row) || ue::is_none(row)) return nullptr;
+    auto* map = sub->get_property_data<RoundsMap>(L"WeaponsAmmoCounts");
+    if (map == nullptr || map->data == nullptr || map->num < 1 || map->num > settings::ROUNDS_LIST_MAX || map->max < map->num) return nullptr;
+    for (int i = 0; i < map->num; ++i)
+        if (std::memcmp(map->data[i].name, &row, sizeof row) == 0) return &map->data[i];
+    return nullptr;
+}
+} // namespace
+
+void tick(float delta) {
+    static LoadedRounds seen;
+    static int said = 0;
+    API::UObject* w = newgun::in_hand() ? nullptr : gun::equipped();   // ours keep their own count
+    const int n = w != nullptr ? rounds(w) : -1;
+    const int write = seen.tick(n < 0 ? nullptr : w, n, delta);
+    if (write < 0) return;
+    RoundsEntry* e = listed_gun();
+    if (e == nullptr || e->count < 0 || e->count > settings::ROUNDS_LIST_COUNT_MAX || write > settings::ROUNDS_LIST_COUNT_MAX) {
+        if (said++ < 40) LOGW("%s ammo: loaded by hand: %d round(s) in the gun, but the game's list has no entry for it: a put-away before the next shot loses them", TAG, write);
+        return;
+    }
+    const int was = e->count;
+    e->count = write;
+    if (said++ < 40) LOGI("%s ammo: loaded by hand: %d round(s) in the gun, the game's list %d -> %d (kept through a put-away)", TAG, write, was, write);
 }
 
 } // namespace sh2vr::ammo

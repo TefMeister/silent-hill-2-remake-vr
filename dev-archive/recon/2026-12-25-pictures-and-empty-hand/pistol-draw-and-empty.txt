@@ -1,0 +1,39 @@
+# pistol-draw-and-empty.txt: whatever is in the hand, the game's pistol drawn at the right hip (short press) and shot until it
+# clicks (16 pulls). Then owed-rack-put-away.txt.
+0.6 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.15 rg say=short-press
+1.2 R=0.15,1.30,-0.20 say=pistol-expected
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.12 rt
+0.42
+0.5 say=empty-expected

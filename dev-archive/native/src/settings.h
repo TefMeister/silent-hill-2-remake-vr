@@ -760,6 +760,7 @@ constexpr const wchar_t* FADEPANEL_KEEP_FILE = L"sh2vr_fadepanel_keep.txt";   //
 
 // ---- the manual-reload port (ammo.cpp; modding-notes/2026-10-24b-manual-reloads-re8-recipe-design.md) ----
 // LukasBlaster7's "MCP-confirmed" numbers for the game build he had [reported]:
+constexpr int ROUNDS_LIST_MAX = 64, ROUNDS_LIST_COUNT_MAX = 200;   // the game's list of stored guns' rounds (ammo.cpp): more entries or rounds than this = not that list
 constexpr size_t CLIP_ROUNDS_OFFSET = 0xBB4;   // the rounds in the gun, an int on the weapon (HasAnyAmmoInClip reads it)
 constexpr const char* RELOAD_GUN_CLASSES[] = {"WeaponPistol_BP_C", "WeaponShotgun_Alt_D_BP_C", "WeaponRifle_BP_C"};
 constexpr int CLIP_SIZE_FALLBACK = 10;                  // the pistol's WeaponClipSize when the property cannot be read

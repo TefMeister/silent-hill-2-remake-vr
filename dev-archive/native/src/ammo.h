@@ -19,5 +19,6 @@ int carried(API::UObject* weapon);                   // the ammo carried, from t
 int take_carried(API::UObject* weapon, int n);       // removes up to n from the carried ammo; returns what was taken
 void out_of_ammo_visual(API::UObject* weapon, bool empty);   // the gun's own empty pose (the pistol's slide locked back)
 void fill(API::UObject* weapon, int n);              // rounds = n, the empty pose off when n > 0
+void tick(float delta);                              // once a frame, after the reloads: rounds loaded by hand go into the game's own list too (loadedrounds.h)
 
 } // namespace sh2vr::ammo

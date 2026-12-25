@@ -9,6 +9,8 @@ R = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(R, "2026-12-05-right-eye"))
 sys.path.insert(0, os.path.join(R, "2026-12-09b-shared-map-live"))
 sys.path.insert(0, os.path.join(R, "2026-12-03b-graded-bar"))
+sys.path.insert(0, os.path.expanduser("~/github-backups/silent-hill-2-remake-vr/dev-archive/tools/sim"))
+import quietkey
 import ue
 import eyematch as em
 import vb_sim
@@ -23,7 +25,9 @@ def running(name):
 
 
 def key(k, wait=0.6):
-    ue.post("/api/input/key", {"key": k, "eventType": "tap"}); time.sleep(wait)
+    # 2026-12-25: posted to the game's window; the connector's key pulls the game to the front every time (Tefa works beside it)
+    if k not in quietkey.VK or not quietkey.tap(k): ue.post("/api/input/key", {"key": k, "eventType": "tap"})
+    time.sleep(wait)
 
 
 def pawn():

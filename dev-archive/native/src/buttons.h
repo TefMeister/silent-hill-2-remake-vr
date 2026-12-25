@@ -4,6 +4,8 @@
 #include <Windows.h>
 #include <Xinput.h>
 
+#include <string>
+
 namespace sh2vr::buttons {
 
 // From the plugin's on_xinput_get_state, after input::on_state has kept the real controller: rewrites `state` into
@@ -20,6 +22,11 @@ bool skip_button_down();   // b135: the game's B is being sent as the cutscene s
 
 // A menu, the inventory, the map, a note or an examine screen has the controls (buttons pass through as menu buttons).
 bool menu_open();
+// 2026-12-25 (SH2-118): something the game may hand out a weapon for is going on: a menu, a cutscene (or no movement control),
+// the trigger or interact held. holsters.cpp: what comes into an empty hand without any of it goes back.
+bool may_bring_weapon();
+// for the log line when a weapon came by itself: which buttons the game last saw and how long ago, the mouse and keys 1-4 too
+std::string last_seen_by_game();
 // The map is showing on screen (2026-10-31: holsters.cpp notices Quest X closing it).
 bool map_showing();
 

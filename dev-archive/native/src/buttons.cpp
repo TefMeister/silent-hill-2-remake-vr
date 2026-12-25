@@ -223,6 +223,7 @@ bool game_says_cutscene() {
 
 bool sprinting() { return g_sprint; }
 bool menu_open() { return g_menu; }
+bool may_bring_weapon() { return g_menu || g_x_back.load() || input::right_trigger() || input::held(XINPUT_GAMEPAD_A); }
 bool map_showing() { return g_map_showing; }
 void press_for_game(WORD buttons, int polls) { g_queued = buttons; g_queued_polls = polls; }
 void press_for_game_ms(WORD buttons, int ms) { g_timed_buttons.store(buttons); g_timed_until.store(GetTickCount64() + (unsigned long long)ms); }
@@ -238,6 +239,37 @@ void apply_queued(XINPUT_STATE& state) {
 }
 } // namespace
 
+// 2026-12-25 (SH2-117 / SH2-118): what the game last saw, for the line when a weapon comes by itself
+std::atomic<unsigned long long> g_seen_at{0};
+std::atomic<unsigned> g_seen{0};        // the pad's buttons, 0x10000 = LT, 0x20000 = RT
+std::atomic<int> g_dpad_kept{0};
+unsigned long long g_keys_at[6] = {};
+constexpr int KEYS[6] = {VK_LBUTTON, VK_RBUTTON, '1', '2', '3', '4'};
+void note_seen(const XINPUT_STATE& s) {
+    const unsigned now = s.Gamepad.wButtons | (s.Gamepad.bLeftTrigger > settings::TRIGGER_PRESSED_OVER ? 0x10000u : 0u) | (s.Gamepad.bRightTrigger > settings::TRIGGER_PRESSED_OVER ? 0x20000u : 0u);
+    if (now != 0) { g_seen.store(now); g_seen_at.store(GetTickCount64()); }
+}
+void keys_tick() { for (int i = 0; i < 6; ++i) if (GetAsyncKeyState(KEYS[i]) & 0x8000) g_keys_at[i] = GetTickCount64(); }
+std::string last_seen_by_game() {
+    const unsigned long long now = GetTickCount64();
+    char a[200];
+    if (g_seen_at.load() == 0) std::snprintf(a, sizeof a, "the game saw no pad button yet");
+    else std::snprintf(a, sizeof a, "the last pad button the game saw: 0x%X, %.1f s ago", g_seen.load(), (now - g_seen_at.load()) / 1000.0);
+    std::string out = a;
+    static const char* names[6] = {"left mouse button", "right mouse button", "key 1", "key 2", "key 3", "key 4"};
+    for (int i = 0; i < 6; ++i)
+        if (g_keys_at[i] != 0 && now - g_keys_at[i] < 30000) { std::snprintf(a, sizeof a, ", %s %.1f s ago", names[i], (now - g_keys_at[i]) / 1000.0); out += a; }
+    return out;
+}
+// the injector's thumb-rest rule, looked at every few seconds (its settings are read in some time after our start)
+void injector_dpad_tick(float delta) {
+    static float since = 0.0f; static int said = 0;
+    if (!settings::DPAD_KEPT_IN_PLAY || (since += delta) < 5.0f) return;
+    since = 0.0f;
+    if (API::VR::get_mod_value<std::string>(settings::INJECTOR_DPAD_KEY).rfind("true", 0) != 0) return;
+    API::get()->param()->vr->set_mod_value(settings::INJECTOR_DPAD_KEY, "false");
+    if (said++ < 3) LOGI("%s buttons: the injector's 'thumb on the rest = the left stick is the direction buttons' was on: switched off (it stops the walk and draws a weapon)", TAG);
+}
 std::atomic<bool> g_skip_down{false};
 bool skip_button_down() { return g_skip_down.load(); }
 void on_input(XINPUT_STATE& state) {
@@ -295,6 +327,7 @@ void on_input(XINPUT_STATE& state) {
         }
         menu_button_out(state);
         apply_queued(state);
+        note_seen(state);
         g_ls_was = ls_click; g_lt_was = lt; g_rs_up_was = rs_up;
         g_flash_pulse = g_turn_pulse = 0;
         ++g_rewrites;
@@ -346,13 +379,23 @@ void on_input(XINPUT_STATE& state) {
     if (g_flash_pulse > 0) --g_flash_pulse;
     state.Gamepad.bLeftTrigger = 0;
     menu_button_out(state);
+    if (constexpr WORD DPAD = XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT; settings::DPAD_KEPT_IN_PLAY && down(state, DPAD)) {
+        static bool was = false; static WORD last = 0;
+        const WORD d = state.Gamepad.wButtons & DPAD;
+        if ((!was || d != last) && g_dpad_kept.fetch_add(1) < 12) LOGI("%s buttons: a direction button of the pad (0x%X) in play: kept from the game (left / down / right would draw the pistol, the shotgun, the rifle)", TAG, d);
+        was = true; last = d;
+        set(state, DPAD, false);
+    }
     apply_queued(state);
+    note_seen(state);
     (void)rg;
     ++g_rewrites;
     (void)line;
 }
 
-void tick(float) {
+void tick(float delta) {
+    keys_tick();
+    injector_dpad_tick(delta);
     const bool no_pawn = API::get()->get_local_pawn(0) == nullptr;
     bool open = no_pawn;
     const char* why = no_pawn ? "no player yet" : "play";

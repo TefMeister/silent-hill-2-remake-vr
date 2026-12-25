@@ -82,6 +82,8 @@
 #include "selfprof.h"
 #include "input.h"
 #include "rack.h"
+#include "ammo.h"
+#include "behind.h"
 #include "reload.h"
 #include "revolver.h"
 #include "sawnoff.h"
@@ -112,7 +114,7 @@ public:
 
     void on_custom_event(const char* name, const char* data) override { bridge::on_custom_event(name, data); }
 
-    bool on_message(HWND, UINT msg, WPARAM wparam, LPARAM) override { fire::on_message(msg, wparam); holsters::on_message(msg, wparam); frontgrip::on_message(msg, wparam); return true; }
+    bool on_message(HWND, UINT msg, WPARAM wparam, LPARAM) override { fire::on_message(msg, wparam); holsters::on_message(msg, wparam); frontgrip::on_message(msg, wparam); return behind::passes(msg, wparam); }
 
     void on_xinput_get_state(uint32_t* retval, uint32_t user_index, XINPUT_STATE* state) override {
         if (state == nullptr) return;
@@ -132,7 +134,7 @@ public:
         flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
-        { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
+        { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); behind::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
         stuckreload::tick(delta);   // 2026-12-23 (F-554): the game's reload state never left on (before the holsters: a refused draw)
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
@@ -148,7 +150,7 @@ public:
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
         { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); revolver::tick(delta); sawnoff::tick(delta); tommy::tick(delta); }   // 2026-12-22 (SH2-107): the stand-in revolver's rounds by hand
+        { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); revolver::tick(delta); sawnoff::tick(delta); tommy::tick(delta); ammo::tick(delta); }   // 2026-12-22 (SH2-107): the stand-in revolver's rounds by hand
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
         { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); arms::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
         { selfprof::Scope sp_(selfprof::HANDS); hands::tick(delta); }

@@ -11,9 +11,21 @@ constexpr const wchar_t* PADBOX_NATIVE_CLASS = L"Class /Script/GameBase.LostPadW
 constexpr float PADHOLD_FILES_S = 1.0f;      // how often the two switch files are read
 constexpr float PADWATCH_FIRST_S = 60.0f;     // DC-002: the first count of who reads the pad, this long after the first poll
 constexpr float PADWATCH_AGAIN_S = 10.0f;     // and again only when something new was seen, at most this often
-constexpr float START_EMPTY_WATCH_S = 25.0f;  // SH2-118: a weapon the game hands out this long after a load goes back (it came within 25 s in 20 of 91 kept runs)
-constexpr float START_EMPTY_MENU_S = 2.0f;    // a menu open earlier than this belongs to the load, not to the player
+constexpr float START_EMPTY_MENU_S = 2.0f;    // a menu open earlier than this belongs to the load, not to the player (emptywatch.h)
+// SH2-117 / SH2-118 (2026-12-25): the pad's direction buttons never reach the game in play: left / down / right draw the pistol,
+// the shotgun, the rifle [verified-live 2026-12-25, connector, n=1: down = the shotgun 0.13 s later, combat state 2, the arm's own
+// draw animation], and no button of ours is one (the map's own press is added after this)
+constexpr bool DPAD_KEPT_IN_PLAY = true;
+// the cause of both (2026-12-25, dangerdraw.cpp): an enemy near = "in danger" = the game draws the last used weapon, every second.
+// While the hand is meant to be empty James is "not in danger" by the game's own switch
+constexpr bool DANGER_DRAWS_NOTHING = true;
+constexpr const wchar_t* ENEMIES_PART_CLASS = L"Class /Script/SHProto.SHEnemiesManageCmbSubcomp";
+constexpr float DANGER_LOOK_S = 1.0f;        // and how often the switch is looked at again (a load brings a new James)
+// and the injector's own "a thumb on the right rest turns the left stick into the direction buttons" goes off: with it a player
+// whose thumb rests there does not walk, he draws a weapon
+constexpr const char* INJECTOR_DPAD_KEY = "VR_DPadShifting";
 constexpr int PADWATCH_LINES = 6;             // and never more lines than this in a run
+constexpr const wchar_t* BEHIND_FILE = L"sh2vr_behind.txt";   // present = the game runs on behind other windows (test runs only; behind.cpp)
 constexpr float PADBOX_LOOK_S = 0.5f;        // how often the box is looked for
 constexpr float PADBOX_LOOK_UP_S = 0.25f;    // and while it is up
 constexpr int PADBOX_TRIES = 3;              // pad A presses per box at most

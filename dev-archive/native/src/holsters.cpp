@@ -52,6 +52,7 @@
 #include <string_view>
 
 #include "common.h"
+#include "dangerdraw.h"
 #include "emptywatch.h"
 #include "controllers.h"
 #include "gun.h"
@@ -561,23 +562,26 @@ void tick(float delta) {
     // the hands begin empty: a weapon the game put in the hand with no grip held goes back once per pawn
     if (!g_started) {
         g_started = true;
-        g_empty.after_load(settings::START_EMPTY_WATCH_S);
+        g_empty.after_load();
         g_play_s = 0.0f;
     }
     g_play_s += delta;
     if (g_empty.on()) {
         const std::string name = equipped_name(weapon_manager());
-        // a NEW squeeze (the one that put the weapon away is still held), or a menu opened in play (a weapon picked there is his)
-        const bool his = squeezed || (g_play_s > settings::START_EMPTY_MENU_S && buttons::menu_open());
+        // a NEW squeeze (the one that put the weapon away is still held), a draw of ours on its way, or, once in play, what the
+        // game itself gives a weapon for: a menu, the trigger, interact, a cutscene (buttons.cpp)
+        const bool his = squeezed || g_holding || newgun::draw_asked() || (g_play_s > settings::START_EMPTY_MENU_S && buttons::may_bring_weapon());
         const auto what = g_empty.tick(delta, hand_full(name), his);
         char w[160];
         if (what == EmptyWatch::PUT_BACK) {
             const bool ours = newgun::in_hand();      // ours never comes by itself; if one ever does, it goes its own way
             if (ours) newgun::request_away();
             std::snprintf(w, sizeof w, "the game drew the %s by itself: %s (try %d)", ours ? "plugin's gun" : name.c_str(), ours || unequip() ? "put back, the hand stays empty" : "could not put it back", g_empty.tries);
-            say(w);
+            LOGI("%s holsters: %s", TAG, w);   // not say(): its lines run out in a long run
+            LOGI("%s holsters: ... %.0f s into play; %s; the game's combat state: %s", TAG, g_play_s, buttons::last_seen_by_game().c_str(), fire::combat_state().c_str());
         } else if (what == EmptyWatch::GAVE_UP) say("a weapon the game drew by itself will not go back: left in the hand");
     }
+    dangerdraw::tick(delta, g_empty.on());
 
     TV hand{};
     const bool have_hand = right_hand(hand);

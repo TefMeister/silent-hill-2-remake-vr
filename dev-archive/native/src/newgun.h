@@ -42,4 +42,5 @@ bool front_spot(const ue::Transform& mesh_world, ue::Vec3& pos, ue::Quat& rot); 
 bool slide_part(const char* gun, const char* part, double back_cm);   // a named part moved back along the barrel from its rest
 void request_draw(const char* gun);         // the holster spot: into the hand (only when owned); another of ours in hand steps aside first (SH2-109)
 void request_away();                        // the holster spot: the one in hand back, its rounds kept
+bool draw_asked();                          // a draw was asked for just now (2026-12-25: the game's own gun comes first, and that one is wanted)
 } // namespace sh2vr::newgun

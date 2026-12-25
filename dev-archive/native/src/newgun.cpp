@@ -396,7 +396,9 @@ void step_aside(Gun& g) {
     put_by(g);
 }
 
+unsigned long long g_draw_asked_at = 0;
 void draw(Gun& g) {
+    g_draw_asked_at = GetTickCount64();
     if (out(g)) { LOGI("%s newgun: draw: already in hand", TAG); return; }
     API::UObject* wm = manager();
     auto** slot = held_slot();
@@ -546,6 +548,7 @@ void request_draw(const char* gun) {
     if (g->owned) draw(*g); else LOGI("%s newgun: no %s to draw: it has not been picked up", TAG, g->def->name);
 }
 void request_away() { if (Gun* g = gun_out()) away(*g); }
+bool draw_asked() { return g_draw_asked_at != 0 && GetTickCount64() - g_draw_asked_at < (unsigned long long)((DRAW_WAIT_S + 0.5f) * 1000.0f); }
 
 // F-555 (2026-12-23): the sawn-off was once found with all its pieces switched off: it fired and reloaded unseen, through every
 // put-away and draw, until it was made anew [verified-live 2026-12-23, robot, n=1; the cause not found]. Whatever hides the arms
