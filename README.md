@@ -47,7 +47,7 @@ Where it stands (2026-12-23)
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-24):** Build 179: three new guns (a revolver, a lever-action sawn-off, a tommy gun) are held in two hands, worked by hand and swapped for each other, and the game's own shotgun and rifle no longer block the next draw after a shot, now also on the real headset with the robot's hands; stand-in models, not worn yet.
+**Newest (2026-12-25):** Build 195: three new guns (a revolver, a lever-action sawn-off, a tommy gun) are drawn, fired, reloaded by hand and swapped, and now last through dodges, the save menu and a death, each with its own ammo counter on the gun; a gun can wear real steel and wood. Played for 14 minutes by the robot's hands on the pretend headset without a crash; stand-in models, not worn yet.
 <!-- /where it stands -->
 
 Played in a real headset since October 2026; still being built, now at build 177. Newest: three extra guns, a revolver, a
