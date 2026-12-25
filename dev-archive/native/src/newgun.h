@@ -23,6 +23,7 @@ API::UObject* actor(const char* gun);   // that gun's actor while it is in hand,
 bool in_hand();                         // a gun of ours is what the game's weapon manager holds
 bool in_hand(const char* gun);
 const char* name_in_hand();             // its name, or ""
+float counter_right_cm();               // how much further right the ammo counter stands with it (0 with the game's guns)
 bool part_place(const char* gun, const char* part, ue::Vec3& out);   // a named part's place in the world (a parts line "mesh:drum ...")
 void open_cylinder(bool open);   // the revolver's drum swung out to the left (on its crane), or back
 bool pickup_in_reach();          // the right hand is within reach of a lying gun or an ammo box: a right grip is the pickup's, not a holster's

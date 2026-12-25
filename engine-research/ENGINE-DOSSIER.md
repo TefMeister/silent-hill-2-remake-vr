@@ -1924,3 +1924,6 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   ends it, standing still ends it; a press while standing does nothing. Top speed 108 back, 130 forward, up to 285 running
   `[verified-live 2026-12-25, n=4]`.
 - **In danger** the game gives the hand a weapon back after the save menu, in peace it does not `[verified-live 2026-12-25, n=1 each]`.
+- **The red 0 of an empty gun** is an animation inside the ammo read-out (`NoCurrrentAmmoAnim`, the game's own spelling) that leaves
+  `NotificationText_CurrentAmmo.ColorAndOpacity` at (0.5, 0.1, 0.1). A read-out that never hides keeps it: set it white by `SetColorAndOpacity`
+  `[verified-live 2026-12-25, b194, n=1; by hand through the connector n=1]`.

@@ -65,6 +65,7 @@ struct Def {
     int box_rounds;                // an ammo box's rounds when its line names none
     const char* box_look;          // an ammo box's look when the gun has no _ammo_parts.txt
     Motion motion;
+    float counter_right_cm = 0.0f; // the ammo counter further right than Tefa's place, for a gun too wide for it
 };
 constexpr Def DEFS[] = {
     {"revolver", "the revolver", L"BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C",
@@ -78,7 +79,7 @@ constexpr Def DEFS[] = {
     // b176: the tommy gun on the pistol's class (tommy.cpp: a held trigger, a magazine by hand)
     {"tommy", "the tommy gun", L"BlueprintGeneratedClass /Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C",
      L"/Game/Game/Gameplay/Weapons/Pistol/WeaponPistol_BP.WeaponPistol_BP_C", L"Pistol", "WeaponPistol", L"sh2vr_newgun_tommy", 30, 30,
-     "colour 0.30 0.32 0.20\ncube - 0 0 0  0 0 0  10.0 5.0 6.0\n", Motion::NONE},
+     "colour 0.30 0.32 0.20\ncube - 0 0 0  0 0 0  10.0 5.0 6.0\n", Motion::NONE, 5.0f},   // 2026-12-25: its body hid the rounds (seen in the headset picture)
 };
 constexpr int GUN_COUNT = (int)(sizeof(DEFS) / sizeof(DEFS[0]));
 

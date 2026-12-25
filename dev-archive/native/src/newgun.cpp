@@ -549,6 +549,7 @@ API::UObject* actor(const char* gun) { Gun* g = by_name(gun); return g != nullpt
 bool in_hand() { return gun_out() != nullptr; }
 bool in_hand(const char* gun) { Gun* g = by_name(gun); return g != nullptr && out(*g); }
 const char* name_in_hand() { Gun* g = gun_out(); return g != nullptr ? g->def->name : ""; }
+float counter_right_cm() { Gun* g = gun_out(); return g != nullptr ? g->def->counter_right_cm : 0.0f; }
 bool part_place(const char* gun, const char* name, ue::Vec3& place) {
     Gun* g = by_name(gun);
     if (g == nullptr) return false;

@@ -1,0 +1,19 @@
+# pause-hands.txt (SH2-131): the pause menu (menu button HELD 0.6 s; a tap is the inventory), the right hand at the hip: grips and B must draw
+# and open nothing; closed with X, then a draw works. First X once: whatever is still open is closed
+0.15 x say=close-what-is-open
+2.0
+0.8 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.6 menu say=pause
+2.0
+0.9 rg say=long-grip-in-the-pause
+1.0
+0.15 rg say=short-grip-in-the-pause
+1.0
+0.9 lg say=left-grip-in-the-pause
+1.0
+0.15 x say=closed
+2.0
+0.9 rg say=draw-in-play
+2.0
+0.15 rg say=put-back
+1.0

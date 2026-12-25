@@ -1,0 +1,10 @@
+# rifle-nothing-owed.txt (SH2-103, F-603): the rifle drawn, its bolt worked by nobody and nothing fired since: is a case thrown out at the draw?
+0.8 R=-0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.9 rg say=rifle-1
+3.0
+0.15 rg say=away
+2.0
+0.9 rg say=rifle-2
+3.0
+0.15 rg say=away
+2.0

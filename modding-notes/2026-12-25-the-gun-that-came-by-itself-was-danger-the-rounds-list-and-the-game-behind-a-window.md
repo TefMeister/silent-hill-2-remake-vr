@@ -99,7 +99,8 @@ hands and guns are back, nothing named "NoWeapon" in the file. Two things turned
 
 - **The counter on the gun stayed away and the flat one came back (F-599; cured in b192).** At a death the game unloads its classes and loads them again.
   Our lookup (`find_class`) asked only "does anything live at the old address?", and something else had moved in there. `ue::Held` now knows a thing by
-  address AND name. 5 of 5 deaths right since; in one of them the log says "ANOTHER thing stands at the old address", the exact case.
+  address AND name. Right after every death since. Counted from the kept log: James died 5 times on b192, but the counter had not been made yet
+  before the first, so 4 of those test it (4 of 4; in 3 the log says "ANOTHER thing stands at the old address", the exact case). b194: 6 more, all right. In all: 10 of 10.
 - **The arms hang sideways until the first step (SH2-104, known).** James is loaded with his shoulders turned 90 degrees from the view; the right hand
   is 23 cm from its controller instead of 9. A step cures it. With `headanchor 22 8 0.2` in `sh2vr_arms.txt` it is right at once (0 degrees,
   9 cm; n=1 each way). One more reason for Tefa to wear that switch. `bodyturn.py` measures it.
@@ -115,10 +116,39 @@ hands and guns are back, nothing named "NoWeapon" in the file. Two things turned
   a grip still held when the menu closes draws nothing. The map: out, pages by RT / LT, put back, closed with X: as before.
 - X and B do nothing in play, A is "use", Y the inventory, the right stick's click the dodge.
 
+## The number stays red after an empty gun (SH2-041, F-602; b194)
+
+With the pistol in hand (10 | 42) the 10 stood dark red. The game paints an empty gun's 0 red with an animation of the read-out. The HUD's own read-out gets
+its white back when it shows itself anew; our copy on the gun never hides, so it stayed red for every gun after the empty one. b194 sets a number above 0
+back to white at every refresh (`SetColorAndOpacity`; `ue.cpp` now also hands over a SlateColor). Seen with `countercolour.py`: the empty tommy gun red,
+the pistol after it white (n=1).
+
+**The tommy gun's body hid the rounds** (seen in the simulator's picture on b194: only the "90" of "0 | 90" stood beside the gun). b195: a column in the table of
+our guns (`newgun_impl.h`, `counter_right_cm`), 5 cm further right for the tommy gun only; the whole "0 | 90" is in view in both eyes, the rifle's counter stands on
+Tefa's place as before.
+
+## The torch in both eyes (SH2-014)
+
+The simulator's own capture by the barred window, both hands up, torch on: the light spot on the wall, both arms and the pistol are alike in both eyes, no shadow
+in one eye only (b193, one place, one picture). Our own `eyeshot.py` gave coloured blocks for the left half there and still said "clean": a fault of that tool
+(F-604), use the simulator's capture.
+
+## The long run and the last checks (b194, b195)
+
+- **`soak.sh 14` (SH2-122): 14 minutes of everything**: every gun drawn and fired, dodges, runs, turns, inventory, map, 4 deaths, 3 automatic saves. No crash, no
+  invisible gun, memory 6.75 to 6.87 GB, 15.5 to 18 ms a frame. (One bump to 32 ms was the PC busy with this session's own saving: gone once that stopped.)
+- **Dying with each of our guns in hand** (`die-with.sh`): sawn-off and tommy gun once each on b194, the revolver 4 times before (b191, b192): the game destroys the gun, a new
+  one is made, the next draw and its counter are right.
+- **The hands in every menu (SH2-131):** inventory, pause menu (menu button HELD; a tap is the inventory, and a second tap does not close it, X does) and save menu: long, short and
+  left grips draw nothing; right after closing the revolver comes.
+- **Vibration errors in the log** ("Failed to apply haptic feedback: XR_ERROR_VALIDATION_FAILURE") come on the pretend headset only, only while the game's own rumble
+  is strong, never on the real one (0 in 9 kept runs), and stood there on 23 December too. Not ours; most likely a strength above 1.0 that the simulator refuses `[hypothesis]`.
+- **The dev command file runs its last line at every start** (`sh2vr_newgun.txt`): empty it after a test session (done), or the next start draws that gun (F-606).
+
 ## A case at the rifle's draw (SH2-103, small, left)
 
 The rifle drawn with its bolt still owed throws out a case 0.56 s later (3 of 3), the same 0.56 s as after a shot, so by the game's own clock and not by our
-message to the scripts (sent at 0.3 s). The shotgun does not. Whether it also happens with nothing owed was not checked.
+message to the scripts (sent at 0.3 s). The shotgun does not. With nothing owed: no case (0 of 2, b194), so it belongs to the owed bolt.
 
 ## Two ammo counters (SH2-128, F-598; b189)
 

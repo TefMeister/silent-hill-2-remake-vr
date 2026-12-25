@@ -32,6 +32,7 @@ constexpr int NV = 9;
 float g_v[NV] = {1.0f, settings::AMMO_COUNTER_LOC[0], settings::AMMO_COUNTER_LOC[1], settings::AMMO_COUNTER_LOC[2],
                 settings::AMMO_COUNTER_ROT[0], settings::AMMO_COUNTER_ROT[1], settings::AMMO_COUNTER_ROT[2], settings::AMMO_COUNTER_SCALE, settings::AMMO_COUNTER_BRIGHTNESS};
 bool g_placed = false;
+float g_further_right = 0.0f;        // cm, for a gun of ours that would hide the counter (newgun_impl.h's table)
 API::UObject* g_gun = nullptr;       // what the read-out last showed: the gun, its rounds, the rounds carried
 int g_rounds = -2, g_carried = -2;
 float g_again_in = 0.0f;
@@ -106,7 +107,7 @@ bool make(API::UObject* pawn) {
 
 void place() {
     if (g_placed || g_comp == nullptr) return;
-    ue::call(g_comp, L"K2_SetRelativeLocationAndRotation", {ue::Vec3{g_v[1], g_v[2], g_v[3]}, ue::Rot{g_v[4], g_v[5], g_v[6]}, false});
+    ue::call(g_comp, L"K2_SetRelativeLocationAndRotation", {ue::Vec3{g_v[1], g_v[2] + g_further_right, g_v[3]}, ue::Rot{g_v[4], g_v[5], g_v[6]}, false});
     ue::call(g_comp, L"SetRelativeScale3D", {ue::Vec3{g_v[7], g_v[7], g_v[7]}});
     ue::call(g_comp, L"SetTintColorAndOpacity", {ue::Color{g_v[8], g_v[8], g_v[8], 1.0f}});
     g_placed = true;
@@ -164,6 +165,7 @@ void tick(float delta) {
         ue::call(g_comp, L"SetHiddenInGame", {!want, false});
     }
     if (!want) return;
+    if (const float r = newgun::counter_right_cm(); r != g_further_right) { g_further_right = r; g_placed = false; }
     place();
     // The copy is not listening to the game (the HUD's own one is bound by the HUD): its numbers are refreshed by
     // the game's own event whenever the gun, its rounds or the rounds carried change, and once a second besides

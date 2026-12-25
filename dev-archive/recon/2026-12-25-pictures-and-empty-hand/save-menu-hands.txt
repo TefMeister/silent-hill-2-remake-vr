@@ -1,0 +1,17 @@
+# save-menu-hands.txt (SH2-131): the save menu open (A at the prison gun room's start), the right hand at the hip: grips must draw nothing;
+# closed with X, then a draw works. After an automatic save James loads elsewhere: tosavespot.py first
+0.8 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.15 a say=save-menu
+3.0
+0.9 rg say=long-grip-in-the-save-menu
+1.0
+0.15 rg say=short-grip-in-the-save-menu
+1.0
+0.9 lg say=left-grip-in-the-save-menu
+1.0
+0.15 x say=closed
+4.0
+0.9 rg say=draw-in-play
+2.0
+0.15 rg say=put-back
+1.5
