@@ -1961,3 +1961,9 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - Order in a frame: our tick, the engine's tick (fade tracks, end handlers), the views. What is set in our tick alone can be changed before it is drawn.
 - Two functions of the game's own read the same fields (exe+1B3A1B0, exe+1B3A5F0), not looked into. exe+431BA10 saves them before a fade track plays.
 - `cutfade.cpp` finds the colour's place again at run time by a mark in the black (1.1e-5, 2.3e-5, 3.7e-5), so a game update does not break it.
+
+## 43. What moves the power lines (2026-12-25 /pd, SH2-098) `[measured, the game's files]`
+- `CableTrim_01_B_MI` (slot `CableTrim_01_A_MI` of every MERGED_CableConnect mesh) -> parent `/Game/Shared/Materials/Simple/StandardRandomMovmentWS` ->
+  function `FNCRandomMotionSimple`: RandomMotionAmplitud 10, RandomMotionAplituedPerAxis (0.525, 0.519, 1.0), RandomMotionNoiseSize 2000, RandomMotionSpeed 0.25.
+- The noise formula is only in the compiled vertex shader, not read yet. Note `2026-12-25c`.
+- CUE4Parse 1.2.2 reads only the first property of this game's material instances (the rest by `matparam.py`).

@@ -1,7 +1,12 @@
 // wiremesh -- reads the game's own power-line meshes from the user's own game files (row SH2-065).
 // list <paks dir>                      : every package whose name has "Cable" in it
 // dump <paks dir> <usmap> <out dir>    : each cable mesh's LOD0 points and triangles, one text file per mesh
+// mats <paks dir> <usmap> [mesh name part] : the materials on one mesh, their parents and their parameters
 // Nothing of the game's goes into the repo: the output folder lives outside it.
+// imp <paks dir> <usmap> <package name>... : what a package imports and its exports as text; the raw bytes and the names beside it (in the
+//                                            current folder: run it outside the repo)
+// NEVER ONLINE (2026-12-25): the reader fetches a native unpacking library from the internet by itself when it has none; every download
+// goes through the checks (safe_get.py) or not at all, so all web access is shut off below and its own C# unpacker does the work.
 using CUE4Parse.Compression;
 using CUE4Parse.FileProvider;
 using CUE4Parse.MappingsProvider.Usmap;
@@ -10,10 +15,11 @@ using CUE4Parse.UE4.Versions;
 using System.Globalization;
 using System.Reflection;
 
+System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.0.1:9");   // nobody listens there: no request leaves the PC
 var mode = args.Length > 0 ? args[0] : "";
 if (args.Length < 2) { Console.WriteLine("wiremesh list <paks dir> | dump <paks dir> <usmap> <out dir> [name filter]"); return 1; }
 var provider = new DefaultFileProvider(args[1], SearchOption.TopDirectoryOnly, true, new VersionContainer(EGame.GAME_SilentHill2Remake));
-if (mode == "dump" || mode == "mats") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
+if (mode == "dump" || mode == "mats" || mode == "imp") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
 provider.Initialize();
 provider.Mount();
 var cables = provider.Files.Keys.Where(k => k.Contains("Cable", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)).OrderBy(k => k).ToList();
@@ -22,12 +28,26 @@ if (mode == "list") {
     foreach (var c in cables) Console.WriteLine(c);
     return 0;
 }
+if (mode == "imp") {
+    foreach (var name in args.Skip(3)) {
+        var file = provider.Files.Keys.FirstOrDefault(k => k.EndsWith(name + ".uasset", StringComparison.OrdinalIgnoreCase));
+        if (file == null) { Console.WriteLine("not found: " + name); continue; }
+        var p = provider.LoadPackage(file);
+        File.WriteAllBytes(Path.GetFileName(file) + ".bin", provider.SaveAsset(file));
+        Console.WriteLine("== " + file + " " + p.GetType().Name);
+        if (p is CUE4Parse.UE4.Assets.IoPackage io) foreach (var ip in io.ImportedPackages.Value) Console.WriteLine("  imports " + ip?.Name);
+        if (p is CUE4Parse.UE4.Assets.IoPackage io2) File.WriteAllLines(Path.GetFileName(file) + ".names", io2.NameMap.Select((n, i) => i + " " + n.Name));
+        foreach (var e in p.GetExports()) {
+            Console.WriteLine($"  export {e.ExportType} {e.Name}");
+            var t = Newtonsoft.Json.JsonConvert.SerializeObject(e, Newtonsoft.Json.Formatting.None);
+            Console.WriteLine("    " + t.Substring(0, Math.Min(60000, t.Length)));
+        }
+    }
+    return 0;
+}
 if (mode == "mats") {
     // mats <paks> <usmap> <mesh name part>: the materials on one cable mesh, their parents and their parameters
     var want = args.Length > 3 ? args[3] : "MERGED_CableConnect_BP_Lv_EastCity_13";
-    var oo = Path.Combine(AppContext.BaseDirectory, OodleHelper.OODLE_NAME_CURRENT);
-    if (!File.Exists(oo)) OodleHelper.DownloadOodleDll(ref oo);
-    OodleHelper.Initialize(oo);
     var c = cables.First(k => k.Contains(want, StringComparison.OrdinalIgnoreCase));
     var pkg = c[..^".uasset".Length];
     var mesh = provider.LoadPackageObject<UStaticMesh>(pkg + "." + Path.GetFileName(pkg));
@@ -49,9 +69,6 @@ if (mode == "mats") {
     return 0;
 }
 if (mode != "dump" || args.Length < 4) return 1;
-var oodle = Path.Combine(AppContext.BaseDirectory, OodleHelper.OODLE_NAME_CURRENT);
-if (!File.Exists(oodle)) OodleHelper.DownloadOodleDll(ref oodle);
-OodleHelper.Initialize(oodle);
 var outDir = args[3];
 Directory.CreateDirectory(outDir);
 var filter = args.Length > 4 ? args[4] : "SM_MERGED_CableConnect";
