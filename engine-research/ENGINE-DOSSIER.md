@@ -1896,3 +1896,21 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   shotgun, 0 shots after away and out, 1 after the bolt / pump]`.
 - **The robot's left X and Y:** with the real controllers asleep no controller kind is current, and VR Bench answers by the last kind the
   injector named, whose left buttons are called A and B. `tools/sim/robot.py` sets both names since 2026-12-25.
+- **A weapon's row name is a plain field at +0x328** (FName; what `GetItemDataRowName` answers). An actor we spawn has None there. The game's
+  tables for dodges and hits are looked up by it (exe+2A81900, 15 callers); the dodge (exe+2A99950) uses the answer unchecked and crashes at
+  exe+2A99A7B when the name is not in the table `[verified-live 2026-12-25, n=2 without a name, 6 of 6 dodges fine with one]`. A second
+  unchecked use stands at exe+2A92691 `[inferred-static]`; three kinds of hit did not reach it. The empty hand's name is "NoWeapon" (static at
+  exe+8058A50), it is in the tables; `gunname.cpp` lends it to our guns. The rounds list then keeps our shots under "NoWeapon".
+- **The game destroys the actor in its weapon slot when it empties the hand itself** (seen: the save menu). `IsActorBeingDestroyed` says so;
+  `is it a valid object` does not for up to a minute, and in between the actor has no name, no parent and draws nothing
+  `[verified-live 2026-12-25, b188, n=2 draws]`.
+- **Hurting James for a test:** `Health.ReceiveDamage(points, source, false)` and `ReceiveHeal(points, source)` do nothing without a source: name James
+  himself. With a kind of damage: `GameplayStatics.ApplyDamage(James, points, his controller, James, class)`, kinds in `/Game/Game/AI/DamageTypes/`
+  (FrontHitDamage, StrongHitDamage, KnockDownDamage ...); dev command `hit <kind> <points>` `[verified-live 2026-12-25]`.
+  `SHDebug_Character_Health_FakeDamage` does nothing in the shipping game.
+- **The game's own ammo read-out** (`RangedWeaponDetailsWidget` in the living HUD's WidgetTree) follows the menu option `AmmoWidgetVisibility`
+  (Off, On, Dynamic; kept in PlayerProfile.sav). On = it stays in the view as long as the game has a gun in its slot.
+- **Rumble:** the game drives XInput's motors from its sound; UEVR sends the haptics before a plugin's `on_xinput_set_state` runs, so a plugin cannot
+  filter them `[verified-live 2026-12-25, b186 against b187, n=1 run each]`.
+- **The first turn of our screen-effects part takes 1.5 to 2.7 s** at the black start screen in all of the last 24 runs: the injector reads the console settings
+  list once. Harmless there.

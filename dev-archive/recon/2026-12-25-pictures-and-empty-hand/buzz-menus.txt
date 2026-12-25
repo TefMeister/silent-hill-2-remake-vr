@@ -1,0 +1,10 @@
+# buzz-menus.txt (SH2-126): quiet play, the inventory for 4 s, play for 14 s, the pause menu for 4 s, play for 14 s
+4.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=quiet-play
+0.12 menu say=inventory-opens
+4.0
+0.15 x say=inventory-closes
+14.0
+0.7 menu say=pause-opens
+4.0
+0.15 x say=pause-closes
+14.0

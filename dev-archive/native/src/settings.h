@@ -452,7 +452,11 @@ constexpr bool SHOW_CROSSHAIR_ON_GRIP = false;   // the optional crosshair while
 constexpr bool AMMO_COUNTER_ON = true;
 constexpr const wchar_t* AMMO_WIDGET_CLASS = L"WidgetBlueprintGeneratedClass /Game/Game/UI/GameplayHUD/RangedWeaponDetails/RangedWeaponDetails_Widget.RangedWeaponDetails_Widget_C";
 constexpr int AMMO_WIDGET_VISIBLE = 4;                               // ESlateVisibility::SelfHitTestInvisible, as the game has it
-constexpr float AMMO_COUNTER_LOC[3] = {4.0f, 6.0f, 3.0f};            // on the right controller: forward, right, up (cm); guesses, tuned by sh2vr_ammocounter.txt
+constexpr float AMMO_COUNTER_LOC[3] = {-1.0f, 10.0f, 6.0f};          // on the right controller: forward, right, up (cm): Tefa 2026-12-04, "pulled back about 5cm, up 3cm and to the right 4 cm" (from 4 6 3); sh2vr_ammocounter.txt overrides
+// The game's own flat read-out in its HUD (its menu option AmmoWidgetVisibility: Off, On, Dynamic) knows only the game's guns: with one of
+// ours in hand it shows the pistol's or the shotgun's numbers (F-598, seen 2026-12-25, b188). Taken away meanwhile, back after
+constexpr bool FLAT_COUNTER_HIDDEN_WITH_OURS = true;
+constexpr float FLAT_COUNTER_LOOK_S = 1.0f;           // how often the HUD's read-out is looked for while it is not known
 constexpr float AMMO_COUNTER_ROT[3] = {0.0f, 180.0f, 0.0f};          // pitch, yaw, roll (degrees): turned back towards the player
 constexpr float AMMO_COUNTER_SCALE = 0.05f;
 // The read-out is drawn unlit; at 1 it is a dark grey against a wall the flashlight lights (seen live), at 8 a light grey
@@ -745,6 +749,7 @@ constexpr size_t RANGED_IN_AIM_FLAG = 0x118;          // SHRangedCmbSubcomp: the
 constexpr size_t WEAPON_FIRE_READY_MIN = 0x690;       // SHItemWeaponRanged: float; IsFireReady() = held item's raise value >= this
 constexpr size_t WEAPON_VSLOT_IS_FIRE_READY = 0x718;  // the virtual IsFireReady the fire path calls (not the UFunction)
 constexpr size_t WEAPON_VSLOT_FIRE = 0x750;           // the weapon's own fire(bool manual): rounds check, trace, shot; no aim check
+constexpr size_t WEAPON_ROW_NAME_AT = 0x328;          // the weapon's row name, a plain field the game's tables are looked up by (gunname.cpp, SH2-127)
 
 // ---- no crosshair (crosshair.cpp) ----
 constexpr const wchar_t* CROSSHAIR_WIDGET_CLASS =   // the game's HUD crosshair, as reticule_parameters.json names it

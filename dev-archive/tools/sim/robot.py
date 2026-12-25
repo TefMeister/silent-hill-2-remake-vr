@@ -2,10 +2,11 @@
 from a small steps file, for hand, sleeve and reload work (2026-12-22, rows SH2-080 / SH2-102 / SH2-103 / SH2-104).
 
 Each line of the file is one step:
-    <seconds>  [R=x,y,z[,yaw,pitch,roll]]  [L=x,y,z[,yaw,pitch,roll]]  [rt lt rg lg a b x y menu]  [shake=<deg>]  [say=<word>]
+    <seconds>  [R=x,y,z[,yaw,pitch,roll]]  [L=x,y,z[,yaw,pitch,roll]]  [rt lt rg lg a b x y menu lsc rsc]  [ls=x,y] [rs=x,y]  [shake=<deg>]  [say=<word>]
 Both hands GLIDE from where the last step left them to this step's places over <seconds> (a step with 0 seconds jumps);
 a hand not named stays where it is. The buttons named are held for the whole step and let go at its end unless the
 next step names them again. `say=` prints the word and the clock time when the step starts (to line up with the log).
+`ls=` / `rs=` hold a thumbstick for this step (x right, y forward, -1 to 1), `lsc` / `rsc` press it in (2026-12-25).
 `shake=0.3` turns the right hand to and fro by that many degrees for this step, 9 times a second (a live hand's
 tremble: without it the mod's hand steadying has nothing to steady and its log reads 0.000).
 Places are in ROOM space, metres: x to the right, y up, z BACK (forward is minus z); the simulator's head rests at
@@ -19,7 +20,7 @@ import json, math, os, sys, time, urllib.request
 sys.path.insert(0, os.path.expanduser("~/github-backups/_lanes-next-wt/plugins/lanes/tools/vrbench"))
 import vb_input as I, vb_settings as S
 
-BUTTONS = ("rt", "lt", "rg", "lg", "a", "b", "x", "y", "menu")
+BUTTONS = ("rt", "lt", "rg", "lg", "a", "b", "x", "y", "menu", "lsc", "rsc")
 WOBBLE_M, WOBBLE_RATE, STEP_S = 0.002, 40.0, 0.01
 SHAKE_RATE = 2.0 * math.pi * 9.0
 REST = {"R": [0.15, 1.30, -0.20, 0.0, 0.0, 0.0], "L": [-0.20, 1.20, -0.25, 0.0, 0.0, 0.0]}
@@ -32,7 +33,7 @@ def parse(path):
         if not line:
             continue
         parts = line.split()
-        step = {"secs": float(parts[0]), "R": None, "L": None, "held": set(), "say": None, "shake": 0.0}
+        step = {"secs": float(parts[0]), "R": None, "L": None, "held": set(), "say": None, "shake": 0.0, "ls": (0.0, 0.0), "rs": (0.0, 0.0)}
         for p in parts[1:]:
             if p[:2] in ("R=", "L="):
                 v = [float(x) for x in p[2:].split(",")]
@@ -41,6 +42,8 @@ def parse(path):
                 step[p[0]] = v + [0.0] * (6 - len(v))
             elif p.startswith("say="):
                 step["say"] = p[4:]
+            elif p[:3] in ("ls=", "rs="):
+                step[p[:2]] = tuple(float(x) for x in p[3:].split(","))
             elif p.startswith("shake="):
                 step["shake"] = float(p[6:])
             elif p in BUTTONS:
@@ -71,15 +74,15 @@ def head_shift():
 SHIFT = head_shift()
 
 
-def write(r, l, held, t, shake=0.0):
+def write(r, l, held, t, shake=0.0, ls=(0.0, 0.0), rs=(0.0, 0.0)):
     r, l = ([v[i] + SHIFT[i] if i < 3 else v[i] for i in range(6)] for v in (r, l))
     w = WOBBLE_M * math.sin(t * WOBBLE_RATE)
     inp = I.Input().mode(poses="set", buttons="set")
     s = shake * math.sin(t * SHAKE_RATE)
     p = I.pose_from_ypr([r[0] + w, r[1], r[2]], r[3] + s, r[4] + 0.7 * s, r[5])
-    inp.hand(S.HAND_RIGHT, grip=p, aim=p, squeeze=1.0 if "rg" in held else 0.0, trigger=1.0 if "rt" in held else 0.0, a="a" in held, b="b" in held)
+    inp.hand(S.HAND_RIGHT, grip=p, aim=p, squeeze=1.0 if "rg" in held else 0.0, trigger=1.0 if "rt" in held else 0.0, a="a" in held, b="b" in held, stick=rs, stick_click="rsc" in held)
     p = I.pose_from_ypr([l[0] + w, l[1], l[2]], l[3], l[4], l[5])
-    inp.hand(S.HAND_LEFT, grip=p, aim=p, squeeze=1.0 if "lg" in held else 0.0, trigger=1.0 if "lt" in held else 0.0, x="x" in held, y="y" in held, a="x" in held, b="y" in held, menu="menu" in held)   # a / b too: with the real controllers asleep the bench takes the last controller kind it knows, whose left buttons are called A and B
+    inp.hand(S.HAND_LEFT, grip=p, aim=p, squeeze=1.0 if "lg" in held else 0.0, trigger=1.0 if "lt" in held else 0.0, x="x" in held, y="y" in held, a="x" in held, b="y" in held, menu="menu" in held, stick=ls, stick_click="lsc" in held)   # a / b too: with the real controllers asleep the bench takes the last controller kind it knows, whose left buttons are called A and B
     I.write(inp)
 
 
@@ -105,7 +108,7 @@ def main():
                 f = f * f * (3.0 - 2.0 * f)   # ease in and out: no jerk at the ends
                 for k in ("R", "L"):
                     cur[k] = [start[k][i] + (goal[k][i] - start[k][i]) * f for i in range(6)]
-                write(cur["R"], cur["L"], step["held"], time.time() - t0, step["shake"])
+                write(cur["R"], cur["L"], step["held"], time.time() - t0, step["shake"], step["ls"], step["rs"])
                 if time.time() - s0 >= step["secs"]:
                     break
                 time.sleep(STEP_S)

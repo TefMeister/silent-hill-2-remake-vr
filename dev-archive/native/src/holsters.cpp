@@ -56,6 +56,7 @@
 #include "emptywatch.h"
 #include "controllers.h"
 #include "gun.h"
+#include "gunname.h"
 #include "holsterfile.h"
 #include "flyhold.h"
 #include "ammo.h"
@@ -181,7 +182,9 @@ bool unequip() {
 // the weapon manager's own name for what is in hand ("None" when empty)
 std::string equipped_name(API::UObject* wm) {
     API::FName eq{};
-    return (wm != nullptr && ue::call_ret(wm, L"GetEquippedWeaponName", {}, eq)) ? narrow(ue::str(eq)) : "?";
+    if (wm == nullptr || !ue::call_ret(wm, L"GetEquippedWeaponName", {}, eq)) return "?";
+    const std::string s = narrow(ue::str(eq));
+    return s == gunname::LENT_TEXT ? "None" : s;   // 2026-12-25 (SH2-127): a gun of ours carries the empty hand's name; here it stays "None"
 }
 
 // 2026-12-23 (SH2-111): something is in the hand, whatever it is. gun::equipped() alone knows ranged weapons only (ours too),

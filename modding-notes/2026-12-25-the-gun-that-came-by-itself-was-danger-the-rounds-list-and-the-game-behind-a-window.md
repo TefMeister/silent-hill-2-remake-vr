@@ -1,4 +1,4 @@
-# 2026-12-25: the gun that came by itself was "danger", the list of rounds, and the game behind another window (b180 to b185)
+# 2026-12-25: the gun that came by itself was "danger", the list of rounds, and the game behind another window (b180 to b189)
 
 `/lm`, Opus, the real headset awake on the desk, VR Bench's robot hands, throwaway save `prison-armory-all-weapons`. Tefa: *"please keep
 going with every test you can do on the monitor please for everything we have done so far on our mod build, but have not yet
@@ -55,3 +55,46 @@ stand out. Then the fourth channels: metal in the colour picture, roughness in t
 Ten "holds" of the menu button tested nothing at first, because the inventory was still open: the robot's X never reached the game (its left buttons
 were asked for under other names). Cured in `tools/sim/robot.py`; for VR Bench itself on the Lanes fault list. Everything before today that
 "pressed" X or Y with the robot on the real headset pressed nothing.
+
+## The dodge crash (SH2-127, F-597; b188)
+
+- 03:33:47, b187, pretend headset: our revolver in hand, right stick pressed in, the game was gone 35 ms later (reading 0x98 at exe+2A99A7B).
+- The dodge looks the held weapon's NAME up in a table and never asks whether it was found. A gun we spawn has no name. All three of ours
+  (revolver, sawn-off, tommy gun) read "None".
+- Lent by hand: with the name "Pistol" the dodge worked, with "NoWeapon" (what the game calls the empty hand) too. Built in with "NoWeapon": the
+  pistol's name would have mixed our rounds up with the real pistol's.
+- b188: 7 kinds of hit and 2 dodges with each of the three guns: all passed. The name taken away again (dev command `names 0`): the first dodge
+  ended the game, same place. Three kinds of hit without the name did nothing bad: my guess that a hit crashes it as well was not borne out.
+- Looked at for harm: shots and the count (6, 5, 4), the real pistol stays at 10, put-away and draw by the holster, the hand stays empty for 9 s,
+  a save at the save point (the game puts our gun away first by itself).
+
+## The invisible gun: the cause (SH2-114, F-555; b189)
+
+After the save menu the revolver came out invisible, and once a second the log said "7 of 7 pieces switched off by somebody else". When the GAME
+empties the hand (here the save menu) it destroys the gun in its slot, which is ours. A destroyed gun stays in memory for a while and still
+answers, so we kept it "for the next draw". b189 asks the engine (`IsActorBeingDestroyed`) and makes a new one.
+
+## Two ammo counters (SH2-128, F-598; b189)
+
+The simulator's own picture shows the flat panel, which our picture tool never does: the game's flat "10 | 42" hangs in the view beside the counter
+on the gun, for as long as a gun is in hand. It is the game's menu option (ammo display: Off, On, Dynamic), and it stands on On in Tefa's profile since some
+time between 2026-11-19 and 2026-12-04. With a gun of ours it shows the pistol's numbers: taken away meanwhile. For the game's own guns it
+is left as it is: a question for Tefa.
+
+## The faint hum (SH2-126): found, not curable from here
+
+The game makes rumble out of its sound. The tail of a menu's sound keeps the motors at 0.0001 to 0.003 of full for up to 10 s, and the injector sends a
+buzz to both hands for every one of those calls. b187 made everything under 0.01 nothing: 206 buzzes against 193 before, so no effect; the injector sends
+before a plugin is asked. Taken out again in b188, the recorder stays (`rumblelog.cpp`). Whether it can be felt: Tefa, in the headset.
+
+## Other checks, pretend headset
+
+- SH2-036, the red edge: health 100, 60, 15, 0: both eyes clean (b186).
+- SH2-041, the ammo counter: follows every shot (6, 5, 4 | 18), readable in both eyes, right numbers for all three of ours and the pistol (b188).
+  Its place (Tefa's words of 2026-12-04) lived only in a file in the profile; built in as the default since b189.
+- SH2-037, the buttons in play: X and B do nothing, A is the save point's menu, run on and off, Y the inventory (b187).
+
+## My own mistakes tonight
+
+I overwrote and deleted the counter's settings file to test something without looking whether one was there. It was, with Tefa's numbers; put back
+from the start log and the note of 2026-12-04, letter for letter.

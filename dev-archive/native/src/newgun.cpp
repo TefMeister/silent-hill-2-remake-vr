@@ -59,6 +59,8 @@
 #include "ammo.h"
 #include "controllers.h"
 #include "gun.h"
+#include "devhit.h"
+#include "gunname.h"
 #include "gunparts.h"
 #include "input.h"
 #include "settings.h"
@@ -76,6 +78,7 @@ float g_warm_s = 0.0f;
 bool g_guns_ready = false;
 bool g_state_read = false;
 bool g_keep = true;                   // a gun put away is kept, hidden, with its parts (false: destroyed, as until b173)
+bool g_names = true;   // 2026-12-25 (SH2-127): ours carry the empty hand's name (gunname.h)
 float g_since = CHECK_S;
 FILETIME g_seen{};
 
@@ -116,6 +119,21 @@ API::UObject* manager() {
     return ue::alive(sub) ? sub : nullptr;
 }
 API::UObject** held_slot() { return ue::prop<API::UObject*>(manager(), L"EquippedWeapon"); }
+
+// SH2-114 (F-555), the cause, 2026-12-25: when the GAME empties the hand (the save menu, a scene) it destroys the actor it finds in its
+// slot, and that is ours. A destroyed actor stays in memory for up to a minute: it still answers, but has no name, hangs on nothing
+// and none of its pieces is drawn. Kept "for the next draw" it came out as an invisible gun
+bool dead(API::UObject* a) {
+    bool going = false;
+    return !ue::alive(a) || (ue::call_ret(a, L"IsActorBeingDestroyed", {}, going) && going);
+}
+void forget(Gun& g) {   // the actor is gone or going: the next look makes a new one, hidden and ready (WARM_AFTER_S)
+    g.actor = nullptr;
+    g.look = gunparts::Built{};
+    g.look_text.clear();
+    g.open = false;
+    g.warm_pawn = nullptr;
+}
 
 bool out(const Gun& g) { auto** s = held_slot(); return s != nullptr && g.actor != nullptr && *s == g.actor; }
 Gun* gun_out() {   // the one of ours in the manager's slot, or nullptr
@@ -301,7 +319,7 @@ void attach(Gun& g) {
 }
 
 bool spawn(Gun& g) {
-    if (ue::alive(g.actor)) {   // kept from the last time: hung again (the hand's parent may be another by now); whoever draws it shows it
+    if (!dead(g.actor)) {   // kept from the last time: hung again (the hand's parent may be another by now); whoever draws it shows it
         attach(g);
         return true;
     }
@@ -324,6 +342,7 @@ bool spawn(Gun& g) {
     API::UObject* done = nullptr;
     ue::call_ret(gs, L"FinishSpawningActor", {a, t}, done);
     g.actor = a;
+    if (g_names) gunname::lend(a);   // 2026-12-25 (SH2-127): without a name the first dodge crashes the game
     ue::call(a, L"SetActorHiddenInGame", {true});   // hidden until a draw shows it
     attach(g);
     LOGI("%s newgun: spawned %s (%s)", TAG, ue::name_of(a).c_str(), g.def->label);
@@ -441,12 +460,13 @@ void watch(Gun& g) {
     }
     if (ue::alive(g.actor)) { const int n = ammo::rounds(g.actor); if (n >= 0) g.rounds = n; }
     API::UObject* theirs = g.theirs;
-    put_by(g);   // b176: kept, hidden, like a put-away of our own (the next draw builds nothing)
+    const bool died = dead(g.actor);
+    if (died) forget(g); else put_by(g);   // b176: kept, hidden, like a put-away of our own (the next draw builds nothing); b189: not a dead one
     g.theirs = nullptr;
     g.was_in_hand = false;
     save_state();
     if (ue::alive(theirs) && (slot == nullptr || *slot != theirs)) ue::call(theirs, L"K2_DestroyActor", {});   // the hidden one nobody holds any more
-    LOGI("%s newgun: the game took the slot back by itself: %s cleared away, %d round(s) kept", TAG, g.def->label, g.rounds);
+    LOGI("%s newgun: the game took the slot back by itself: %s cleared away, %d round(s) kept%s", TAG, g.def->label, g.rounds, died ? "; the game destroyed it: a new one is made" : "");
 }
 
 void fire(Gun& g) {
@@ -490,6 +510,11 @@ void run(const std::string& line) {
     else if (cmd == "open") { g.open = n != 0; LOGI("%s newgun: the cylinder %s", TAG, n != 0 ? "swung out" : "shut"); }
     else if (cmd == "load") { auto* c = ue::load_class(g.def->base_asset); LOGI("%s newgun: load: the class of the game's %ls through the engine's loader: %s", TAG, g.def->base_row, c != nullptr ? ue::name_of((API::UObject*)c).c_str() : "NOT loaded"); }
     // part 4
+    else if (cmd == "names") {   // 2026-12-25 (SH2-127): names 0 = ours nameless as until b187 (a dodge crashes the game), 1 = the lent name again
+        g_names = n != 0;
+        for (auto& o : g_guns) if (ue::alive(o.actor)) { if (g_names) gunname::lend(o.actor); else gunname::take_back(o.actor); LOGI("%s newgun: names %d: %s is now '%s'", TAG, n, o.def->label, row_of(o.actor).c_str()); }
+    }
+    else if (cmd == "hit") { std::istringstream again(line); std::string w, kind; float points = 5.0f; while (again >> w && w != "hit") {} again >> kind >> points; devhit::hit(kind, points); }
     else if (cmd == "keep") { g_keep = n != 0; LOGI("%s newgun: a gun put away is %s", TAG, g_keep ? "KEPT, hidden, with its parts" : "destroyed (as until b173)"); }
     else if (cmd == "part") {   // part <name> <degrees>: that part held turned by its pitch;  part - 0 = let go
         std::istringstream again(line);
@@ -562,6 +587,11 @@ void pieces_tick(float delta) {
     if (bridge::hands_hidden() || traversalview::arms_hidden()) return;   // the arms are gone on purpose: so is what they hold
     for (auto& g : g_guns) {
         if (!ue::alive(g.actor)) continue;
+        if (!out(g) && dead(g.actor)) {   // destroyed a moment after the hand was emptied
+            LOGI("%s newgun: the kept %s was destroyed by the game: a new one is made", TAG, g.def->name);
+            forget(g);
+            continue;
+        }
         int found = 0;
         for (auto& p : g.look.parts) {
             bool seen = true;

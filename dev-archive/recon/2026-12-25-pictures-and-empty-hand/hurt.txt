@@ -1,0 +1,4 @@
+# hurt.txt (SH2-036): hands down and still, while hurt.py hurts James from outside
+1.0 R=0.25,1.00,-0.10 L=-0.25,1.00,-0.10
+1.5 say=well
+14.0 say=hurting

@@ -1,0 +1,8 @@
+# our-gun-shoots.txt (SH2-127): two shots with the gun of ours in hand, a dodge between them, then it goes back, the game's pistol comes
+1.0 R=0.15,1.30,-0.30 L=-0.20,1.20,-0.25
+0.2 rt say=shot-1
+1.2
+0.12 rsc ls=0,-1 say=dodge
+1.5
+0.2 rt say=shot-2
+1.2

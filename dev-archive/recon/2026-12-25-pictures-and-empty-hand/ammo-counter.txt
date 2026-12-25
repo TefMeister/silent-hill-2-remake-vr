@@ -1,0 +1,9 @@
+# ammo-counter.txt (SH2-041): the gun in hand held in front of the eyes, seen from behind and a little from its right side,
+# then as a player holds it, then one shot: the number on its right side must follow
+1.0 R=0.05,1.52,-0.35,25,0,0 L=-0.40,1.10,-0.20
+2.6 say=near
+0.8 R=0.10,1.45,-0.40,0,0,0
+2.6 say=aimed
+0.15 rt
+2.6 say=after-shot
+0.6 R=0.15,1.30,-0.20,0,0,0

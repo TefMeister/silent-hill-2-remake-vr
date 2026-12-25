@@ -1,0 +1,28 @@
+# dodge-game-guns.txt (SH2-127): the dodge (left stick back + right stick pressed in) with the game's own weapons in hand
+1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.12 rsc ls=0,-1 say=dodge-empty-hand
+1.6
+0.8 R=0.20,0.80,0.00
+0.15 rg say=pistol
+0.8 R=0.15,1.30,-0.20
+1.0
+0.12 rsc ls=0,-1 say=dodge-pistol
+1.6
+0.12 rsc ls=0,1 say=dodge-pistol-2
+1.6
+0.8 R=0.20,0.80,0.00
+0.15 rg say=pistol-away
+0.8 R=0.15,1.60,0.10
+0.15 rg say=shotgun
+0.8 R=0.15,1.30,-0.20
+1.2
+0.12 rsc ls=0,-1 say=dodge-shotgun
+1.6
+0.12 lsc say=run-on
+0.12 rsc say=dodge-shotgun-run-on-no-stick
+1.6
+0.12 lsc say=run-off
+0.8 R=0.15,1.60,0.10
+0.15 rg say=shotgun-away
+0.8 R=0.15,1.30,-0.20
+1.0

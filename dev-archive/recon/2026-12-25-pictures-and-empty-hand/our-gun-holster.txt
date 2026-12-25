@@ -1,0 +1,14 @@
+# our-gun-holster.txt (SH2-127): the pistol back, our revolver by the long press, back, and does the hand stay empty with the lent name
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+0.8 R=0.20,1.35,-0.10 say=to-hip
+0.15 rg say=pistol-back
+2.0
+0.9 rg say=long-press
+2.5
+0.15 rg say=revolver-back
+9.0 say=empty-for-nine-seconds
+0.9 rg say=long-press-2
+2.0
+0.15 rg say=revolver-back-2
+1.5
+0.8 R=0.15,1.30,-0.20

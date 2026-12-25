@@ -70,6 +70,7 @@
 #include "lightshare.h"
 #include "dlssprobe.h"
 #include "roomscale.h"
+#include "rumblelog.h"
 #include "cutscreen.h"
 #include "firstperson.h"
 #include "traversalview.h"
@@ -126,6 +127,8 @@ public:
         fire::on_input(*state);
         padhold::press_out(user_index, state);   // last: pad A for the "controller disconnected" box, only while it is up
     }
+
+    void on_xinput_set_state(uint32_t*, uint32_t user_index, XINPUT_VIBRATION* vibration) override { rumblelog::on_set_state(user_index, vibration); }   // 2026-12-25 (SH2-126): written down only, never changed
 
     void on_pre_engine_tick(API::UGameEngine*, float delta) override {
         // 2026-11-13: Tefa's freeze every 4-5 s (the game drew no new picture for ~0.3 s): every long frame logged with its

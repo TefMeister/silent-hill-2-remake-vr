@@ -1,0 +1,27 @@
+# our-gun-every-action.txt (SH2-127): a gun of ours in hand (drawn first), then every action of the game's except the dodge
+1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=start
+1.0 ls=0,-1 say=walk-back
+0.12 lsc say=run-on
+1.0 ls=0,1 say=run
+0.12 lsc say=run-off
+0.5
+0.3 rs=0,1 say=quick-turn
+1.6
+0.3 rs=0,1 say=quick-turn-back
+1.6
+0.5 rs=1,0 say=turn-right
+0.5 rs=-1,0 say=turn-left
+0.12 menu say=inventory
+1.8
+0.15 x say=inventory-closed
+1.8
+0.6 menu say=pause
+1.8
+0.15 x say=pause-closed
+2.0
+0.15 rt say=empty-pull
+1.2
+0.15 a say=use
+1.8
+0.15 x say=use-closed
+2.0
