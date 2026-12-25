@@ -137,23 +137,69 @@ void install_tree(const fs::path& src_root, const fs::path& dest_root, bool use_
 
 }  // namespace
 
+// Makes `dest` ours in the record: a file already there that is not ours is backed up first.
+static bool claim_place(const Places& pl, const fs::path& dest, std::vector<Entry>& rec) {
+    for (const auto& e : rec) if ((e.kind == L'A' || e.kind == L'R') && e.dest == dest) return true;
+    std::error_code ec;
+    if (fs::exists(dest, ec)) {   // put there by hand (a test value): keep a copy, as for any file that is not ours
+        const fs::path bk = backup_target(pl.our_dir / cfg::BACKUPS_DIR / now_stamp(), dest);
+        if (!copy_file_over(dest, bk)) return false;
+        rec.push_back({L'R', dest, bk});
+    } else {
+        make_dirs(dest.parent_path(), rec);
+        rec.push_back({L'A', dest, {}});
+    }
+    return true;
+}
+
 bool write_setting_file(const Places& pl, const fs::path& dest, const std::wstring& text) {
     auto rec = load_record(pl);
-    bool ours = false;
-    for (const auto& e : rec) if ((e.kind == L'A' || e.kind == L'R') && e.dest == dest) ours = true;
-    std::error_code ec;
-    if (!ours) {
-        if (fs::exists(dest, ec)) {   // put there by hand (a test value): keep a copy, as for any file that is not ours
-            const fs::path bk = backup_target(pl.our_dir / cfg::BACKUPS_DIR / now_stamp(), dest);
-            if (!copy_file_over(dest, bk)) return false;
-            rec.push_back({L'R', dest, bk});
-        } else {
-            make_dirs(dest.parent_path(), rec);
-            rec.push_back({L'A', dest, {}});
-        }
-        if (!save_record(pl, rec)) return false;
-    }
+    if (!claim_place(pl, dest, rec) || !save_record(pl, rec)) return false;
     return write_text_file(dest, text);
+}
+
+bool place_files(const Places& pl, const std::vector<std::pair<fs::path, fs::path>>& files) {
+    auto rec = load_record(pl);
+    bool claimed = true;
+    for (const auto& f : files) claimed = claimed && claim_place(pl, f.second, rec);
+    if (!save_record(pl, rec) || !claimed) return false;   // the record first: a copy cut short can still be taken out
+    for (const auto& f : files) if (!copy_file_over(f.first, f.second)) return false;
+    return true;
+}
+
+bool placed_by_us(const Places& pl, const fs::path& dest) {
+    for (const auto& e : load_record(pl)) if (e.kind != L'M' && e.dest == dest) return true;
+    return false;
+}
+
+// One record line undone; false = it could not be, and the line must stay.
+static bool undo_entry(const Entry& e) {
+    std::error_code ec;
+    switch (e.kind) {
+    case L'A': fs::remove(e.dest, ec); if (ec) { logf(L"  ! could not remove %s", e.dest.c_str()); return false; } return true;
+    case L'R':
+    case L'M': return copy_file_over(e.backup, e.dest);
+    case L'D': if (fs::is_empty(e.dest, ec)) fs::remove(e.dest, ec); return true;
+    }
+    return true;
+}
+
+bool take_out_under(const Places& pl, const std::vector<fs::path>& what) {
+    const auto rec = load_record(pl);
+    std::vector<Entry> keep;
+    bool ok = true;
+    for (auto it = rec.rbegin(); it != rec.rend(); ++it) {   // newest first: files before the folders made for them
+        bool meant = false;
+        for (const auto& w : what) {
+            const std::wstring d = it->dest.wstring(), root = w.wstring();
+            if (d == root || d.rfind(root + L"\\", 0) == 0) meant = true;
+        }
+        if (meant && undo_entry(*it)) continue;
+        if (meant) ok = false;
+        keep.push_back(*it);
+    }
+    std::reverse(keep.begin(), keep.end());
+    return save_record(pl, keep) && ok;
 }
 
 bool install_all(const Places& pl) {
@@ -203,14 +249,7 @@ bool uninstall_all(const Places& pl) {
     if (rec.empty()) { logf(L"Nothing to take out: no install record."); return true; }
     int bad = 0;
     std::error_code ec;
-    for (auto it = rec.rbegin(); it != rec.rend(); ++it) {
-        switch (it->kind) {
-        case L'A': fs::remove(it->dest, ec); if (ec) { ++bad; logf(L"  ! could not remove %s", it->dest.c_str()); } break;
-        case L'R':
-        case L'M': if (!copy_file_over(it->backup, it->dest)) ++bad; break;
-        case L'D': if (fs::is_empty(it->dest, ec)) fs::remove(it->dest, ec); break;
-        }
-    }
+    for (auto it = rec.rbegin(); it != rec.rend(); ++it) if (!undo_entry(*it)) ++bad;
     if (bad == 0) {
         fs::rename(record_path(pl), pl.our_dir / (std::wstring(L"install-record.removed-") + now_stamp() + L".tsv"), ec);
         logf(L"Taken out: %zu record lines undone. Backups are kept in %s", rec.size(), (pl.our_dir / cfg::BACKUPS_DIR).c_str());

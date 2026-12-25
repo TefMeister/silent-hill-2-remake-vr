@@ -28,6 +28,14 @@ inline constexpr wchar_t UEVR_DIR_FILE[]     = L"uevr-folder.txt";   // remember
 inline constexpr wchar_t WEAKER_PC_FILE[]    = L"weaker-pc.txt";     // remembered --weaker-pc choice: on / off (2026-12-18, SH2-070)
 inline constexpr wchar_t LESSDRAW_FILE[]     = L"sh2vr_lessdraw.txt"; // the plugin's "less to draw" switch in the profile: one number, read every few seconds
 
+// The faster DLSS for RTX 20/30 cards (2026-12-25, SH2-076, oldercard.cpp): a separate tool the player fetches himself
+inline constexpr wchar_t GAME_EXE_REL[]      = L"SHProto\\Binaries\\Win64";   // inside the game folder: where the exe is
+inline constexpr wchar_t OLDER_CARD_FILE[]    = L"older-card.txt";     // remembered: on / off (off = never mentioned again)
+inline constexpr wchar_t SM86_PAGE[]         = L"https://github.com/sdli1995/dlssg_for_sm86/releases";
+inline constexpr wchar_t SM86_INI[]          = L"dlssg_sm86.ini";
+inline constexpr wchar_t SM86_DIR[]          = L"dlssg_sm86";
+inline constexpr const wchar_t* SM86_WRITTEN[] = {L"logs", L"jit"};  // what the tool itself writes into its folder
+
 // Files the player may have tuned (UEVR's own overlay writes them): placed only when missing.
 inline constexpr const wchar_t* KEEP_IF_PRESENT[] = {L"config.txt", L"cameras.txt", L"imgui.ini"};
 

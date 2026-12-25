@@ -10,12 +10,15 @@
 //          --sim (the OpenXR Simulator plays the headset)   --runtime-json <file> (any OpenXR runtime file): both
 //          start the game's exe directly instead of through Steam, since Steam's start passes no environment
 //          --weaker-pc on|off  (remembered: fewer shadows for a weaker PC; given alone it only sets it and exits)
+//          --older-card page|off|<folder>  (oldercard.h: a separate tool for faster DLSS on RTX 20/30 cards; places or
+//          removes it and exits)   --card <name> (a made-up graphics card, only with --test-root)
 //          --no-install (start and load VR only: for a test run with a freshly built plugin, which `play` would
 //          otherwise replace with the package's own)   --openvr   --nullify   --delay <ms>   --test-root <folder> (every destination goes there; nothing real
 //          is touched and nothing is launched)
 #include "common.h"
 #include "inject.h"
 #include "install.h"
+#include "oldercard.h"
 #include "settings.h"
 #include "steam.h"
 #include "upscaler.h"
@@ -65,6 +68,8 @@ struct Args {
     bool no_install = false;
     bool bad = false;
     std::wstring weaker_pc;        // --weaker-pc on|off (empty: not given)
+    std::wstring older_card;        // --older-card page|off|<folder>
+    std::wstring card;             // --card <name>: only with a test root
     bool command_given = false;    // a command word was typed (with --weaker-pc alone nothing is started)
 };
 
@@ -81,6 +86,8 @@ Args parse(int argc, wchar_t** argv) {
         else if (s == L"--openvr") a.inj.openvr = true;
         else if (s == L"--no-install") a.no_install = true;
         else if (s == L"--weaker-pc") a.weaker_pc = next();
+        else if (s == L"--older-card") a.older_card = next();
+        else if (s == L"--card") a.card = next();
         else if (s == L"--nullify") a.inj.nullify = true;
         else if (s == L"--delay") a.inj.delay_ms = (uint32_t)wcstoul(next().c_str(), nullptr, 10);
         else if (s.rfind(L"--", 0) == 0) a.bad = true;
@@ -136,7 +143,7 @@ Places resolve(const Args& a) {
     return pl;
 }
 
-int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path& runtime_json, bool no_install) {
+int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path& runtime_json, bool no_install, const std::wstring& card) {
     if (!pl.test && !looks_like_game_dir(pl.game_dir)) {
         logf(L"! Silent Hill 2 was not found. Run once with --game \"<the game's folder>\".");
         return 2;
@@ -151,6 +158,7 @@ int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path
     if (!pid) keep_last_log(pl);   // 2026-12-04: the injector starts a fresh log.txt at every start; the last run's is kept first
     if (!pid) apply_weaker_pc(pl);  // 2026-12-18 (SH2-070): the remembered weaker-PC choice into the plugin's switch file
     if (!pid) check_upscaler(pl);   // 2026-11-15: the game switches DLSS off by itself now and then; also on --no-install runs
+    if (!pid) offer_older_card(pl, card);   // 2026-12-25 (SH2-076): one line, only on an RTX 20/30
     if (pl.test) { logf(L"(test root: not launching anything)"); return 0; }
 
     if (!pid) {
@@ -211,13 +219,17 @@ int run(int argc, wchar_t** argv) {
         if (!set_weaker_pc(pl, *want)) return 8;
         if (!a.command_given) return 0;   // only the setting was asked for: nothing is started
     }
-    if (a.command == L"play") return play(pl, a.inj, true, a.runtime_json, a.no_install);
+    if (!a.older_card.empty()) {
+        if (find_game_pid() && !pl.test && a.older_card != L"page") { logf(L"! close the game first."); return 3; }
+        return older_card(pl, a.older_card, a.card);
+    }
+    if (a.command == L"play") return play(pl, a.inj, true, a.runtime_json, a.no_install, a.card);
     // 2026-12-05: an attach never installs (it printed "some files were not placed" when the game was not up yet)
-    if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, true);
-    if (a.command == L"status") { print_status(pl); say_weaker_pc(pl); return 0; }
+    if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, true, a.card);
+    if (a.command == L"status") { print_status(pl); say_weaker_pc(pl); say_older_card(pl, a.card); return 0; }
     if (a.command == L"install" || a.command == L"uninstall") {
         if (find_game_pid() && !pl.test) { logf(L"! close the game first."); return 3; }
-        if (a.command == L"uninstall") return uninstall_all(pl) ? 0 : 8;
+        if (a.command == L"uninstall") { clean_older_card(pl); return uninstall_all(pl) ? 0 : 8; }
         bool ok = install_all(pl);
         return reset_vanilla(pl) && ok ? 0 : 8;
     }

@@ -16,7 +16,7 @@ OUT_ROOT="${OUT_ROOT:-/d/SH2 builds/releases}"
 STAGE="$OUT_ROOT/Silent Hill 2 VR $VER"
 ZIP="$OUT_ROOT/Silent-Hill-2-VR-$VER.zip"
 # Never shipped: dev tools, files UEVR writes at run time, other people's add-ons we have not been allowed to share.
-NEVER='uevr_mcp\.dll|/cache/|log\.txt$|imgui\.ini$|uobjecthook|breadcrumb|crash\.dmp|ammo_diff|silenttraverse|version\.dll|UEVRInjector'
+NEVER='uevr_mcp\.dll|/cache/|log\.txt$|imgui\.ini$|uobjecthook|breadcrumb|crash\.dmp|ammo_diff|silenttraverse|version\.dll|dlssg_sm86|nvngx|UEVRInjector'
 
 [ -e "$STAGE" ] || [ -e "$ZIP" ] && { echo "already packed: $STAGE (pick a new version)"; exit 1; }
 [ -f "$AFW_ZIP" ] || { echo "PureDark's AFW zip not found: $AFW_ZIP (set AFW_ZIP)"; exit 1; }
@@ -33,7 +33,7 @@ cmake --build "$LAUNCHER/build" --config Release 2>&1 | grep -E "warning|error" 
 echo "== stage"
 mkdir -p "$STAGE/package/profile" "$STAGE/package/paks" "$STAGE/uevr" "$STAGE/licences"
 cp "$LAUNCHER/build/Release/SH2VR.exe" "$STAGE/"
-cp "$REPO/mod/release/Uninstall.bat" "$STAGE/"
+cp "$REPO/mod/release/Uninstall.bat" "$REPO/mod/release/RTX 20-30 faster DLSS.bat" "$STAGE/"
 sed "s/{VERSION}/$VER/" "$REPO/mod/release/README.txt" > "$STAGE/README.txt"
 cp -r "$MODP/." "$STAGE/package/profile/"
 cp "$NATIVE/build/Release/sh2vr.dll" "$STAGE/package/profile/plugins/"

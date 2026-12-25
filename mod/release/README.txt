@@ -58,6 +58,22 @@ Steam yourself.
 package over the old one and double-click SH2VR.exe.
 
 
+
+STEP 5 - Only for GeForce RTX 20 and 30 cards (optional)
+
+
+5.1  A separate free tool, dlssg_for_sm86 by sdli1995, makes DLSS faster on these cards at the DLSS settings
+Performance and Ultra Performance (its maker's figure: about 10 % more frames). It is not part of this package. It
+needs NVIDIA driver 580 or newer. We have not tried it on such a card ourselves yet.
+
+5.2  Double-click "RTX 20-30 faster DLSS.bat": the tool's own download page opens. Take the newest .zip and unpack it.
+
+5.3  Close the game, then drop the unpacked folder on "RTX 20-30 faster DLSS.bat". Its frame generation is switched off
+on the way, since that part is for a flat screen.
+
+5.4  To take it out again: double-click the same file and type OFF. Uninstall.bat takes it out too.
+
+
 UNINSTALL
 
 
@@ -96,6 +112,7 @@ Pande4360, gwizdek, markmon, Rusty Gere, lobotomy - ideas and code inside jbusfi
 LukasBlaster7 - the manual reloads on top of jbusfield's mod: https://buymeacoffee.com/lukasblaster
 VynnGfx - Optimized Tweaks BASE: https://www.nexusmods.com/silenthill2/mods/42
 praydog - UEVR and the Silent Hill 2 UEVR plugin: https://github.com/praydog/UEVR
+sdli1995 - dlssg_for_sm86, the optional tool for RTX 20 and 30 cards (not included): https://github.com/sdli1995/dlssg_for_sm86
 PureDark - the AFW build of UEVR this mod is built around: https://github.com/PureDark/UEVR
 
 If someone should be credited here and is not, please open an issue on https://github.com/TefMeister/silent-hill-2-remake-vr
