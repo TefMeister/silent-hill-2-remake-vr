@@ -12,10 +12,12 @@ set hand_up -2.1
 set hand_pitch 40.3
 set hand_yaw -23.1
 set hand_roll 26.3
-picture sh2vr_newgun_tommy/own-picture.png
+# 2026-12-25: the body wears a plain grey picture with the bumps (the coloured squares hid them; a part WITHOUT a picture gets no bumps)
+picture sh2vr_newgun_tommy/plain-grey.png
 bumps sh2vr_newgun_tommy/studs.png
-colour 0.045 0.05 0.065
+colour 0.35 0.35 0.35
 mesh - 0 0 0  0 0 0  sh2vr_newgun_tommy/receiver.obj
+picture sh2vr_newgun_tommy/own-picture.png
 colour 0.2 0.1 0.045
 mesh - -0.2 0 0.9  0 0 0  sh2vr_newgun_tommy/grip.obj
 mesh - -7.5 0 2  0 0 0  sh2vr_newgun_tommy/stock.obj

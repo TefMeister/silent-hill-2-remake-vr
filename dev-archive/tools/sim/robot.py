@@ -79,7 +79,7 @@ def write(r, l, held, t, shake=0.0):
     p = I.pose_from_ypr([r[0] + w, r[1], r[2]], r[3] + s, r[4] + 0.7 * s, r[5])
     inp.hand(S.HAND_RIGHT, grip=p, aim=p, squeeze=1.0 if "rg" in held else 0.0, trigger=1.0 if "rt" in held else 0.0, a="a" in held, b="b" in held)
     p = I.pose_from_ypr([l[0] + w, l[1], l[2]], l[3], l[4], l[5])
-    inp.hand(S.HAND_LEFT, grip=p, aim=p, squeeze=1.0 if "lg" in held else 0.0, trigger=1.0 if "lt" in held else 0.0, x="x" in held, y="y" in held, menu="menu" in held)
+    inp.hand(S.HAND_LEFT, grip=p, aim=p, squeeze=1.0 if "lg" in held else 0.0, trigger=1.0 if "lt" in held else 0.0, x="x" in held, y="y" in held, a="x" in held, b="y" in held, menu="menu" in held)   # a / b too: with the real controllers asleep the bench takes the last controller kind it knows, whose left buttons are called A and B
     I.write(inp)
 
 

@@ -24,6 +24,8 @@
 #include "ammo.h"
 #include "bridge.h"
 #include "buttons.h"
+#include "newgun.h"
+#include "owedlong.h"
 #include "gun.h"
 #include "holsters.h"
 #include "rack.h"
@@ -38,6 +40,7 @@
 namespace sh2vr::fire {
 
 namespace {
+OwedLong g_owed_long;                 // the pump / bolt a put-away gun still owes (SH2-125)
 std::atomic<int> g_shot_to_tell{0};   // 1 shotgun, 2 rifle: a shot the pack has not been told about yet (SH2-103)
 int g_shots_performed = 0;          // counted by the hooks on <weapon class>::OnFirePerformed
 int g_shots_at_probe = 0;
@@ -264,7 +267,7 @@ void on_input(XINPUT_STATE& state) {
         // the pack's shotgun_reload.lua then blocks, leaving the game mid-reload [hypothesis]
         if (ammo::rounds(p.weapon) == 0) g_click_queued = true;
         // a pump / bolt is owed (the pack's gate, through the bridge): no shot until the hand works it
-        else if (!gun::is_pistol(p.weapon) && bridge::long_gun_gate()) { if (g_gate_refusals++ < 10) LOGI("%s fire: trigger refused: the %s needs its pump / bolt first", TAG, ue::name_of(p.weapon).find("Rifle") != std::string::npos ? "rifle" : "shotgun"); }
+        else if (!gun::is_pistol(p.weapon) && (bridge::long_gun_gate() || g_owed_long.waits())) { if (g_gate_refusals++ < 10) LOGI("%s fire: trigger refused: the %s needs its pump / bolt first", TAG, ue::name_of(p.weapon).find("Rifle") != std::string::npos ? "rifle" : "shotgun"); }
         else if (g_since_shot >= min_interval(p.weapon)) g_fire_queued = true;
     }
     // b176 (SH2-107): the tommy gun keeps firing while the trigger stays held (the press that began it was ours)
@@ -290,8 +293,21 @@ void play_click() {
     if (g_clicks++ < 6) LOGI("%s fire: click: the %s is empty (sound %s)", TAG, ue::name_of(w).c_str(), played ? "played" : ev == nullptr ? "NOT LOADED, buzz only" : "refused, buzz only");
 }
 
+// the game's own shotgun or rifle in the hand (ours look after themselves), and the scripts told what it still owes
+void owed_long_tick(float delta) {
+    API::UObject* w = newgun::in_hand() ? nullptr : gun::equipped();
+    const std::string n = w != nullptr ? ue::name_of(w) : std::string();
+    const int kind = n.find("Shotgun") != std::string::npos ? OwedLong::SHOTGUN : n.find("Rifle") != std::string::npos ? OwedLong::RIFLE : OwedLong::NONE;
+    const int tell = g_owed_long.tick(gun::pawn(), kind, bridge::long_gun_gate(), delta);
+    if (tell == OwedLong::NONE) return;
+    bridge::tell_lua("sh2vr_shot", tell == OwedLong::SHOTGUN ? "Shotgun" : "Rifle");
+    static int said = 0;
+    if (said++ < 20) LOGI("%s fire: the %s is drawn with its %s still owed: the trigger waits for it", TAG, tell == OwedLong::SHOTGUN ? "shotgun" : "rifle", tell == OwedLong::SHOTGUN ? "pump" : "bolt");
+}
+
 void tick(float delta) {
     g_since_shot += delta;
+    owed_long_tick(delta);
     if (const int told = g_shot_to_tell.exchange(0); told != 0) {
         // no gate with sh2vr_noshotgate.txt in the profile (the way out if a pump or bolt will not work for the hand)
         const std::wstring off = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_noshotgate.txt";

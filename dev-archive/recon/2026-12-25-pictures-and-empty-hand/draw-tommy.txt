@@ -1,0 +1,5 @@
+# the tommy gun drawn by the short press at the left shoulder
+0.5 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.8 R=-0.15,1.60,0.10
+0.15 rg
+1.5 R=0.15,1.30,-0.20 say=tommy-expected

@@ -1,0 +1,6 @@
+# tommy-close.txt: the tommy gun across the view, 20 cm in front of the eyes, one hand (a picture of its bumps)
+1.0 R=0.12,1.62,-0.20,90,0,0 L=-0.40,1.30,-0.30
+2.4 say=close
+0.8 R=0.12,1.62,-0.20,90,0,35
+2.4 say=rolled
+0.6 R=0.15,1.30,-0.20,0,0,0

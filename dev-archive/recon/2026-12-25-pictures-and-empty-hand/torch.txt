@@ -1,0 +1,19 @@
+# torch.txt (SH2-038): the torch from the left shoulder into the left hand, LT off and on, back to the shoulder, LT there off and on
+0.8 R=0.15,1.30,-0.20 L=-0.15,1.60,0.10 say=to-left-shoulder
+0.4 lg say=take
+0.9 L=-0.15,1.45,-0.40 say=in-hand
+2.0 say=torch-in-hand-on
+0.2 lt say=lt-off
+2.2 say=torch-in-hand-off
+0.2 lt say=lt-on
+2.2 say=torch-on-again
+0.9 L=-0.15,1.60,0.10
+0.4 lg say=put-back
+0.6
+0.2 lt say=lt-at-spot
+1.6 say=off-at-spot
+0.2 lt say=lt-at-spot-again
+0.8 L=-0.20,1.20,-0.25
+0.8 say=hand-away
+0.2 lt say=lt-far-away-nothing
+1.2 say=still-on

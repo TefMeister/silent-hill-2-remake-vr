@@ -36,8 +36,10 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Test: one log line, once a run: the thread id of the pad call against the tick's, and how many calls came per slot.
   (b) is nearly cleared for steady play: 1.00 pad reads a frame over all four slots together in seven kept runs
   `[measured 2026-12-23]`, and in the b177 run each blocked pull gave exactly one click line, so no other slot broke a
-  held trigger. Not covered: the moment a pad comes or goes. (a) is open: the log line is written, waiting for the next
-  build (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
+  held trigger. Not covered: the moment a pad comes or goes.
+  **(a) ANSWERED on b180** `[verified-live 2026-12-25, real headset, one run, 2250 ticks]`: the pad is read on the same thread
+  our tick runs on, 0 polls from any other thread, slot 0 only, 0 answers "not connected". So the game calls and the log lines
+  in the pad hook are safe, and the atomics are only caution. Read in one steady run; a pad that comes or goes is still open.
 
 ### Wrong in play
 
@@ -100,7 +102,7 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   **FIXED IN BUILD 179** `[verified-live 2026-12-23, robot, n=3 pulls]`: two pulls in the inventory, 10 rounds stay 10; a pull held
   while the inventory closes: no shot, no iron pipe, and the next ordinary pull fires. `recon/2026-12-23g-b179-robot/` run-35.
 
-- **DC-008 · CLEARED: the rounds come back · the magazine out, then the pistol put away** `[verified-live 2026-12-23, robot, b178, n=1]`
+- **DC-008 · CLEARED for the magazine, WRONG for fresh rounds (see 2026-12-25 below) · the magazine out, then the pistol put away** `[verified-live 2026-12-23, robot, b178, n=1]`
   What the player would see: Quest B drops the magazine, the pistol goes back to the hip, and at the next draw the
   rounds that were in that magazine are gone.
   Where: `reload.cpp` drop() writes 0 rounds into the gun; `holsters.cpp` asks the game to put the gun away earlier in
@@ -110,6 +112,10 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   Test: 7 rounds in the pistol, Quest B, put it away, draw it, read the rounds. The same test tells whether rounds
   loaded by hand survive a put-away at all.
   **Run on b178** with 10 rounds: 0 with the magazine out, "magazine put back as it was: 10 round(s)", 10 at the next draw.
+  **2026-12-25: the test's last question has the other answer.** The magazine that goes back holds what the game's own list
+  already said, so nothing could be lost. Rounds loaded BY HAND were lost by a put-away before the next shot: pistol 10 -> 0,
+  shotgun 5 -> 4 `[verified-live 2026-12-25, b181, n=1 each]`. The game writes its list of rounds only at a shot. F-594 /
+  SH2-124, cured in b182 (`src/loadedrounds.h`): pistol 10 -> 10, shotgun 5 -> 5 `[verified-live 2026-12-25, n=1 each]`.
 
 - **DC-009 · CERTAIN · the drink and the melee weapon in one hand** `[inferred-static 2026-12-23]`
   What the player would see: with the pipe or the plank in hand, a grip at the healing spot brings the drink into the
@@ -118,6 +124,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   ranged weapons only (the file's own status comment says so). The same question is asked the same way for "the hands
   begin empty" after a load. On the board as SH2-111 (F-532).
   Seen in an old log too (b137, 2 of 2). A fix is written and waits for the build after 179 (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
+  **FIXED IN BUILD 180/181** `[verified-live 2026-12-25, robot, real headset, n=1]`: the iron pipe drawn, "put away the IronPipe
+  first", the drink alone in the hand, put back, the pipe drawn again; pictures looked at.
   Its second half is another matter: "the hands begin empty" looks on the first tick, the weapon comes about 10 s later; the
   start line is in none of 91 kept runs `[measured 2026-12-23]`: its own board row.
 
@@ -127,6 +135,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   draw), resets everything, the owed rack included. The sawn-off's lever and the tommy gun's bolt stay owed across a
   put-away, so the guns disagree. On the board as SH2-112 (F-533).
   True by a second reading; a fix with its own test is written and waits for the build after 179 (`engine-research/inbox/2026-12-23-reader-next-two-fixes.md`).
+  **FIXED IN BUILD 180, seen whole on b182** `[verified-live 2026-12-25, robot, real headset, n=1]`: put away with the slide
+  owed, drawn again: still owed, the trigger gives no shot, the slide pulled and let go, 10 rounds, the next pull fires.
 
 - **DC-011 · CERTAIN, small · the revolver's cylinder after the headset was off** `[inferred-static 2026-12-23]`
   What the player would see: the cylinder swung out, the headset taken off and on: the cylinder is still drawn open,
@@ -141,7 +151,8 @@ CERTAIN = every step was read in the code. SUSPECTED = one step is not proven; t
   walks them all twice, writes a log line, and does it again every 10 s for as long as the item is in the hand.
   Not measured.
   Test: time the call in the log once (as the new guns' draw was timed); if over a millisecond, keep the found model.
-  A line that times it is written and waits for the build after 179; by its size, 1 to 4 ms a call `[hypothesis]`.
+  **Timed on b181** `[verified-live 2026-12-25, n=1]`: the search 1.89 ms, taking the drink as a whole 2.45 ms, once per take: under a
+  fifth of a frame, not felt as a hitch. Over the one millisecond of the test, so keeping the found model stays worth doing (small).
 
 ### Leftover
 

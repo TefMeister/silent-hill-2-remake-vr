@@ -1,0 +1,42 @@
+# menu-button.txt (SH2-039): five taps and five holds of the menu button; each closed by Quest X (back)
+0.8 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25
+0.12 menu say=tap-1
+2.2 say=want-inventory-1
+0.15 x
+2.0
+0.7 menu say=hold-1
+2.0 say=want-pause-1
+0.15 x
+2.0
+0.12 menu say=tap-2
+2.2 say=want-inventory-2
+0.15 x
+2.0
+0.7 menu say=hold-2
+2.0 say=want-pause-2
+0.15 x
+2.0
+0.12 menu say=tap-3
+2.2 say=want-inventory-3
+0.15 x
+2.0
+0.7 menu say=hold-3
+2.0 say=want-pause-3
+0.15 x
+2.0
+0.12 menu say=tap-4
+2.2 say=want-inventory-4
+0.15 x
+2.0
+0.7 menu say=hold-4
+2.0 say=want-pause-4
+0.15 x
+2.0
+0.12 menu say=tap-5
+2.2 say=want-inventory-5
+0.15 x
+2.0
+0.7 menu say=hold-5
+2.0 say=want-pause-5
+0.15 x
+2.0

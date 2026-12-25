@@ -173,6 +173,7 @@ bool equip(const settings::HolsterSpot& s, std::string& what) {
 bool unequip() {
     API::UObject* wm = weapon_manager();
     if (wm == nullptr) { say("no weapon manager: cannot put the weapon back"); return false; }
+    dangerdraw::before_away();   // SH2-117: an enemy near would have the game draw it again at once
     bool ok = false;
     return ue::call_ret(wm, settings::UNEQUIP_FN, {true}, ok) && ok;   // RequestUnequipWeapon(Instant) [read live 2026-10-29]
 }
@@ -609,7 +610,7 @@ void tick(float delta) {
         if (!g_heal) {
             if (const std::string had = equipped_name(weapon_manager()); hand_full(had)) {   // SH2-111: a melee weapon too
                 const bool ok = unequip();
-                if (ok) { g_holding = false; g_holding_spot = -1; }
+                if (ok) { g_empty.after_put_away(); g_holding = false; g_holding_spot = -1; }   // the drink is in this hand: no weapon by itself
                 std::snprintf(line, sizeof line, "right grip at the healing spot: %s the %s%s", ok ? "put away" : "could not put away", had == "None" || had == "?" ? "gun" : had.c_str(), ok ? " first" : "");
                 say(line);
             }
@@ -647,6 +648,7 @@ void tick(float delta) {
         const bool own = wm != nullptr && row_for(wm, s, row) && in_hand == narrow(ue::str(row));
         g_press_spot = -1;
         if (long_gun_in_hand(in_spot)) {   // SH2-107: the spot's second gun (the plugin's own) goes back like the first
+            dangerdraw::before_away();
             newgun::request_away();
             g_empty.after_put_away();
             g_holding = false; g_holding_spot = -1;

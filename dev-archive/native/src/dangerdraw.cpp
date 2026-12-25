@@ -48,4 +48,6 @@ void tick(float delta, bool meant_empty) {
     g_ours = meant_empty;
 }
 
+void before_away() { tick(settings::DANGER_LOOK_S, true); }
+
 } // namespace sh2vr::dangerdraw

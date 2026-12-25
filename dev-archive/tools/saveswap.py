@@ -33,6 +33,9 @@ MARK = os.path.join(KEEP, "swap.json")
 GAME_EXE = "SHProto-Win64-Shipping.exe"
 
 
+END_WAIT_S = 90   # how long `end` waits for a closing game
+
+
 def save_dir():
     dirs = [d for d in glob.glob(os.path.join(ROOT, "SaveGames", "*")) if os.path.isdir(d) and glob.glob(os.path.join(d, "SaveGameData_*.sav"))]
     if len(dirs) != 1:
@@ -133,8 +136,18 @@ def start(slot, name=None):
 def end():
     if not os.path.exists(MARK):
         sys.exit("saveswap: no swap in force")
-    if game_running():
-        sys.exit("saveswap: the game is running; close it first")
+    # 2026-12-25 (F-503, SH2-100): right after the console's quit the game may still write a save: wait until its process is gone
+    t0, waited = time.time(), False
+    while game_running():
+        if time.time() - t0 > END_WAIT_S:
+            sys.exit("saveswap: the game is still running after %d s; close it first" % END_WAIT_S)
+        if not waited:
+            waited = True
+            print("saveswap: the game is still closing, waiting for it", flush=True)
+        time.sleep(1)
+    if waited:
+        time.sleep(3)
+        print("saveswap: the game is gone after %d s" % (time.time() - t0), flush=True)
     with open(MARK) as f:
         m = json.load(f)
     d = save_dir()

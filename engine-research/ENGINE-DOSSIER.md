@@ -1852,6 +1852,47 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **A picture from a file on a gun part, on the running game** `[verified-live 2026-12-23, n=3 pictures]`:
   `KismetRenderingLibrary.ImportFileAsTexture2D(world object, file)`, `CreateDynamicMaterialInstance(0, Handgun_02_A_MI, None)` on the mesh
   part, `SetTextureParameterValue("Albedo0", picture)`. A model without `vt` lines takes one spot of the picture for the whole part.
+  What the four channels of both pictures mean: section 39, last points.
 - **The rifle's hand-over:** whoever blends a held gun must be given the gun's place first; blending toward the place read back from
   the gun itself eases toward its own last write, and the error adds up with every hold.
-- Open: the game sometimes draws its pistol by itself (state 2) after a gun of ours is put away, 2 of 9 full changes (F-560).
+- ~~Open: the game sometimes draws its pistol by itself (state 2) after a gun of ours is put away, 2 of 9 full changes (F-560).~~ Found 2026-12-25: section 39.
+
+## 39. Who puts a weapon in James's hand: danger, buttons, and the list of rounds (SH2-117, SH2-118, SH2-124; 2026-12-25, /lm, the real headset on the desk; note 2026-12-25)
+
+- **An enemy near draws the last used weapon** `[verified-live 2026-12-25, n=10+]`. `SHEnemiesManageCmbSubcomp` (pawn.Combat ->
+  FindSubcomponentByClass) decides "in danger": an enemy in sight or heard for `InDangerOnDelaySeconds` 1.0, until
+  `InDangerOffCooldownSeconds` 12.5 after the last of it. Sight = within `EnemyInSightClampRadius` 800 cm and
+  `EnemyInSightMinDirectionDotProduct` 0.75; heard = the loudness meter over `RequiredLoudnessMeterRtpcValue` -45. The numbers are
+  in `EnemiesManagementSettings_DA`. In danger `GetCombatPose` goes from 1 (Normal) to 5 (InDanger), and
+  `SHWeaponManageCmbSubcomp.ProcessCombatPoseChangedEvent` draws the last used weapon (input mode 2, EquipWeapon); taken out of the
+  hand again, it is drawn again about once a second for as long as the danger lasts. That was "the gun comes back by itself, in
+  spells of 7 to 64 s" and "a weapon in the hand some time after a load".
+- **The game's own switch for it:** `EnableInDangerModeOverride(Override, Value)` on the same object. (true, false) = never in danger,
+  (false, false) = the game decides. It acts at once: `IsInDanger` false and pose 1 at the first read, 30 to 60 ms later, 4 of 4
+  `[verified-live 2026-12-25]`. The five numbers are a worse handle: a danger already running goes on for its 12.5 s.
+- **Order matters:** thrown one frame AFTER the unequip, the game has already asked for the weapon (3 of 3 came once more); thrown just
+  BEFORE it, none came (8 of 8, James in danger each time).
+- The dodge does not need the danger state: input mode 15 in 6 of 6 presses with an empty hand, pose 1 or 5.
+- Other ways a weapon comes: right mouse button = the last gun (mode 12, within 0.1 s), left mouse button or the pad's right trigger =
+  the melee weapon, the pad's D-pad left / down / right = pistol / shotgun / rifle (mode 2) `[verified-live, n=1 each]`. The injector's
+  `VR_DPadShifting` turns the left stick into that D-pad while the right thumb rest is touched: a way for a player to draw a gun
+  without knowing; the plugin switches it off.
+- **The rounds of a gun that is put away** live in `SHRangedCmbSubcomp.WeaponsAmmoCounts` (TMap at +120: 20-byte entries, FName 8, count 4,
+  links 8). The game writes it at a SHOT only and reads it at every draw. Rounds written into the gun (+0xBB4) by a reload by hand are
+  gone after a put-away unless they are written there too `[verified-live 2026-12-25: pistol 10 -> 0, shotgun 5 -> 4 without; 10 -> 10,
+  5 -> 5 with]`.
+- **Running behind another window:** the game pauses on WM_ACTIVATEAPP(0), WM_ACTIVATE(inactive) and WM_KILLFOCUS. Kept from it (return
+  false in the plugin's message hook), it runs on at full speed `[verified-live, b181 to b184]`. Keys posted to its window
+  (WM_KEYDOWN / WM_KEYUP) are taken without the front `[verified-live, the pause menu opened and closed]`; the connector's key press
+  pulls the game to the front.
+- **What the pistol's material reads out of its two pictures** `[verified-live 2026-12-25, b185, the real headset, pictures looked at]`:
+  `Albedo0` = the colour, and its 4th (alpha) channel = **how much it is metal** (0 = paint, wood, plastic; 1 = bare metal; a PNG with no
+  alpha counts as all metal). `Normalmap0` = the bumps in red, green and blue, and its 4th channel = **how rough it is** (0.10 = polished
+  steel, 0.90 = matte). `tools/gunpicture.py colour ... --metal`, `bumps ... --rough` pack them. The import makes an sRGB picture, the
+  game's own bumps are not sRGB: the tool bends them beforehand. In our parts file a part with `bumps` and no `picture` gets the plain
+  colour and shows no bumps: always give it a picture, a plain grey one will do.
+- **A pump or bolt still owed belongs to the gun, not to the hand:** the pack's Lua gate forgets it at every unequip. The plugin
+  remembers it per gun (`owedlong.h`) and sends the pack `sh2vr_shot` again at the next draw `[verified-live 2026-12-25, b185: rifle and
+  shotgun, 0 shots after away and out, 1 after the bolt / pump]`.
+- **The robot's left X and Y:** with the real controllers asleep no controller kind is current, and VR Bench answers by the last kind the
+  injector named, whose left buttons are called A and B. `tools/sim/robot.py` sets both names since 2026-12-25.
