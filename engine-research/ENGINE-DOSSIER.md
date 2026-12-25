@@ -1899,7 +1899,7 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **A weapon's row name is a plain field at +0x328** (FName; what `GetItemDataRowName` answers). An actor we spawn has None there. The game's
   tables for dodges and hits are looked up by it (exe+2A81900, 15 callers); the dodge (exe+2A99950) uses the answer unchecked and crashes at
   exe+2A99A7B when the name is not in the table `[verified-live 2026-12-25, n=2 without a name, 6 of 6 dodges fine with one]`. A second
-  unchecked use stands at exe+2A92691 `[inferred-static]`; three kinds of hit did not reach it. The empty hand's name is "NoWeapon" (static at
+  unchecked use stands at exe+2A92691 `[inferred-static]`, and it did crash once (crash record 2026-12-22 16:54, 246 s after the start `[measured, n=1]`); three kinds of hit did not reach it. The empty hand's name is "NoWeapon" (static at
   exe+8058A50), it is in the tables; `gunname.cpp` lends it to our guns. The rounds list then keeps our shots under "NoWeapon".
 - **The game destroys the actor in its weapon slot when it empties the hand itself** (seen: the save menu). `IsActorBeingDestroyed` says so;
   `is it a valid object` does not for up to a minute, and in between the actor has no name, no parent and draws nothing
@@ -1936,3 +1936,19 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   the crash; exe+2AC5CF0 does not either (would read 0xA8, never seen) `[inferred-static 2026-12-25]`.
 - The seven crashes of December came 136 to 141 s after the start, in the opening cutscene `[measured, n=7]`. Guard: `volumeguard.cpp`, b196, not run yet.
 - The load screen is `SHLoadingScreenWidget`, 53 of 53 loads in the kept logs saw it go again (5 to 86 s) `[measured 2026-12-25]`.
+
+## 41. The weapon in a move, the shadow's light channel, the crash at closing, the class map (2026-12-25 /pd, note 2026-12-25b sections 6 to 8)
+- **Who hides the weapon in a vault or squeeze: we do** `[inferred-static 2026-12-25]`. Its visible part hangs on our VR arms, which `ik.cpp`
+  hides with everything on them. The weapon's actor stays at James's own `hand_r_socket`, so sent home it lies in his hand. b197, not run.
+- **James's shadow is cast by lighting channel 0 lights; a weapon shows in it only when its mesh is on that channel.** Until b197 only pistol,
+  rifle and shotgun were put there `[measured, 40 logs]`.
+- **The crash at closing** is `UEVRBackend.dll`'s clean-up calling into `VirtualDesktop.LibOVRRT64_1.dll+0xE7D0`, 0xC0000409, one thread left
+  `[measured, n=4]`: outside our code, nothing lost.
+- **Every class and field name can be checked with no game running:** the mappings file dumped live on 2026-12-21 reads with
+  `dev-archive/tools/usmap_fields.py <Class>.<part of a field name>` (`?word` searches class names); 9,673 classes and structs.
+- **Cutscene skip** `[names from the mappings file; use inferred-static]`: each `CutscenePlayer` holds `SkipSettings` (`CanBeSkipped`,
+  `UseSkipConditions`, `WaitForStreamingConditionsCompletion`, `StreamingConditions`) and `StreamingSkipConditionsMet`: a hold can be refused because the
+  next piece of the world is not loaded yet, which would fit the two holds of 3.0 and 3.4 s that did nothing on Martin Street (2026-12-21)
+  `[hypothesis]`. The ring widget `BaseSkipWidget_BP_C` has a `Skip_ProgressBar` and a `ProgressMaterial` beside the `Percent` that never moved.
+- **A cutscene's own fade colour** is `MovieSceneFadeSection.FadeColor`, reached by `LevelSequence.MovieScene` > `MasterTracks` > a
+  `MovieSceneFadeTrack`'s `Sections` (the track's base class holds them); the camera manager's live fade colour is not a reflected field.

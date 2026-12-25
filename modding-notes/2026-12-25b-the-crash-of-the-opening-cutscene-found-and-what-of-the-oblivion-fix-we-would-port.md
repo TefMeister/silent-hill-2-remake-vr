@@ -76,3 +76,43 @@ little high). Moved, not deleted, to
   fault in every picture is the eye's, one that changes was the tool's. Checked with made-up pictures, the 04:43 one no longer exists.
 - `cvar_ab.py` and `waterfall.py` (F-304, SH2-057) keep the settings file's own lines in force and put the file back byte for byte, also when
   broken off; `run-sim.ps1` copies the saves away first (`saveswap.py start here`, new).
+
+## 6. Build b197: the weapon through every move, and in James's shadow. Built, tested at the desk, installed 19:51, NOT RUN
+
+**SH2-097, the weapon gone in vaults, squeezes, crawls and climbs.** Cause `[inferred-static 2026-12-25]`: the part of the weapon one sees hangs
+on our VR arms, and `ik.cpp` hides the arms, with all that hangs on them, for the move. The weapon's actor still sits at James's own
+`hand_r_socket`. So for the move the visible part goes home to James's own hand and comes back to the arms after it:
+- `traversalview.cpp` knows the move; the plugin sends the Lua event `sh2vr_move` "1" / "0"; `sh2vr_bridge.lua` and `main.lua`
+  (`SH2VR_ON_MOVE`, the grip callback) let the pack's own library take the weapon off the arms and put it back.
+- `moveweapon.cpp` (rules in `movehold.h`, tested without the game) writes only the weapon's visible switch: hidden with the body in the
+  first 0.1 s, shown during the move, hidden after it until it hangs on the arms again (1 s at most).
+- `twohand.cpp` lets a long gun go for the move and takes it again after it if the left grip is still held; `newgun.cpp` pauses its pieces check.
+- Off, live: `sh2vr_nomoveweapon.txt` in the profile. Log lines begin with "moveweapon:".
+- Not known until a run: whether the game itself hides the weapon in a squeeze (the first log line says so), and how late the weapon is back
+  after a vault or climb (up to about 0.4 s by the pack's own timers `[inferred-static]`).
+
+**SH2-094, no weapon in James's shadow.** In all 40 kept logs only the pistol, the rifle and the shotgun were ever put on the light channel
+James's shadow is cast by `[measured]`; a melee weapon never was. Tefa saw the fault with the plank in hand (first-encounter room, b132).
+`shadows.cpp` now asks `gun::held()`, any weapon in hand. Expected line: "the ...'s mesh put on the torch's lighting channel" with a melee weapon.
+
+25 desk test programs pass, both scripts parse, both exports present. Undo: `build.sh --undo` with the backup of 2026-12-25 19:51.
+
+⚠️ `main.lua`'s main part holds 194 local names and Lua allows 200: new code there uses globals or its own file.
+
+## 7. The November faults, held against the 40 kept logs (2026-12-22 to 12-25)
+
+| Fault | What the logs and files say | Verdict |
+| --- | --- | --- |
+| F-303 (SH2-056) a reflection setting that will not stick | left alone after 3 tries since 2026-11-13; as a console command it reads 0.25 in 39 of 40 logs `[measured]` | cured |
+| F-301 (SH2-055) a short freeze every 4 to 5 s | the old suspect (that retry) is gone. 783 long frames in 40 runs hold ONE steady chain: run 2026-12-25 04:23, 0.24 to 0.29 s every 4.9 s, about 15 times, 04:20:15.9 to 04:21:24.6, the game paused right after a load, gone by itself while still paused; our own cost then 0.72 ms a frame; not UEVR's 5.0 s check, which went on after it `[measured, n=1]` | open, cause unknown. A test script polling the game is one candidate, not checked. `hitchlog` (b196) can name it |
+| F-296 (SH2-053) hand poses naming finger shapes the file lacks | the shapes are still missing, but only in left-handed weapon poses and the right-hand torch pose, which right-handed play never uses; no such line in 40 runs | not needed, unless left-handed play is built |
+| F-295 (SH2-052) the Continue save | named saves and `saveswap.py start <name>`, used in every run | cured |
+| F-068 (SH2-051) build numbers mixed up | builds are named only by `builds.py snap` | gone |
+| F-603 (SH2-135) the late empty case | with nothing owed no case is thrown (0 of 2, b194, note 2026-12-25): it belongs to the owed bolt | open, narrowed |
+
+## 8. The crash at closing is not ours (F-300, F-328; SH2-054, SH2-058) `[measured, n=4 dumps of 2026-12-25]`
+
+All four dumps: 0xC0000409 (a guard check that failed, code 0xA), one thread left, so the game is already ending; `UEVRBackend.dll`'s own
+clean-up calls into `VirtualDesktop.LibOVRRT64_1.dll+0xE7D0`. Nothing is lost by it. Windows' own list has the same crash in 12 of 14 entries
+of 14 days; the other two: `openxr_simulator.dll+0x919bd` (12-22 16:50) and one in `ntdll` (12-23 10:37), neither read. Side effects: a 171 MB dump each time, and the
+collector labels such a run "crashed". A run labelled so is not proof of a crash in play: look at the dump's module first.
