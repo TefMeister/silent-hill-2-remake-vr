@@ -560,6 +560,7 @@ void tick(float delta) {
     const bool pressed = grip && !g_grip_was && !rhbolt::claims_rg() && !sawnoff::claims_rg() && !newgun::pickup_in_reach();   // 2026-12-22 (SH2-107): a grip on the lying revolver takes it, nothing else   // (2026-11-01: with the rifle locked, RG is the bolt)
     const bool released = !grip && g_grip_was, squeezed = grip && !g_grip_was;
     g_grip_was = grip;
+    if (input::asleep()) g_press_spot = -1;   // SH2-131: a press the menu cut short draws nothing
 
     retry_tick(delta, pressed);
 

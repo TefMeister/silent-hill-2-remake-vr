@@ -11,6 +11,12 @@ namespace sh2vr::input {
 void on_state(const XINPUT_STATE& state);   // every poll, from the plugin's on_xinput_get_state
 void end_tick();                            // once a frame, after the modules ran: the edges reset
 
+// 2026-12-25 (SH2-131): a menu has the controls (buttons.cpp says so each frame): the grips turn its pages, A and B are its own. For the
+// hand modules every button reads "let go" then, and one still held when the menu closes stays so until it is really let go: a hand
+// resting at the hip drew a gun inside the inventory, and B opened its cylinder
+void hands_asleep(bool yes);
+bool asleep();
+
 bool held(WORD button);                     // XINPUT_GAMEPAD_* mask
 bool pressed(WORD button);                  // held now, not held at the last end_tick
 bool left_trigger();

@@ -1,0 +1,28 @@
+# long-guns-redraw.txt (SH2-103): the game's shotgun and rifle fired once, put away with the pump / bolt still owed, drawn again: is a
+# case thrown out a second time at the draw? (the rifle: the long press)
+0.8 R=0.15,1.60,0.10 L=-0.20,1.20,-0.25
+0.15 rg say=shotgun
+1.5
+1.0 R=0.12,1.45,-0.35
+0.3 rt say=shot
+1.5
+0.8 R=0.15,1.60,0.10
+0.15 rg say=away
+2.0
+0.15 rg say=shotgun-again
+3.0
+0.15 rg say=away
+1.5
+0.8 R=-0.15,1.60,0.10
+0.9 rg say=rifle
+1.5
+1.0 R=0.12,1.45,-0.35
+0.3 rt say=shot
+1.5
+0.8 R=-0.15,1.60,0.10
+0.15 rg say=away
+2.0
+0.9 rg say=rifle-again
+3.0
+0.15 rg say=away
+1.0

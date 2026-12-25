@@ -51,7 +51,7 @@ namespace sh2vr::buttons {
 
 namespace {
 
-bool g_sprint = false;             // the toggle
+int g_run_pulse = 0;                // polls left to hold the game's Sprint
 bool g_ls_was = false;             // edges of the real controller, poll to poll
 bool g_lt_was = false, g_rs_up_was = false;
 int g_flash_pulse = 0;             // polls left to hold the flashlight click
@@ -221,7 +221,6 @@ bool game_says_cutscene() {
 
 } // namespace
 
-bool sprinting() { return g_sprint; }
 bool menu_open() { return g_menu; }
 bool may_bring_weapon() { return g_menu || g_x_back.load() || input::right_trigger() || input::held(XINPUT_GAMEPAD_A); }
 bool map_showing() { return g_map_showing; }
@@ -304,9 +303,8 @@ void on_input(XINPUT_STATE& state) {
         set(state, XINPUT_GAMEPAD_Y, false);
         set(state, XINPUT_GAMEPAD_LEFT_THUMB, false);
         set(state, XINPUT_GAMEPAD_RIGHT_THUMB, false);
-        // 2026-12-04: the run toggle is the stick's click here too, and the left grip is never the game's Sprint: the
+        // 2026-12-04: the left grip is never the game's Sprint: the
         // grips are previous / next item only where the gameplay menu has the controls
-        if (ls_click && !g_ls_was) { g_sprint = !g_sprint; say(g_sprint ? "left stick click -> run ON (in a menu state)" : "left stick click -> run off (in a menu state)"); }
         if (!g_grips_page.load()) {
             set(state, XINPUT_GAMEPAD_LEFT_SHOULDER, false);    // not the run either: a held LB flips tabs in the pause menu's pages
             set(state, XINPUT_GAMEPAD_RIGHT_SHOULDER, false);
@@ -329,19 +327,19 @@ void on_input(XINPUT_STATE& state) {
         apply_queued(state);
         note_seen(state);
         g_ls_was = ls_click; g_lt_was = lt; g_rs_up_was = rs_up;
-        g_flash_pulse = g_turn_pulse = 0;
+        g_flash_pulse = g_turn_pulse = g_run_pulse = 0;
         ++g_rewrites;
         return;
     }
 
     // ---- in play ----
-    // run: the stick click toggles; the game sees LB held while it is on (the grips never reach LB / RB)
-    if (ls_click && !g_ls_was) {
-        g_sprint = !g_sprint;
-        say(g_sprint ? "left stick click -> run ON (the game sees LB held)" : "left stick click -> run off");
-    }
+    // run: each stick click = ONE press of the game's Sprint (LB; the grips never reach LB / RB). The game counts for itself: its option
+    // SprintToggleable is on (the pack writes it at every start; Tefa 2026-12-20: "toggle") and it ends the run when James stops. Until b192
+    // we held LB down as a second toggle on top: after a stop the next click only let go of it, and the one after that ran (SH2-037)
+    if (ls_click && !g_ls_was) { g_run_pulse = settings::BUTTONS_PULSE_POLLS; say("left stick click -> run on / off (one press of the game's LB)"); }
     g_ls_was = ls_click;
-    set(state, XINPUT_GAMEPAD_LEFT_SHOULDER, g_sprint);
+    set(state, XINPUT_GAMEPAD_LEFT_SHOULDER, g_run_pulse > 0);
+    if (g_run_pulse > 0) --g_run_pulse;
     set(state, XINPUT_GAMEPAD_LEFT_THUMB, false);
 
     // the face buttons
@@ -406,6 +404,7 @@ void tick(float delta) {
         else if (widget_visible(settings::MAP_SECTION_CLASS)) { open = true; why = "the map is open"; }
     }
     g_menu = open;
+    input::hands_asleep(open && !no_pawn && !g_keep_lg);   // SH2-131: the grips turn pages now; the map held in the left hand is no such menu
     g_map_showing = !no_pawn && widget_visible(settings::MAP_SECTION_CLASS);
     g_grips_page.store(open && !no_pawn && std::strcmp(why, "the gameplay menu has the focus") == 0);
     // in play: is Quest X the game's back / skip? The game's own cutscene answer, or the controller's movement input
@@ -431,7 +430,7 @@ void tick(float delta) {
         // MENU / PLAY switches went unlogged, and they are what a "the buttons changed" report is read from
         if (g_mode_logs < settings::BUTTONS_MODE_LOG_MAX) {
             ++g_mode_logs;
-            LOGI("%s buttons: %s (%s): %u polls, %u rewritten; run %s", TAG, open ? "MENU buttons" : "PLAY buttons", why, g_polls, g_rewrites, g_sprint ? "on" : "off");
+            LOGI("%s buttons: %s (%s): %u polls, %u rewritten", TAG, open ? "MENU buttons" : "PLAY buttons", why, g_polls, g_rewrites);
         }
     }
 }

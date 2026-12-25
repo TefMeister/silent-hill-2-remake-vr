@@ -1,0 +1,21 @@
+# run-forward.txt (SH2-037): the stick click = one press of the game's own Sprint. Clicked while walking, stopped, ONE click runs again, a click
+# while running walks again; last: clicked standing still, then walked
+0.8 R=0.15,1.60,-0.30 L=-0.20,1.20,-0.25
+0.8 ls=0,1 say=walk
+0.12 lsc ls=0,1 say=click-1
+1.6 ls=0,1
+0.8 say=stop
+0.8 ls=0,-1 say=back
+0.12 lsc ls=0,-1 say=click-2-after-a-stop
+1.6 ls=0,-1
+0.8 say=stop
+0.6 ls=0,1 say=forward
+0.12 lsc ls=0,1 say=click-3
+0.9 ls=0,1
+0.12 lsc ls=0,1 say=click-4-off-while-running
+1.0 ls=0,1
+0.8 say=stop
+0.12 lsc say=click-5-standing
+0.5
+1.8 ls=0,-1 say=back
+0.8

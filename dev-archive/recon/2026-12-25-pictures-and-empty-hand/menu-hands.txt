@@ -1,0 +1,21 @@
+# menu-hands.txt (SH2-131): the inventory open with the right hand AT the hip: long and short grips, B, the left hand at its spots; the menu closed
+# with the grip still held; then the same draw in play must work
+0.8 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25 say=play
+0.15 y say=inventory
+1.5
+0.9 rg say=menu-long-right-grip-at-the-hip
+0.6
+0.15 rg say=menu-short-right-grip-at-the-hip
+0.8
+0.15 b say=menu-B
+0.8
+0.8 L=-0.20,1.35,-0.10
+0.9 lg say=menu-left-grip-at-the-hip
+0.8
+0.15 x rg say=menu-X-back-grip-held
+1.5 rg say=grip-still-held-in-play
+0.6 say=let-go
+0.9 rg say=play-long-grip
+1.5
+0.15 rg say=put-back
+1.0

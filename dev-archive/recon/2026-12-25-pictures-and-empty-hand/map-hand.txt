@@ -1,0 +1,22 @@
+# map-hand.txt (SH2-131): the map by the left grip at its spot, its pages by the triggers, put back at the spot; out again and closed with X
+0.8 R=0.15,1.30,-0.20 L=-0.22,1.35,0.30 say=start
+0.15 lg say=map-out
+0.5
+0.8 L=-0.10,1.45,-0.35
+1.5 say=held-up
+0.2 rt say=RT-next-page
+1.0
+0.2 lt say=LT-previous-page
+1.0
+0.8 L=-0.22,1.35,0.30
+0.15 lg say=map-put-back
+2.0
+0.15 lg say=map-out-again
+1.8
+0.15 x say=X-closes
+2.0
+0.8 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.15 rg say=pistol
+1.2
+0.15 rg say=put-back
+1.0

@@ -112,15 +112,15 @@ void place() {
 }
 
 // F-598 (2026-12-25): the HUD's own flat read-out, away while a gun of ours is in the hand
-API::UObject* g_flat = nullptr;
+ue::Held g_flat;
 bool g_flat_away = false;
 float g_flat_look_in = 0.0f;
 void flat_tick(float delta) {
     if (!settings::FLAT_COUNTER_HIDDEN_WITH_OURS) return;
-    if (g_flat != nullptr && !ue::alive(g_flat)) { g_flat = nullptr; g_flat_away = false; g_flat_look_in = 0.0f; }   // a new HUD: a new one, shown as the game likes
+    if (g_flat.o != nullptr && !ue::valid(g_flat.get())) { g_flat.set(nullptr); g_flat_away = false; g_flat_look_in = 0.0f; }   // a new HUD: a new one, shown as the game likes
     const bool away = newgun::in_hand();
-    if (away == g_flat_away && (g_flat != nullptr || !away)) return;
-    if (g_flat == nullptr) {
+    if (away == g_flat_away && (g_flat.o != nullptr || !away)) return;
+    if (g_flat.o == nullptr) {
         if ((g_flat_look_in -= delta) > 0.0f) return;
         g_flat_look_in = settings::FLAT_COUNTER_LOOK_S;
         auto* cls = ue::find_class(settings::AMMO_WIDGET_CLASS);
@@ -128,12 +128,12 @@ void flat_tick(float delta) {
         for (auto* w : cls->get_objects_matching(false)) {
             const std::string name = ue::alive(w) ? ue::name_of(w) : std::string();
             // the living HUD's own: not our copy, not the pattern in the game's files every new HUD is made from
-            if (w != g_widget && name.find("/Engine/Transient") != std::string::npos && name.find("WidgetTree") != std::string::npos) g_flat = w;
+            if (w != g_widget && name.find("/Engine/Transient") != std::string::npos && name.find("WidgetTree") != std::string::npos && ue::valid(w)) g_flat.set(w);
         }
-        if (g_flat == nullptr) return;
+        if (g_flat.o == nullptr) return;
     }
     g_flat_away = away;
-    ue::call(g_flat, L"SetVisibility", {(int32_t)(away ? settings::SLATE_COLLAPSED : settings::AMMO_WIDGET_VISIBLE)});
+    ue::call(g_flat.o, L"SetVisibility", {(int32_t)(away ? settings::SLATE_COLLAPSED : settings::AMMO_WIDGET_VISIBLE)});
     static int said = 0;
     if (said++ < 12) LOGI("%s ammo counter: the game's flat read-out %s", TAG, away ? "taken away: it does not know the gun of ours in hand" : "is the game's again");
 }

@@ -125,8 +125,7 @@ API::UObject** held_slot() { return ue::prop<API::UObject*>(manager(), L"Equippe
 // and none of its pieces is drawn. Kept "for the next draw" it came out as an invisible gun
 bool dead(API::UObject* a) {
     // asked from outside: the engine runs no function of a destroyed object, its own IsActorBeingDestroyed comes back "no" (b189, 3 of 3)
-    bool valid = true;
-    return !ue::alive(a) || (ue::call_ret(ue::cdo(L"Class /Script/Engine.KismetSystemLibrary"), L"IsValid", {a}, valid) && !valid);
+    return !ue::valid(a);
 }
 void forget(Gun& g) {   // the actor is gone or going: the next look makes a new one, hidden and ready (WARM_AFTER_S)
     g.actor = nullptr;

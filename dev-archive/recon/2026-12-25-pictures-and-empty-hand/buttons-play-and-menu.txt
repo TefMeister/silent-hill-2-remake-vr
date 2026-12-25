@@ -3,10 +3,10 @@
 1.0 R=0.15,1.30,-0.20 L=-0.20,1.20,-0.25 say=play
 0.15 x say=play-X-nothing
 1.5
-0.15 a say=play-A-use-the-save-point
+0.15 b say=play-B-nothing
+1.5
+0.15 a say=play-A-use
 1.8
-0.15 x say=save-menu-X-back
-2.0
 2.0 ls=0,1 say=walk
 1.0
 0.12 lsc say=run-on

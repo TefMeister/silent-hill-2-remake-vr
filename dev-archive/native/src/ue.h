@@ -90,7 +90,16 @@ API::UClass* find_class(std::wstring_view path);    // "Class /Script/Engine.Act
 // A blocking load: a hitch of some milliseconds; nothing keeps the class alive but what is made from it.
 API::UClass* load_class(std::wstring_view asset_path);
 API::UObject* cdo(std::wstring_view class_path);    // a class's default object: where static functions are called
-bool alive(API::UObject* o);                        // still a live object UEVR knows about
+bool alive(API::UObject* o);                        // still a live object UEVR knows about (ANY object at that address: see Held)
+bool valid(API::UObject* o);                        // alive, and the engine has not destroyed it (KismetSystemLibrary.IsValid, asked from outside)
+// An object kept over a death or a level change: its address alone is no proof, the game loads its things again and another object may
+// have moved in there (F-599, 2026-12-25: the ammo counter's class). Kept with its name, a name of the engine's table never used twice
+struct Held {
+    API::UObject* o = nullptr;
+    int32_t name = 0, number = 0;
+    void set(API::UObject* x);
+    API::UObject* get() const;                      // null once it is gone or another one stands there
+};
 API::FName name(std::wstring_view s);               // an FName from text
 std::wstring str(const API::FName& n);              // and back
 bool is_none(const API::FName& n);                  // the "None" name GetParentBone returns past the root

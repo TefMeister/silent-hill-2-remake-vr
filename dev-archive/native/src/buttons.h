@@ -15,9 +15,6 @@ void on_input(XINPUT_STATE& state);
 // Once a frame, on the game thread: the menu-or-gameplay check and the log lines.
 void tick(float delta);
 
-// The sprint toggle is on (the left stick was clicked): the game sees the sprint button held.
-bool sprinting();
-
 bool skip_button_down();   // b135: the game's B is being sent as the cutscene skip (Quest X or the right stick click)
 
 // A menu, the inventory, the map, a note or an examine screen has the controls (buttons pass through as menu buttons).

@@ -169,21 +169,22 @@ std::string name_of(API::UObject* o) { return o != nullptr ? narrow(o->get_full_
 //   - a thing checked every frame must not hang on a class that comes and goes: the pause menu is now found through
 //     its NATIVE parent class (settings.h PAUSE_WIDGET_CLASS), which never unloads.
 API::UClass* find_class(std::wstring_view path) {
-    struct Entry { API::UClass* c = nullptr; unsigned long long at = 0; int moves = 0; bool asked = false; };
+    struct Entry { API::UClass* c = nullptr; Held held; unsigned long long at = 0; int moves = 0; bool asked = false; };
     static std::map<std::wstring, Entry> cache;
     constexpr unsigned long long FIND_CLASS_AGAIN_MS = 3000;
     const std::wstring key(path);
     Entry& e = cache[key];
     const bool native = key.rfind(L"Class /Script/", 0) == 0;
-    if (e.c != nullptr && (native || API::UObjectHook::exists((API::UObject*)e.c))) return e.c;
+    if (e.c != nullptr && (native || e.held.get() != nullptr)) return e.c;
     const unsigned long long now = GetTickCount64();
     if (e.asked && now - e.at < FIND_CLASS_AGAIN_MS) return nullptr;   // gone or never there: not asked again yet
     auto* c = API::get()->find_uobject<API::UClass>(path);
     if (e.c != nullptr && e.moves < 20) {
         ++e.moves;
-        LOGI("%s ue: the class %s %s (it was at %p, now %p)", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c);
+        LOGI("%s ue: the class %s %s (it was at %p, now %p%s)", TAG, narrow(key).c_str(), c != nullptr ? "was unloaded and loaded again" : "is unloaded", (void*)e.c, (void*)c,
+             alive((API::UObject*)e.c) ? "; ANOTHER thing stands at the old address" : "");
     }
-    e.c = c; e.at = now; e.asked = true;
+    e.c = c; e.held.set((API::UObject*)c); e.at = now; e.asked = true;
     return c;
 }
 
@@ -292,6 +293,19 @@ API::UObject* cdo(std::wstring_view class_path) {
 }
 
 bool alive(API::UObject* o) { return o != nullptr && API::UObjectHook::exists(o); }
+bool valid(API::UObject* o) {
+    bool yes = true;
+    return alive(o) && (!call_ret(cdo(L"Class /Script/Engine.KismetSystemLibrary"), L"IsValid", {o}, yes) || yes);
+}
+void Held::set(API::UObject* x) {
+    o = x; name = 0; number = 0;
+    if (x != nullptr) { const API::FName* n = x->get_fname(); name = n->comparison_index; number = n->number; }
+}
+API::UObject* Held::get() const {
+    if (!alive(o)) return nullptr;
+    const API::FName* n = o->get_fname();
+    return n->comparison_index == name && n->number == number ? o : nullptr;
+}
 
 API::FName name(std::wstring_view s) { return API::FName(s); }
 std::wstring str(const API::FName& n) { return n.to_string(); }

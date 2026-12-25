@@ -1914,3 +1914,13 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   filter them `[verified-live 2026-12-25, b186 against b187, n=1 run each]`.
 - **The first turn of our screen-effects part takes 1.5 to 2.7 s** at the black start screen in all of the last 24 runs: the injector reads the console settings
   list once. Harmless there.
+- **Is an object really alive?** `UObjectHook::exists` says only that SOME object lives at that address. A destroyed actor answers for up to a minute, and its own
+  `IsActorBeingDestroyed` comes back false (a destroyed object runs no function): ask from outside, `KismetSystemLibrary.IsValid(obj)`
+  `[verified-live 2026-12-25, n=6]`. After a death or a level change the Blueprint classes are loaded again at new addresses and another object may
+  stand at the old one: keep address and name (`ue::Held`) `[verified-live 2026-12-25, n=2]`.
+- **Hurting and killing James:** `Combat.ReceiveDamage(points, who, direction, damage class)` is the enemies' road; `GameplayStatics.ApplyDamage` answers "taken" and
+  changes nothing. A deadly blow leaves him 1 health, the next one kills `[verified-live 2026-12-25, n=6]`.
+- **Running:** `SHCharacterPlayMovementComponent.IsSprinting / IsSprintBlocked / GetMaxSpeed`. With SprintToggleable on, one press of LB while walking starts it, another
+  ends it, standing still ends it; a press while standing does nothing. Top speed 108 back, 130 forward, up to 285 running
+  `[verified-live 2026-12-25, n=4]`.
+- **In danger** the game gives the hand a weapon back after the save menu, in peace it does not `[verified-live 2026-12-25, n=1 each]`.

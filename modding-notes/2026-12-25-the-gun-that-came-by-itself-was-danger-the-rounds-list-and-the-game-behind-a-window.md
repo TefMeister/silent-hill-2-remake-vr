@@ -92,11 +92,39 @@ uses the enemies' road, `Combat.ReceiveDamage`. With it: 6 of 7 kinds take healt
 and the tommy gun: 21 blows and 6 dodges, no crash (b191). With the name taken away the same 7 kinds did not crash either, so the crash belongs to the dodge
 alone. An automatic save asked for with a living gun of ours in hand holds no "NoWeapon" (n=2).
 
+## Dying with a gun of ours in hand (b191 to b193)
+
+Two deadly blows (the game leaves him 1 health at the first): "You died" reads well in the headset, A loads the save made with the revolver in hand,
+hands and guns are back, nothing named "NoWeapon" in the file. Two things turned up:
+
+- **The counter on the gun stayed away and the flat one came back (F-599; cured in b192).** At a death the game unloads its classes and loads them again.
+  Our lookup (`find_class`) asked only "does anything live at the old address?", and something else had moved in there. `ue::Held` now knows a thing by
+  address AND name. 5 of 5 deaths right since; in one of them the log says "ANOTHER thing stands at the old address", the exact case.
+- **The arms hang sideways until the first step (SH2-104, known).** James is loaded with his shoulders turned 90 degrees from the view; the right hand
+  is 23 cm from its controller instead of 9. A step cures it. With `headanchor 22 8 0.2` in `sh2vr_arms.txt` it is right at once (0 degrees,
+  9 cm; n=1 each way). One more reason for Tefa to wear that switch. `bodyturn.py` measures it.
+
+## The buttons, finished (SH2-037, SH2-131; b193)
+
+- **Running: every click counts now.** The game's own run option is "toggle" (Tefa's choice; the pack writes it at every start) and the game ends a run
+  when James stops. We held the run button down as a second toggle on top: after a stop the next click did nothing, the one after that ran.
+  Now a click is one press of the game's button. `sprintwatch.py`: on, stop, on again with one click, off while running; up to 285 cm/s
+  against 108 to 130 walking. Clicked while standing still it does nothing, as in the game itself.
+- **A menu open, the hands asleep.** With the inventory open and the right hand resting at the hip the page-turning grip also drew the revolver, and B
+  opened its cylinder. Now every button reads "let go" for the hand modules while a menu has the controls (not for the map held in the hand), and
+  a grip still held when the menu closes draws nothing. The map: out, pages by RT / LT, put back, closed with X: as before.
+- X and B do nothing in play, A is "use", Y the inventory, the right stick's click the dodge.
+
+## A case at the rifle's draw (SH2-103, small, left)
+
+The rifle drawn with its bolt still owed throws out a case 0.56 s later (3 of 3), the same 0.56 s as after a shot, so by the game's own clock and not by our
+message to the scripts (sent at 0.3 s). The shotgun does not. Whether it also happens with nothing owed was not checked.
+
 ## Two ammo counters (SH2-128, F-598; b189)
 
 The simulator's own picture shows the flat panel, which our picture tool never does: the game's flat "10 | 42" hangs in the view beside the counter
 on the gun, for as long as a gun is in hand. It is the game's menu option (ammo display: Off, On, Dynamic), and it stands on On in Tefa's profile since some
-time between 2026-11-19 and 2026-12-04. With a gun of ours it shows the pistol's numbers: taken away meanwhile. For the game's own guns it
+time between 2026-11-19 and 2026-12-04. With a gun of ours it shows the pistol's numbers: taken away meanwhile (seen gone in the headset picture with the revolver and the sawn-off, b190 and b192). For the game's own guns it
 is left as it is: a question for Tefa.
 
 ## The faint hum (SH2-126): found, not curable from here
@@ -110,7 +138,6 @@ before a plugin is asked. Taken out again in b188, the recorder stays (`rumblelo
 - SH2-036, the red edge: health 100, 60, 15, 0: both eyes clean (b186).
 - SH2-041, the ammo counter: follows every shot (6, 5, 4 | 18), readable in both eyes, right numbers for all three of ours and the pistol (b188).
   Its place (Tefa's words of 2026-12-04) lived only in a file in the profile; built in as the default since b189.
-- SH2-037, the buttons in play: X and B do nothing, A is the save point's menu, run on and off, Y the inventory (b187).
 
 ## My own mistakes tonight
 
