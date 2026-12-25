@@ -83,7 +83,7 @@ bool bounds_of(API::UObject* mesh, ue::Vec3& lo, ue::Vec3& hi) {
     ue::Vec3 a, b;
     if (!ue::call(mesh, L"GetLocalBounds", {&a, &b}) || (b.x - a.x) < 1.0 || (b.y - a.y) < 0.1 || (b.z - a.z) < 1.0) {
         g_no_bounds.insert(mesh);
-        if (say()) LOGW("%s doorpush: no usable box for %s (%.0f x %.0f x %.0f cm): that leaf is skipped", TAG, ue::name_of(mesh).c_str(), b.x - a.x, b.y - a.y, b.z - a.z);
+        if (ue::name_of(mesh).find("Default__") == std::string::npos && say()) LOGW("%s doorpush: no usable box for %s (%.0f x %.0f x %.0f cm): that leaf is skipped", TAG, ue::name_of(mesh).c_str(), b.x - a.x, b.y - a.y, b.z - a.z);
         return false;
     }
     g_bounds[mesh] = {a, b};

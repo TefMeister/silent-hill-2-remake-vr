@@ -312,4 +312,16 @@ API::FName name(std::wstring_view s) { return API::FName(s); }
 std::wstring str(const API::FName& n) { return n.to_string(); }
 bool is_none(const API::FName& n) { return n.comparison_index == 0 || n.to_string() == L"None"; }
 
+// how many parts of the world are loaded (the world's Levels list), or -1
+int levels_now() {
+    struct Array { void* data; int32_t num; int32_t max; };   // a TArray's header: only `num` is read
+    API::UObject* engine = reinterpret_cast<API::UObject*>(API::get()->get_engine());
+    auto** vp = prop<API::UObject*>(engine, L"GameViewport");
+    if (vp == nullptr || *vp == nullptr) return -1;
+    auto** world = prop<API::UObject*>(*vp, L"World");
+    if (world == nullptr || *world == nullptr) return -1;
+    Array* levels = prop<Array>(*world, L"Levels");
+    return levels != nullptr ? levels->num : -1;
+}
+
 } // namespace sh2vr::ue

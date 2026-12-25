@@ -223,7 +223,6 @@ API::UObject* make_bar(API::UObject* owner, API::UObject* mesh, API::UClass* cls
     ue::call(comp, L"SetStaticMesh", {mesh});
     ue::call(comp, L"SetCollisionEnabled", {(int32_t)0});
     ue::call(comp, L"SetCastShadow", {false});
-    ue::call(comp, L"SetAffectDistanceFieldLighting", {true});
     ue::call(comp, L"K2_SetRelativeLocationAndRotation", {mid, rot, false});
     // the 100 cm shape is scaled by the caller (scale_bar): its thickness by distance, its length plus a little so joins close
     if (g_show) return comp;   // the placement check: drawn like any mesh

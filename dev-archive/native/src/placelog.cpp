@@ -1,6 +1,7 @@
 // placelog.cpp -- see placelog.h. Where the player stands and looks, once a second, while sh2vr_placelog.txt exists.
 #include "placelog.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <vector>
@@ -65,9 +66,11 @@ void line() {
             for (auto* v : API::UObjectHook::get_objects_by_class(cls, false)) {
                 if (looked >= settings::PLACELOG_MAX_VOLUMES) break;
                 ++looked;
-                bool inside = false;
-                float dist = 0.0f;
-                if (ue::call_ret(v, L"EncompassesPoint", {ue::Arg(c), 0.0f, ue::Arg(&dist)}, inside) && inside) in.push_back(short_name(v));
+                // by the volume's outer box (its exact shape cannot be asked by name in this build), or everywhere when it has no bounds
+                if (v->get_bool_property(L"bUnbound")) { in.push_back(short_name(v) + " (everywhere)"); continue; }
+                ue::Vec3 mid, half;
+                if (!ue::call(v, L"GetActorBounds", {false, ue::Arg(&mid), ue::Arg(&half), false})) continue;
+                if (std::fabs(c.x - mid.x) <= half.x && std::fabs(c.y - mid.y) <= half.y && std::fabs(c.z - mid.z) <= half.z) in.push_back(short_name(v));
             }
         }
     }

@@ -6,6 +6,8 @@ Done by hand twice (2026-11-18, 2026-11-19), so it is a tool now.
 
     python saveswap.py start [slot=3]   game CLOSED: copies the whole save folder away, then puts slot N's file over
                                          every other slot (Continue loads slot N's place whichever slot it follows)
+    python saveswap.py start here       game CLOSED: copies the save folder away and changes nothing: the run plays from
+                                         whatever Continue loads, `end` puts back what it wrote (run-sim.ps1, F-304)
     python saveswap.py end              game CLOSED: puts every file back from the copy and proves it by hash
     python saveswap.py status           says whether a swap is in force
 
@@ -96,14 +98,14 @@ def listing():
         print("%-28s %s  (kept %s from slot %s, file %s)  %s" % (n, a["what"], a["kept"], a["from_slot"], ok, a["sha256"][:10]))
 
 
-def start(slot, name=None):
+def start(slot, name=None, here=False):
     if os.path.exists(MARK):
         sys.exit("saveswap: a swap is already in force (run `end` first)")
     if game_running():
         sys.exit("saveswap: the game is running; close it first")
     d = save_dir()
     src = named_file(name) if name else os.path.join(d, "SaveGameData_%d.sav" % slot)
-    if not os.path.exists(src):
+    if not here and not os.path.exists(src):
         sys.exit("saveswap: no named save %r (see `list`)" % name if name else "saveswap: slot %d has no file" % slot)
     slots = glob.glob(os.path.join(d, "SaveGameData_*.sav"))
     newest = max(slots, key=os.path.getmtime)
@@ -116,10 +118,13 @@ def start(slot, name=None):
     # 2026-12-05: Continue follows the slot the game LAST USED, not the newest file (Tefa had loaded the prison the night
     # before, so the town save over the newest slot was never loaded, twice). Slot N now goes over EVERY slot: whichever
     # the game takes, it is N. `end` puts every one back from the copy, checked by hash.
-    others = [x for x in slots if os.path.abspath(x) != os.path.abspath(src)]
+    others = [] if here else [x for x in slots if os.path.abspath(x) != os.path.abspath(src)]
     with open(MARK, "w") as f:
         json.dump({"copy": copy, "before": before, "slot": slot, "over": sorted(os.path.basename(x) for x in others)},
                   f, indent=1)
+    if here:
+        print("saveswap: %d files copied away, nothing changed. Run `end` after the game closes." % len(before))
+        return
     data = open(src, "rb").read()
     for x in others:
         with open(x, "wb") as f:
@@ -168,17 +173,19 @@ def end():
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     if cmd == "start":
-        slot = 3; name = None
+        slot = 3; name = None; here = False
         for a in sys.argv[2:]:
             if a.startswith("slot="):
                 slot = int(a[5:])
             elif a.isdigit():   # 2026-12-03: a bare number was silently ignored and slot 3 loaded instead
                 slot = int(a)
+            elif a == "here":
+                here = True
             elif os.path.exists(named_file(a)):
                 name = a
             else:
                 sys.exit("saveswap: did not understand %r (use: start slot=N, start N, or start <name> from `list`)" % a)
-        start(slot, name)
+        start(slot, name, here)
     elif cmd == "keep":
         if len(sys.argv) != 5 or not sys.argv[2].isdigit():
             sys.exit('saveswap: keep <slot> <name> "<where James stands, what is there>"')

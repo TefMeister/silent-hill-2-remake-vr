@@ -53,6 +53,13 @@ function Heartbeats([string]$since, [string]$pawn, [int]$n) {
 function Enter($h) { [void][RS]::PostMessage($h, 0x100, [IntPtr]13, [IntPtr]0x001C0001); Start-Sleep -Milliseconds 120; [void][RS]::PostMessage($h, 0x101, [IntPtr]13, [IntPtr]([int64]0xC01C0001)) }
 
 Close-Game
+# F-304 (2026-12-25): the game writes into the save folder during a run: copied away before, put back after. This script leaves the game
+# running, so the putting back is one command once the game is closed (it is printed at the end).
+$saves = Join-Path $PSScriptRoot '..\saveswap.py'
+if ((& python $saves status) -notmatch 'is in force') {   # in force already (a chosen slot, or the run before this one): that copy stands
+    & python $saves start here
+    if ($LASTEXITCODE -ne 0) { throw 'the saves could not be copied away: nothing started' }
+}
 if ($SyncMode -ge 0) {
     $cfg = "$prof\config.txt"
     (Get-Content $cfg) -replace '^VR_SynchronizationMode=\d$', "VR_SynchronizationMode=$SyncMode" | Set-Content $cfg -Encoding ascii
@@ -78,4 +85,5 @@ Stop-Process -Name nvidia-smi -Force -ErrorAction SilentlyContinue
 $m = if ($menu) { '{0:N1}' -f ($menu | Measure-Object -Average).Average } else { '?' }
 $g = if ($game) { '{0:N1}' -f ($game | Measure-Object -Average).Average } else { '?' }
 $vr = if ((Get-Content $log | Where-Object { $_ -match 'sh2vr\] alive' } | Select-Object -Last 1) -match 'headset on') { 'VR ON' } else { 'VR OFF: THE READING IS THE FLAT GAME' }
+"SAVES: copied away. Once the game is closed: python dev-archive/tools/saveswap.py end"
 "RUN $Label | sync $sync | $mcpState | $vr | menu $m ms | game $g ms ($($game -join '/')) | gpu $([int]$gpu) %"

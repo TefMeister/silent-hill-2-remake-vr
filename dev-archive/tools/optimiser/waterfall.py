@@ -13,29 +13,33 @@ import cvar_ab as C
 
 
 def main():
+    own = C.own_lines()   # what stood in the settings file: in force throughout, put back byte for byte (F-304)
+    try:
+        run(own)
+    finally:
+        C.put_back(own)
+
+
+def run(own):
     start = C.frame_ms()
     print(f"{'as it is':44s} {start:6.2f} ms", flush=True)
-    old = {}
+    old, on = {}, {}
     last = start
     for spec in sys.argv[1:]:
         label, _, rest = spec.partition(":")
         settings = dict(p.split("=", 1) for p in rest.split())
-        before, missing = C.apply(settings)
+        on.update(settings)   # every step so far is written again: the file's own lines run first each time
+        before, missing = C.apply(own, on)
         for k, v in before.items():
             old.setdefault(k, v)
         now = C.frame_ms()
         note = f"   (not in this build: {' '.join(missing)})" if missing else ""
         print(f"{'- ' + label.strip():44s} {now:6.2f} ms   {now - last:+6.2f}{note}", flush=True)
         last = now
-    C.apply(old)
+    C.apply(own, old)
     end = C.frame_ms()
     print(f"{'everything back':44s} {end:6.2f} ms   (start was {start:.2f})", flush=True)
     print(f"left at the bottom: {last:.2f} ms of {start:.2f} ({last / start * 100:.0f} %)")
-    try:
-        import os
-        os.remove(C.FILE)
-    except OSError:
-        pass
 
 
 if __name__ == "__main__":

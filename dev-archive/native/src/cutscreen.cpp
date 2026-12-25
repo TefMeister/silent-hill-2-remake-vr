@@ -217,6 +217,9 @@ bool camera_fade(float from, float to, float seconds, bool hold) {
     if (cm == nullptr || !ue::alive(*cm)) return false;
     return ue::call(*cm, L"StartCameraFade", {ue::Arg(from), ue::Arg(to), ue::Arg(seconds), ue::Arg(ue::Color{0.0f, 0.0f, 0.0f, 1.0f}), ue::Arg(false), ue::Arg(hold)});
 }
+bool holds_black() { return g_fade != Fade::Idle; }
+bool black_now() { return manual_black(); }
+bool fade(float from, float to, float seconds, bool hold) { return camera_fade(from, to, seconds, hold); }
 void switch_now(bool want) {
     if (g_said < 40) { ++g_said; LOGI("%s cutscreen: cutscene %s, flat screen going %s", TAG, want ? "began" : "ended", want ? "on" : "off"); }
     g_flat = want;

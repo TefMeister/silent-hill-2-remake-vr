@@ -15,4 +15,9 @@ bool active();   // a cutscene is on the flat screen right now (the head is show
 // the eye at James's body, not at the game's camera, which stands about 1.45 m behind him). Doubles only (UE5).
 void on_pre_view(int view_index, void* position, void* rotation, bool is_double);
 
+// 2026-12-25 (b196), for loadblack.cpp: the same black
+bool holds_black();   // a black of the cutscene screen's own is under way
+bool black_now();     // black this frame, until the next fade; false = no camera manager
+bool fade(float from, float to, float seconds, bool hold);   // the game's own timed fade
+
 } // namespace sh2vr::cutscreen

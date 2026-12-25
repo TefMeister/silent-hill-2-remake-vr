@@ -58,6 +58,7 @@
 
 #include "ammo.h"
 #include "controllers.h"
+#include "fileseen.h"
 #include "gun.h"
 #include "devhit.h"
 #include "gunname.h"
@@ -80,7 +81,7 @@ bool g_state_read = false;
 bool g_keep = true;                   // a gun put away is kept, hidden, with its parts (false: destroyed, as until b173)
 bool g_names = true;   // 2026-12-25 (SH2-127): ours carry the empty hand's name (gunname.h)
 float g_since = CHECK_S;
-FILETIME g_seen{};
+FileSeen g_seen;
 
 void ready_guns() {
     if (g_guns_ready) return;
@@ -103,12 +104,10 @@ std::string text_of(const std::wstring& path) {
     return f ? std::string((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()) : std::string();
 }
 
-bool changed(const std::wstring& p) {
+bool changed(const std::wstring& p) {   // a line left from an earlier run is not run at the next start (F-606, SH2-138)
     WIN32_FILE_ATTRIBUTE_DATA a{};
-    if (!GetFileAttributesExW(p.c_str(), GetFileExInfoStandard, &a)) return false;
-    if (CompareFileTime(&a.ftLastWriteTime, &g_seen) == 0) return false;
-    g_seen = a.ftLastWriteTime;
-    return true;
+    const bool there = GetFileAttributesExW(p.c_str(), GetFileExInfoStandard, &a) != 0;
+    return g_seen.changed(there, (static_cast<unsigned long long>(a.ftLastWriteTime.dwHighDateTime) << 32) | a.ftLastWriteTime.dwLowDateTime);
 }
 
 API::UObject* manager() {

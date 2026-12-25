@@ -64,6 +64,9 @@
 #include "rdglist.h"
 #include "reflwipe.h"
 #include "cmdcount.h"
+#include "hitchlog.h"
+#include "loadblack.h"
+#include "volumeguard.h"
 #include "decalhide.h"
 #include "bounce.h"
 #include "lightfresh.h"
@@ -104,7 +107,7 @@ using namespace sh2vr;
 namespace {
 class SH2Plugin : public uevr::Plugin {
 public:
-    void on_present() override { deband::on_present(); cmdcount::on_present(); wirepaint::on_present(); }   // b053: the fog's lines pass without the frame warp
+    void on_present() override { deband::on_present(); cmdcount::on_present(); wirepaint::on_present(); hitchlog::on_present(); }   // b053: the fog's lines pass without the frame warp
 
     void on_initialize() override {
         LOGI("%s loaded: hands + IK arms + finger poses + no crosshair, API %d.%d.%d", TAG, UEVR_PLUGIN_VERSION_MAJOR, UEVR_PLUGIN_VERSION_MINOR, UEVR_PLUGIN_VERSION_PATCH);
@@ -134,6 +137,7 @@ public:
         // 2026-11-13: Tefa's freeze every 4-5 s (the game drew no new picture for ~0.3 s): every long frame logged with its
         // time, to line up against the other log lines (tuning, roomscale, cutscreen, level loads)
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
+        volumeguard::tick(delta);   // 2026-12-25 (SH2-079): first of all: the guard in front of the game's missing check
         flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
@@ -148,7 +152,7 @@ public:
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); fadepanel::find(delta); }   // 2026-12-20 (SH2-083): the game's HUD fade panel collapsed (the dim box after a cutscene)
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); wirestandin::tick(delta); wirepaint::tick(delta); devturn::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); placelog::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
+        { selfprof::Scope sp_(selfprof::SCREENFX); firstperson::tick(delta); traversalview::tick(delta); loadblack::tick(delta); hitchlog::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)

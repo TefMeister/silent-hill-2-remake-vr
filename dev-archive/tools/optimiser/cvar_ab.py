@@ -6,6 +6,8 @@ For each test: the frame time as it is (A), the settings written to the profile'
 them and logs each value before -> after), the frame time with them (B), the old values written back, the frame time again
 (A2). Frame time = the plugin's heartbeat, the average of three 5 s readings after a settle. Prints one line per test.
 A setting the build does not have is said. The game must be in gameplay, standing still, with the b004+ plugin.
+What stood in sh2vr_devcvars.txt stays in force through the test and is put back byte for byte at the end, also when
+the test is broken off (F-304: this used to write the file over and then delete it).
 """
 import os
 import re
@@ -36,40 +38,74 @@ def frame_ms():
     return sum(vals[:READINGS]) / max(1, len(vals[:READINGS])) if vals else float("nan")
 
 
-def apply(settings):
-    """write the file, wait for the plugin's lines; {name: value before} and the names it did not find"""
+def own_lines():
+    """the file as it stood before the test (bytes), or None when there was none"""
+    try:
+        with open(FILE, "rb") as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def with_lines(own, settings):
+    """the file's own lines, then the test's: the plugin takes them in order, so the last one counts"""
+    text = own or b""
+    if text and not text.endswith(b"\n"):
+        text += b"\n"
+    text += ("# written by cvar_ab.py %s, gone again when it ends\n" % time.strftime("%H:%M:%S")).encode("ascii")
+    return text + "".join(f"{k} {v}\n" for k, v in settings.items()).encode("ascii")
+
+
+def put_back(own):
+    if own is None:
+        try:
+            os.remove(FILE)
+        except OSError:
+            pass
+        return
+    with open(FILE, "wb") as f:
+        f.write(own)
+
+
+def apply(own, settings):
+    """write the file, wait for the plugin's lines; {name: value before} of the test's settings and the names it did not find"""
     mark = os.path.getsize(LOG)
-    with open(FILE, "w", encoding="ascii") as f:
-        f.write("# written by cvar_ab.py %s\n" % time.strftime("%H:%M:%S"))
-        for k, v in settings.items():
-            f.write(f"{k} {v}\n")
+    with open(FILE, "wb") as f:
+        f.write(with_lines(own, settings))
     t0 = time.time()
     text = ""
     while "devcvars: file read" not in text and time.time() - t0 < 10:
         time.sleep(0.5)
         text = log_from(mark)
-    before = {m[0]: m[1] for m in re.findall(r"devcvars: (\S+) (\S+) -> \S+", text)}
+    before = {}
+    for name, was in re.findall(r"devcvars: (\S+) (\S+) -> \S+", text):
+        if name in settings:
+            before[name] = was   # a name that also stands in the file's own lines: the last line's "before" is the value in force
     missing = re.findall(r"devcvars: (\S+) is not in this build", text)
     return before, missing
 
 
 def main():
+    own = own_lines()
+    try:
+        run(own)
+    finally:
+        put_back(own)
+
+
+def run(own):
     for spec in sys.argv[1:]:
         label, _, rest = spec.partition(":")
         settings = dict(p.split("=", 1) for p in rest.split())
         a = frame_ms()
-        before, missing = apply(settings)
+        before, missing = apply(own, settings)
         b = frame_ms()
-        apply(before)
+        apply(own, before)
         a2 = frame_ms()
         base = (a + a2) / 2
         note = f" | NOT IN THIS BUILD: {' '.join(missing)}" if missing else ""
         was = " ".join(f"{k}={v}" for k, v in before.items())
         print(f"{label.strip():34s} A {a:5.2f}  B {b:5.2f}  A2 {a2:5.2f}  change {b - base:+6.2f} ms ({(b - base) / base * 100:+5.1f} %) | was: {was}{note}", flush=True)
-    try:
-        os.remove(FILE)
-    except OSError:
-        pass
 
 
 if __name__ == "__main__":

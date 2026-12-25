@@ -116,7 +116,6 @@ void build(const std::wstring& p) {
     ue::call(comp, L"SetStaticMesh", {mesh});
     ue::call(comp, L"SetCollisionEnabled", {(int32_t)0});
     ue::call(comp, L"SetCastShadow", {false});
-    ue::call(comp, L"SetAffectDistanceFieldLighting", {true});
     ue::call(comp, L"K2_SetRelativeLocationAndRotation", {pos, rot, false});
     ue::call(comp, L"SetRelativeScale3D", {ue::Vec3{thick / 100.0, thick / 100.0, len}});
     ue::call(comp, L"SetVisibility", {true});
