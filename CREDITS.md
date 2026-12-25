@@ -10,6 +10,7 @@ This mod is built on other people's work, used with their permission. Thank you 
 | **VynnGfx** | Optimized Tweaks BASE: engine and graphics tweaks for better performance | https://www.nexusmods.com/silenthill2/mods/42 · https://ko-fi.com/vynngfx |
 | **praydog** | UEVR, which puts Unreal Engine games into VR (included in its AFW build, see README), the Silent Hill 2 UEVR plugin (`sh2r.dll`), and uevr-frontend, whose injection steps our launcher follows (MIT) | https://github.com/praydog/UEVR · https://github.com/praydog/SH2R-UEVR · https://github.com/praydog/uevr-frontend |
 | **PureDark** | The AFW (frame warp) build of UEVR this mod is built around; v1.0-beta.6 is included in the package unchanged (see README: "About UEVR being included") | https://github.com/PureDark/UEVR |
+| **LTSharpe** | OblivionRemasteredPerformanceFix (MIT licence): the findings about how Unreal Engine 5 hands its work to the graphics card, which saved us a long search, and the idea of a stutter ledger (what each slow frame was doing), which our own recorder follows. None of its code or files is in this mod | https://github.com/LTSharpe/OblivionRemasteredPerformanceFix |
 
 If someone should be credited here and is not, please open an issue on this repo and we will fix it as soon
 as possible. We honour correction and removal requests from rights holders.

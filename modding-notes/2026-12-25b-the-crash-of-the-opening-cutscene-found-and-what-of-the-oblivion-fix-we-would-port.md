@@ -41,4 +41,38 @@ licence text, and goes only into this free mod and its public repo. We said we w
 | `StreamBehindLoadingScreen`, `DrawBehindLoadingScreen` | not judged | hang on Oblivion's own fade-in |
 | `HitchLedger` (what happened in each long frame) | the idea, own code | the first-visit stutter IS measured here (3.4 % of frames over budget on new ground, 0.8 % on known ground, note 2026-12-17b), and what loads in such a frame is the open question of SH2-064 |
 
-## 3. Build b196 (in progress when this was first written; see the end of the note)
+## 3. Build b196: built, tested at the desk, installed, NOT RUN
+
+All 24 unit-test programs pass (four new ones: the guard's bytes are really run, called the way the game calls them), the tools' own
+tests pass (`dev-archive/tools/tests/test_tools.py`, 10). Back to b195: `builds.py restore silent-hill-2-remake-vr 195`.
+
+| ID | What | Switch in the profile | What a run has to show |
+| --- | --- | --- | --- |
+| SH2-079 | the guard in front of the crash (`volumeguard.cpp`) | `sh2vr_novolumeguard.txt` = off | at the start "volumeguard: standing at exe + 0x2AD1F1D"; New Game left running past 150 s; "the manager was missing N time(s)" = the moment came and did not crash |
+| SH2-073, SH2-089 | the world black in both eyes while the load screen is up, then 1.5 s fade in (`loadblack.cpp`, `loadscreen.cpp`) | `sh2vr_noloadblack.txt` = off | Continue, a load from the menu, a death, a load straight into a cutscene: pictures of both eyes black but for the load screen; "the world fades in"; the log lists what is on the screen when the load screen comes |
+| SH2-064 | what the long frames are made of (`hitchlog.cpp`, dev only) | `sh2vr_hitchlog.txt` = on (a number in it = the long frame in ms, else 20) | a walk on new ground, then the same walk again: the summary lines compare long frames with ordinary ones |
+| SH2-138 | a command left in `sh2vr_newgun.txt` is not run at the start | none | "tommy draw" left in the file before a start: nothing drawn |
+| SH2-085 | three log warnings gone (door templates, the volume question, the distance-field call) | none | no "call refused: EncompassesPoint" |
+
+**The black, how far it goes.** It begins when the game's load screen is on the screen. Tefa's "the 2D part fades to black much sooner than the
+rest" (after Continue) is cured only if the load screen is what fades there; if another panel does, the new log line names it. The fog
+closing in round the player in a circle is not built.
+
+**The recorder's blind spots:** programs taken ready-made from a pipeline library, the engine's own rubbish collection, waiting for the card. If the
+long frames have none of the four things in them more often than the ordinary ones, the cause is one of those.
+
+## 4. Three measuring switches had been left on since 18 and 19 December
+
+`sh2vr_cmdcount.txt` (counts every graphics command), `sh2vr_reflprobe.txt` and `sh2vr_rdglist.txt` (listen in on every picture the renderer
+makes) were tools of the solved SH2-045. By the files' dates they were on since then; in all 40 kept runs of 2026-12-22 to 12-25 they were
+`[measured]`, the frame times of 2026-12-24 included (on in all three ways, so that comparison stands; the milliseconds themselves may be a
+little high). Moved, not deleted, to
+`sh2vr_switched-off-2026-12-25/` in the profile. What they cost is not measured `[hypothesis: a few tenths of a millisecond]`: one A/B at the next run.
+`sh2vr_placelog.txt` stays (one line a second, the place of every screenshot).
+
+## 5. The test tools
+
+- `eyeshot.py` (F-604, SH2-136) judges both halves, names the eye, and takes the picture again (up to three) when it is not clean: the same
+  fault in every picture is the eye's, one that changes was the tool's. Checked with made-up pictures, the 04:43 one no longer exists.
+- `cvar_ab.py` and `waterfall.py` (F-304, SH2-057) keep the settings file's own lines in force and put the file back byte for byte, also when
+  broken off; `run-sim.ps1` copies the saves away first (`saveswap.py start here`, new).

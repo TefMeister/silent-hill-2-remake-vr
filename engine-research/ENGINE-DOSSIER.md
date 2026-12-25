@@ -1927,3 +1927,12 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **The red 0 of an empty gun** is an animation inside the ammo read-out (`NoCurrrentAmmoAnim`, the game's own spelling) that leaves
   `NotificationText_CurrentAmmo.ColorAndOpacity` at (0.5, 0.1, 0.1). A read-out that never hides keeps it: set it white by `SetColorAndOpacity`
   `[verified-live 2026-12-25, b194, n=1; by hand through the connector n=1]`.
+
+## 40. The streaming-volume manager and the crash at exe+2AE8984 (2026-12-25 /pd, note 2026-12-25b)
+
+- `exe+2AE8D50(object)` = the game's `UStreamingVolumeManager`: the game mode's field + 0x408; null without a world or a game mode. Its volumes: array
+  + 0xA0, count + 0xA8. `exe+2AE8970(manager, point)` = the first volume that holds the point, no test for null `[inferred-static 2026-12-25]`.
+- Four users: exe+2B9C3E0 and exe+2BA04A0 test for null; exe+2AD1E80 (a component's tick, exe+2AFCD80; its last answer is the byte at + 0x61) does not and is
+  the crash; exe+2AC5CF0 does not either (would read 0xA8, never seen) `[inferred-static 2026-12-25]`.
+- The seven crashes of December came 136 to 141 s after the start, in the opening cutscene `[measured, n=7]`. Guard: `volumeguard.cpp`, b196, not run yet.
+- The load screen is `SHLoadingScreenWidget`, 53 of 53 loads in the kept logs saw it go again (5 to 86 s) `[measured 2026-12-25]`.
