@@ -165,3 +165,52 @@ is needed, so roughly every seventh picture is late all the time), far more than
 ordinary frame-time work (what is drawn, the upscaler's level, Virtual Desktop's step), not for the Oblivion fix's parts.
 Not looked at: the garbage-collection parts (the recorder cannot see a collection pass), a town street (the first 40 m there showed nothing on the
 pretend headset), and whether the 1.5 ms the PC lost before 12:46 was another program.
+
+## 9. The car park's missing 2 ms, chased `[ID SH2-155]` (2026-12-26 14:37 to 15:50, /lm, Fable, real headset on the desk, b199)
+
+Tefa: "ok, can you chase that 2ms, if you actually find the cause for that, will that make a difference for the whole game or
+just the starting area". Five starts, each closed by the game's own quit; saves put back (14 files the same by hash); the settings
+file byte for byte as before. Tools: `tools/optimiser/threads_real.py` (new: ms of work per thread per frame, frames counted from
+the plugin's heartbeat, plus the card's load), `tools/optimiser/cvar_ab.py` (A/B/A standing still), `recon/2026-12-26-oblivion-parts/places.sh` (new).
+
+**Who holds the frame** `[measured 2026-12-26, real headset, n=1 reading of 20 s a place]`:
+
+| place (named save) | frame | card load | RHI thread | verdict |
+| --- | --- | --- | --- | --- |
+| lookout car park (`very-beginning-car-park`) | 15.2 to 16.0 ms | 97 % | 9.5 ms, 60 % busy | the CARD is the limit |
+| town start (`town-start-big-map`) | 14.3 | 97 % | 10.5 ms, 73 % | the card, by 0.4 ms |
+| Martin street (`martins-street-savepoint`) | 14.2 | 96 % | 10.8 ms, 76 % | the card, by 0.3 ms |
+| room after the garage (`room-after-garage`) | 13.9 (the headset's own pace) | 94 % | 10.3 ms, 74 % | full speed |
+
+No processor thread is the limit anywhere on the real headset (the armory's RHI-thread limit of 2026-12-10 was the pretend headset
+at 90 a second). Each eye is drawn at 2112 x 2304, inner size 58 % (DLSS Balanced).
+
+**What the picture's parts cost, standing still** `[measured, A/B/A, n=1 each; a B of 13.90 is the headset's pace, so the real saving may be larger]`:
+
+| change | car park | town start | Martin street |
+| --- | --- | --- | --- |
+| fog off (diagnosis) | -0.92 | -0.40 (to 13.9) | -0.25 (to 13.9) |
+| bounce light off (diagnosis) | -1.32 (to 13.9) | -0.40 (to 13.9) | to 13.9 |
+| shadows off (diagnosis) | -1.10 | 0 | -0.17 |
+| inner size 58 -> 50 (diagnosis; below Tefa's floor) | -0.68 | -0.38 (to 13.9) | spoiled reading |
+| **fog cells 10 + depth 64** | **-0.20** (singly -0.20 and -0.27) | **-0.37 (to 13.9)** | **-0.48 (to 13.9 from 14.6)** |
+| view distance 2 -> 1 (Tefa asked for 2) | -0.22 | -0.25 | -0.10 |
+| AO off (diagnosis; Tefa: stays on) | -0.20 | -0.13 | -0.43 |
+
+Nothing at the car park (under 0.1 ms, `n=1`): grass and foliage off, clouds off, reflections off, see-through surfaces at half size,
+Nanite coarser, contact shadows, bloom -0.15; and every FINE setting of the two big parts: shadow quality 2, shadow size 512,
+shadow distance 0.85, the virtual-shadow ray and sample counts (virtual shadows are off in this game anyway), bounce rays 6,
+probes 64, far-probe budget 100, reach half, the scene light's update pace, bounce screen traces -0.12.
+Do not use: `r.LumenScene.Radiosity 0` (+1.1 ms SLOWER), `r.Lumen.ScreenProbeGather.IntegrationTileClassification 0` (19.7 ms on the way back).
+
+**Reading it.** There is no single cause and no waste found: at the car park the card is 1.3 to 2 ms short because the bounce
+light, the shadows and the fog all cost more in that wide open view than in the streets, and their fine settings give nothing.
+The town is only 0.3 to 0.4 ms short, and the coarser fog grid alone (cells 8 -> 10, depth 96 -> 64) takes both town spots to the
+headset's pace; indoors is at pace already. So: a whole-game gain is on the table (the fog pair, NOT worn: Tefa found cells 8 fine
+and 12 swimming, 10 never worn; depth 64 never worn), and the car park stays about 1 ms short even with it. What is left for the car
+park is pixels: the headset picture size (Virtual Desktop's step, or the injector's size), not tried here.
+⚠️ The base moved inside the session (car park 15.2 for half an hour, then 15.9 to 16.0 after the last two toggles): comparisons
+inside one A/B/A only.
+
+**NOT established:** the fog pair's look when worn; any of this while moving; whether a smaller headset picture is visible to Tefa;
+the woods path and the long road after the car park (probably like the car park: `[hypothesis]`).
