@@ -1,0 +1,6 @@
+# run logs and single pictures stay on the PC that made them (the logs hold machine paths)
+*-log.txt
+look-[0-9]*.png
+deck-[0-9]*.png
+devcvars-before-visits.txt
+__pycache__/
