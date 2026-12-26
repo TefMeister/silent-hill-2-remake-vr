@@ -36,3 +36,24 @@ SH2-065 (closed: "power lines look awesome"), F-699 (texture limit), F-700 (this
 3. If yes: find what the off/on changes (the view state's translucency radiance cache state; which view owns it afterwards).
 4. SSR 0 alone from a fresh start: the car window, the kitchen cupboards, the recorder, a shop window, a mirror.
 5. Rule from today: neither glass switch is flipped during Tefa's play again; each is tested from a fresh start, indoors and outdoors.
+
+## Later the same evening (17:41 onward): the hypothesis above is DISPROVED, and so is the glass fix for what Tefa sees
+
+- `[disproved]` "one shared store, so it pulses": after a FULL RESTART (17:41) Tefa: "eye difference is back, window still pulsating".
+  The pulse is not the run-time state of the off/on. It is the kitchen glass ("kitchen one is pulsating"). Own fault: F-701.
+- `[reported, n=1]` Fresh run, glass fix switched ON in play (RadianceCache read back 0 by the connector), flower shop:
+  "flower shop still has eye difference". So what Tefa sees there is NOT cured by RadianceCache 0; the 2026-12-22 desk
+  measurement (the eyes' gap 3.0-3.4 -> 1.1) measured something he does not see as the fault, or only part of it.
+- Still unexplained: in the FIRST run, after (cache 1 -> 0 -> 1, SSR 3 -> 0 -> 3 -> 0 -> 3, ForceFullUpdate 1 for 3 s, the fog pair on and off,
+  a save load), he saw the eye difference GONE at the flower shop. Which of those did it is not known; none survived the restart.
+- The dev settings file was restored byte for byte to its 17:09 backup before the 17:41 run's later tests.
+
+## 18:2x: three more retrace steps, three new rows, Tefa's decisions
+
+- Fresh run (17:41), flower shop, one step per look, each "still here": cache 0 -> 1 again; `r.SSR.Quality` 0; ForceFullUpdate 1 for 3 s.
+  Not retraced (the game was closed): SSR back to 3 after those; a save load.
+- New rows: SH2-160 adaptive brightness all over the game ("8 hold fully still"); SH2-161 things seen through glass from inside look white
+  and see-through (pictured with SSR 0 live); the kitchen pulse clip filed with F-701 (marked "written" by mistake: NO fix exists).
+- "9 please save this job for now": the job is prompt AZ in claude-memory next/, started only on his word.
+- The dev settings file is byte for byte its 17:09 backup; `sh2vr_glassfix.txt` is out. A copy with today's comment lines:
+  `sh2vr_devcvars.txt.bak-2026-12-26-evening-with-todays-notes` in the profile.
