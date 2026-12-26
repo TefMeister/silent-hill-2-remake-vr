@@ -47,7 +47,7 @@ Where it stands (2026-12-23)
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-26):** Build 195: three new guns (a revolver, a lever-action sawn-off, a tommy gun) are drawn, fired, reloaded by hand and swapped, and last through dodges, the save menu and a death, each with its own ammo counter on the gun; 14 minutes by the robot's hands on the pretend headset without a crash, stand-in models, not worn yet. Build 199 (cleaner loads and cutscenes, the weapon staying in James's hand through vaults and squeezes) crashes at New Game when the key is pressed late, the next thing to fix. The cheap switches of a performance fix made for Oblivion Remastered were run on the real headset too: none makes a frame faster, and the car park itself runs about 2 ms too slow for the Quest.
+**Newest (2026-12-26):** Build 195: three new guns (a revolver, a lever-action sawn-off, a tommy gun) are drawn, fired, reloaded by hand and swapped, each with its own ammo counter on the gun; 14 minutes by the robot's hands on the pretend headset without a crash, stand-in models, not worn yet. Build 199 (cleaner loads and cutscenes, the weapon staying in James's hand through vaults) crashes at New Game when the key is pressed late, the next thing to fix. The slow frame at the lookout car park was measured on the real headset: outdoors the graphics card is the limit, and a coarser fog grid brings the town streets to full pace (waiting to be judged worn).
 <!-- /where it stands -->
 
 Played in a real headset since October 2026; still being built, now at build 177. Newest: three extra guns, a revolver, a
