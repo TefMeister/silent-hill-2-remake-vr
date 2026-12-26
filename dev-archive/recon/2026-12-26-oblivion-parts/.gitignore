@@ -4,3 +4,4 @@ look-[0-9]*.png
 deck-[0-9]*.png
 devcvars-before-visits.txt
 __pycache__/
+*-startlog.txt
