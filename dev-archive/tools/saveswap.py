@@ -16,7 +16,8 @@ what the notes said once Tefa played on, and a run meant for the town start load
 
     python saveswap.py keep <slot> <name> "<where James stands, what is there>"
                                          copies slot N's file into our own library under a name (from the copy
-                                         when a swap is in force, so it is always the REAL slot N)
+                                         when a swap is in force, so it is always the REAL slot N; a last word
+                                         `live` takes the slot file as it is NOW: a save the run itself made)
     python saveswap.py list             every named save with its note, date and hash
     python saveswap.py start <name>     as `start N`, but the named save goes over every slot
 
@@ -65,14 +66,14 @@ def named_file(name):
     return os.path.join(NAMED, name, "save.sav")
 
 
-def keep(slot, name, what):
+def keep(slot, name, what, live=False):
     import re
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         sys.exit("saveswap: a name is small letters, digits and dashes")
     if os.path.exists(os.path.join(NAMED, name)):
         sys.exit("saveswap: the name %r is taken; pick a new one" % name)
     d = save_dir()
-    if os.path.exists(MARK):           # a swap is in force: the real slot N is in the copy
+    if os.path.exists(MARK) and not live:   # a swap is in force: the real slot N is in the copy (`live` = the file this run wrote)
         with open(MARK) as f:
             d = json.load(f)["copy"]
     src = os.path.join(d, "SaveGameData_%d.sav" % slot)
@@ -187,9 +188,11 @@ def main():
                 sys.exit("saveswap: did not understand %r (use: start slot=N, start N, or start <name> from `list`)" % a)
         start(slot, name, here)
     elif cmd == "keep":
-        if len(sys.argv) != 5 or not sys.argv[2].isdigit():
-            sys.exit('saveswap: keep <slot> <name> "<where James stands, what is there>"')
-        keep(int(sys.argv[2]), sys.argv[3], sys.argv[4])
+        live = sys.argv[-1] == "live"     # 2026-12-26: a save THIS run made (a swap in force), not the real slot of the copy
+        args = sys.argv[:-1] if live else sys.argv
+        if len(args) != 5 or not args[2].isdigit():
+            sys.exit('saveswap: keep <slot> <name> "<where James stands, what is there>" [live]')
+        keep(int(args[2]), args[3], args[4], live)
     elif cmd == "list":
         listing()
     elif cmd == "end":

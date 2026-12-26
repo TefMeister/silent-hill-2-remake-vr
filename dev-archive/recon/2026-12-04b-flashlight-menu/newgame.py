@@ -59,6 +59,8 @@ since = os.path.getsize(LOG)
 t1 = time.time(); began = False
 while time.time() - t1 < 480:
     time.sleep(6)
+    if not windows():   # 2026-12-26: after a crash this went on pressing Enter for 8 minutes, into the NEXT start of the game
+        say("the game is gone (a crash?): stopped"); sys.exit(2)
     if not began:
         key("enter")
         if log_has("cutscreen: cutscene began", since): began = True; say("the opening cutscene began")
