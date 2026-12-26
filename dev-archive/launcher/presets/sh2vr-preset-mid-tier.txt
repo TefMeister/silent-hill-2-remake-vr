@@ -1,0 +1,21 @@
+# Silent Hill 2 VR: picture preset "Mid-tier"   [SH2-167]   ROUGH DRAFT of 2026-12-27
+# Two steps below (think RTX 3070 / 4060 Ti class). The picture gets visibly plainer.
+# NOT TESTED AS A SET and not worn by anyone. Each line was measured alone, standing at the lookout car park
+# (modding-notes/2026-12-26c); "saves" is the graphics card's time per frame on our PC (an RTX 5080, Quest 3 through
+# Virtual Desktop at 2112 x 2304 an eye), so on a weaker card the same line saves MORE milliseconds, not fewer.
+# The savings do not simply add up: the parts share work.
+# How to use it by hand: copy this file into the game's UEVR profile folder as sh2vr_devcvars.txt. One setting a line,
+# a # starts a comment, a line taken out = the mod's own value. Change anything you like: this is the manual file.
+# What this file does NOT set: the game's own quality menu and the headset's picture size (Virtual Desktop / SteamVR):
+# the headset's picture size is the strongest lever of all on a weak card.
+
+r.ScreenPercentage                                         50     # the upscaler's Performance step: saves about 0.8 ms; softer picture
+r.VolumetricFog.GridPixelSize                              12     # coarser fog; Tefa saw it swim a little at 12
+r.VolumetricFog.GridSizeZ                                  64     # fewer fog layers
+r.Lumen.TranslucencyVolume.Enable                          0      # see-through things (glass, smoke) lit more simply: saves 0.8 to 1.0 ms; flattens glass
+r.Lumen.ScreenProbeGather.RadianceCache                    0      # the bounce light's far store off: saves about 0.8 ms; far light may flicker or leak, NOT looked at
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution      4      # a quarter of the bounce-light rays: about 0.4 ms; noisier corners
+r.AmbientOcclusionLevels                                   0      # no contact shading in creases: saves about 0.5 ms
+r.ViewDistanceScale                                        1      # the game's own view distance
+r.Shadow.CachedShadowsCastFromMovablePrimitives            0      # moving things cast no shadow from fixed lamps
+r.Shadow.PerObject                                         0      # no extra shadow pass per character

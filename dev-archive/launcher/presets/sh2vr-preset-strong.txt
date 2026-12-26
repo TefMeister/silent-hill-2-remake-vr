@@ -1,0 +1,17 @@
+# Silent Hill 2 VR: picture preset "Strong"   [SH2-167]   ROUGH DRAFT of 2026-12-27
+# One step below ours (think RTX 4070 Ti / 3080 class). Aim: what the eye misses least.
+# NOT TESTED AS A SET and not worn by anyone. Each line was measured alone, standing at the lookout car park
+# (modding-notes/2026-12-26c); "saves" is the graphics card's time per frame on our PC (an RTX 5080, Quest 3 through
+# Virtual Desktop at 2112 x 2304 an eye), so on a weaker card the same line saves MORE milliseconds, not fewer.
+# The savings do not simply add up: the parts share work.
+# How to use it by hand: copy this file into the game's UEVR profile folder as sh2vr_devcvars.txt. One setting a line,
+# a # starts a comment, a line taken out = the mod's own value. Change anything you like: this is the manual file.
+# What this file does NOT set: the game's own quality menu and the headset's picture size (Virtual Desktop / SteamVR):
+# the headset's picture size is the strongest lever of all on a weak card.
+
+r.ScreenPercentage                                         58     # the upscaler's Balanced step (our own play setting)
+r.VolumetricFog.GridPixelSize                              10     # a coarser fog grid; with the next line saves 0.2 to 0.5 ms; cells 8 looked fine to Tefa, 12 swam, 10 never worn
+r.VolumetricFog.GridSizeZ                                  64     # fewer fog layers in depth (game: 96)
+r.ViewDistanceScale                                        1      # the game's own view distance
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution      6      # fewer bounce-light rays (game: 8); under 0.4 ms
+r.Shadow.CachedShadowsCastFromMovablePrimitives            0      # moving things cast no shadow from fixed lamps (the mod's weaker-PC switch); about 1 ms in lamp-lit rooms

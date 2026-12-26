@@ -1,0 +1,18 @@
+# Silent Hill 2 VR: picture preset "Max"   [SH2-167]   ROUGH DRAFT of 2026-12-27
+# For a card with room to spare. Sharper than what we play.
+# NOT TESTED AS A SET and not worn by anyone. Each line was measured alone, standing at the lookout car park
+# (modding-notes/2026-12-26c); "saves" is the graphics card's time per frame on our PC (an RTX 5080, Quest 3 through
+# Virtual Desktop at 2112 x 2304 an eye), so on a weaker card the same line saves MORE milliseconds, not fewer.
+# The savings do not simply add up: the parts share work.
+# How to use it by hand: copy this file into the game's UEVR profile folder as sh2vr_devcvars.txt. One setting a line,
+# a # starts a comment, a line taken out = the mod's own value. Change anything you like: this is the manual file.
+# What this file does NOT set: the game's own quality menu and the headset's picture size (Virtual Desktop / SteamVR):
+# the headset's picture size is the strongest lever of all on a weak card.
+
+r.ScreenPercentage                                         67     # the upscaler's Quality step: costs about 1 ms
+r.Lumen.Reflections.DownsampleFactor                       1      # reflections at the game's own full size (ours: 2); nothing measured at the car park, suspect of noisy indoor glass at 2
+r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples   5      # the game's own (ours: 3)
+r.Lumen.Reflections.MaxRoughnessToTrace                    0.4    # the game's own (ours: 0.25): rougher surfaces mirror too
+r.Lumen.ScreenProbeGather.DownsampleFactor                 16     # the bounce light's grid as the game's (ours: 32); nothing measured
+r.ViewDistanceScale                                        2      # things further away stay drawn; costs about 0.2 ms
+r.Shadow.MaxResolution                                     2048   # sharper shadows from lamps; cost not measured

@@ -1,0 +1,30 @@
+# Silent Hill 2 VR: picture preset "Weak"   [SH2-167]   ROUGH DRAFT of 2026-12-27
+# The floor (think RTX 2070 / 3060 class). Everything that can go, goes. Lower the headset's picture size too.
+# NOT TESTED AS A SET and not worn by anyone. Each line was measured alone, standing at the lookout car park
+# (modding-notes/2026-12-26c); "saves" is the graphics card's time per frame on our PC (an RTX 5080, Quest 3 through
+# Virtual Desktop at 2112 x 2304 an eye), so on a weaker card the same line saves MORE milliseconds, not fewer.
+# The savings do not simply add up: the parts share work.
+# How to use it by hand: copy this file into the game's UEVR profile folder as sh2vr_devcvars.txt. One setting a line,
+# a # starts a comment, a line taken out = the mod's own value. Change anything you like: this is the manual file.
+# What this file does NOT set: the game's own quality menu and the headset's picture size (Virtual Desktop / SteamVR):
+# the headset's picture size is the strongest lever of all on a weak card.
+
+r.ScreenPercentage                                         50     # the upscaler's Performance step: saves about 0.8 ms; softer picture
+r.Lumen.Reflections.Allow                                  0      # the simple reflections instead of the traced ones: saves about 1.2 ms
+r.VolumetricFog.GridPixelSize                              16     # the coarsest fog that is still fog; never looked at
+r.VolumetricFog.GridSizeZ                                  48     # fewer fog layers
+r.Lumen.TranslucencyVolume.Enable                          0      # see-through things lit simply: 0.8 to 1.0 ms
+r.Lumen.ScreenProbeGather.RadianceCache                    0      # the bounce light's far store off: about 0.8 ms; NOT looked at
+r.Lumen.ScreenProbeGather.TracingOctahedronResolution      4      # a quarter of the bounce-light rays
+r.Lumen.ScreenProbeGather.AdaptiveProbeAllocationFraction  0      # no extra bounce-light probes at edges: about 0.5 ms
+r.AmbientOcclusionLevels                                   0      # no contact shading: about 0.5 ms
+r.BloomQuality                                             0      # no glow round lights: about 0.45 ms
+r.ShadowQuality                                            2      # plainer shadow filtering; all shadows together are only about 0.6 ms at the car park
+r.Shadow.MaxResolution                                     512    # smaller shadow maps
+r.Shadow.CachedShadowsCastFromMovablePrimitives            0      # moving things cast no shadow from fixed lamps
+r.Shadow.PerObject                                         0      # no extra shadow pass per character
+r.ContactShadows                                           0      # nothing measured, but free to drop
+r.ViewDistanceScale                                        0.8    # things vanish a little sooner
+foliage.DensityScale                                       0.6    # thinner plants; nothing measured at the car park
+grass.DensityScale                                         0.6    # thinner grass
+#r.Lumen.DiffuseIndirect.Allow                             0      # LAST RESORT, off by default: the bounce light itself, 45 % of the card's frame at the car park (6.5 ms). Nobody has looked at the game without it

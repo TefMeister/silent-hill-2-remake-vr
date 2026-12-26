@@ -97,3 +97,55 @@ Tefa, 23:55: "game keeps swapping between full screen and windowed while startin
 
 All three starts, both views each, copied to this PC's clips folder under `silent-hill-2-remake-vr/breakdown-run-2026-12-26/` (six files,
 about 5.2 GB): 23:28 to 23:51 (car park run 1), 23:52 to 23:56 (the town start, broken off), 23:57 to 00:20 (car park run 2).
+
+## 7. The bounce light taken apart on the PRETEND headset (01:28 to 02:05; Tefa's headset had run flat) [SH2-168]
+
+Tefa: "can you run these tests on the pretend headset to see the performance gain with half bounce light and every other frame".
+Car park, standing, `bounce.sh very-beginning-car-park sim`, the engine's card timer. The pretend headset draws 1440 x 1584 an eye
+(47 % of the real one's pixels) and has no stream: the card's frame is 11.3 to 11.9 ms there. Only the differences count.
+`[measured 2026-12-27, n=1 A/B/A each; scatter about 0.4 ms, the B readings ran about 0.3 high in the quiet rows]`
+
+- **This engine version has NO "half size" and NO "every other frame" switch for the bounce light** (the list of its settings
+  in the exe: `strxref.py list r.Lumen.ScreenProbeGather`; the half-size integration came in later Unreal versions) `[inferred-static]`.
+  What exists was switched one by one:
+
+| the bounce light's part | card ms saved |
+| --- | --- |
+| the whole bounce light off (yardstick) | 4.57 |
+| see-through lighting grid off | 1.03 |
+| far-light store off (`...ScreenProbeGather.RadianceCache 0`) | 0.80, and 0.85 again in a set |
+| no extra probes at edges (`AdaptiveProbeAllocationFraction 0`) | 0.46 alone; nothing in a set of three |
+| rays per probe 64 -> 16 | 0.39 alone; nothing in a set of three |
+| full-size jitter off | 0.22 |
+| nothing seen: detailed tracing off, screen traces off, the close-range shading step off, the scene's light refreshed half or a quarter as often, surface captures 300 -> 60, a quarter of the far probes a frame, smoothing passes 3 -> 1, probe smoothing over time off, probes half as dense again, the card's second queue, trace reach half, and a "cheap set" of five of these together | |
+
+- **So the bounce light's 4.6 ms does not sit in anything its switches reach**: not the rays, not the probes, not how often the scene's
+  light is refreshed. What is left is the part with no switch: laying the light onto every pixel of both eyes, and the blend over time.
+  `[inferred from the table]` A gain there needs the engine's own code changed (a half-size integration of our own), or fewer pixels.
+- "Every other frame" was not testable as asked. The nearest things (the scene refreshed half as often) saved nothing.
+- **The game's quality groups by the engine's `sg.` names do NOTHING here**: each group 3 -> 1 alone, all of them 3 -> 1, all 3 -> 0:
+  0.0 to 0.3 ms, inside the scatter `[measured, n=1 each]`. The values read back changed, the picture's cost did not: the game does
+  not take its quality from these groups. Its own menu levels live in its profile (`Adv_ShadowQuality 1`, `Adv_TextureQuality 1`,
+  `Adv_EffectsQuality 1`, `Adv_ShadersQuality 1`, preset `High`, marked custom).
+  ⚠️ **This withdraws section 3's first point**: "every quality group reads 3" says nothing about the game's real level. Whether the
+  menu's step 1 is Medium (of Low / Medium / High) is NOT known; one look at the game's graphics menu settles it. What the game's
+  own Low and Medium cost has therefore NOT been measured.
+- F-668 (the crash in play, SH2-145) was seen a SECOND time: 01:24, two minutes into play on the pretend headset at the car park,
+  standing; the injector's last line names exe + B8574F again (the log is kept on this PC only, beside the other raw recon of this game, folder `2026-12-26c-breakdown`: an injector log carries this PC's folder names and does not go into the repo). The next start ran 40 minutes clean.
+- F-706: two starts with the changed helpers each show ONE window size in the injector's log: fixed.
+
+## 8. Five rough presets [SH2-167] (`dev-archive/launcher/presets/`)
+
+Tefa: "make rough presets already, considering our pc the Beefy tier and doing others accordingly". Max, Beefy (= the mod as it is),
+Strong, Mid-tier, Weak, in the plugin's settings-file format, every line with what it does and what it measured. **Not tested as
+sets, not worn, not in the launcher.** Built only from switches measured this night and on 2026-12-26; the game's own menu levels
+and the headset's picture size are outside them (the README there says what is missing).
+
+## 9. Tefa's ideas of the night, each with its ID
+
+- SH2-165: the injector's share of the frame trimmed or made part of our mod. Said to him: it cannot be melted into the game's program;
+  the 1.5 ms is work (two eye pictures handed over, the monitor copy, the stream), to be measured part by part.
+- SH2-166: bounce light only off the things that are looked at. Said: possible per object, expected small (the cost is per pixel).
+  Section 7 supports that reading.
+- SH2-167: presets and a manual INI in the installer (section 8).
+- SH2-168: the bounce light at half size / every other frame (section 7: no such switches; needs our own code).

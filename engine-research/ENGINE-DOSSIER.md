@@ -2005,3 +2005,10 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   store of its screen mode is `PlayerProfile.sav`, not the ini.
 - **Dead ends, do not repeat:** editing the window mode in the ini alone (gone 40 s into the next start); comparing frame times between
   starts made since 2026-12-25 without knowing which window mode each landed in.
+
+- **Added 02:10 (pretend headset, the same night):** the bounce light has no half-size and no every-other-frame switch in this engine
+  version `[inferred-static]`; of 18 of its own parts switched one by one only the see-through grid (1.0), the far-light store (0.8)
+  and, weakly, edge probes and rays (0.4 each) save anything; its 4.6 ms there sits in the per-pixel step no switch reaches
+  `[measured, n=1 each]`. **The engine's `sg.` quality groups do nothing in this game** (all eight 3 -> 0: 0.0 ms): the game's quality
+  comes from its own menu levels in the profile; "every group reads 3" is NOT the game's level (withdraws that line above).
+  **Dead ends:** `sg.*` as a quality lever; hunting the bounce light's cost in rays, probes or refresh pace.
