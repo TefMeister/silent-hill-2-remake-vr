@@ -131,3 +131,37 @@ at 14 ms; shares from the recorder's own 30 s summaries (its long-frame LINES st
   cost; the cost line should leave out a frame that long.
 - The stutter recorder writes 600 long-frame lines a run at most, and a load uses them all when the file is there from the start:
   switch it on once in play, or read its 30 s summaries (they have no limit).
+
+## 8. The same test on the REAL headset (noon, Quest 3 on the desk, awake, Virtual Desktop; b199) `[measured, n=1 start each]`
+
+Tefa: "please run the Oblivion performance fix port for sh2 on the real headset as well". `visits_real.sh` (recon `2026-12-26-oblivion-parts`):
+one fresh start per test, the save `very-beginning-car-park`, the same 159 m car-park path there (new ground) and back (known ground). James is
+steered by `follow_real.py`: VR Bench's robot stick, the direction chosen by the stick's angle (the view cannot be turned on a desk-bound headset;
+the connector's pad did nothing with the game's window behind: one whole run stood still). 0 waypoints skipped in every run that counts.
+
+**The first finding is not about the switches: at this place the game does not reach the headset's pace at all.** A frame takes 15.9 to 17.7 ms
+standing AND running, on new AND on known ground; the Quest at 72 pictures a second needs 13.9. With the recorder at 14 ms, 84 to 94 % of all frames
+were "long" in every half minute (run `base-a14`). So the recorder was set to 22 ms for the comparison (a frame that misses by a whole lot):
+
+| Start | average frame out / back | frames of 22 ms or more: out (new) | back (known) | worst | 30 ms or more |
+| --- | --- | --- | --- | --- | --- |
+| the game as it is (12:41; the PC was about 1.5 ms slower before 12:46, standing 17.5 against 16.0 later) | 16.5 / 15.9 ms | 1.76 % (85) | 0.52 % (22) | 38 ms | 3 |
+| both parallel switches on | 15.9 / 15.9 | 0.96 % (48) | 0.54 % (20) | 29 ms | 0 |
+| `MinPagesToRetain 24` | 15.9 / 15.9 | 0.42 % (21) | 0.62 % (25) | 30 ms | 1 |
+| the three streaming limits down | 16.0 / 15.9 | 0.59 % (30) | 0.34 % (13) | 28 ms | 0 |
+| the game as it is, again (13:01; Tefa recentred the picture during it: kept out of the verdict on his word) | 16.0 / 15.6 | 1.06 % (39) | 0.44 % (23) | 38 ms | 2 |
+
+- **The average frame is the same with every switch (15.9 to 16.0 ms): none of them makes the game faster.** `[measured]`
+- **Known ground is the same everywhere (0.3 to 0.6 %).** New ground costs a little more: 20 to 85 frames of 22 ms or more in an 80 s run.
+- The first "as it is" start has the most such frames (85, three of them over 30 ms), the three switched starts 21 to 48. That reads like a gain,
+  but all three switches (which do three unrelated things) "help" alike, the first start ran while the whole PC was slower (17.5 ms standing
+  against 16.0 for every later start: with a slower base more frames cross 22 ms), and the first run of the day at 14 ms had no frame over 30 ms
+  in its first half minute either. `[inferred]` One start each: not enough to call a gain of 40 frames in 5,000. Not established either way.
+- The streaming limits are NOT worse here (they were five times worse on the pretend headset). Still no gain.
+- Every long frame had pictures or buffers made in it (as on the pretend headset), 0 graphics programs, 0 parts of the world.
+
+**Verdict:** nothing to port, as before; no switch goes into the build. **What the player feels at the car park is the base pace (16 ms where 13.9
+is needed, so roughly every seventh picture is late all the time), far more than first-visit spikes (under 2 % of frames).** That is a job for the
+ordinary frame-time work (what is drawn, the upscaler's level, Virtual Desktop's step), not for the Oblivion fix's parts.
+Not looked at: the garbage-collection parts (the recorder cannot see a collection pass), a town street (the first 40 m there showed nothing on the
+pretend headset), and whether the 1.5 ms the PC lost before 12:46 was another program.
