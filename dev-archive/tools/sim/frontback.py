@@ -5,6 +5,10 @@ the switch file there that lets the game run on behind other windows (native/src
 Do not run it with --help."""
 import ctypes, ctypes.wintypes as w, os, subprocess, sys, time
 u, k = ctypes.windll.user32, ctypes.windll.kernel32
+# 2026-12-27 (F-706): the key that lets this program hand the front window on. It was Alt (0x12) until today, and an Enter
+# posted to the game while Alt was down was the game's own full-screen toggle (Alt+Enter): the window flipped between a
+# 1920x1080 window and a borderless full screen at every Enter of a start. 0xE8 is a key code no keyboard and no program uses.
+UNLOCK_VK = 0xE8
 FILE = os.path.join(os.environ["APPDATA"], "UnrealVRMod", "SHProto-Win64-Shipping", "sh2vr_behind.txt")
 OURS = ("shproto-win64-shipping.exe", "sh2vr.exe", "unrealvrinjector.exe", "uevrinjector.exe", "shproto.exe")
 if sys.argv[1] == "off":
@@ -28,7 +32,7 @@ while time.time() - t0 < float(sys.argv[1]):
     if h:
         if exe_of(h) in OURS:
             if mine and u.IsWindow(mine):
-                u.keybd_event(0x12, 0, 0, 0); u.SetForegroundWindow(mine); u.keybd_event(0x12, 0, 2, 0); given += 1
+                u.keybd_event(UNLOCK_VK, 0, 0, 0); u.SetForegroundWindow(mine); u.keybd_event(UNLOCK_VK, 0, 2, 0); given += 1
                 print("%.1f s: the game took the front; given back" % (time.time() - t0), flush=True)
         else: mine = h
     time.sleep(0.02)

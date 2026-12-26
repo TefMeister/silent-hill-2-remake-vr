@@ -1986,3 +1986,22 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **Dead ends, do not repeat:** `r.SSR.Quality 0` as a default before both eyes are measured (2026-12-22: one eye's pane
   27 of 255 darker); `r.Lumen.TranslucencyReflections.RadianceCache 0` as a default (indoor glass white, Tefa
   2026-12-26); "the pulse is the run-time state of a live off/on" `[disproved 2026-12-26: it survived a restart]`.
+
+## 45. The card's frame taken apart at the car park; the engine's own card timer; the window flips (2026-12-27 /lm, real headset, b199; note 2026-12-26c)
+
+- **The engine's whole-frame card time is readable in play:** a 32-bit count at `exe + 0x82D09C0`, units = the double at `exe + 0x8065310`
+  (1e-07 s); render thread `exe + 0x827068C`, RHI thread `exe + 0x8270690` `[verified-live 2026-12-27, n=1 start]`. It keeps falling when
+  the frame is held at the headset's pace (6.25 ms read at a 13.90 ms frame). `recon/2026-12-26c-breakdown/gputime.py`. Use THIS for every
+  A/B from now on; frame x card load under-reads big savings (4.3 against 6.6).
+- No per-step card timer in this exe (`r.GPUStatsEnabled` absent) `[inferred-static, reader]`: a finer split needs our own timestamp queries.
+- **Car park, standing, card 14.4 ms** `[measured, n=1 A/B/A each, scatter 0.3]`: bounce light 6.55; reflections 1.16 (weak); fog 1.07;
+  see-through lighting grid 0.76; shadows 0.57; ambient occlusion 0.51; bloom 0.45; all six together 8.11, leaving 6.25. Inner size
+  58 -> 50: 0.83; 58 -> 67: +0.95. About 1.5 ms of the frame is outside the engine's card time. Nothing seen (under 0.4): contact shadows,
+  foliage, clouds, hair, skin, lens effects, see-through surfaces at half size, texture filtering, Nanite, light reach, and all three of
+  OUR speed rows undone.
+- In play every quality group reads 3 (highest); DLSS preset 5 at 58 %; ray tracing off; texture filtering 8x; shadow maps 1024 / 2048.
+- **The window flipping at starts (F-706) was ours:** Enter posted while `frontback.py` tapped Alt = Alt+Enter, the game's full-screen
+  toggle; each toggle rewrites `GameUserSettings.ini`. Unlock key now 0xE8 `[compile-checked, NOT seen over a start]`. The game's real
+  store of its screen mode is `PlayerProfile.sav`, not the ini.
+- **Dead ends, do not repeat:** editing the window mode in the ini alone (gone 40 s into the next start); comparing frame times between
+  starts made since 2026-12-25 without knowing which window mode each landed in.

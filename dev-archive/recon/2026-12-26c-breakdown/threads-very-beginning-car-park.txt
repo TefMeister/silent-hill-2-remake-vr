@@ -1,0 +1,10 @@
+757 frames in 15.1 s = 19.94 ms a frame (heartbeat says 20.70), headset on
+graphics card: load 82 % (lowest 55, highest 97), 188 W, 30 readings
+ ms/frame  busy %  thread
+   17.28   86.6   RHIThread [17324]
+   10.22   51.2   RenderThread 0 [23852]
+   10.01   50.2   GameThread [14896]
+    6.77   33.9   Foreground Worker #1 [12884]
+    6.46   32.4   Foreground Worker #0 [27500]
+    2.66   13.4   Background Worker #5 [6772]
+all threads together: 88.2 ms of work a frame

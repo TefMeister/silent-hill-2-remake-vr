@@ -5,6 +5,10 @@ Works while the game believes it is in front (native/src/behind.cpp). Do not run
 import ctypes, sys, time
 from ctypes import wintypes as W
 u, k = ctypes.windll.user32, ctypes.windll.kernel32
+# 2026-12-27 (F-706): the key that lets this program hand the front window on. It was Alt (0x12) until today, and an Enter
+# posted to the game while Alt was down was the game's own full-screen toggle (Alt+Enter): the window flipped between a
+# 1920x1080 window and a borderless full screen at every Enter of a start. 0xE8 is a key code no keyboard and no program uses.
+UNLOCK_VK = 0xE8
 VK = {"enter": 0x0D, "escape": 0x1B, "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27, "space": 0x20, "tab": 0x09}
 EXTENDED = {"up", "down", "left", "right"}
 
@@ -40,7 +44,7 @@ def handback():
         h = u.GetWindow(h, 2)
         t = ctypes.create_unicode_buffer(80); u.GetWindowTextW(h, t, 80)
         if h and u.IsWindowVisible(h) and t.value and not u.IsIconic(h):
-            u.keybd_event(0x12, 0, 0, 0); u.SetForegroundWindow(h); u.keybd_event(0x12, 0, 2, 0); print("the front is given back"); return
+            u.keybd_event(UNLOCK_VK, 0, 0, 0); u.SetForegroundWindow(h); u.keybd_event(UNLOCK_VK, 0, 2, 0); print("the front is given back"); return
     print("no other window is open")
 
 

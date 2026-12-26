@@ -1,0 +1,25 @@
+time	label	settings	was	A frame	A load	B frame	B load	A2 frame	A2 load	card ms as it is	card ms with it	saving card ms	saving frame ms	note
+23:32:02	bounce light off	r.Lumen.DiffuseIndirect.Allow=0	r.Lumen.DiffuseIndirect.Allow=1	16.15	96.50	13.95	80.23	16.00	96.91	15.55	11.19	4.35	2.12	
+23:32:52	reflections off	r.Lumen.Reflections.Allow=0	r.Lumen.Reflections.Allow=1	15.97	96.91	15.95	96.41	16.00	96.86	15.49	15.38	0.11	0.03	
+23:33:42	all shadows off	r.ShadowQuality=0	r.ShadowQuality=3	16.10	96.59	15.15	96.14	15.95	96.77	15.49	14.56	0.93	0.88	
+23:34:31	fog off	r.VolumetricFog=0	r.VolumetricFog=1	17.20	91.59	16.50	93.59	17.30	92.27	15.86	15.44	0.42	0.75	
+23:35:21	see-through lighting grid off	r.Lumen.TranslucencyVolume.Enable=0	r.Lumen.TranslucencyVolume.Enable=1	17.30	94.09	16.65	93.86	16.15	96.77	15.95	15.63	0.32	0.07	BASE MOVED -1.15
+23:36:11	ambient occlusion off	r.AmbientOcclusionLevels=0	r.AmbientOcclusionLevels=-1	15.85	96.86	15.55	97.00	16.40	95.50	15.51	15.08	0.42	0.57	BASE MOVED 0.55
+23:37:01	contact shadows off	r.ContactShadows=0	r.ContactShadows=1	16.15	96.82	17.00	94.82	15.70	97.00	15.43	16.12	-0.69	-1.08	BASE MOVED -0.45
+23:37:50	grass and foliage off	grass.DensityScale=0 foliage.DensityScale=0	grass.DensityScale=1 foliage.DensityScale=1	17.10	93.36	15.83	96.73	15.85	96.86	15.66	15.32	0.34	0.64	BASE MOVED -1.25
+23:38:40	clouds and sky off	r.VolumetricCloud=0 r.SkyAtmosphere=0	r.VolumetricCloud=1 r.SkyAtmosphere=1	15.85	96.82	16.27	96.59	15.75	96.95	15.31	15.71	-0.40	-0.47	
+23:39:30	hair strands off	r.HairStrands.Enable=0	r.HairStrands.Enable=1	15.75	96.73	16.45	94.73	15.75	97.00	15.26	15.58	-0.33	-0.70	
+23:40:19	skin scattering off	r.SSS.Quality=0 r.SubsurfaceScattering=0	r.SSS.Quality=-1 r.SubsurfaceScattering=1	15.70	97.00	15.65	96.91	15.85	96.91	15.29	15.17	0.13	0.13	
+23:41:10	bloom off	r.BloomQuality=0	r.BloomQuality=4	15.90	96.86	15.70	96.73	15.70	96.82	15.30	15.19	0.11	0.10	
+23:41:59	lens flare, depth of field, sharpen off	r.LensFlareQuality=0 r.DepthOfFieldQuality=0 r.Tonemapper.Sharpen=0	r.LensFlareQuality=0 r.DepthOfFieldQuality=0 r.Tonemapper.Sharpen=0.25	15.70	97.00	15.70	96.95	15.70	97.00	15.23	15.22	0.01	0.00	
+23:42:49	see-through surfaces half size	r.SeparateTranslucencyScreenPercentage=50	r.SeparateTranslucencyScreenPercentage=100	15.65	96.95	15.70	97.00	15.60	96.95	15.15	15.23	-0.08	-0.07	
+23:43:39	texture filtering 16 -> 4	r.MaxAnisotropy=4	r.MaxAnisotropy=8	15.60	96.91	15.55	96.95	15.50	96.91	15.07	15.08	-0.01	0.00	
+23:44:28	Nanite coarser	r.Nanite.MaxPixelsPerEdge=4	r.Nanite.MaxPixelsPerEdge=1	15.55	97.00	15.50	96.95	15.50	97.00	15.06	15.03	0.03	0.03	
+23:45:18	view distance 2 -> 1 (this PC's file)	r.ViewDistanceScale=1	r.ViewDistanceScale=2	15.50	96.95	15.30	97.00	15.50	96.95	15.03	14.84	0.19	0.20	
+23:46:08	light reach 3 -> 1 (this PC's file)	r.LightMaxDrawDistanceScale=1	r.LightMaxDrawDistanceScale=3	15.50	97.00	15.45	96.95	15.40	97.00	14.99	14.98	0.01	0.00	
+23:46:58	inner size 58 -> 50	r.ScreenPercentage=50	r.ScreenPercentage=58	15.40	96.95	14.80	96.64	15.40	96.82	14.92	14.30	0.62	0.60	
+23:47:48	inner size 58 -> 67 (DLSS Quality)	r.ScreenPercentage=67	r.ScreenPercentage=58	15.40	96.91	17.20	96.86	16.00	96.23	15.16	16.66	-1.50	-1.50	BASE MOVED 0.60
+23:48:37	OUR saving undone, reflections as the game	r.Lumen.Reflections.DownsampleFactor=1 r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples=5 r.Lumen.Reflections.MaxRoughnessToTrace=0.4	r.Lumen.Reflections.DownsampleFactor=2 r.Lumen.Reflections.ScreenSpaceReconstruction.NumSamples=3 r.Lumen.Reflections.MaxRoughnessToTrace=0.25	15.55	96.91	15.45	96.95	15.40	97.00	15.00	14.98	0.02	0.03	
+23:49:27	OUR saving undone, bounce grid as the game	r.Lumen.ScreenProbeGather.DownsampleFactor=16	r.Lumen.ScreenProbeGather.DownsampleFactor=32	15.40	96.91	15.40	97.00	15.40	97.00	14.93	14.94	-0.01	0.00	
+23:50:17	OUR saving undone, distance-field shading on	r.DistanceFieldAO=1	r.DistanceFieldAO=0	15.45	96.77	15.40	97.00	15.40	96.86	14.93	14.94	-0.00	0.03	
+23:51:07	ALL the big parts off together	r.Lumen.DiffuseIndirect.Allow=0 r.Lumen.Reflections.Allow=0 r.ShadowQuality=0 r.VolumetricFog=0 r.AmbientOcclusionLevels=0 r.Lumen.TranslucencyVolume.Enable=0	r.ShadowQuality=3 r.Lumen.DiffuseIndirect.Allow=1 r.Lumen.Reflections.Allow=1 r.VolumetricFog=1 r.AmbientOcclusionLevels=-1 r.Lumen.TranslucencyVolume.Enable=1	15.60	96.55	13.90	67.64	15.40	96.95	15.00	9.40	5.59	1.60	

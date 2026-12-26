@@ -1,0 +1,2 @@
+time	label	settings	was	A frame	A load	B frame	B load	A2 frame	A2 load	card ms as it is	card ms with it	saving card ms	saving frame ms	note	engine card ms as it is	engine card ms with it	saving by the engine's own timer
+23:55:27	bounce light off	r.Lumen.DiffuseIndirect.Allow=0	r.Lumen.DiffuseIndirect.Allow=1	14.50	96.77	13.90	77.77	14.73	96.65	14.14	10.81	3.33	0.72		13.00	7.50	5.51
