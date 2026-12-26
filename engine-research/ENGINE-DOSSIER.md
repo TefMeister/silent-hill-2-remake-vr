@@ -1967,3 +1967,22 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   function `FNCRandomMotionSimple`: RandomMotionAmplitud 10, RandomMotionAplituedPerAxis (0.525, 0.519, 1.0), RandomMotionNoiseSize 2000, RandomMotionSpeed 0.25.
 - The noise formula is only in the compiled vertex shader, not read yet. Note `2026-12-25c`.
 - CUE4Parse 1.2.2 reads only the first property of this game's material instances (the rest by `matparam.py`).
+
+## 44. Glass and light: the clips measured, who sets the texture memory, the brightness settings (2026-12-26 /pd, no game; note 2026-12-26b)
+
+- The kitchen's small cupboard panes change brightness with every game frame, 28 % of their mean per frame; the wall and
+  the larger glass beside them 2 to 3 % `[measured 2026-12-26, n=1 clip of Tefa's, flicker.py]`. No period. `[hypothesis]`
+  the see-through surfaces' mirror light has no time blend (section on reflwipe: read 2026-12-19) and our rows trace a
+  quarter of the rays (`r.Lumen.Reflections.DownsampleFactor` 2, `...ScreenSpaceReconstruction.NumSamples` 3). Not run.
+- Tefa's "shifting lighting" clip: the whole picture holds within 56.6 to 59.7 of 255 over 16 s; only the fog swings
+  (42 to 82) `[measured, n=1 clip]`. The clip neither proves nor rules out the adapting exposure he reports.
+- The exe has the stock adapting exposure whole (`r.EyeAdaptationQuality`, `r.EyeAdaptation.MethodOverride`, every
+  `AutoExposure*` volume setting) `[inferred-static 2026-12-26, strxref.py]`.
+- `r.Streaming.PoolSize` is set by the GAME, once, from the card's memory, at the engine's highest setter rank
+  (`exe + 0x120245B`: 11776 MB or more -> 4096, 7680 -> 3072, 5632 -> 2560, else 2048; set through `exe + 0xB73DD0`
+  with flags `0x0A000000`) `[inferred-static 2026-12-26]`. Why the injector's plain set loses to it: `[hypothesis]`.
+- `steadylight.cpp` (the volumes' brightness range set to one value, off by default) and the `devcvars.cpp` fallback
+  (console rank, then a console line) `[compile-verified 2026-12-26]`, never run.
+- **Dead ends, do not repeat:** `r.SSR.Quality 0` as a default before both eyes are measured (2026-12-22: one eye's pane
+  27 of 255 darker); `r.Lumen.TranslucencyReflections.RadianceCache 0` as a default (indoor glass white, Tefa
+  2026-12-26); "the pulse is the run-time state of a live off/on" `[disproved 2026-12-26: it survived a restart]`.

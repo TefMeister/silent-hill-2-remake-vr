@@ -3,6 +3,7 @@
 
 #include <windows.h>
 
+#include <cmath>
 #include <cstdlib>
 #include <cwchar>
 #include <fstream>
@@ -93,7 +94,24 @@ void tick(float delta) {
         const float before = v->get_float();
         v->set(value);
         ++applied;
-        LOGI("%s devcvars: %ls %g -> %g", TAG, name.c_str(), before, v->get_float());
+        // SH2-157 (2026-12-26): r.Streaming.PoolSize refused the plain set (4096 -> 4096, by this file and by the
+        // connector). Read in the exe: the game sizes it ONCE from the card's memory and sets it with the engine's
+        // highest setter rank, "by console" (exe + 0x120245B .. + 0x12024C7). WHY the plain set loses is not proven
+        // (the injector's setter source is not on this PC), so this is measured, not assumed: only when a value did
+        // not take, it is asked again with the console's rank, then as a typed console line; the log says which took.
+        const auto took = [&] { return std::fabs(v->get_float() - value) <= 0.0005f; };
+        const char* how = "";
+        if (!took() && std::fabs(before - value) > 0.0005f) {
+            wchar_t text[48];
+            swprintf_s(text, L"%g", (double)value);
+            v->set_ex(text, settings::CVAR_SET_BY_CONSOLE);
+            how = " (the plain set was refused; taken with the console's rank)";
+            if (!took()) {
+                API::get()->execute_command(name + L" " + text);
+                how = took() ? " (refused twice; taken as a typed console line)" : " (REFUSED three ways: plain, the console's rank, a console line)";
+            }
+        }
+        LOGI("%s devcvars: %ls %g -> %g%s", TAG, name.c_str(), before, v->get_float(), how);
     }
     LOGI("%s devcvars: file read, %d applied, %d not found", TAG, applied, missing);
 }
