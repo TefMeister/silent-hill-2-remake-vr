@@ -1,0 +1,41 @@
+# inner size 58 to 50 | r.ScreenPercentage=50 | timed work as it is 10.73 ms, with it 10.08 ms
+saved ms	kind	key	hint	as it is	with it
+0.686	D	4000000003980d22	draws into 105x115 at 0, 2 colour	0.686	0.000
+-0.530	D	4000000003180b42	draws into 90x99 at 0, 2 colour	0.000	0.530
+-0.278	D	4000016818c05a10	draws into 720x792 at 720, 0 colour + depth	0.000	0.278
+0.245	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.245	0.000
+0.196	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.196	0.000
+-0.186	D	4000000018c05a10	draws into 720x792 at 0, 0 colour + depth	0.000	0.186
+0.132	D	400001a21cb86891	draws into 836x919 at 836, 1 colour + depth	0.132	0.000
+0.115	D	400000001cb86891	draws into 836x919 at 0, 1 colour + depth	0.115	0.000
+0.109	D	400000001cb86896	draws into 836x919 at 0, 6 colour + depth	0.109	0.000
+0.104	D	400001a21cb86896	draws into 836x919 at 836, 6 colour + depth	0.104	0.000
+-0.102	D	4000000018c05a16	draws into 720x792 at 0, 6 colour + depth	0.000	0.102
+0.098	C	80000208564e34a0	compute, largest job 105x115x1 groups	1.046	0.949
+-0.097	D	4000000018c05a11	draws into 720x792 at 0, 1 colour + depth	0.000	0.097
+-0.095	D	4000016818c05a11	draws into 720x792 at 720, 1 colour + depth	0.000	0.095
+0.094	D	400001a21cb86881	draws into 836x919 at 836, 1 colour	0.094	0.000
+-0.088	D	4000016818c05a16	draws into 720x792 at 720, 6 colour + depth	0.000	0.088
+0.086	D	400000001cb86881	draws into 836x919 at 0, 1 colour	0.086	0.000
+-0.080	D	4000016818c05a01	draws into 720x792 at 720, 1 colour	0.000	0.080
+-0.069	D	4000000018c05a01	draws into 720x792 at 0, 1 colour	0.000	0.069
+0.046	I	c0000206bcc29820	indirect work	0.163	0.117
+0.043	D	400000001cb86893	draws into 836x919 at 0, 3 colour + depth	0.043	0.000
+-0.043	C	80000207fd2da610	compute, largest job 1x1x1 groups	0.047	0.090
+0.043	D	400000d00e603441	draws into 418x460 at 416, 1 colour	0.043	0.000
+0.042	D	400000001cc0d101	draws into 1672x920 at 0, 1 colour	0.042	0.000
+-0.034	D	400000b40c602d01	draws into 360x396 at 360, 1 colour	0.000	0.034
+-0.031	D	4000000018c0b401	draws into 1440x792 at 0, 1 colour	0.000	0.031
+0.030	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.030	0.000
+-0.027	I	c0000206bd2cb760	indirect work	0.258	0.286
+-0.026	C	80000206b97f27a0	compute, largest job 45x50x1 groups	0.000	0.026
+0.025	D	400000000e603441	draws into 418x460 at 0, 1 colour	0.025	0.000
+0.025	C	80000206b9876940	compute, largest job 45x50x1 groups	0.025	0.000
+0.025	C	80000206b97fa3f0	compute, largest job 45x50x1 groups	0.025	0.000
+0.025	C	80000206ba2d79c0	compute, largest job 6x6x26 groups	0.122	0.098
+0.024	C	80000206b98016b0	compute, largest job 3x4x1 groups	0.024	0.000
+-0.024	C	80000206b9723c20	compute, largest job 3x4x1 groups	0.000	0.024
+-0.023	D	400000000c602d01	draws into 360x396 at 0, 1 colour	0.000	0.023
+-0.023	C	80000206a89e5e20	compute, largest job 45x50x1 groups	0.000	0.023
+-0.021	D	4000000018c05a13	draws into 720x792 at 0, 3 colour + depth	0.000	0.021
+0.021	I	c0000206b9c46c10	indirect work	0.095	0.074

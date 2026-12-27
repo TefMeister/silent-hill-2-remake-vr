@@ -1,0 +1,6 @@
+# scene light refreshed a quarter as often | r.LumenScene.DirectLighting.UpdateFactor=64 r.LumenScene.Radiosity.UpdateFactor=256 | timed work as it is 8.26 ms, with it 8.15 ms
+saved ms	kind	key	hint	as it is	with it
+-0.088	D	400000001cb86896	draws into 836x919 at 0, 6 colour + depth	0.205	0.293
+0.051	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.182	0.131
+0.037	C	80000248937c3770	compute, largest job 1x1x1 groups	0.038	0.001
+0.033	C	80000248fc16c960	compute, largest job 1x1x1 groups	0.124	0.091

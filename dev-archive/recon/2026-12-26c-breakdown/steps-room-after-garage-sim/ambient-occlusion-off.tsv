@@ -1,0 +1,11 @@
+# ambient occlusion off | r.AmbientOcclusionLevels=0 | timed work as it is 8.26 ms, with it 8.03 ms
+saved ms	kind	key	hint	as it is	with it
+0.056	D	400001a21cb86891	draws into 836x919 at 836, 1 colour + depth	0.282	0.226
+-0.047	I	c0000247bd143cf0	indirect work	0.111	0.157
+-0.035	C	80000248937c3770	compute, largest job 1x1x1 groups	0.057	0.092
+0.035	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.199	0.164
+0.027	D	400000001cb86881	draws into 836x919 at 0, 1 colour	0.085	0.058
+0.026	D	400001a21cb86881	draws into 836x919 at 836, 1 colour	0.090	0.064
+0.026	D	400000001cb86891	draws into 836x919 at 0, 1 colour + depth	0.276	0.249
+0.022	D	400000000e603441	draws into 418x460 at 0, 1 colour	0.022	0.000
+0.021	D	400000d00e603441	draws into 418x460 at 416, 1 colour	0.021	0.000

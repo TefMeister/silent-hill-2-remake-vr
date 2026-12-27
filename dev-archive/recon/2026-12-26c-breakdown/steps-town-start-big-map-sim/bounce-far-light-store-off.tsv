@@ -1,0 +1,19 @@
+# bounce far-light store off | r.Lumen.ScreenProbeGather.RadianceCache=0 | timed work as it is 10.67 ms, with it 10.55 ms
+saved ms	kind	key	hint	as it is	with it
+-0.452	I	c0000206bc6e2780	indirect work	0.000	0.452
+0.252	I	c0000206bd2cb760	indirect work	0.252	0.000
+0.252	I	c0000206bd1e9960	indirect work	0.467	0.215
+-0.247	I	c0000206b9c46c10	indirect work	0.101	0.347
+0.127	I	c0000206bc71b8d0	indirect work	0.127	0.000
+-0.060	I	c0000206bc8b5a10	indirect work	0.000	0.060
+0.056	I	c0000206bc8b6d30	indirect work	0.056	0.000
+-0.046	I	c0000206bc900990	indirect work	0.021	0.067
+0.044	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.230	0.186
+0.034	I	c0000206bc8efdd0	indirect work	0.034	0.000
+-0.031	D	400000001cb86893	draws into 836x919 at 0, 3 colour + depth	0.038	0.069
+0.029	C	80000207fd2da610	compute, largest job 1x1x1 groups	0.030	0.001
+0.027	C	80000206bd533a20	compute, largest job 48x12x12 groups	0.041	0.014
+0.027	C	80000206bd5703f0	compute, largest job 48x12x12 groups	0.038	0.011
+0.025	C	80000206bd533090	compute, largest job 48x12x12 groups	0.035	0.011
+0.024	I	c0000206bd50ae70	indirect work	0.034	0.010
+-0.023	I	c0000206bcc208b0	indirect work	0.000	0.023

@@ -1,0 +1,6 @@
+# scene light bounces off | r.LumenScene.Radiosity=0 | timed work as it is 8.62 ms, with it 8.48 ms
+saved ms	kind	key	hint	as it is	with it
+0.078	I	c000022d3fbccbe0	indirect work	0.078	0.000
+-0.025	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.266	0.291
+-0.023	C	8000022d403289c0	compute, largest job 180x198x1 groups	0.560	0.583
+-0.023	C	8000022e816efa30	compute, largest job 1x1x1 groups	0.169	0.192

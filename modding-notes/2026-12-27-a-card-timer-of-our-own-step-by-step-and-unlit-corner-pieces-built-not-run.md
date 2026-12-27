@@ -117,3 +117,28 @@ in N (`sh2vr_farstore.txt`: N; no file = 1 = the game's own). While lightfresh's
   (`chain.sh`; their folders are beside the car park's).
 - What the 6.0 ms "not named" is, step by step (its biggest: a compute job of 180 x 198 groups = one eye's full picture, 0.60 ms;
   draws into a 1492 x 695 picture, 0.26 ms: the monitor window's size, so probably the mirror copy).
+
+## 8. The same tables at three more places (04:02 to 04:50, `chain.sh sim`, one start each, b201) `[measured 2026-12-27, pretend headset, n=1 each]`
+
+The installed file is registered as **b201** (= b200 + `farstore` + the timer put right).
+
+| place (named save) | card, timed | bounce light | fog | see-through grid | shadows | reflections | steps no switch touched |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| lookout car park | 11.6 ms | 5.0 | 0.7 | 0.6 | 1.2 | 0.04 | 7.0 |
+| town start (the big map) | 10.7 | 4.9 | **2.2** | 0.4 | 0.1 | 0.1 | 5.9 |
+| Martin street | 8.6 | 2.75 | 0.9 | 0.5 | 0.1 | 0.03 | 5.7 |
+| room after the garage (indoors) | 8.25 | 2.65 | 1.05 | 0.4 | 0.1 | 0.04 | 5.5 |
+
+- **A floor of roughly the same size everywhere**: 5.5 to 7.0 ms sit in steps that none of the 18 switches touched (the world drawn
+  for two eyes, the upscaler, the picture effects). The columns do not add up to the total: switching a part off also shortens steps
+  it shares with others (the car park: 5.0 + 0.7 + 0.6 + 1.2 + 7.0 = 14.5 against 11.6). The one direct "all of them off" reading is
+  the real headset's of 2026-12-27 00:19 (6.25 of 14.4). What changes from place to place is the bounce light (2.7 to 5.0) and the
+  fog (0.7 to 2.2).
+- Shadows cost only at the car park (the sun over open ground); reflections cost nothing anywhere at our settings.
+- The far-light store's steps: 1.5 (car park), 0.9, 0.75, 0.6 ms. Refreshed in one frame of 4 / 8 the card's time fell 0.6 / 1.1 at
+  the town start, 0.3 to 0.5 at the street and indoors (readings of 6 s each: rough). The frame's own length did not move at the
+  street and indoors: there the frame (12.1, 11.3 ms) is about 3.5 ms longer than the card's work, so on the pretend headset something
+  else holds it (the RHI thread shows 11.4 to 12.3 ms of work a frame). On the real headset the card is the limit (2026-12-26).
+- One odd reading at the town start (a frame time of 22.2 ms for one 14 s window, then 14.1, 13.7, 13.0 against 12.0 before): not
+  explained; no crash, no hurt line. Kept out of the table.
+- The timer ran through four starts and about 55 minutes in all with 0 odd segments.

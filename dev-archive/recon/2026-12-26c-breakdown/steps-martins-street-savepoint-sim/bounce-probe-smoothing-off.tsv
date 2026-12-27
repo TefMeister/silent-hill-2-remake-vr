@@ -1,0 +1,7 @@
+# bounce probe smoothing off | r.Lumen.ScreenProbeGather.SpatialFilterProbes=0 | timed work as it is 8.60 ms, with it 8.47 ms
+saved ms	kind	key	hint	as it is	with it
+0.050	I	c000022d3bfb6cb0	indirect work	0.050	0.000
+0.046	C	8000022ee02ab730	compute, largest job 2x1x1 groups	0.046	0.000
+-0.027	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.062	0.089
+-0.026	C	8000022e816efa30	compute, largest job 2x1x1 groups	0.136	0.162
+0.024	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.279	0.255

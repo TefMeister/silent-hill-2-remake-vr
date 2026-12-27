@@ -1,0 +1,10 @@
+# see-through lighting grid off | r.Lumen.TranslucencyVolume.Enable=0 | timed work as it is 8.61 ms, with it 8.14 ms
+saved ms	kind	key	hint	as it is	with it
+0.144	I	c000022d3c23c990	indirect work	0.365	0.221
+0.098	C	8000022d3a2f4e30	compute, largest job 6x6x26 groups	0.098	0.000
+0.085	C	8000022a548bf670	compute, largest job 27x29x24 groups	0.085	0.000
+-0.079	C	8000022a548be350	compute, largest job 27x29x24 groups	0.000	0.079
+0.065	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.277	0.212
+0.063	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.244	0.181
+0.030	I	c000022d3c23b670	indirect work	0.030	0.000
+-0.021	C	8000022ee20d1730	compute, largest job 53x58x1 groups	0.209	0.229

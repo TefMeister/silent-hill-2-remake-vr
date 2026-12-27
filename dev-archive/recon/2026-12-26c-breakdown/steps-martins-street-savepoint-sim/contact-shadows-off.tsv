@@ -1,0 +1,5 @@
+# contact shadows off | r.ContactShadows=0 | timed work as it is 8.63 ms, with it 8.53 ms
+saved ms	kind	key	hint	as it is	with it
+0.037	C	8000022e816efa30	compute, largest job 1x1x1 groups	0.152	0.115
+0.028	C	8000022ee02ab730	compute, largest job 2x1x1 groups	0.028	0.000
+0.023	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.273	0.250

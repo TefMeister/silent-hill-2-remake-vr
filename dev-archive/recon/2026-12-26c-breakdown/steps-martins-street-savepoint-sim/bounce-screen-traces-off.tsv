@@ -1,0 +1,5 @@
+# bounce screen traces off | r.Lumen.ScreenProbeGather.ScreenTraces=0 | timed work as it is 8.75 ms, with it 8.66 ms
+saved ms	kind	key	hint	as it is	with it
+0.055	I	c000022d3bafc310	indirect work	0.055	0.000
+0.028	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.309	0.281
+0.022	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.250	0.228

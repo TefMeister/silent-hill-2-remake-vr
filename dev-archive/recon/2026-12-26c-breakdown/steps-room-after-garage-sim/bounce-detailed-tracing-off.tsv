@@ -1,0 +1,6 @@
+# bounce detailed tracing off | r.Lumen.TraceMeshSDFs=0 | timed work as it is 8.29 ms, with it 8.35 ms
+saved ms	kind	key	hint	as it is	with it
+-0.031	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.213	0.244
+-0.030	I	c0000248fb266e50	indirect work	0.089	0.119
+-0.021	C	80000248937c3770	compute, largest job 1x1x1 groups	0.021	0.042
+-0.020	D	4000000003980d22	draws into 105x115 at 0, 2 colour	0.635	0.655

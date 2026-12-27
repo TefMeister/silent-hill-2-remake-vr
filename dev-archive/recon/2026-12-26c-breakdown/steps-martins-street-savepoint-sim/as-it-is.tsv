@@ -1,0 +1,358 @@
+ms a frame	kind	key	hint
+0.629	D	4000000003980d22	draws into 105x115 at 0, 2 colour
+0.570	C	8000022d403289c0	compute, largest job 180x198x1 groups
+0.366	I	c000022d3c23c990	indirect work
+0.275	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth
+0.249	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth
+0.243	D	4000000015b8ba81	draws into 1492x695 at 0, 1 colour
+0.233	C	8000022a547c3b40	compute, largest job 761x1x1 groups
+0.221	D	400000001cb86896	draws into 836x919 at 0, 6 colour + depth
+0.214	C	8000022ee20d1730	compute, largest job 53x58x1 groups
+0.197	D	400001a21cb86896	draws into 836x919 at 836, 6 colour + depth
+0.191	D	400000001cb86891	draws into 836x919 at 0, 1 colour + depth
+0.190	D	400001a21cb86891	draws into 836x919 at 836, 1 colour + depth
+0.167	I	c000022d3f9635c0	indirect work
+0.149	C	8000022e816efa30	compute, largest job 1x1x1 groups
+0.129	I	c000022d3b73d3d0	indirect work
+0.119	I	c000022d3bb924d0	indirect work
+0.109	C	8000022e7fa58e70	compute, largest job 1x1x1 groups
+0.100	C	8000022d3a2f4e30	compute, largest job 6x6x26 groups
+0.093	D	400000001cb86893	draws into 836x919 at 0, 3 colour + depth
+0.092	D	400001a21cb86881	draws into 836x919 at 836, 1 colour
+0.088	D	4000000031816801	draws into 2880x1584 at 0, 1 colour
+0.085	C	8000022a548bf670	compute, largest job 27x29x24 groups
+0.083	D	400000001cb86881	draws into 836x919 at 0, 1 colour
+0.082	C	8000022a54954340	compute, largest job 14x15x1 groups
+0.079	I	c000022d3fbccbe0	indirect work
+0.077	D	4000000002000802	draws into 64x64 at 0, 2 colour
+0.073	I	c000022d7037ee40	indirect work
+0.069	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth
+0.066	C	8000022d3ac3c510	compute, largest job 1440x1x1 groups
+0.063	C	8000022a494ff4a0	compute, largest job 45x50x1 groups
+0.055	C	8000022a54816af0	compute, largest job 238x1x1 groups
+0.054	I	c000022d3bafc310	indirect work
+0.052	C	8000022d3b7769b0	compute, largest job 105x115x1 groups
+0.052	C	8000022d3bfb5000	compute, largest job 7x8x1 groups
+0.050	I	c000022d3bfb6cb0	indirect work
+0.050	C	8000022e810871f0	compute, largest job 1x1x1 groups
+0.047	C	8000022d3b6f4b90	compute, largest job 105x115x1 groups
+0.045	C	8000022a54953020	compute, largest job 13674x1x1 groups
+0.044	I	c000022d80c88f90	indirect work
+0.042	D	4000000020008010	draws into 1024x1024 at 0, 0 colour + depth
+0.040	C	8000022a496bce70	compute, largest job 145x1x1 groups
+0.039	I	c000022d3fbb0ec0	indirect work
+0.039	I	c000022e833c6480	indirect work
+0.038	D	4000000021c0f001	draws into 1920x1080 at 0, 1 colour
+0.038	C	8000022a547c6eb0	compute, largest job 3589x1x1 groups
+0.035	D	400002d03180b401	draws into 1440x1584 at 1440, 1 colour
+0.035	D	400000003180b401	draws into 1440x1584 at 0, 1 colour
+0.033	I	c000022d3ac49770	indirect work
+0.032	I	c000022d3b851510	indirect work
+0.032	C	8000022a496bb1c0	compute, largest job 472x1x1 groups
+0.031	I	c000022d3c237d10	indirect work
+0.031	C	8000022a49501ae0	compute, largest job 12x13x1 groups
+0.031	C	8000022d3a946bb0	compute, largest job 1440x1x1 groups
+0.031	I	c000022d3c23b670	indirect work
+0.029	C	8000022d4152adf0	compute, largest job 16x1x1 groups
+0.027	C	8000022d3a3c20e0	compute, largest job 45x50x1 groups
+0.027	C	8000022d3fbb4820	compute, largest job 48x12x12 groups
+0.027	C	8000022a54ae3ab0	compute, largest job 1x1x1 groups
+0.027	I	c000022a5417e300	indirect work
+0.026	C	8000022d3fbcfbb0	compute, largest job 48x12x12 groups
+0.026	C	8000022a54ae4dd0	compute, largest job 64x64x1 groups
+0.025	I	c000022d3ac44160	indirect work
+0.025	C	8000022d3c241fa0	compute, largest job 4x4x8 groups
+0.025	C	8000022d3a1f6a30	compute, largest job 45x50x1 groups
+0.025	C	8000022a547c1500	compute, largest job 2279x1x1 groups
+0.025	C	8000022d3a3bddf0	compute, largest job 3x4x1 groups
+0.024	C	8000022d415fb250	compute, largest job 1x1x1 groups
+0.024	C	8000022d3f97d0f0	compute, largest job 48x12x12 groups
+0.024	I	c000022a544ab7b0	indirect work
+0.024	I	c000022d39f9e070	indirect work
+0.023	I	c000022e7f4a75c0	indirect work
+0.023	I	c000022d3f96c530	indirect work
+0.023	C	8000022ee02ab730	compute, largest job 2x1x1 groups
+0.023	C	8000022a5481a450	compute, largest job 248x1x1 groups
+0.023	C	8000022d39f178f0	compute, largest job 24x13x1 groups
+0.023	C	8000022d703682e0	compute, largest job 1x1x1 groups
+0.022	I	c000022d3bcd38d0	indirect work
+0.022	C	8000022d3fbb21e0	compute, largest job 1x1x1 groups
+0.022	C	8000022a54a2a480	compute, largest job 1x1x1 groups
+0.021	D	400000000e603441	draws into 418x460 at 0, 1 colour
+0.021	C	8000022a54a2dde0	compute, largest job 4x4x1 groups
+0.021	C	8000022a494fce60	compute, largest job 105x58x1 groups
+0.020	C	8000022d3f9813e0	compute, largest job 4x4x8 groups
+0.020	I	c000022d3bb69e70	indirect work
+0.020	D	400000d00e603441	draws into 418x460 at 416, 1 colour
+0.020	C	8000022d3f9ca5d0	compute, largest job 105x115x1 groups
+0.020	C	8000022a54816160	compute, largest job 1x1x1 groups
+0.020	C	8000022d3a2755f0	compute, largest job 6x7x1 groups
+0.019	C	8000022ed9c18110	compute, largest job 1x1x1 groups
+0.019	I	c000022d3fbb1850	indirect work
+0.019	C	8000022d3a03fa50	compute, largest job 4x4x1 groups
+0.019	C	8000022a49504120	compute, largest job 90x99x1 groups
+0.018	D	4000000010404103	draws into 520x520 at 0, 3 colour
+0.018	C	8000022d3a92da10	compute, largest job 90x99x1 groups
+0.018	I	c000022d3b774d00	indirect work
+0.018	C	8000022a54a5cf00	compute, largest job 27x29x24 groups
+0.018	I	c000022d3ac38bb0	indirect work
+0.018	I	c000022d3bccff70	indirect work
+0.017	C	8000022d3bba86a0	compute, largest job 105x115x1 groups
+0.017	C	8000022d3b3059b0	compute, largest job 6x6x26 groups
+0.017	C	8000022d3bba7d10	compute, largest job 14x15x1 groups
+0.017	I	c000022d3bcd5580	indirect work
+0.016	C	8000022a548f6790	compute, largest job 209x115x1 groups
+0.016	I	c000022e7f4acbd0	indirect work
+0.016	C	8000022d3b2f3140	compute, largest job 470x1x1 groups
+0.016	I	c000022d3f9767c0	indirect work
+0.016	C	8000022a547ffd70	compute, largest job 1x1x1 groups
+0.016	I	c000022d3abf2260	indirect work
+0.016	C	8000022a547c31b0	compute, largest job 1x1x1 groups
+0.016	C	8000022d3a944570	compute, largest job 1x1x1 groups
+0.016	I	c000022d3c224180	indirect work
+0.016	C	8000022d3f974b10	compute, largest job 14x15x1 groups
+0.016	C	8000022d3bfb7640	compute, largest job 105x115x1 groups
+0.015	I	c000022d3f9c4fc0	indirect work
+0.015	I	c000022d3ac8d6a0	indirect work
+0.015	C	8000022a54a2f100	compute, largest job 64x64x1 groups
+0.015	D	400000000e606881	draws into 836x460 at 0, 1 colour
+0.015	I	c000022d3ac850c0	indirect work
+0.015	I	c000022a53487d40	indirect work
+0.015	I	c000022d3a8c0310	indirect work
+0.015	C	8000022d3b2b09d0	compute, largest job 4x4x7 groups
+0.014	I	c000022d3f9c6c70	indirect work
+0.014	I	c000022a494f81e0	indirect work
+0.014	I	c000022e7f727130	indirect work
+0.014	C	8000022d3a0b02f0	compute, largest job 4x4x1 groups
+0.014	I	c000022d3bfbe900	indirect work
+0.014	I	c000022d3ab1d5d0	indirect work
+0.014	C	8000022d3a3c3400	compute, largest job 6x7x1 groups
+0.013	I	c000022e7f4a6c30	indirect work
+0.013	C	8000022d3ac3a860	compute, largest job 1x1x1 groups
+0.013	I	c000022d3bb64860	indirect work
+0.013	C	8000022d3bd9aa50	compute, largest job 4x4x1 groups
+0.013	C	8000022d3a4c66a0	compute, largest job 6x7x1 groups
+0.012	C	8000022d3a4bbca0	compute, largest job 12x13x1 groups
+0.012	C	8000022d3ab205a0	compute, largest job 1x1x1 groups
+0.012	I	c000022d3ba689f0	indirect work
+0.012	I	c000022d3f96b210	indirect work
+0.012	C	8000022d3a1fc9d0	compute, largest job 12x13x1 groups
+0.012	I	c000022d3fbad560	indirect work
+0.012	C	8000022d3fe0ab90	compute, largest job 66x1x1 groups
+0.012	C	8000022d39ed8430	compute, largest job 8x8x4 groups
+0.012	I	c000022d3bfb92f0	indirect work
+0.012	C	8000022d3c188430	compute, largest job 1x1x1 groups
+0.012	C	8000022d39f13f90	compute, largest job 1x1x1 groups
+0.012	C	8000022d3fbd0540	compute, largest job 1x1x1 groups
+0.012	I	c000022a53df2320	indirect work
+0.011	C	8000022d3fbadef0	compute, largest job 1x1x1 groups
+0.011	C	8000022d3a987010	compute, largest job 6x7x1 groups
+0.011	I	c000022d3f977150	indirect work
+0.011	C	8000022d39fa3680	compute, largest job 1x1x1 groups
+0.011	I	c000022d3bd9da20	indirect work
+0.011	I	c000022e1d586760	indirect work
+0.010	I	c000022d3c187aa0	indirect work
+0.010	C	8000022d3a92c6f0	compute, largest job 792x1x1 groups
+0.010	I	c000022d70375540	indirect work
+0.010	C	8000022d7037b4e0	compute, largest job 1x1x1 groups
+0.010	C	8000022d3a0b6c20	compute, largest job 32x16x1 groups
+0.010	C	8000022d3bd9e3b0	compute, largest job 132x1x1 groups
+0.009	I	c000022d3c239030	indirect work
+0.009	D	4000000800280082	draws into 4x5 at 16, 2 colour
+0.009	I	c000022d41725330	indirect work
+0.009	I	c000022e7f4a3c60	indirect work
+0.009	C	8000022d3ac38220	compute, largest job 14x15x1 groups
+0.009	C	8000022e833d36e0	compute, largest job 8x1x1 groups
+0.009	C	8000022d3a98cfb0	compute, largest job 4x4x4 groups
+0.009	I	c000022d3c188dc0	indirect work
+0.009	I	c000022e7fa42310	indirect work
+0.009	I	c000022d809cbb70	indirect work
+0.009	C	8000022d3b308980	compute, largest job 4x4x7 groups
+0.009	C	8000022a547c5b90	compute, largest job 1x1x1 groups
+0.008	I	c000022a49cfac40	indirect work
+0.008	I	c000022a535b5760	indirect work
+0.008	I	c000022e7fb84840	indirect work
+0.008	C	8000022d3abf3f10	compute, largest job 1x1x1 groups
+0.008	C	8000022d3c2386a0	compute, largest job 7x8x1 groups
+0.008	C	8000022d3fbd21f0	compute, largest job 54x1x1 groups
+0.008	D	4000000004001011	draws into 128x128 at 0, 1 colour + depth
+0.007	C	8000022a547d80a0	compute, largest job 185x1x1 groups
+0.007	I	c000022d415cbee0	indirect work
+0.007	C	8000022d4004a310	compute, largest job 5x1x1 groups
+0.007	C	8000022d415f0fc0	compute, largest job 1x1x1 groups
+0.007	I	c000022a535c9c80	indirect work
+0.007	C	8000022d3a98bc90	compute, largest job 1x1x1 groups
+0.007	C	8000022d3bfcf4c0	compute, largest job 1x1x1 groups
+0.007	C	8000022d3bfbafa0	compute, largest job 2x1x1 groups
+0.007	C	8000022e80111080	compute, largest job 1x1x1 groups
+0.006	C	8000022a496ba830	compute, largest job 4x1x1 groups
+0.006	C	8000022d39f1c930	compute, largest job 16x16x16 groups
+0.006	D	4000000004001001	draws into 128x128 at 0, 1 colour
+0.006	I	c000022d3c230a50	indirect work
+0.006	C	8000022d3bfb7fd0	compute, largest job 1x1x1 groups
+0.006	I	c000022a534962c0	indirect work
+0.006	C	8000022d3ab1fc10	compute, largest job 1x1x1 groups
+0.006	C	8000022d3fd8e620	compute, largest job 1x1x1 groups
+0.006	C	8000022d3c24a580	compute, largest job 380x1x1 groups
+0.006	C	8000022d3bda0060	compute, largest job 1x1x1 groups
+0.006	C	8000022d39fa2cf0	compute, largest job 32x8x1 groups
+0.006	C	8000022d3be2a6f0	compute, largest job 132x1x1 groups
+0.006	C	8000022a5488ed50	compute, largest job 17x17x1 groups
+0.006	I	c000022e7fb08430	indirect work
+0.006	I	c000022d3ac47130	indirect work
+0.005	I	c000022e804d0b60	indirect work
+0.005	D	4000000007281a20	draws into 209x229 at 0, 0 colour
+0.005	C	8000022d3f9c2980	compute, largest job 1x1x1 groups
+0.005	C	8000022d403144a0	compute, largest job 19x1x1 groups
+0.005	I	c000022d3f975e30	indirect work
+0.005	I	c000022d809afe30	indirect work
+0.005	C	8000022d3c15da40	compute, largest job 1x1x1 groups
+0.005	I	c000022d80c8bf60	indirect work
+0.005	I	c000022ee2309d90	indirect work
+0.005	C	8000022e800ef310	compute, largest job 1x1x1 groups
+0.005	I	c000022d3c21e1e0	indirect work
+0.005	I	c000022e1d588da0	indirect work
+0.005	I	c000022e7f209590	indirect work
+0.005	I	c000022a5349af40	indirect work
+0.005	C	8000022a494fd7f0	compute, largest job 1x1x1 groups
+0.005	C	8000022d3c1626c0	compute, largest job 1x1x1 groups
+0.005	D	4000000008402101	draws into 264x264 at 0, 1 colour
+0.004	I	c000022e7f49b680	indirect work
+0.004	C	8000022d3ba65090	compute, largest job 1x1x1 groups
+0.004	I	c000022a545b01d0	indirect work
+0.004	I	c000022d70374220	indirect work
+0.004	C	8000022d415f3600	compute, largest job 1x1x1 groups
+0.004	C	8000022d3a8c32e0	compute, largest job 1x1x1 groups
+0.004	C	8000022d41719d80	compute, largest job 1x1x1 groups
+0.004	C	8000022d3fdc85b0	compute, largest job 117x1x1 groups
+0.004	C	8000022ee11ce160	compute, largest job 1x1x1 groups
+0.004	I	c000022e7fbbc440	indirect work
+0.004	C	8000022d404ac810	compute, largest job 8x1x1 groups
+0.004	I	c000022a6d967200	indirect work
+0.004	C	8000022d3a11c470	compute, largest job 48x8x1 groups
+0.004	C	8000022d3f97b440	compute, largest job 48x12x12 groups
+0.004	C	8000022d809b5440	compute, largest job 1x1x1 groups
+0.004	I	c000022e7f4a5910	indirect work
+0.004	C	8000022d3ac3f4e0	compute, largest job 1x1x1 groups
+0.003	I	c000022d7037be70	indirect work
+0.003	I	c000022e804d01d0	indirect work
+0.003	I	c000022d703ffa60	indirect work
+0.003	I	c000022e1e0c6cb0	indirect work
+0.003	I	c000022a53481410	indirect work
+0.003	I	c000022d703dff90	indirect work
+0.003	I	c000022e7f4a9270	indirect work
+0.003	C	8000022d3a94ee60	compute, largest job 1x1x1 groups
+0.003	I	c000022d80c8d280	indirect work
+0.003	C	8000022e1dae3c80	compute, largest job 1x1x1 groups
+0.003	I	c000022d80987f00	indirect work
+0.003	C	8000022d3c23c000	compute, largest job 1x1x1 groups
+0.002	I	c000022e7fb83520	indirect work
+0.002	I	c000022e1de2fb60	indirect work
+0.002	C	8000022d3bcd4260	compute, largest job 4x1x1 groups
+0.002	I	c000022a6d967b90	indirect work
+0.002	I	c000022e1ddf8bd0	indirect work
+0.002	C	8000022a548eddf0	compute, largest job 1x1x1 groups
+0.002	C	8000022a5417bcc0	compute, largest job 1x1x1 groups
+0.002	D	40000008002800a2	draws into 5x5 at 16, 2 colour
+0.002	I	c000022e1ddf9ef0	indirect work
+0.002	I	c000022a534a0ee0	indirect work
+0.002	I	c000022e7fb07aa0	indirect work
+0.002	I	c000022e1d587a80	indirect work
+0.002	I	c000022a534975e0	indirect work
+0.002	C	8000022eda4336e0	compute, largest job 1x1x1 groups
+0.002	I	c000022e7fb0bd90	indirect work
+0.001	I	c000022d416afab0	indirect work
+0.001	I	c000022e7fb83eb0	indirect work
+0.001	C	8000022eda43c650	compute, largest job 1x1x1 groups
+0.001	I	c000022e1e0c6320	indirect work
+0.001	C	8000022d3a1cae70	compute, largest job 96x16x1 groups
+0.001	I	c000022d415cb550	indirect work
+0.001	I	c000022d3be26400	indirect work
+0.001	C	8000022ee11e4750	compute, largest job 1x1x1 groups
+0.001	I	c000022d3ba5a910	indirect work
+0.001	C	8000022d3c23f960	compute, largest job 2x1x1 groups
+0.001	C	8000022d3a1ba4d0	compute, largest job 1x1x1 groups
+0.001	I	c000022e7fb0aa70	indirect work
+0.001	I	c000022d70589730	indirect work
+0.001	I	c000022d4f5db540	indirect work
+0.001	I	c000022e7fbbd760	indirect work
+0.001	I	c000022a534800f0	indirect work
+0.001	I	c000022e80804f50	indirect work
+0.001	I	c000022e807d9ef0	indirect work
+0.001	I	c000022e804cf840	indirect work
+0.001	I	c000022d415dcaa0	indirect work
+0.001	I	c000022d3bccec50	indirect work
+0.001	I	c000022e6601d430	indirect work
+0.001	I	c000022d41688d20	indirect work
+0.001	I	c000022d7058e3b0	indirect work
+0.001	D	4000006807281a20	draws into 209x229 at 208, 0 colour
+0.001	I	c000022e7f48c770	indirect work
+0.001	I	c000022d70367950	indirect work
+0.000	I	c000022e7f665970	indirect work
+0.000	I	c000022d80b86770	indirect work
+0.000	I	c000022e807e37f0	indirect work
+0.000	C	8000022a54316050	compute, largest job 1x1x1 groups
+0.000	I	c000022e83062550	indirect work
+0.000	I	c000022a4987bed0	indirect work
+0.000	I	c000022e804853f0	indirect work
+0.000	I	c000022e80803c30	indirect work
+0.000	I	c000022e66621770	indirect work
+0.000	I	c000022e7fb82200	indirect work
+0.000	I	c000022e7fce2490	indirect work
+0.000	I	c000022e7f658710	indirect work
+0.000	D	4000000800100042	draws into 2x2 at 16, 2 colour
+0.000	I	c000022d40531270	indirect work
+0.000	D	40000008007001c2	draws into 14x14 at 16, 2 colour
+0.000	C	8000022d76d95c80	compute, largest job 1x1x1 groups
+0.000	I	c000022e7f48d100	indirect work
+0.000	I	c000022e7fa06630	indirect work
+0.000	D	4000000800180042	draws into 2x3 at 16, 2 colour
+0.000	I	c000022d809858c0	indirect work
+0.000	I	c000022e7f7ba2a0	indirect work
+0.000	I	c000022d41692620	indirect work
+0.000	C	8000022a5345eed0	compute, largest job 1x1x1 groups
+0.000	I	c000022d80b8bd80	indirect work
+0.000	I	c000022d415cd200	indirect work
+0.000	I	c000022d41553830	indirect work
+0.000	D	4000000800100022	draws into 1x2 at 16, 2 colour
+0.000	I	c000022e7fb881a0	indirect work
+0.000	I	c000022e7fe36b80	indirect work
+0.000	I	c000022e7fa3b9e0	indirect work
+0.000	D	4000000080020001	draws into 4096x4096 at 0, 1 colour
+0.000	I	c000022a534843e0	indirect work
+0.000	I	c000022e7f20cef0	indirect work
+0.000	I	c000022e7f208270	indirect work
+0.000	I	c000022d70376860	indirect work
+0.000	C	8000022a548be350	compute, largest job 27x29x24 groups
+0.000	I	c000022d7037c800	indirect work
+0.000	I	c000022d8098aed0	indirect work
+0.000	I	c000022d809904e0	indirect work
+0.000	I	c000022d7037f7d0	indirect work
+0.000	D	4000016818c05a01	draws into 720x792 at 720, 1 colour
+0.000	D	4000000018c05a11	draws into 720x792 at 0, 1 colour + depth
+0.000	C	8000022d3a2785c0	compute, largest job 45x50x1 groups
+0.000	D	4000016818c05a16	draws into 720x792 at 720, 6 colour + depth
+0.000	C	8000022d3a33a710	compute, largest job 45x50x1 groups
+0.000	C	8000022d3a282850	compute, largest job 6x7x1 groups
+0.000	D	4000016818c05a10	draws into 720x792 at 720, 0 colour + depth
+0.000	D	400000000c602d01	draws into 360x396 at 0, 1 colour
+0.000	C	8000022d3a278f50	compute, largest job 6x7x1 groups
+0.000	C	8000022d3a27dbd0	compute, largest job 12x13x1 groups
+0.000	D	4000005a06301680	draws into 180x198 at 180, 0 colour
+0.000	D	400000000c605a01	draws into 720x396 at 0, 1 colour
+0.000	D	4000000003180b42	draws into 90x99 at 0, 2 colour
+0.000	D	4000000018c05a16	draws into 720x792 at 0, 6 colour + depth
+0.000	C	8000022d3a27d240	compute, largest job 3x4x1 groups
+0.000	D	4000016818c05a13	draws into 720x792 at 720, 3 colour + depth
+0.000	D	4000000018c05a01	draws into 720x792 at 0, 1 colour
+0.000	C	8000022d3a23f3e0	compute, largest job 12x13x1 groups
+0.000	D	4000016818c05a11	draws into 720x792 at 720, 1 colour + depth
+0.000	D	400000b40c602d01	draws into 360x396 at 360, 1 colour
+0.000	D	4000000006301680	draws into 180x198 at 0, 0 colour
+0.000	D	4000000018c05a10	draws into 720x792 at 0, 0 colour + depth
+0.000	D	4000000018c05a13	draws into 720x792 at 0, 3 colour + depth
+0.000	I	c000022d3f9737f0	indirect work
+0.000	I	c000022d3b770a10	indirect work
+0.000	I	c000022d3b73dd60	indirect work
+0.000	I	c000022d3c224b10	indirect work
+0.000	I	c000022d3ba69380	indirect work

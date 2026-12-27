@@ -1,0 +1,4 @@
+# all shadows off | r.ShadowQuality=0 | timed work as it is 8.61 ms, with it 8.52 ms
+saved ms	kind	key	hint	as it is	with it
+0.042	D	4000000020008010	draws into 1024x1024 at 0, 0 colour + depth	0.042	0.000
+0.029	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.291	0.261

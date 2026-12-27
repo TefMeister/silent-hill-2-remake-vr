@@ -1,0 +1,11 @@
+# fog off | r.VolumetricFog=0 | timed work as it is 8.60 ms, with it 7.68 ms
+saved ms	kind	key	hint	as it is	with it
+0.631	D	4000000003980d22	draws into 105x115 at 0, 2 colour	0.631	0.000
+0.081	C	8000022a54954340	compute, largest job 14x15x1 groups	0.081	0.000
+0.081	C	8000022a548bf670	compute, largest job 27x29x24 groups	0.081	0.000
+0.054	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.270	0.215
+-0.049	C	8000022e816efa30	compute, largest job 1x1x1 groups	0.134	0.183
+0.035	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.272	0.236
+0.023	C	8000022ee02ab730	compute, largest job 2x1x1 groups	0.049	0.025
+-0.021	C	8000022d403289c0	compute, largest job 180x198x1 groups	0.576	0.598
+0.020	D	400001a21cb86891	draws into 836x919 at 836, 1 colour + depth	0.188	0.168

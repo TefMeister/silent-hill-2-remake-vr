@@ -1,0 +1,9 @@
+# bounce screen traces off | r.Lumen.ScreenProbeGather.ScreenTraces=0 | timed work as it is 10.73 ms, with it 10.64 ms
+saved ms	kind	key	hint	as it is	with it
+-0.057	D	400001a21cb86890	draws into 836x919 at 836, 0 colour + depth	0.246	0.303
+0.056	I	c0000206bc8b6d30	indirect work	0.056	0.000
+-0.036	C	80000207fd2da610	compute, largest job 1x1x1 groups	0.057	0.093
+0.032	C	80000206b9413060	compute, largest job 1x1x1 groups	0.032	0.000
+-0.023	C	80000206bec8b3d0	compute, largest job 180x198x1 groups	0.599	0.622
+0.021	I	c0000206bd2cb760	indirect work	0.267	0.245
+0.021	C	80000206b9414d10	compute, largest job 4x4x1 groups	0.021	0.000

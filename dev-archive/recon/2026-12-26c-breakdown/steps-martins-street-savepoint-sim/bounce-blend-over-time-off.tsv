@@ -1,0 +1,6 @@
+# bounce blend over time off | r.Lumen.ScreenProbeGather.Temporal=0 | timed work as it is 8.64 ms, with it 8.44 ms
+saved ms	kind	key	hint	as it is	with it
+0.052	C	8000022d3b7769b0	compute, largest job 105x115x1 groups	0.052	0.000
+0.031	C	8000022e816efa30	compute, largest job 1x1x1 groups	0.150	0.118
+0.026	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.269	0.243
+0.022	D	4000000003980d22	draws into 105x115 at 0, 2 colour	0.629	0.607

@@ -1,0 +1,38 @@
+# bounce light off | r.Lumen.DiffuseIndirect.Allow=0 | timed work as it is 8.29 ms, with it 5.64 ms
+saved ms	kind	key	hint	as it is	with it
+0.306	I	c0000247bd2fa710	indirect work	0.306	0.000
+0.173	C	8000024957ebdac0	compute, largest job 53x58x1 groups	0.173	0.000
+0.150	I	c0000247bcb6a5c0	indirect work	0.150	0.000
+0.135	I	c0000247bc5fd7a0	indirect work	0.135	0.000
+0.130	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.193	0.063
+0.113	I	c0000247bd143cf0	indirect work	0.113	0.000
+0.094	C	80000247a8147250	compute, largest job 27x29x24 groups	0.094	0.000
+0.093	C	80000247b94fcac0	compute, largest job 6x6x26 groups	0.093	0.000
+-0.085	C	80000247a8144280	compute, largest job 27x29x24 groups	0.000	0.085
+-0.082	C	80000248fc16c960	compute, largest job 1x1x1 groups	0.158	0.240
+0.075	I	c0000247bcab4570	indirect work	0.075	0.000
+0.070	I	c0000247bd0f7190	indirect work	0.070	0.000
+0.067	D	4000000015b8ba81	draws into 1492x695 at 0, 1 colour	0.245	0.178
+0.061	C	80000247bc4bd4f0	compute, largest job 105x115x1 groups	0.061	0.000
+0.060	I	c0000247bc60c6b0	indirect work	0.060	0.000
+0.054	C	80000247bc9f6330	compute, largest job 105x115x1 groups	0.054	0.000
+0.052	D	4000000003980d22	draws into 105x115 at 0, 2 colour	0.643	0.591
+0.049	C	80000247b92ba3f0	compute, largest job 7x8x1 groups	0.049	0.000
+0.041	I	c0000247f4314300	indirect work	0.068	0.027
+0.037	I	c0000248fb266e50	indirect work	0.089	0.051
+0.037	D	400000001cb86896	draws into 836x919 at 0, 6 colour + depth	0.208	0.171
+0.036	D	400000001cb86893	draws into 836x919 at 0, 3 colour + depth	0.117	0.081
+0.036	I	c0000247bd0f6800	indirect work	0.036	0.000
+-0.034	D	400001a21cb86881	draws into 836x919 at 836, 1 colour	0.089	0.122
+0.030	C	80000247bd3097f0	compute, largest job 1x1x1 groups	0.030	0.000
+0.029	I	c0000247bc55f8e0	indirect work	0.029	0.000
+-0.029	D	400000001cb86881	draws into 836x919 at 0, 1 colour	0.084	0.113
+0.027	I	c0000247bd096970	indirect work	0.027	0.000
+0.026	I	c0000247bc9f8970	indirect work	0.026	0.000
+0.026	C	80000247bd306820	compute, largest job 48x12x12 groups	0.026	0.000
+0.025	C	80000247bd2f7740	compute, largest job 48x12x12 groups	0.025	0.000
+0.023	C	80000247bd0fdac0	compute, largest job 48x12x12 groups	0.023	0.000
+0.023	I	c0000247b92e1b10	indirect work	0.023	0.000
+0.021	C	80000247bd0fd130	compute, largest job 1x1x1 groups	0.021	0.000
+0.021	I	c0000247bd0e4920	indirect work	0.021	0.000
+0.020	C	80000247bd2f0480	compute, largest job 105x115x1 groups	0.020	0.000

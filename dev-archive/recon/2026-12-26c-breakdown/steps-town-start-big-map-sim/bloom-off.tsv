@@ -1,0 +1,8 @@
+# bloom off | r.BloomQuality=0 | timed work as it is 10.73 ms, with it 10.45 ms
+saved ms	kind	key	hint	as it is	with it
+0.043	D	400000001cb86890	draws into 836x919 at 0, 0 colour + depth	0.215	0.172
+0.038	C	80000206b9dabfc0	compute, largest job 45x50x1 groups	0.065	0.027
+0.027	C	80000206b9876940	compute, largest job 45x50x1 groups	0.027	0.000
+0.025	C	80000206b97fa3f0	compute, largest job 45x50x1 groups	0.025	0.000
+0.024	C	80000206b98016b0	compute, largest job 3x4x1 groups	0.024	0.000
+0.023	C	80000208564e34a0	compute, largest job 105x115x1 groups	1.048	1.026

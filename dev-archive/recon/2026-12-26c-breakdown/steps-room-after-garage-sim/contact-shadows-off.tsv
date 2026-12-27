@@ -1,0 +1,5 @@
+# contact shadows off | r.ContactShadows=0 | timed work as it is 8.27 ms, with it 8.24 ms
+saved ms	kind	key	hint	as it is	with it
+-0.052	I	c0000248fb266e50	indirect work	0.081	0.133
+0.052	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.210	0.158
+-0.026	I	c0000247f4314300	indirect work	0.065	0.090

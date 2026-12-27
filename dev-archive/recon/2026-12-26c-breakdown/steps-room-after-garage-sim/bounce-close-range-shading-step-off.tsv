@@ -1,0 +1,6 @@
+# bounce close-range shading step off | r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal=0 | timed work as it is 8.24 ms, with it 8.19 ms
+saved ms	kind	key	hint	as it is	with it
+0.062	C	80000247bc4bd4f0	compute, largest job 105x115x1 groups	0.062	0.000
+-0.043	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.185	0.228
+-0.031	C	80000248937c3770	compute, largest job 1x1x1 groups	0.024	0.054
+-0.026	D	400000001cb86893	draws into 836x919 at 0, 3 colour + depth	0.117	0.143
