@@ -46,3 +46,74 @@ reaches that cost; this engine version has no half-size or every-other-frame swi
 
 `build.sh --deploy` (b200: steadylight, the devcvars fallback, gputimer, the corner surface), then
 `bash dev-archive/recon/2026-12-26c-breakdown/steps.sh very-beginning-car-park [sim]`, `name_steps.py`, then section 2's test.
+
+## 4. IT RAN (03:20 to 04:05, /lm, the PRETEND headset, the car park; b200 installed 03:21, rebuilt twice) `[measured 2026-12-27, pretend headset, n=1 start each]`
+
+Installed now: **b200** (register: `SH2-163/v0.1.0-b200`; the last file of 03:56 also holds `farstore`). Tefa's headset had run flat:
+everything below is the pretend headset (1440 x 1584 an eye, 47 % of the real one's pixels, no stream; the card's frame 11.3 to 12 ms).
+
+**The step timer works.** The game takes the clock marks (no crash in two starts, about 30 minutes of timing, before the three runs of chain.sh). The first build paired
+marks across two frames (240 ms of "work" in an 11 ms frame: the game's helper threads write the next frame's drawing lists while this
+one is being finished); since the second build a list's marks stay together until the list is handed to the card: **the steps add up to
+11.6 to 11.7 ms where the engine's own card time is 12.0, with 0 odd segments**, and the timing costs 0.06 ms (11.99 -> 12.05).
+About 390 kinds of step a frame: 300 compute segments (3.8 ms), 184 draw segments (2.2 ms), 400 indirect segments (5.6 ms).
+
+**The car park's frame, by part** (`steps-very-beginning-car-park-sim/NAMED.txt`; a step is given the narrowest part whose switching-off
+takes at least a third of it away):
+
+| part | ms of 11.6 |
+| --- | --- |
+| the bounce light, all of it (the table with it off) | 5.0 (11.63 -> 6.62) |
+| - of that, the far-light store's own steps | 1.5 (the biggest single step of the frame is one of them: 0.91) |
+| - of that, about 35 other steps | under 0.4 each |
+| all shadows | 1.2 by the table (0.76 in steps that vanish) |
+| fog | 0.7 |
+| the see-through lighting grid | 0.6 |
+| inner size 58 -> 50 | 0.4 |
+| bloom 0.2, ambient occlusion 0.06, reflections 0.04, contact shadows / clouds / detailed tracing / screen traces | nothing |
+| not named (what is left with everything off) | 6.0 |
+
+- **Withdrawn:** note 2026-12-26c section 7's reading "the bounce light's cost sits in the per-pixel step no switch reaches". The timer
+  shows no such step: the per-pixel-sized bounce steps (compute jobs of 105 x 115 groups = one eye's inner picture) are about 0.5 ms
+  together. The bounce light is MANY steps, and the largest group is the far-light store.
+- **The far-light store is refreshed every frame, and the refresh is the cost:** `r.Lumen.RadianceCache.Update 0` (the store frozen)
+  takes 1.38 ms away (11.59 -> 10.21); the store switched OFF only 0.43 (a fallback takes over); its own size settings 0.2 at most
+  (probes kept 8 frames 0.20, probe size 8: 0.20, grid 32: 0.14, coarser far probes 0.13; fewer rings, no finer near probes, sorted
+  tracing, smoothing off: nothing).
+
+## 5. `farstore`: the far store refreshed in one frame of N `[verified-live 2026-12-27, pretend headset, n=1 start; the picture standing only]` [SH2-168]
+
+Tefa's "every other frame", by the one route this engine has: the plugin flips `r.Lumen.RadianceCache.Update` itself, on for one frame
+in N (`sh2vr_farstore.txt`: N; no file = 1 = the game's own). While lightfresh's full refresh is asked for, the update stays on.
+
+| N | frame (the heartbeat) | |
+| --- | --- | --- |
+| 1 (the game's own) | 12.5 ms (five readings: 12.4 to 12.5) | |
+| 2 | 12.0 to 12.1 | -0.4 |
+| 4 | 11.9 | -0.6 |
+| 8 | 11.6 | -0.9 |
+
+- Standing still the picture is the same: eye pictures at N = 1, 4 and 8 differ by 1.6 to 2.0 of 255, the same as two pictures at N = 1
+  (1.4 to 1.65: the fog moves).
+- **NOT established (Tefa's eyes, and the real headset):** far light that follows late when the flashlight comes on, a door opens or
+  James runs; whether frames of two lengths in turn are felt; the gain on the real headset (the far store's share should be larger
+  there, more pixels do not make it dearer: `[hypothesis]`).
+- Off in the build (`FARSTORE_EVERY 1`).
+
+## 6. The lens corners covered: NOTHING to gain `[measured 2026-12-27, pretend headset, n=2 for the 20 % bands]` [SH2-169]
+
+- The whole view behind one block: the card's 11.3 ms falls to 6.8 (lit block) and 6.7 (the unlit sprite surface): **an unlit surface
+  adds nothing**; section 2's idea is `[disproved]`. (The engine's emissive mesh surface drew nothing at all: no cover.)
+- The outer 10 %, 20 % and 30 % of each eye behind bands (a picture of both eyes shows them covering about a quarter of each eye at
+  "30 %"): 11.21, 11.44 / 11.33, 11.01 ms against 11.40 / 11.36 / 11.02 as it is: **inside the scatter**.
+- So the saving of the full block is not "pixels covered" but "the whole world hidden" (nothing left to draw or light), and a part of
+  the view covered saves next to nothing: **the cost follows what is in the scene, not how many pixels show it.** The eye-corner job
+  (2026-11-10: 7 to 8 % at full inner size) is closed as not worth pieces on the head. Dead end.
+
+## 7. Not established
+
+- Everything on the real headset. Every row is one reading.
+- The step tables at the town start, Martin street and the room after the garage were running when this was written
+  (`chain.sh`; their folders are beside the car park's).
+- What the 6.0 ms "not named" is, step by step (its biggest: a compute job of 180 x 198 groups = one eye's full picture, 0.60 ms;
+  draws into a 1492 x 695 picture, 0.26 ms: the monitor window's size, so probably the mirror copy).

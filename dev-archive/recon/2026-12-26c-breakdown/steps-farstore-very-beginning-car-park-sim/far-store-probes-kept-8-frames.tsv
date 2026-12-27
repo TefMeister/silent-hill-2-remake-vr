@@ -1,0 +1,4 @@
+# far store probes kept 8 frames | r.Lumen.RadianceCache.NumFramesToKeepCachedProbes=8 | timed work as it is 11.56 ms, with it 11.36 ms
+saved ms	kind	key	hint	as it is	with it
+0.204	I	c00001cbab7f2930	indirect work	0.900	0.696
+0.028	I	c00001cef4e94420	indirect work	0.264	0.236

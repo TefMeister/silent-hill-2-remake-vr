@@ -1,0 +1,14 @@
+# far store off (yardstick) | r.Lumen.ScreenProbeGather.RadianceCache=0 | timed work as it is 11.59 ms, with it 11.16 ms
+saved ms	kind	key	hint	as it is	with it
+0.569	I	c00001cbab7f2930	indirect work	0.913	0.343
+-0.461	I	c00001cba8aceab0	indirect work	0.000	0.461
+-0.395	I	c00001cbab52fc20	indirect work	0.111	0.507
+0.395	I	c00001cbab7db440	indirect work	0.395	0.000
+0.142	I	c00001cba8ad0760	indirect work	0.142	0.000
+0.056	I	c00001cbab379500	indirect work	0.056	0.000
+-0.056	I	c00001cbab375ba0	indirect work	0.000	0.056
+0.042	I	c00001cbab53fe50	indirect work	0.042	0.000
+0.029	I	c00001cbabc7a390	indirect work	0.066	0.038
+0.027	C	800001cba8ba3f70	compute, largest job 6x6x26 groups	0.157	0.130
+0.022	C	800001cbabe71450	compute, largest job 48x12x12 groups	0.034	0.012
+0.020	I	c00001cbab7ea350	indirect work	0.020	0.000

@@ -2012,3 +2012,17 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   `[measured, n=1 each]`. **The engine's `sg.` quality groups do nothing in this game** (all eight 3 -> 0: 0.0 ms): the game's quality
   comes from its own menu levels in the profile; "every group reads 3" is NOT the game's level (withdraws that line above).
   **Dead ends:** `sg.*` as a quality lever; hunting the bounce light's cost in rays, probes or refresh pace.
+
+## 46. The card's frame step by step: our own timer, the far-light store, the corners (2026-12-27 /pd + /lm, pretend headset, b200; note 2026-12-27)
+
+- **`gputimer` (b200):** clock marks at every change of work kind in every command list; a list's marks are read only once the list has
+  been handed to the card. `sh2vr_gputimer.txt` on = `sh2vr_gputimer.tsv` every 2 s. Adds up to the engine's own card time (11.7 of
+  12.0 ms), costs 0.06 ms `[verified-live 2026-12-27, n=2 starts]`. Names: `recon/2026-12-26c-breakdown/steps.sh`, `name_steps.py`.
+  **A cut at the present call is wrong in this game:** helper threads write the next frame's drawing lists before it `[measured]`.
+- Car park (pretend headset, 11.6 ms): bounce light 5.0 = the far-light store's steps 1.5 + about 35 steps under 0.4 each; shadows
+  1.2; fog 0.7; see-through grid 0.6; not named 6.0 `[measured, n=1]`. No large per-pixel bounce step exists.
+- **The far-light store's refresh is its cost:** frozen -1.38 ms, off -0.43, its size settings -0.2 at most `[measured, n=1]`.
+  `farstore` (b200, `sh2vr_farstore.txt` N): refreshed in one frame of N: frame 12.5 -> 12.0 (2), 11.9 (4), 11.6 (8); the picture
+  standing unchanged `[verified-live, pretend headset, n=1]`. Moving and the flashlight: not looked at.
+- **Dead ends, do not repeat:** covering part of the view to save card time (bands over a quarter of each eye: nothing; only the WHOLE
+  view hidden saves, 40 %, lit or unlit alike); the bounce light's cost as one per-pixel step; pairing clock marks inside a frame cut.

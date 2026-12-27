@@ -1,0 +1,11 @@
+# far store updates frozen (diagnosis) | r.Lumen.RadianceCache.Update=0 | timed work as it is 11.59 ms, with it 10.21 ms
+saved ms	kind	key	hint	as it is	with it
+0.911	I	c00001cbab7f2930	indirect work	0.911	0.000
+0.070	I	c00001cbabc7a390	indirect work	0.070	0.000
+0.035	I	c00001cbabe70130	indirect work	0.035	0.000
+0.032	C	800001cbabdc0e40	compute, largest job 48x12x12 groups	0.032	0.000
+0.030	C	800001cbabe71450	compute, largest job 48x12x12 groups	0.030	0.000
+0.029	I	c00001cef4e94420	indirect work	0.273	0.244
+0.027	C	800001cbabdc04b0	compute, largest job 48x12x12 groups	0.027	0.000
+0.026	C	800001cbabdbf190	compute, largest job 1x1x1 groups	0.026	0.000
+0.023	I	c00001cbabc7b6b0	indirect work	0.023	0.000

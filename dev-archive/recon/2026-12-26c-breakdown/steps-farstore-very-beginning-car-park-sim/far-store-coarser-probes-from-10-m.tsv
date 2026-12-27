@@ -1,0 +1,3 @@
+# far store coarser probes from 10 m | r.Lumen.RadianceCache.DownsampleDistanceFromCamera=1000 | timed work as it is 11.56 ms, with it 11.43 ms
+saved ms	kind	key	hint	as it is	with it
+0.132	I	c00001cbab7f2930	indirect work	0.898	0.766

@@ -1,0 +1,5 @@
+# far store grid 48 to 32 | r.Lumen.ScreenProbeGather.RadianceCache.GridResolution=32 | timed work as it is 11.59 ms, with it 11.45 ms
+saved ms	kind	key	hint	as it is	with it
+0.144	I	c00001cbab7f2930	indirect work	0.901	0.757
+-0.037	I	c00001cef5a136c0	indirect work	0.439	0.476
+-0.027	I	c00001cba8ad0760	indirect work	0.143	0.169

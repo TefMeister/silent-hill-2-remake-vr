@@ -1,0 +1,4 @@
+# far store both of those | r.Lumen.RadianceCache.SupersampleDistanceFromCamera=0 r.Lumen.RadianceCache.DownsampleDistanceFromCamera=1000 | timed work as it is 11.58 ms, with it 11.67 ms
+saved ms	kind	key	hint	as it is	with it
+-0.021	I	c00001cbab7f2930	indirect work	0.908	0.929
+0.020	I	c00001cef4e94420	indirect work	0.266	0.245

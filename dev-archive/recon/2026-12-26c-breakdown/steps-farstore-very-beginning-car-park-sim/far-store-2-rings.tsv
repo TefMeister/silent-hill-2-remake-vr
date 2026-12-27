@@ -1,0 +1,4 @@
+# far store 2 rings | r.Lumen.ScreenProbeGather.RadianceCache.NumClipmaps=2 | timed work as it is 11.61 ms, with it 11.67 ms
+saved ms	kind	key	hint	as it is	with it
+-0.161	I	c00001cba8ad0760	indirect work	0.142	0.303
+0.084	I	c00001cbab7f2930	indirect work	0.913	0.829

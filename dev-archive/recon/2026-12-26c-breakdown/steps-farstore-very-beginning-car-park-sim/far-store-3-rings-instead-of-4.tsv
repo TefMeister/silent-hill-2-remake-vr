@@ -1,0 +1,5 @@
+# far store 3 rings instead of 4 | r.Lumen.ScreenProbeGather.RadianceCache.NumClipmaps=3 | timed work as it is 11.59 ms, with it 11.65 ms
+saved ms	kind	key	hint	as it is	with it
+-0.072	I	c00001cba8ad0760	indirect work	0.137	0.209
+-0.024	I	c00001cef5a136c0	indirect work	0.454	0.478
+0.024	I	c00001cbab7f2930	indirect work	0.900	0.877

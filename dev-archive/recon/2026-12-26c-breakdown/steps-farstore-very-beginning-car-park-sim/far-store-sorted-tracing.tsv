@@ -1,0 +1,3 @@
+# far store sorted tracing | r.Lumen.RadianceCache.SortTraceTiles=1 | timed work as it is 11.58 ms, with it 11.62 ms
+saved ms	kind	key	hint	as it is	with it
+-0.026	I	c00001cbabdba510	indirect work	0.000	0.026

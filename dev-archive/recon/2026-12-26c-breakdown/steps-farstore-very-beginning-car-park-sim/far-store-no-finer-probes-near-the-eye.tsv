@@ -1,0 +1,4 @@
+# far store no finer probes near the eye | r.Lumen.RadianceCache.SupersampleDistanceFromCamera=0 | timed work as it is 11.59 ms, with it 11.63 ms
+saved ms	kind	key	hint	as it is	with it
+0.029	C	800001cb96b929a0	compute, largest job 256x128x1 groups	0.119	0.090
+-0.028	I	c00001cbab7f2930	indirect work	0.902	0.931

@@ -1,0 +1,4 @@
+# far store smoothing off | r.Lumen.RadianceCache.SpatialFilterProbes=0 | timed work as it is 11.57 ms, with it 11.54 ms
+saved ms	kind	key	hint	as it is	with it
+0.066	I	c00001cbabc7a390	indirect work	0.066	0.000
+0.027	I	c00001cbab7f2930	indirect work	0.910	0.883
