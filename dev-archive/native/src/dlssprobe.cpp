@@ -132,7 +132,8 @@ NgxResult hooked_evaluate(ID3D12GraphicsCommandList* list, const NgxHandle* h, N
         unsigned bx = 0, by = 0, w = 0, h = 0;
         p->Get("DLSS.Input.Color.Subrect.Base.X", &bx); p->Get("DLSS.Input.Color.Subrect.Base.Y", &by);
         p->Get("DLSS.Render.Subrect.Dimensions.Width", &w); p->Get("DLSS.Render.Subrect.Dimensions.Height", &h);
-        eyeshot::on_evaluate(list, color, bx, by, w, h); } }   // a picture of both eyes on ask (eyeshot.h)
+        ID3D12Resource* outp = nullptr; p->Get("Output", &outp);
+        eyeshot::on_evaluate(list, color, bx, by, w, h, outp); } }   // a picture of both eyes on ask (eyeshot.h)
     if (g_on.load()) {
         count(h);
         if (p != nullptr && g_detail_left.load() > 0 && g_detail_left.fetch_sub(1) > 0) {

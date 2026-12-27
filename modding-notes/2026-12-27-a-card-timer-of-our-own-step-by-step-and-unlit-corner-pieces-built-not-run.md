@@ -230,3 +230,77 @@ YELLOW (not on our list; `safe_get.py allow "sha256:8555587f313f263b9a536679487e
 needs Tefa's words). NOT put into the game yet. Shadows here are the old kind (virtual shadow maps off, 1024 maps, 2
 cascades): their size does not follow the inner size, so the dotting is more likely a screen-space step the upscaler
 then fails to smooth (contact shadows, the bounce light's noise, distance-field shadows): to be found with pictures.
+
+## 11. The levers on the BIGGER picture, the dotted shadows looked for, the fog's shifting (2026-12-27 09:47 to 10:35, pretend headset, b201 then b202) [ID SH2-170]
+
+**The bigger picture works, by the injector's config.txt** `[measured 2026-12-27, n=3 starts]`: `OpenXR_ResolutionScale=1.420000`
+written with the game closed; the pretend headset's log then says "xrCreateSwapchain called ... size=4088x2249" (2044 x 2249
+an eye, 94 % of the real 2112 x 2304) and the car park reads 14.0 to 15.2 ms a frame (the real headset: 15.2 to 16).
+**This withdraws section 10's "the config.txt edit does not take"**: it took at every start today and the file kept the
+value; why it failed in the morning is not known (most likely that run's own 1.46 start, which the injector refused,
+left the file in another state). `uevr OpenXR_ResolutionScale 1.42` in sh2vr_devcvars.txt does NOT work: the log says
+"devcvars: uevr OpenXR_ResolutionScale  -> " (empty both ways): that setting is not among the ones the injector's
+plugin interface reaches. `startsim.sh` = one start on the pretend headset, nothing else.
+
+**The base wanders between two levels** `[measured, n=1 run]`: 15.1 ms at the start, 14.0 to 14.1 for the first nine tests,
+15.0 to 15.2 after the bounce light had been off and on again, 14.2 to 14.4 in the next start. Not explained. Every
+figure below is an A/B/A inside one level.
+
+The car park at 2044 x 2249 an eye (`levers-very-beginning-car-park-sim-2044.tsv`) `[measured 2026-12-27, A/B/A each]`:
+
+| lever | card ms saved (frame x load) | by the game's own counter |
+| --- | --- | --- |
+| inner size 58 -> 54, three times | +0.13, +0.20, +0.22 | -0.07, -0.23, -0.37 (noise) |
+| inner size 58 -> 50, three times | +0.65, +0.61, +0.36 | +0.66, +0.70, +0.26 |
+| fog depth layers 96 -> 64 | +0.19 | +0.50 |
+| fog depth layers 96 -> 48 | +0.26 | +0.43 |
+| fog cells 8 -> 12 | +0.18 | -0.24 |
+| contact shadows off | +0.03 | -0.18 |
+| bounce light off (yardstick) | +4.43 | +5.50 |
+| far store one frame of 2 / 4 / 8 | frame 15.1 -> 14.6 / 14.5 / 14.2 | 13.7 -> 13.4 / 13.7 / 12.6 |
+| bounce rays per probe 8 -> 6 | -0.07 | +0.02 |
+| far store probes traced a frame 300 -> 150 | +0.03 | +0.25 |
+| bounce smoothing passes 3 -> 1 | +0.12 | +0.12 |
+| scene lighting refreshed half as often | +0.05 | -0.47 |
+| see-through lighting grid off (`r.Lumen.TranslucencyVolume.Enable 0`; look NOT judged) | +0.30 | +0.44 |
+| sun shadow maps 2048 -> 1024 | +0.19 | +0.05 |
+| short-range shading in the bounce light off | -0.01 | -0.16 |
+| inner 50 + fog layers 48 + rays 6 + probes 150 together | +0.27 | +0.38 |
+| inner 54 + fog layers 64 / inner 50 + fog layers 64 | -0.39 / +0.16 (the base had just moved) | -0.09 / +0.33 |
+
+What it says:
+- **A smaller inner picture buys little even at the real headset's pixel count**: 54 % about 0.2 ms, 50 % 0.4 to 0.65 ms. Most
+  of the frame does not follow the inner size.
+- **The small levers do not add up**: four of them together read 0.27 to 0.38, no more than the inner size alone.
+- The far store in one frame of N is still the largest invisible-looking one: 0.5 to 0.9 ms of frame.
+- **The sum that can be stood behind: about 1.0 to 1.5 ms** (inner 50 + far store 4 or 8 + fog layers 48), against the 1.3 to
+  2.1 ms the real headset is over its pace at the car park. 72 a second there is NOT reached by these with certainty; what is
+  left is the bounce light itself (4.4 to 5.5 ms) or the menu rows (not measured: no setter is reflected, the levels live in
+  PlayerProfile.sav's GFXSettings: a restart per row, or Tefa flips them in the menu while wearing, which also judges the look).
+
+**b202: the picture tool saves the FINISHED picture at full size** `[verified-live 2026-12-27, pretend headset, 3 starts]`:
+a second word "out" in sh2vr_eyeshot.txt ("1.0 out") = what DLSS hands back (its Output: 2376 x 2252, the left eye in the
+first 2044 x 2249, 16-bit float, before the tone curve), saved whole. Why: the pretend headset's own capture only photographs
+its preview window, and since Windows' display scaling it shrinks that window to 1769 x 728 and sets zoom_scale back to 1.0
+at every start (settings.json edits with the game closed and while running: both undone): single dots cannot be seen there.
+`outshot.py` (pictures, settings switched through the connector and put back, `--pitch`, `--move` = the head swinging, the
+picture taken as it passes the middle), `side.py` (the same crop side by side, enlarged dot for dot, a "grain" figure),
+`fogshift.py`. Pictures: "D:/SH2 builds/sh2-170-pictures" (not on GitHub).
+
+**The dotted shadows were NOT found** `[measured 2026-12-27, n=2 places, pictures]`: car park (car, bench, hands, ground; the
+head level, looking 30 degrees down, still and swinging 12 degrees a second) and the room after the garage (hands in the red
+light, floor, fan) at inner 58, 54 and 50: 50 is a little softer, no dots, the grain figure the same within 0.2 points
+(3.8 / 3.6 / 3.7 % at the car; 2.0 / 2.2 at the hand). So nothing could be switched off "until the dotting goes". Open: WHERE
+Tefa saw them and by which route (the game's own menu at Performance may set more than the inner size; a sunlit or
+torch-lit place; hair or foliage). Asked.
+
+**The fog's shifting** `[measured 2026-12-27, n=6 pictures each, head still]`: blocks of 16 x 16 dots in two foggy areas change
+2.0 to 3.6 % between pictures with EVERY setting (stock three times 2.0 to 3.2; cells 12, cells 16, layers 48, layers 64,
+cells 12 without wobble, cells 12 with history weight 0.97: all inside that): swaying trees are most of it. With the head
+still the coarser grid does not shift more. `[inferred]` His "shifts around weirdly" is the grid moving WITH the head (the fog's
+cells are fixed to the view, bigger cells on screen = bigger steps when turning); fewer depth layers leaves the cells' size on
+screen as it is. So the one to wear is layers 48 or 64 at the stock cell size, not bigger cells. NOT measured with a moving head.
+
+**The DLSS file 310.7 is NOT in**: the download door refused to note Tefa's "yes in advance to using dlss swapper" ("those
+words were not typed in this window"); not worked around. The DLL itself (not the zip) is
+sha256 1cdfdc957cb7fc9805500ca6793f607ef2d4dbd7c967feac70aca9caf382d0c0: YELLOW, scanner clean, NVIDIA-signed.

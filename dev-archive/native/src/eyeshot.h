@@ -9,7 +9,8 @@
 // DLSS's own work, on the same command list (the engine treats its state as dirty after that call anyway).
 //
 // ASK: save `sh2vr_eyeshot.txt` in the profile (a new modification time = one picture). Its first number is the
-// brightness multiplier (default 1.0). The answer: `sh2vr_eyeshot.bmp` beside it and one log line. No file: nothing.
+// brightness multiplier (default 1.0). A second word "out" (as in "1.0 out", SH2-170) asks for the FINISHED picture
+// instead: what DLSS hands back, both eyes, full size (what the headset gets, before the tone curve). The answer: `sh2vr_eyeshot.bmp` beside it and one log line. No file: nothing.
 #pragma once
 
 struct ID3D12GraphicsCommandList;
@@ -21,6 +22,6 @@ bool tick(float delta);   // the game thread: was a picture asked for; true whil
 // b106: the game calls DLSS once per eye, each call with its OWN double-wide picture of which only that eye's half
 // is drawn (the other half is whatever was there). So each call's own part (its base and size) is taken, the two
 // parts side by side make the saved picture.
-void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigned base_x, unsigned base_y, unsigned part_w, unsigned part_h);   // the render thread, from the DLSS stand-in, before the call is passed on
+void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigned base_x, unsigned base_y, unsigned part_w, unsigned part_h, ID3D12Resource* output = nullptr);   // the render thread, from the DLSS stand-in, before the call is passed on
 
 } // namespace sh2vr::eyeshot

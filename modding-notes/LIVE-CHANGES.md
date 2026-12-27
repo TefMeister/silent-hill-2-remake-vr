@@ -10,3 +10,8 @@ it can be"). The reply carries the same list.
 | 2026-12-22 03:0x | b146: the power lines painted into the reflection (`sh2vr_wirepaint.txt`: radius 1.2, dark 0.9, fog 60; `sh2vr_wirespans.txt`) and the old hidden bars off (`sh2vr_nowires.txt`) | the b139 bars | the painted wires, left ON for Tefa's wear | take `sh2vr_wirepaint.txt` and `sh2vr_nowires.txt` out of the profile (live, no restart) |
 
 Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm table looked worse: long bars turned into a chain of big black blocks); power-line table restored from its backup (thick 1.5, fade_from 2; 0.6 / 1.0 / no thinning all showed dashed ovals) 2026-12-21 22:3x; `r.AllowOcclusionQueries` 0 -> 1 (2026-12-21 22:2x; did not cure SH2-091).
+
+## 2026-12-27 10:12: b202 installed (pretend headset session, SH2-170)
+- plugins/sh2vr.dll: b201 + the picture tool's "out" mode (the finished eye picture at full size). Nothing changes without sh2vr_eyeshot.txt. Backup of what it replaced: "D:/SH2 builds/_backup-2026-12-27-1012-before-sh2vr-deploy".
+- Put back at the end, checked: sh2vr_devcvars.txt (byte for byte), the injector's config.txt (OpenXR_ResolutionScale 1.000000), the pretend headset's settings.json, the saves (14 files the same by hash). No switch file left (eyeshot, farstore).
+- The game's DLSS file is still its own 3.7.0.0.

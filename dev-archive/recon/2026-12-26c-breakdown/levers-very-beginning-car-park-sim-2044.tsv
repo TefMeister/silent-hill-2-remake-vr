@@ -1,0 +1,22 @@
+time	label	settings	was	A frame	A load	B frame	B load	A2 frame	A2 load	card ms as it is	card ms with it	saving card ms	saving frame ms	note	engine card ms as it is	engine card ms with it	saving by the engine's own timer
+09:53:42	inner size 58 -> 54 (1)	r.ScreenPercentage=54	r.ScreenPercentage=58	14.13	96.64	14.05	96.09	14.05	96.87	13.63	13.50	0.13	0.04		12.46	12.53	-0.07
+09:54:32	inner size 58 -> 50 (1)	r.ScreenPercentage=50	r.ScreenPercentage=58	14.10	96.73	13.45	96.68	14.10	96.95	13.65	13.00	0.65	0.65		12.81	12.15	0.66
+09:55:23	fog depth layers 96 -> 64	r.VolumetricFog.GridSizeZ=64	r.VolumetricFog.GridSizeZ=96	14.10	97.00	13.90	96.82	14.05	96.87	13.64	13.46	0.19	0.17		13.03	12.53	0.50
+09:56:13	inner size 58 -> 54 (2)	r.ScreenPercentage=54	r.ScreenPercentage=58	14.10	96.91	13.90	96.77	14.07	96.95	13.65	13.45	0.20	0.18		12.91	13.14	-0.23
+09:57:04	fog depth layers 96 -> 48	r.VolumetricFog.GridSizeZ=48	r.VolumetricFog.GridSizeZ=96	14.00	96.73	13.75	96.86	14.03	96.95	13.57	13.32	0.26	0.27		12.60	12.17	0.43
+09:57:54	fog cells 8 -> 12 pixels	r.VolumetricFog.GridPixelSize=12	r.VolumetricFog.GridPixelSize=8	14.05	96.91	13.90	96.55	14.00	97.00	13.60	13.42	0.18	0.12		12.87	13.11	-0.24
+09:58:44	inner size 58 -> 54 (3)	r.ScreenPercentage=54	r.ScreenPercentage=58	14.00	96.77	13.75	96.96	14.00	96.77	13.55	13.33	0.22	0.25		12.54	12.91	-0.37
+09:59:34	inner size 58 -> 50 (2)	r.ScreenPercentage=50	r.ScreenPercentage=58	14.00	96.95	13.40	96.73	14.00	96.95	13.57	12.96	0.61	0.60		12.86	12.16	0.70
+10:00:25	contact shadows off	r.ContactShadows=0	r.ContactShadows=1	14.00	96.95	14.00	96.82	14.03	96.91	13.59	13.55	0.03	0.02		12.37	12.55	-0.18
+10:01:15	bounce light off (the yardstick)	r.Lumen.DiffuseIndirect.Allow=0	r.Lumen.DiffuseIndirect.Allow=1	14.00	96.96	11.10	84.73	14.60	96.48	13.83	9.40	4.43	3.20	BASE MOVED 0.60	12.84	7.34	5.50
+10:02:06	TOGETHER inner 54, fog layers 64	r.ScreenPercentage=54 r.VolumetricFog.GridSizeZ=64	r.VolumetricFog.GridSizeZ=96 r.ScreenPercentage=58	14.90	88.09	14.83	96.00	15.15	96.26	13.85	14.24	-0.39	0.19		13.63	13.72	-0.09
+10:02:57	TOGETHER inner 50, fog layers 64	r.ScreenPercentage=50 r.VolumetricFog.GridSizeZ=64	r.VolumetricFog.GridSizeZ=96 r.ScreenPercentage=58	15.15	96.39	15.03	96.17	15.20	96.30	14.62	14.46	0.16	0.14		14.00	13.67	0.33
+10:21:50	bounce rays per probe 8 -> 6	r.Lumen.ScreenProbeGather.TracingOctahedronResolution=6	r.Lumen.ScreenProbeGather.TracingOctahedronResolution=8	14.47	97.00	14.50	96.96	14.37	97.05	13.99	14.06	-0.07	-0.08		12.97	12.95	0.02
+10:22:40	far store probes traced a frame 300 -> 150	r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=150	r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=300	14.40	97.00	14.35	96.91	14.33	97.05	13.94	13.91	0.03	0.02		13.19	12.93	0.25
+10:23:30	bounce smoothing passes 3 -> 1	r.Lumen.ScreenProbeGather.SpatialFilterNumPasses=1	r.Lumen.ScreenProbeGather.SpatialFilterNumPasses=3	14.30	96.87	14.15	97.05	14.27	97.09	13.85	13.73	0.12	0.13		12.98	12.86	0.12
+10:24:21	scene lighting refreshed half as often	r.LumenScene.DirectLighting.UpdateFactor=32 r.LumenScene.Radiosity.UpdateFactor=128	r.LumenScene.DirectLighting.UpdateFactor=16 r.LumenScene.Radiosity.UpdateFactor=64	14.20	97.00	14.20	96.78	14.23	97.04	13.79	13.74	0.05	0.02		12.85	13.33	-0.47
+10:25:11	see-through lighting grid off	r.Lumen.TranslucencyVolume.Enable=0	r.Lumen.TranslucencyVolume.Enable=1	14.20	97.05	13.90	97.00	14.20	97.05	13.78	13.48	0.30	0.30		12.90	12.46	0.44
+10:26:01	sun shadow maps 2048 -> 1024	r.Shadow.MaxCSMResolution=1024	r.Shadow.MaxCSMResolution=2048	14.20	97.00	14.00	97.00	14.20	96.91	13.77	13.58	0.19	0.20		12.87	12.82	0.05
+10:26:52	short-range shading in the bounce light off	r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal=0	r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal=0	14.25	97.05	14.20	97.14	14.15	97.14	13.79	13.79	-0.01	0.00		12.83	12.99	-0.16
+10:27:42	inner size 58 -> 50 (3)	r.ScreenPercentage=50	r.ScreenPercentage=58	14.15	97.09	13.83	96.96	14.20	97.17	13.77	13.41	0.36	0.34		12.94	12.67	0.26
+10:28:33	ALL THE SMALL ONES, inner 50, fog layers 48, rays 6, probes 150	r.ScreenPercentage=50 r.VolumetricFog.GridSizeZ=48 r.Lumen.ScreenProbeGather.TracingOctahedronResolution=6 r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=150	r.VolumetricFog.GridSizeZ=96 r.ScreenPercentage=58 r.Lumen.ScreenProbeGather.TracingOctahedronResolution=8 r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget=300	14.20	97.00	13.93	96.91	14.20	97.04	13.78	13.50	0.27	0.27		12.85	12.47	0.38

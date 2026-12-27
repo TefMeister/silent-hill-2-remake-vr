@@ -2,7 +2,7 @@
 # levers.sh [named save] : the candidates for 72 a second, on the PRETEND headset with its picture raised to the real
 # headset's pixel count (the injector's OpenXR_ResolutionScale 1.42: 1440 x 1584 -> 2044 x 2249 an eye, 94 % of the real pixels; 1.46 is refused, both eyes side by side may be 4096 wide at most; the real
 # one is 2112 x 2304). One fresh start, the off/on list (breakdown.py), then the far store in one frame of N.
-# Leaves the game RUNNING (quit.sh closes it); NOTE 2026-12-27: the config.txt edit did NOT take (the file is put back at a start); see note 2026-12-27 section 10.
+# Leaves the game RUNNING (quit.sh closes it). The config.txt edit DID take in every later start (note 2026-12-27 section 11); put config.txt.bak-levers back afterwards.
 # [ID SH2-163] [ID SH2-168] [ID SH2-170]   2026-12-27
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; DEV="$HERE/../.."

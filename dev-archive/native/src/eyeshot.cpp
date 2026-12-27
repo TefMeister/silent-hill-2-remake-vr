@@ -39,6 +39,7 @@ float4 ps(V i) : SV_Target {
 std::atomic<bool> g_armed{false};
 std::atomic<float> g_gain{1.0f};
 std::atomic<bool> g_failed{false};
+std::atomic<bool> g_want_out{false};                            // SH2-170: the ask file says "out": the FINISHED picture (after DLSS), full size
 
 // the render thread's own
 ID3D12Device* g_dev = nullptr;
@@ -179,23 +180,37 @@ bool tick(float delta) {
     const ULONGLONG w = ((ULONGLONG)a.ftLastWriteTime.dwHighDateTime << 32) | a.ftLastWriteTime.dwLowDateTime;
     if (w == last_write) return true;
     last_write = w;
-    float gain = 1.0f; FILE* f = nullptr;
-    if (_wfopen_s(&f, in_profile(L"sh2vr_eyeshot.txt").c_str(), L"r") == 0 && f != nullptr) { float v = 0; if (fscanf_s(f, "%f", &v) == 1 && v > 0.0f && v < 1000.0f) gain = v; std::fclose(f); }
-    g_gain.store(gain); g_armed.store(true);
+    float gain = 1.0f; FILE* f = nullptr; bool out = false;
+    if (_wfopen_s(&f, in_profile(L"sh2vr_eyeshot.txt").c_str(), L"r") == 0 && f != nullptr) {
+        float v = 0; if (fscanf_s(f, "%f", &v) == 1 && v > 0.0f && v < 1000.0f) gain = v;
+        char word[8] = {0}; if (fscanf_s(f, "%7s", word, (unsigned)sizeof word) == 1 && std::strcmp(word, "out") == 0) out = true;
+        std::fclose(f); }
+    g_gain.store(gain); g_want_out.store(out); g_armed.store(true);
     return true;
 }
 
-void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigned base_x, unsigned base_y, unsigned part_w, unsigned part_h) {
+void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigned base_x, unsigned base_y, unsigned part_w, unsigned part_h, ID3D12Resource* output) {
     if (g_failed.load(std::memory_order_relaxed)) return;
     if (g_wait >= 0 && g_wait-- == 0) { g_wait = -1; write_out(); }
     if (!g_armed.load(std::memory_order_relaxed) || g_wait >= 0 || list == nullptr || color == nullptr) return;
+    // SH2-170 (2026-12-27): "out" = the picture DLSS hands back, both eyes, FULL size. Each eye's call writes its own half
+    // of the same double-wide picture, so at the LEFT eye's call the whole picture of the frame before is still in it.
+    // DLSS wants its output in the unordered-access state: switched to readable for our one draw, and back.
+    const bool out = g_want_out.load(std::memory_order_relaxed);
+    if (out) {
+        if (output == nullptr) { g_armed.store(false); LOGW("%s eyeshot: no output picture in this DLSS call", TAG); return; }
+        if (base_x > 0) return;   // wait for a left-eye call
+        color = output; base_x = base_y = part_w = part_h = 0; g_parts = 0;
+    }
     const D3D12_RESOURCE_DESC d = color->GetDesc();
     if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1) return;
     if (d.Width < 1500) return;   // not the double-wide picture of both eyes (a small render of the game's own): wait for the next call. 2026-12-22: was 2000, which shut out the pretend headset's 1672-wide picture
     if (part_w == 0 || part_h == 0) { part_w = (unsigned)d.Width; part_h = d.Height; base_x = base_y = 0; }
     const int part = base_x > 0 ? 2 : 1;
     if ((g_parts & part) != 0) return;   // this eye is in already: wait for the other eye's call
-    if (!make_basics(list) || !make_pictures((UINT)(d.Width / 2), d.Height / 2)) { g_armed.store(false); return; }
+    const unsigned div = out ? 1u : 2u;   // the drawn picture at half size, the finished one whole
+    if (!make_basics(list) || !make_pictures((UINT)(d.Width / div), d.Height / div)) { g_armed.store(false); return; }
+    if (out) transition(list, color, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     g_src_w = d.Width; g_src_h = d.Height; g_src_format = (int)d.Format;
 
     D3D12_SHADER_RESOURCE_VIEW_DESC v{};
@@ -204,7 +219,7 @@ void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigne
     g_dev->CreateShaderResourceView(color, &v, g_srv_heap->GetCPUDescriptorHandleForHeapStart());
     const D3D12_CPU_DESCRIPTOR_HANDLE rtv = g_rtv_heap->GetCPUDescriptorHandleForHeapStart();
     const D3D12_VIEWPORT vp{0.0f, 0.0f, (float)g_w, (float)g_h, 0.0f, 1.0f};
-    const D3D12_RECT all{(LONG)(base_x / 2), (LONG)(base_y / 2), (LONG)((base_x + part_w) / 2), (LONG)((base_y + part_h) / 2)};   // only this call's own part
+    const D3D12_RECT all{(LONG)(base_x / div), (LONG)(base_y / div), (LONG)((base_x + part_w) / div), (LONG)((base_y + part_h) / div)};   // only this call's own part
     const float k[4] = {g_gain.load(), 0.0f, 0.0f, 0.0f};
     list->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
     if (g_parts == 0) { const float black[4] = {0, 0, 0, 1}; list->ClearRenderTargetView(rtv, black, 0, nullptr); }
@@ -215,6 +230,7 @@ void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigne
     list->SetGraphicsRoot32BitConstants(1, 4, k, 0);
     list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     list->DrawInstanced(3, 1, 0, 0);
+    if (out) transition(list, color, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     g_parts |= part;
     if (g_parts != 3 && part_w < (unsigned)d.Width) return;   // the other eye's part comes with its own call
     g_parts = 0; g_armed.store(false);
