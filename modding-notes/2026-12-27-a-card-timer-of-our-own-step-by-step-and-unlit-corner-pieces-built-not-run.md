@@ -164,3 +164,69 @@ The installed file is registered as **b201** (= b200 + `farstore` + the timer pu
   texture sharpness bias for the smaller inner picture, the sharpening step.
 - **His goal, in his words**: "i am thinking of anything to get the game running 72fps in the car park".
 - The real-headset run (question 10): "will do it later today".
+
+
+## 10. The levers for 72 a second, first run (2026-12-27 09:26 to 09:40, pretend headset, b201) [ID SH2-170]
+
+Tefa, 09:15: "the dotted shadows are the fault is what i meant ... shadows just break down weirdly on performance.
+Cant use the headset right now, please do these on the pretend one and just raise the resolution in the pretend
+headset"; "and yes include the performance setting"; "if you can find something in between, something that the game
+doesn't offer, then this is something i did not even think about and worth a try!"; "i think we already have dlss
+swapper don't we? please use it as you see fit and if not installed please get it"; "and yes in advance to using dlss
+swapper".
+
+**The picture was NOT raised in this run** `[measured 2026-12-27, n=1]`: the pretend headset's log says the eyes' picture
+was made 2880 x 1584 (its own size), although `levers.sh` wrote OpenXR_ResolutionScale 1.42 into the injector's
+config.txt. After the game closed, config.txt was byte for byte the copy taken before the edit, so something puts that
+file back at a start (not found which; startsafe.cpp only touches two other settings). The way to try next: a line
+`uevr OpenXR_ResolutionScale 1.42` in sh2vr_devcvars.txt (devcvars.cpp sets the injector's own settings through its
+interface while the game runs), then read the pretend headset's log for the size of the eyes' picture.
+1.46 (the real headset's pixel count) is refused: the first start asked for 4204 x 2312 for both eyes side by side, the
+pretend headset allows 4096 across, the injector logged "Failed to create swapchain" and the game ran flat
+(card 5.5 ms; `breakdown.py` stopped with THE HEADSET IS ASLEEP, as it should). 1.42 gives 2044 x 2249 an eye, 94 % of
+the real headset's 2112 x 2304.
+
+So these are the car park at the pretend headset's own 1440 x 1584 an eye (card 11.6 ms, the same as last night)
+`[measured 2026-12-27, n=1 each, A/B/A]`; card ms = frame x card load, engine timer = the game's own counter:
+
+| lever | card ms saved | engine timer saved |
+| --- | --- | --- |
+| inner size 58 -> 54 | -0.11 | -0.77 (noise: the base moved) |
+| inner size 58 -> 50 (DLSS Performance) | +0.61 | +1.22 |
+| fog depth layers 96 -> 64 | +0.27 | +0.07 |
+| fog depth layers 96 -> 48 | +0.37 | +0.72 |
+| fog cells 8 -> 12 pixels | +0.35 | +0.49 |
+| fog cells 8 -> 16 pixels | +0.44 | +0.53 |
+| fog extra samples after a miss 4 -> 1 | -0.10 | +0.11 |
+| fog wobble (jitter) off | -0.02 | -0.31 |
+| contact shadows off | -0.16 | +0.14 |
+| bounce light off (yardstick) | +3.51 | +4.88 |
+| inner 54 + fog layers 64 | +0.67 | +0.63 (base moved 0.40) |
+| inner 50 + fog layers 64 | +0.37 | +0.78 |
+
+Far store in one frame of N (engine timer, frame): 1 = 11.09 / 12.1; 2 = 9.99 / 11.7; 4 = 10.21 / 11.5; 8 = 9.87 / 11.3
+(the 1s between: 11.34, 11.04, 10.98). About 1.0 ms of card time by the game's counter, 0.4 to 0.8 ms of frame.
+
+What it says, and what it does not:
+- The two timers disagree by up to 0.7 ms on single lines and the engine timer's base wanders 10.5 to 11.4: one A/B/A
+  each is too few for anything under about 0.4 ms. 54 % cannot be told from 58 % here; repeat it three times.
+- Fog: fewer depth layers (48) buys about what bigger cells (12) buy. The layers leave the cells small on screen, so
+  that is the one to show Tefa against his "shifts around weirdly" (look NOT judged yet, no pictures taken).
+- The fog's wobble and its extra samples cost nothing: they may be switched for the look alone.
+- Contact shadows cost nothing here.
+- Not done: the look of the shadows at 50 against 58 (his "dotted shadows"); the newer DLSS file; the menu rows
+  Medium -> Low; the same list on the bigger picture.
+
+**A 22 ms frame that was ours** `[measured 2026-12-27, n=1; inferred cause]`: 09:40:49 to 09:41:04 the frame read 22 to 25 ms,
+then fell back over a minute (16.9, 15.9 ... 14.4). At 09:40 this session opened a new terminal window (a hand-on).
+Last night's unexplained 22 ms window at the town start has the same shape. A window opening or working beside the game
+spoils readings: no hand-on, no second window started while a timing run is on.
+
+**The game's DLSS file** `[measured 2026-12-27]`: nvngx_dlss.dll 3.7.0.0 (r.NGX.DLSS.Preset 5). The newer model needs
+310.x. DLSS Swapper 1.2.7.0 is installed on this PC. Its newest listed file, 310.7.0.0, was fetched from its own download
+place into the holding folder "D:/SH2 builds/dlss-holding": NVIDIA's signature valid, MD5
+0269146BE732E711B85BBD2D9D45B1ED as DLSS Swapper's list says, Windows' scanner found nothing; the download door says
+YELLOW (not on our list; `safe_get.py allow "sha256:8555587f313f263b9a536679487eda00ed0cb830950db8309b862bc3e7be33d0"`
+needs Tefa's words). NOT put into the game yet. Shadows here are the old kind (virtual shadow maps off, 1024 maps, 2
+cascades): their size does not follow the inner size, so the dotting is more likely a screen-space step the upscaler
+then fails to smooth (contact shadows, the bounce light's noise, distance-field shadows): to be found with pictures.
