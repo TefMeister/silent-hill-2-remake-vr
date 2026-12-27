@@ -15,7 +15,7 @@ The card 61 to 66 % busy at 58, 68 to 77 % at 67; video memory 13.65 to 14.3 GB;
 
 ## 3. DLSS 310.7 model 11 (K) + Cheeky 0.7.0 (centre 55 x 45 %, edges 0.75) + OFXR-Bridge `[verified-live 2026-12-28, n=1 start]`
 
-The three run together, no crash. Tefa: "there is a clear box i can see after which things get blurry and the transition is really noticable": Cheeky dropped, uninstalled (profile files, OpenXR layer: 0 left). "game still smooth and looks great." One reading of OFXR-Bridge in a paused cutscene: 35.2 drawn, 68.2 shown, delay 81.8 ms (n=1). DLSS 310.7 with model 11 stays in; whether it smears less is not answered.
+The three run together, no crash. Tefa: "there is a clear box i can see after which things get blurry and the transition is really noticable": Cheeky dropped, uninstalled (profile files, OpenXR layer: 0 left). "game still smooth and looks great." One reading of OFXR-Bridge in a paused cutscene: 35.2 drawn, 68.2 shown, delay 81.8 ms (n=1). DLSS 310.7 with model 11 stays in; Tefa (01:3x): the smear is the "same, but the picture looked FAR better and was still running at 72fps, so that must stay". So the smear's cause is open.
 
 ## 4. What may be shipped `[inferred-static]`
 
@@ -23,6 +23,6 @@ The OFXR-Bridge zip is GPL-3.0 for its own code but also holds NVIDIA's DLSS-G f
 
 ## 5. The missing fade into cutscenes
 
-The log at the graveyard gate (01:04:56) shows our own black put back over the game's fade in 30 of 60 views; the game's fade was to 0.19 0.20 0.20 (fog grey). Our start fade hides the game's. Not changed yet.
+The log at the graveyard gate (01:04:56) shows our own black put back over the game's fade in 30 of 60 views; the game's fade was to 0.19 0.20 0.20 (fog grey). Our start fade hides the game's. Not changed yet; Tefa said yes to the game's own fade at the start, black only where it has none.
 
 Logs: "D:/SH2 builds/recon-raw/2026-12-28-ofxr-first-wearing" (run 2); run 1 is on the Gold Digger shelf (2026-12-28_00-52-15). Run 1 ended with 0xC0000409 while the game was already closing: the known harmless one (F-328).
