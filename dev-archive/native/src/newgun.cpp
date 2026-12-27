@@ -60,6 +60,7 @@
 #include "ammo.h"
 #include "controllers.h"
 #include "fileseen.h"
+#include "gameprofile.h"
 #include "gun.h"
 #include "devhit.h"
 #include "gunname.h"
@@ -581,6 +582,7 @@ int take_carried(const char* gun, int n) {
     return took;
 }
 void request_draw(const char* gun) {
+    if (gameprofile::vanilla()) return;   // SH2-146: the vanilla profile has no guns of ours
     Gun* g = by_name(gun);
     if (g == nullptr) { LOGW("%s newgun: no gun of ours is called '%s'", TAG, gun); return; }
     if (g->owned) draw(*g); else LOGI("%s newgun: no %s to draw: it has not been picked up", TAG, g->def->name);
@@ -619,6 +621,7 @@ void pieces_tick(float delta) {
 }
 
 void tick(float delta) {
+    if (gameprofile::vanilla()) return;   // SH2-146: no pickup laid, no dev command read, nothing of ours spawned
     if (!g_state_read) read_state();
     pieces_tick(delta);
     for (auto& g : g_guns) watch(g);

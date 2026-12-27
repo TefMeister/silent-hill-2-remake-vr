@@ -28,3 +28,6 @@ r.ViewDistanceScale                                        0.8    # things vanis
 foliage.DensityScale                                       0.6    # thinner plants; nothing measured at the car park
 grass.DensityScale                                         0.6    # thinner grass
 #r.Lumen.DiffuseIndirect.Allow                             0      # LAST RESORT, off by default: the bounce light itself, 45 % of the card's frame at the car park (6.5 ms). Nobody has looked at the game without it
+
+# Added 2026-12-27 (measured on the pretend headset at 2044 x 2249 an eye, the car park; note 2026-12-27b):
+r.Atmosphere.Quality                                       0      # the sky's cloud layer drawn plainly: saves about 1.5 ms on our PC, the biggest single saving found; the sky is paler and flatter. NOT worn yet

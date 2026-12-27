@@ -26,6 +26,23 @@ inline constexpr wchar_t LOG_FILE[]          = L"launcher.log";
 inline constexpr wchar_t GAME_DIR_FILE[]     = L"game-folder.txt";   // remembered --game choice
 inline constexpr wchar_t UEVR_DIR_FILE[]     = L"uevr-folder.txt";   // remembered --uevr choice (2026-12-05)
 inline constexpr wchar_t WEAKER_PC_FILE[]    = L"weaker-pc.txt";     // remembered --weaker-pc choice: on / off (2026-12-18, SH2-070)
+// The player's choices (2026-12-27, choices.h: SH2-171 to SH2-174)
+inline constexpr wchar_t CHOICES_FILE[]       = L"choices.txt";            // remembered: mode, strength, ofxr, afw
+inline constexpr wchar_t PROFILE_SWITCH_FILE[] = L"sh2vr_profile.txt";     // the mod's switch: vanilla / nightmare (native gameprofile.h)
+inline constexpr wchar_t WARP_SWITCH_FILE[]   = L"sh2vr_warp.txt";         // there = the frame warp (AFW) comes on (native warp.h)
+inline constexpr wchar_t SETTINGS_FILE[]      = L"sh2vr_devcvars.txt";     // THE SETTINGS FILE the player may edit (native devcvars.cpp reads it every second)
+inline constexpr wchar_t PKG_PRESETS[]        = L"package\\presets";       // the five strength presets, beside the launcher
+inline constexpr wchar_t OFXR_DIR_FILE[]      = L"ofxr-folder.txt";        // remembered: where the player unpacked OFXR-Bridge
+inline constexpr wchar_t OFXR_TRAY_EXE[]      = L"OFXRBridgeTray.exe";
+// Cheeky Foveated DLSS (2026-12-27, SH2-175): the player's own download of its UEVR zip, unpacked; we place its plugin files
+inline constexpr wchar_t CHEEKY_DIR_FILE[]    = L"cheeky-folder.txt";      // remembered: where the player unpacked it
+inline constexpr wchar_t CHEEKY_PLUGIN[]      = L"plugins\\CheekyFoveatedDLSS.dll";   // what proves the folder is the UEVR zip
+inline constexpr const wchar_t* CHEEKY_PLACED[] = {L"plugins\\CheekyFoveatedDLSS.dll", L"plugins\\CheekyFoveatedDLSS", L"scripts\\cheeky_foveated_dlss.lua"};
+inline constexpr wchar_t CHEEKY_ENABLE_FILE[] = L"data\\cheeky.txt";         // its own per-game switch: disableMod=0 / 1
+inline constexpr wchar_t CHEEKY_SETUP_REL[]   = L"OpenXR\\CheekyOpenXRSetup.exe";   // its OpenXR layer's setup (PC-wide, needs a Yes click, run by the player)
+inline constexpr wchar_t CHEEKY_PAGE[]        = L"https://github.com/ClarkCheekyKent/CheekyFoveatedDLSS/releases";
+inline constexpr wchar_t OFXR_PAGE[]          = L"https://github.com/tig3rmast3r/OFXR-Bridge/releases";
+inline constexpr uint32_t OFXR_SETTLE_MS      = 6'000;                     // its tray registers its OpenXR layer within a few seconds (12 s seen from a cold start, 2026-12-27: the game's own start takes longer)
 inline constexpr wchar_t LESSDRAW_FILE[]     = L"sh2vr_lessdraw.txt"; // the plugin's "less to draw" switch in the profile: one number, read every few seconds
 
 // The faster DLSS for RTX 20/30 cards (2026-12-25, SH2-076, oldercard.cpp): a separate tool the player fetches himself

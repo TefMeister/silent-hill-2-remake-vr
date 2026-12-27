@@ -16,3 +16,5 @@ r.Lumen.Reflections.MaxRoughnessToTrace                    0.4    # the game's o
 r.Lumen.ScreenProbeGather.DownsampleFactor                 16     # the bounce light's grid as the game's (ours: 32); nothing measured
 r.ViewDistanceScale                                        2      # things further away stay drawn; costs about 0.2 ms
 r.Shadow.MaxResolution                                     2048   # sharper shadows from lamps; cost not measured
+
+# Added 2026-12-27: the game's own quality menu on High costs about 1.3 ms more than Medium on our PC for next to no visible gain at the car park; it is set in the game's menu, not here.

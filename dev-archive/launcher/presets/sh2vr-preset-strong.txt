@@ -15,3 +15,6 @@ r.VolumetricFog.GridSizeZ                                  64     # fewer fog la
 r.ViewDistanceScale                                        1      # the game's own view distance
 r.Lumen.ScreenProbeGather.TracingOctahedronResolution      6      # fewer bounce-light rays (game: 8); under 0.4 ms
 r.Shadow.CachedShadowsCastFromMovablePrimitives            0      # moving things cast no shadow from fixed lamps (the mod's weaker-PC switch); about 1 ms in lamp-lit rooms
+
+# Added 2026-12-27 (measured on the pretend headset at 2044 x 2249 an eye, the car park; note 2026-12-27b):
+r.Atmosphere.Quality                                       0      # the sky's cloud layer drawn plainly: saves about 1.5 ms on our PC, the biggest single saving found; the sky is paler and flatter. NOT worn yet

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "controllers.h"
+#include "gameprofile.h"
 #include "gun.h"
 #include "gunparts.h"
 #include "input.h"
@@ -138,6 +139,7 @@ void pickup_tick(float delta) {
 using namespace detail;
 
 bool pickup_in_reach() {
+    if (gameprofile::vanilla()) return false;   // SH2-146
     ready_guns();
     ue::Vec3 hand{}; ue::Rot hr{};
     if (!gun::controller(controllers::RIGHT, hand, hr)) return false;

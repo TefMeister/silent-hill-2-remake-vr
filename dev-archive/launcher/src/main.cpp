@@ -15,9 +15,11 @@
 //          --no-install (start and load VR only: for a test run with a freshly built plugin, which `play` would
 //          otherwise replace with the package's own)   --openvr   --nullify   --delay <ms>   --test-root <folder> (every destination goes there; nothing real
 //          is touched and nothing is launched)
+#include "choices.h"
 #include "common.h"
 #include "inject.h"
 #include "install.h"
+#include "menu.h"
 #include "oldercard.h"
 #include "settings.h"
 #include "steam.h"
@@ -71,6 +73,7 @@ struct Args {
     std::wstring older_card;        // --older-card page|off|<folder>
     std::wstring card;             // --card <name>: only with a test root
     bool command_given = false;    // a command word was typed (with --weaker-pc alone nothing is started)
+    std::wstring mode, strength, ofxr, afw, cheeky;   // 2026-12-27 (choices.h): --mode vanilla|nightmare  --strength <name>  --ofxr on|off|<folder>  --afw on|off  --cheeky on|off|<folder>
 };
 
 Args parse(int argc, wchar_t** argv) {
@@ -88,6 +91,11 @@ Args parse(int argc, wchar_t** argv) {
         else if (s == L"--weaker-pc") a.weaker_pc = next();
         else if (s == L"--older-card") a.older_card = next();
         else if (s == L"--card") a.card = next();
+        else if (s == L"--mode") a.mode = next();
+        else if (s == L"--strength") a.strength = next();
+        else if (s == L"--ofxr") a.ofxr = next();
+        else if (s == L"--afw") a.afw = next();
+        else if (s == L"--cheeky") a.cheeky = next();
         else if (s == L"--nullify") a.inj.nullify = true;
         else if (s == L"--delay") a.inj.delay_ms = (uint32_t)wcstoul(next().c_str(), nullptr, 10);
         else if (s.rfind(L"--", 0) == 0) a.bad = true;
@@ -157,6 +165,7 @@ int play(const Places& pl, const InjectOptions& inj, bool launch, const fs::path
     }
     if (!pid) keep_last_log(pl);   // 2026-12-04: the injector starts a fresh log.txt at every start; the last run's is kept first
     if (!pid) apply_weaker_pc(pl);  // 2026-12-18 (SH2-070): the remembered weaker-PC choice into the plugin's switch file
+    if (!pid) apply_choices_before_start(pl);   // 2026-12-27 (SH2-171..174): way to play, settings file, AFW, OFXR-Bridge; never chosen = nothing
     if (!pid) check_upscaler(pl);   // 2026-11-15: the game switches DLSS off by itself now and then; also on --no-install runs
     if (!pid) offer_older_card(pl, card);   // 2026-12-25 (SH2-076): one line, only on an RTX 20/30
     if (pl.test) { logf(L"(test root: not launching anything)"); return 0; }
@@ -219,6 +228,49 @@ int run(int argc, wchar_t** argv) {
         if (!set_weaker_pc(pl, *want)) return 8;
         if (!a.command_given) return 0;   // only the setting was asked for: nothing is started
     }
+    if (!a.mode.empty() || !a.strength.empty() || !a.ofxr.empty() || !a.afw.empty() || !a.cheeky.empty()) {
+        const bool first = !have_choices(pl);
+        const choices_text::Choices was = load_choices(pl);
+        choices_text::Choices now = was;
+        if (!a.mode.empty()) {
+            const std::wstring m = choices_text::lower_trim(a.mode);
+            if (m != L"vanilla" && m != L"nightmare") { logf(L"! --mode takes vanilla or nightmare."); return 1; }
+            now.vanilla = m == L"vanilla";
+        }
+        if (!a.strength.empty()) {
+            const int i = choices_text::strength_index(a.strength);
+            if (i < 0) { logf(L"! --strength takes weak, mid-tier, strong, beefy or max."); return 1; }
+            now.strength = i;
+        }
+        if (!a.ofxr.empty()) {
+            const std::wstring o = choices_text::lower_trim(a.ofxr);
+            if (o == L"on" || o == L"off") now.ofxr = o == L"on";
+            else if (set_ofxr_folder(pl, a.ofxr)) now.ofxr = true;   // a folder: remembered, and switched on
+            else return 8;
+        }
+        if (!a.afw.empty()) {
+            const std::wstring w = choices_text::lower_trim(a.afw);
+            if (w != L"on" && w != L"off") { logf(L"! --afw takes on or off."); return 1; }
+            now.afw = w == L"on";
+        }
+        if (!a.cheeky.empty()) {
+            const std::wstring k = choices_text::lower_trim(a.cheeky);
+            if (k == L"on" || k == L"off") now.cheeky = k == L"on";
+            else if (set_cheeky_folder(pl, a.cheeky)) now.cheeky = true;
+            else return 8;
+        }
+        if (find_game_pid() && !pl.test) { logf(L"! close the game first."); return 3; }
+        if (!save_and_apply_choices(pl, now, was, first)) return 8;
+        if (!a.command_given) { say_choices(pl); return 0; }   // only the choices were asked for: nothing is started
+    }
+    // 2026-12-27: the window. Asked for by name, or a double-click with nothing typed (a console of our own, no arguments).
+    DWORD only_us[2];
+    const bool double_clicked = argc == 1 && GetConsoleProcessList(only_us, 2) == 1;
+    if (a.command == L"menu" || double_clicked) {
+        if (find_game_pid() && !pl.test) { logf(L"The game is already running: close it to change the choices."); return 3; }
+        if (show_menu(pl) != MenuResult::Play) return 0;
+        return play(pl, a.inj, true, a.runtime_json, a.no_install, a.card);
+    }
     if (!a.older_card.empty()) {
         if (find_game_pid() && !pl.test && a.older_card != L"page") { logf(L"! close the game first."); return 3; }
         return older_card(pl, a.older_card, a.card);
@@ -226,7 +278,7 @@ int run(int argc, wchar_t** argv) {
     if (a.command == L"play") return play(pl, a.inj, true, a.runtime_json, a.no_install, a.card);
     // 2026-12-05: an attach never installs (it printed "some files were not placed" when the game was not up yet)
     if (a.command == L"attach") return play(pl, a.inj, false, a.runtime_json, true, a.card);
-    if (a.command == L"status") { print_status(pl); say_weaker_pc(pl); say_older_card(pl, a.card); return 0; }
+    if (a.command == L"status") { print_status(pl); say_weaker_pc(pl); say_older_card(pl, a.card); say_choices(pl); return 0; }
     if (a.command == L"install" || a.command == L"uninstall") {
         if (find_game_pid() && !pl.test) { logf(L"! close the game first."); return 3; }
         if (a.command == L"uninstall") { clean_older_card(pl); return uninstall_all(pl) ? 0 : 8; }

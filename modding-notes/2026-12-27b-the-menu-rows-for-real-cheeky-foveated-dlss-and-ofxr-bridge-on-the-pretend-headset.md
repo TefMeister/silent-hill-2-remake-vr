@@ -90,3 +90,87 @@ unsigned or test-signed and not on our list). Another window is adding "tools fr
 Swapper, geo-11) and holds unreleased commits in the Lanes working copy: this window did not touch Lanes. The facts for the
 list: Cheeky v0.7.0 git 02545c5e2c30a84e207d119e50aab09a96a102db; OFXR-Bridge v0.5.1 git 4fdc5ffe5232e4337c5ccf63c2f9e672910b6ad2;
 dlssg_for_sm86 0.4.3-bugfix2 git cb1d61005d26d69d525da5f8d639ec9157a28d5c; zip digests above.
+
+## 7. LOW IN PARTS (12:24 to 12:45, one start, A/B/A each through the dev file) `[measured 2026-12-27, n=1 each unless said]` [SH2-170]
+
+`low-in-parts-very-beginning-car-park-sim-2044.tsv`. Card ms saved (frame x load) / by the game's own counter:
+
+| what Low changes, alone | saved |
+| --- | --- |
+| **the game's atmosphere level 2 -> 0 (`r.Atmosphere.Quality`)** | **+1.53 / +1.37; again +1.56 by the counter (n=2)** |
+| atmosphere level 2 -> 1 | nothing (-0.22) ; 2 -> 3 (High's value): nothing |
+| fog cells 8 -> 16 | +0.45 / +0.48 |
+| see-through lighting grid 48 -> 32 | +0.08 ; its blur off: nothing |
+| material quality 2 -> 0 (live, twice) | nothing (-0.04, -0.08): may only take at a start, NOT settled |
+| refraction, anisotropic materials, texture filtering, particles, SSGI, hair samples | nothing (each inside +-0.25) |
+| the three sky sample counts (64 -> 32, 64 -> 32, 2 -> 1) | nothing each |
+| all of Low by console variables | +1.47 / +0.98 |
+| Low WITHOUT material quality and fog cells | +1.72 / +1.57 (frame 15.65 -> 13.90: the 72 pace) |
+
+**So nearly all of Low's 1.6 ms is ONE setting: `r.Atmosphere.Quality 0`.** It is the game's own variable (no other
+variable changes with it: cvardiff 1 differs), read by the game's sky. The look, four pictures taken within a minute
+(atm-compare.jpg: 2, 1, 0, 2 again; sky-compare.jpg): at 0 the sky is paler and flatter, the dark moody cloud layer becomes
+a plain light one with small specks; ground, trees, car, hands unchanged (whole-picture brightness 76.5 against 78.1).
+The engine's own cloud settings are not it: volumetric clouds off +0.17, cloud ray samples 768 -> 256 / 128 and shadow
+samples 80 -> 24: nothing. NOT worn; whether the plain sky is acceptable is Tefa's call (it is the largest single saving
+found for the car park: with the far store in one frame of 4 or 8 and fog layers 48 it adds up to 2.3 to 2.8 ms, more than
+the 1.3 to 2.1 needed). It is in the Strong, Mid-tier and Weak presets since today.
+
+## 8. Cheeky Foveated DLSS, THE FAIR RETRY (12:52 to 13:16; `cheeky_retry.sh`) `[measured 2026-12-27, alternating starts]` [SH2-074]
+
+Tefa: "any idea why cheeky foveated dlss ran slower? by all means it should run better ... maybe something spoled the
+test?"; "yes please retry cheeky with the newer dlss model too". Section 3's "0.45 ms slower" was two single starts, inside
+the drift between starts: **withdrawn as a finding**. The retry: centre 40 % x 35 % (its log: 817 x 788 of each eye),
+edges at half size, fixed centre; on and off in alternating starts, two readings each:
+
+| start | card ms (frame x load) |
+| --- | --- |
+| 1 ON | 15.22, 15.27 |
+| 2 OFF | 15.02, 15.05 |
+| 3 ON | 15.15, 15.20 |
+| 4 OFF | 15.40, 15.45 |
+
+**With the game's own DLSS (3.7, model 5): no difference that can be told** (ON 15.15 to 15.27, OFF 15.02 to 15.45).
+With NVIDIA's 310.7 in (starts 5 and 6): the same at model 5 (ON 15.33 to 15.45, OFF 15.06 to 15.41); **the heavier model
+11 (K), timed A/B/A inside each start, costs +1.05 ms with the whole picture and +0.42 ms with Cheeky foveating it**: it
+takes about 0.6 ms off the newer model's price `[n=1 A/B/A each]`. So in this game Cheeky is not a way to 72; it is a way
+to afford the newer DLSS model. Whether that model looks better worn was not judged. Drawbacks as in section 3, plus:
+its on/off switch is not reachable from our connector's Lua (no dispatch_custom_event there), only from its own menu or a
+restart with data/cheeky.txt. Its layer was installed and uninstalled twice today, each with Tefa's Yes click; it is OFF
+the PC now, its files out of the profile, the game's own DLSS file back (hash checked).
+
+## 9. The launcher's window and the Vanilla switch (written 12:30 to 13:20) [SH2-171, SH2-172, SH2-173, SH2-174, SH2-175, SH2-146]
+
+Tefa, 12:40: "ofxr bridge and AFW will have to be optional in our installer - if you can then after this test, make the
+basic version of it that has the option to run the game as Vanilla, which will have no new guns, or... The twisted
+nightmare - won't call it Visceral, that is for RE games only - which will have our own changes included. then add the 5 pc
+strength options, loosely for now taking into account how the game runs on our settings. then add OFXR and AFW as optional.
+and a separate button that opens a txt file so people can tweak their own settings." 13:05: "even if there is no gain,
+please add the cheeky foviated dlss to the installer as well, it is a well known thing that people will ask for i'm sure."
+
+- **The mod (b205, installed):** `native/src/gameprofile.h/.cpp`: `sh2vr_profile.txt` in the profile, first word `vanilla`
+  or `nightmare`, read once at the start; no file = nightmare. Behind it: the new guns (newgun.cpp's tick and draw,
+  newgun_lying.cpp's pickup reach). `[verified-live 2026-12-27, pretend headset, n=1 start each]`: with the file the log says
+  "profile: VANILLA ..." and holds 0 newgun lines; without it "THE TWISTED NIGHTMARE ..." and 39. In play both times
+  (13.8 and 13.5 ms a frame at the pretend headset's own size). NOT looked at in the picture (that no gun lies in the
+  world); nothing else of ours is behind the switch yet. tests/gameprofile_test.cpp (7 checks).
+- **The launcher (built, NOT packed, NOT installed anywhere):** `launcher/src/choices_text.h`, `choices.h/.cpp`,
+  `menu.h/.cpp`, main.cpp; the readme's new section says what each choice does. `[compile-verified]` + by hand in a
+  `--test-root` folder `[measured, n=1 each]`: first choice writes the switch file, the warp file and the Strong preset as the
+  settings file; the same strength again leaves an edited settings file alone; a new strength keeps the old file beside
+  it; Cheeky's three files placed from the holding folder and taken out again; a test `play` says OFXR-Bridge would be
+  started; `uninstall` undoes 5 record lines. The window opens with the remembered choices (picture: launcher-window.png in
+  the pictures folder). 32 test programs pass (choices_test: 10 checks).
+- **Not done / open:** nobody has clicked the window's buttons by hand; PLAY from the window and OFXR-Bridge's real start
+  through the launcher were not run; the presets are still rough drafts (SH2-167); the game's own quality menu is not part
+  of a strength; pack.sh copies the presets but no package was made.
+
+## 10. Also today
+
+- Tefa, 12:35, of the power lines (SH2-065): "the wires looked superb, i only saw wire reflections in the car park, then
+  road to town and town itself there were none i could see later". The painted-wires table in the profile does hold the
+  town's cable meshes (401 meshes, WestCity and EastCity among them) `[measured]`, so the miss is not a short table: to be
+  found.
+- Lanes (unreleased 0.143.0, one local text commit, the Lanes window told): every new game is made to run in the
+  background right after the window (`/lm` step 3b); the music is no longer muted as a first job. Tefa's standing rules
+  file says the same since 13:10.

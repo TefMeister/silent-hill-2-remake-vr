@@ -13,3 +13,6 @@
 #r.Lumen.Reflections.DownsampleFactor                      2      # the mod's own
 #r.Lumen.ScreenProbeGather.DownsampleFactor                32     # the mod's own
 #r.VolumetricFog.GridPixelSize                             8      # the game's own fog grid
+
+# Added 2026-12-27:
+#r.Atmosphere.Quality                                      2      # the game's own sky (0 = a plainer sky, about 1.5 ms saved on our PC)

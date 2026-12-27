@@ -38,6 +38,7 @@ sed "s/{VERSION}/$VER/" "$REPO/mod/release/README.txt" > "$STAGE/README.txt"
 cp -r "$MODP/." "$STAGE/package/profile/"
 cp "$NATIVE/build/Release/sh2vr.dll" "$STAGE/package/profile/plugins/"
 cp "$REPO/mod/Paks/~mods/"*.pak "$STAGE/package/paks/"
+mkdir -p "$STAGE/package/presets" && cp "$LAUNCHER/presets/"sh2vr-preset-*.txt "$STAGE/package/presets/"   # 2026-12-27: the five PC strengths (choices.h)
 cp "$REPO/mod/licences/"* "$STAGE/licences/"
 python -I -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$AFW_ZIP" "$STAGE/uevr"
 rm -f "$STAGE/uevr/UEVRInjector.exe" "$STAGE/uevr/UEVRInjector.pdb" "$STAGE/uevr/UEVRInjector.dll.config"

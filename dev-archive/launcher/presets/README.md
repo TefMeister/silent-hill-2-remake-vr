@@ -24,3 +24,10 @@ and the copy step, and the two levers these files cannot reach: the game's own q
 was 0.4 ms shorter at 2, 0.6 at 4, 0.9 at 8, the standing picture unchanged; nobody has worn it. Meant for Strong (2), Mid-tier (4),
 Weak (8) once Tefa has judged it moving and with the flashlight. And by the step tables of four places: the fog is the second lever
 (0.7 to 2.2 ms), shadows only matter in open sunlit places, reflections cost nothing at the mod's settings.
+
+**Added 2026-12-27 (afternoon):** the launcher now offers the five (its window, or `--strength <name>`; `src/choices.h`): the chosen
+file is copied to the profile as `sh2vr_devcvars.txt`, the settings file its "Open my settings file" button opens, and copied
+again only when the strength changes (the file it replaces is kept beside it). Strong, Mid-tier and Weak got the day's biggest
+single find, `r.Atmosphere.Quality 0` (a plainer sky, about 1.5 ms on our PC; note 2026-12-27b). Still rough: no set is measured
+as a set or worn. The game's own quality menu can be set by a file after all (GameUserSettings.ini's GFXSettings line; Low is
+1.6 ms under Medium, High 1.3 over), which the launcher does not do yet.

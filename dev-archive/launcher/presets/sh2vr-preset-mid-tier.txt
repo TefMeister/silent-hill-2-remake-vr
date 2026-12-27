@@ -19,3 +19,6 @@ r.AmbientOcclusionLevels                                   0      # no contact s
 r.ViewDistanceScale                                        1      # the game's own view distance
 r.Shadow.CachedShadowsCastFromMovablePrimitives            0      # moving things cast no shadow from fixed lamps
 r.Shadow.PerObject                                         0      # no extra shadow pass per character
+
+# Added 2026-12-27 (measured on the pretend headset at 2044 x 2249 an eye, the car park; note 2026-12-27b):
+r.Atmosphere.Quality                                       0      # the sky's cloud layer drawn plainly: saves about 1.5 ms on our PC, the biggest single saving found; the sky is paler and flatter. NOT worn yet
