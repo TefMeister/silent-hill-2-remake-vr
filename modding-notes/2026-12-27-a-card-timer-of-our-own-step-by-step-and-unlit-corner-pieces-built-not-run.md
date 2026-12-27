@@ -304,3 +304,42 @@ screen as it is. So the one to wear is layers 48 or 64 at the stock cell size, n
 **The DLSS file 310.7 is NOT in**: the download door refused to note Tefa's "yes in advance to using dlss swapper" ("those
 words were not typed in this window"); not worked around. The DLL itself (not the zip) is
 sha256 1cdfdc957cb7fc9805500ca6793f607ef2d4dbd7c967feac70aca9caf382d0c0: YELLOW, scanner clean, NVIDIA-signed.
+
+## 12. After Tefa's answers (2026-12-27 10:48 to 11:20, pretend headset at 2044 x 2249, b202): the grid, the DLSS file 310.7, the menu rows [ID SH2-170]
+
+Tefa, 10:47: "on walls and just generally in the game world there is like a visible grid or like a screen door effect"
+(his answer to where the "dotted shadows" were); the DLSS file: "yes please", then the ticked "Yes, put it in"; the menu
+rows: "you please"; the wearing list: "that is tonight".
+
+**The grid: most likely the game's own sharpening on top of DLSS's fine speckle** `[inferred 2026-12-27 from pictures and a
+calculation; NOT seen in the final picture]`. Facts: (1) the picture DLSS hands back has NO grid on the walls of the room after
+the garage at inner 58 or 50 `[measured, pictures rwall.png]`; (2) `r.Tonemapper.Sharpen` reads **2** in the running game now
+and read 0.25 in the dump of 2026-12-26: Tefa's menu "Sharpen High" of this morning `[measured]`; (3) Unreal's sharpening adds
+(a dot minus the mean of its four neighbours) x that number: applied by calculation to the same wall pictures it turns the
+plain wall and the wallpaper into a regular fine stipple, clearly at 50, fainter at 58 (`rwall-sharp.png`, top row as DLSS
+hands it back, bottom row sharpened; left 58, right 50). The sharpening runs after the point our picture tool reads, so the
+real final picture was not photographed. It costs nothing (2 -> 0.5 and 2 -> 0: inside the noise). **To wear:**
+`r.Tonemapper.Sharpen 2`, `0.5`, `0` live at a wall, at inner 58 and 50.
+
+**The DLSS file 310.7.0.0 was in for one start and is OUT again** `[measured 2026-12-27, n=1 start, A/B/A each]`: the game
+starts, the process holds nvngx_dlss.dll 310,7,0,0. Car park frame 15.5 to 16.1 ms where the old file gave 14.0 to 15.2
+(n=1 start each, the base wanders: about +1 ms, not exact). With it: inner 58 -> 50 saves 0.64 to 0.78 card ms, 58 -> 54
+0.38. `r.NGX.DLSS.Preset` 5 -> 11 (K), 10 (J), 3 or 0 each cost a FURTHER 1.0 to 1.15 ms (and one 34 ms reading at the switch
+to 11); 11 at inner 50 is still 1.0 ms dearer than 5 at 58. Pictures (car, bench; n58p5, n50p5, n58p11, n50p11 against the
+old file's a58, a50): the grain figure the same within 0.5 points, nothing told apart by eye at this spot. **Plainly: inner
+50 with the newer model does NOT beat inner 58 with the old file; it is slower.** The game's own 3.7.0.0 is back (same hash
+as the copy in "D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27"); the newer file stays in the holding folder.
+The door: `safe_get.py allow` refused "yes please" typed in the window twice (said.py did not find it as typed: fault filed),
+took the ticked answer.
+
+**The game's menu rows live in PlayerProfile.sav as name + whole number** (`dev-archive/tools/profile_set.py`: show / set /
+restore, the game closed; saveswap swaps the profile too, so set AFTER `saveswap start`: `PROFILE_SET="..." startsim.sh`).
+Adv_ShadowQuality / TextureQuality / EffectsQuality / ShadersQuality 1 = Medium; Adv_LensFlares 2, Adv_ImageSharpening 2,
+Adv_DLSSQuality 2 (58 %), Adv_Supersampling 4 (DLSS), Adv_SSAO 0, Adv_SSR 0, Adv_SSSQuality 0.
+**All four rows on Low (0) + lens flares off: nothing to gain** `[measured 2026-12-27, n=1 start each, DISTURBED]`: the game's own
+card counter 12.5 to 12.9 ms on Medium, 12.0 to 12.4 on Low (0.4 at most); frame x load 15.8 to 16.1 against 16.0 to 16.1.
+Both starts ran at 19 to 21 ms a frame with the card only 78 % busy (something else on the PC held the frame; not found),
+so this is a weak reading: a saving over 1 ms would still have shown. What Low changed in the engine (against the dump of
+12-26; SSAO / SSR / sharpen lines are Tefa's own menu changes): material quality 1 -> 2, detail mode 2 -> 1, particles
+(Niagara 3 -> 2, spawn rate 0.5), anisotropy 8 -> 4, the see-through lighting grid 64 -> 48, sky samples halved, scene
+colour format 4 -> 3. The single rows were not run: the four together gave nothing.

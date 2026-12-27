@@ -1,0 +1,9 @@
+time	label	settings	was	A frame	A load	B frame	B load	A2 frame	A2 load	card ms as it is	card ms with it	saving card ms	saving frame ms	note	engine card ms as it is	engine card ms with it	saving by the engine's own timer
+10:57:05	DLSS 310.7, inner size 58 -> 50	r.ScreenPercentage=50	r.ScreenPercentage=58	15.90	96.14	15.15	96.00	16.00	96.04	15.33	14.54	0.78	0.80		14.68	13.46	1.21
+10:57:56	DLSS 310.7, inner size 58 -> 54	r.ScreenPercentage=54	r.ScreenPercentage=58	15.95	96.22	15.57	95.91	15.90	96.09	15.31	14.93	0.38	0.36		14.46	13.89	0.57
+10:58:46	DLSS 310.7, model 5 -> 11 (K)	r.NGX.DLSS.Preset=11	r.NGX.DLSS.Preset=5	16.20	95.87	34.55	55.48	16.10	95.82	15.48	19.17	-3.69	-18.40		14.65	16.01	-1.35
+10:59:37	DLSS 310.7, model 5 -> 10 (J)	r.NGX.DLSS.Preset=10	r.NGX.DLSS.Preset=5	16.10	95.96	17.07	96.14	15.90	96.22	15.37	16.41	-1.03	-1.07		14.68	15.57	-0.90
+11:00:27	DLSS 310.7, model 5 -> 3 (C)	r.NGX.DLSS.Preset=3	r.NGX.DLSS.Preset=5	15.90	96.13	17.05	96.39	15.90	96.09	15.28	16.43	-1.15	-1.15		14.54	15.73	-1.19
+11:01:18	DLSS 310.7, model 5 -> 0 (its own choice)	r.NGX.DLSS.Preset=0	r.NGX.DLSS.Preset=5	15.80	96.09	16.85	96.26	15.70	96.18	15.14	16.22	-1.08	-1.10		14.29	15.98	-1.69
+11:02:08	DLSS 310.7, model 11 at inner 50	r.NGX.DLSS.Preset=11 r.ScreenPercentage=50	r.NGX.DLSS.Preset=5 r.ScreenPercentage=58	15.63	96.23	16.70	96.09	15.65	96.09	15.04	16.05	-1.01	-1.06		14.28	15.67	-1.39
+11:02:58	DLSS 310.7, inner size 58 -> 50 (2)	r.ScreenPercentage=50	r.ScreenPercentage=58	15.53	96.04	14.85	96.23	15.55	96.14	14.93	14.29	0.64	0.69		13.94	13.35	0.60

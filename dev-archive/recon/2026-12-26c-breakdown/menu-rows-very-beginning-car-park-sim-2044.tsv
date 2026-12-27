@@ -1,0 +1,7 @@
+time	label	settings	was	A frame	A load	B frame	B load	A2 frame	A2 load	card ms as it is	card ms with it	saving card ms	saving frame ms	note	engine card ms as it is	engine card ms with it	saving by the engine's own timer
+11:07:00	BASE menu Medium, nothing switched (1)	r.ContactShadows=1	r.ContactShadows=1	19.70	81.91	21.13	76.87	19.70	79.96	15.94	16.25	-0.30	-1.43		12.66	12.05	0.61
+11:07:51	sharpen 2 -> 0.5	r.Tonemapper.Sharpen=0.5	r.Tonemapper.Sharpen=2	20.60	80.09	19.17	82.09	20.15	78.22	16.13	15.73	0.40	1.21	BASE MOVED -0.45	12.59	13.06	-0.47
+11:08:41	sharpen 2 -> 0	r.Tonemapper.Sharpen=0	r.Tonemapper.Sharpen=2	20.20	78.59	20.37	79.09	20.45	77.27	15.84	16.11	-0.27	-0.04		12.47	12.61	-0.14
+11:09:32	BASE menu Medium, nothing switched (2)	r.ContactShadows=1	r.ContactShadows=1	19.85	81.91	21.07	75.00	18.80	84.00	16.03	15.80	0.23	-1.74	BASE MOVED -1.05	12.89	12.09	0.79
+11:12:56	ALL FOUR ROWS LOW + lens flares off, nothing switched (1)	r.ContactShadows=1	r.ContactShadows=1	21.35	75.14	21.55	74.68	21.65	74.00	16.03	16.09	-0.06	-0.05		12.26	12.14	0.12
+11:13:45	ALL FOUR ROWS LOW + lens flares off, nothing switched (2)	r.ContactShadows=1	r.ContactShadows=1	21.15	75.86	21.20	76.09	21.10	76.73	16.12	16.13	-0.01	-0.08		12.35	11.99	0.36

@@ -15,3 +15,4 @@ Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm
 - plugins/sh2vr.dll: b201 + the picture tool's "out" mode (the finished eye picture at full size). Nothing changes without sh2vr_eyeshot.txt. Backup of what it replaced: "D:/SH2 builds/_backup-2026-12-27-1012-before-sh2vr-deploy".
 - Put back at the end, checked: sh2vr_devcvars.txt (byte for byte), the injector's config.txt (OpenXR_ResolutionScale 1.000000), the pretend headset's settings.json, the saves (14 files the same by hash). No switch file left (eyeshot, farstore).
 - The game's DLSS file is still its own 3.7.0.0.
+- 2026-12-27 10:55 to 11:05: the game's nvngx_dlss.dll was 310.7.0.0 for one start (SH2-170), then its own 3.7.0.0 was put back (same hash as the copy in "D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27"). PlayerProfile.sav was changed for single runs only and is byte for byte the copy of 10:48 again.
