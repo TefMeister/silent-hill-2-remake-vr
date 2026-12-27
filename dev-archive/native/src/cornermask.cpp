@@ -84,9 +84,22 @@ void build(const std::wstring& p) {
     }
     std::wifstream f(p.c_str());
     std::wstring line;
+    // 2026-12-27 (SH2-169): a line "material <the object's full name>" gives every piece AFTER it that surface, e.g. an
+    // UNLIT one: the default cube is a lit surface, so the bounce light and every lighting step still worked on the
+    // covered pixels (the 2026-11-10 measurement: only 18 % saved with the WHOLE view covered). An unlit surface is
+    // skipped by the lighting steps. "material none" = the shape's own surface again. A name not found: one log line.
+    API::UObject* material = nullptr;
+    int with_material = 0;
     while (std::getline(f, line)) {
         const size_t hash = line.find(L'#');
         if (hash != std::wstring::npos) line.erase(hash);
+        if (line.rfind(L"material ", 0) == 0) {
+            std::wstring name = line.substr(9);
+            while (!name.empty() && (name.back() == L' ' || name.back() == L'\r' || name.back() == L'\t')) name.pop_back();
+            material = name == L"none" ? nullptr : API::get()->find_uobject<API::UObject>(name);
+            if (material == nullptr && name != L"none") LOGW("%s cornermask: no such surface loaded: %s", TAG, narrow(name).c_str());
+            continue;
+        }
         double v[9];
         if (swscanf_s(line.c_str(), L"%lf %lf %lf %lf %lf %lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8]) != 9) continue;
         ue::Transform t;
@@ -95,6 +108,7 @@ void build(const std::wstring& p) {
         ue::call(comp, L"SetStaticMesh", {mesh});
         ue::call(comp, L"SetCollisionEnabled", {(int32_t)0});
         ue::call(comp, L"SetCastShadow", {false});
+        if (material != nullptr && ue::call(comp, L"SetMaterial", {(int32_t)0, material})) ++with_material;
         bool attached = false;
         ue::call_ret(comp, L"K2_AttachTo", {g_anchor, ue::name(L""), (int32_t)0, false}, attached);
         ue::call(comp, L"K2_SetRelativeLocationAndRotation", {ue::Vec3{v[0], v[1], v[2]}, ue::Rot{v[3], v[4], v[5]}, false});
@@ -103,7 +117,7 @@ void build(const std::wstring& p) {
         ue::call(comp, L"SetHiddenInGame", {false});
         g_pieces.push_back(comp);
     }
-    LOGI("%s cornermask: %zu piece(s) on the head, shape %s", TAG, g_pieces.size(), ue::name_of(mesh).c_str());
+    LOGI("%s cornermask: %zu piece(s) on the head, shape %s, %d with a surface of the file's choice", TAG, g_pieces.size(), ue::name_of(mesh).c_str(), with_material);
 }
 } // namespace
 
