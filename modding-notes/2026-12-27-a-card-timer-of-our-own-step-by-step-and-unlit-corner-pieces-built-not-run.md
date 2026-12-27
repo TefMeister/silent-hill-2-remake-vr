@@ -343,3 +343,5 @@ so this is a weak reading: a saving over 1 ms would still have shown. What Low c
 12-26; SSAO / SSR / sharpen lines are Tefa's own menu changes): material quality 1 -> 2, detail mode 2 -> 1, particles
 (Niagara 3 -> 2, spawn rate 0.5), anisotropy 8 -> 4, the see-through lighting grid 64 -> 48, sky samples halved, scene
 colour format 4 -> 3. The single rows were not run: the four together gave nothing.
+
+> **Correction 2026-12-27 12:20:** section 12's "all four rows on Low: nothing to gain" is WITHDRAWN: those runs were plain Medium (the game reads its menu levels from GameUserSettings.ini, not the profile). The real figures: note `2026-12-27b`, sections 1 and 2 (Low about 1.6 ms under Medium, High about 1.3 over).
