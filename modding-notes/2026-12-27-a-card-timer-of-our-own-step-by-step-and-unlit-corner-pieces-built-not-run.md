@@ -142,3 +142,25 @@ The installed file is registered as **b201** (= b200 + `farstore` + the timer pu
 - One odd reading at the town start (a frame time of 22.2 ms for one 14 s window, then 14.1, 13.7, 13.0 against 12.0 before): not
   explained; no crash, no hurt line. Kept out of the table.
 - The timer ran through four starts and about 55 minutes in all with 0 odd segments.
+
+
+## 9. Tefa's answers, 2026-12-27 09:10 (after the night's run)
+
+- **The game's own graphics menu, by his two screenshots** `[reported 2026-12-27]`: Advanced Quality Preset
+  Custom; Anti-Aliasing TXAA; Resolution Scalability 100 %; Shadows Quality **Medium**; Textures Quality **Medium**;
+  Shaders Quality **Medium**; Effects Quality **Medium**; Separate Translucency Off; Lens Flares **High**; Scene
+  Occlusion "Occlusion Queries"; Global Motion Blur Off; SSAO Off; SSR Off; SSS Quality Low; Image Sharpening
+  "Sharpen High". DLSS set to Balanced. So what we call "the mod as it is" (the Beefy preset) is the game's
+  MEDIUM, not its maximum: Max has real room above it and Low is one step below, not two.
+  Lens Flares High breaks the "every screen effect off in VR" rule: to be switched off by the VR build.
+- **The coarser fog grid** `[reported 2026-12-27]`: "looks ok but it shift around weirdly, is there anything to
+  mend this". Not tested yet; the candidates, none run: fewer depth slices in place of bigger cells
+  (r.VolumetricFog.GridSizeZ, cells stay small on screen), more weight on the fog's history
+  (r.VolumetricFog.HistoryWeight; steadier, may trail), the fog's jitter off (steady, may band).
+- **Asked**: DLSS Performance with the flaws made up for (dotted shadows, softer picture). He is asking; the
+  standing decision "never below Balanced" is his to lift, and he has not lifted it. Measured on the real headset
+  at the car park: inner 58 % -> 50 % = 0.83 ms. Candidates to make up for it, none run: an inner size between the
+  two (54 %), the newer DLSS model if the game's DLSS file can take it (not checked which version ships),
+  texture sharpness bias for the smaller inner picture, the sharpening step.
+- **His goal, in his words**: "i am thinking of anything to get the game running 72fps in the car park".
+- The real-headset run (question 10): "will do it later today".
