@@ -55,4 +55,16 @@ inline unsigned segments_of(const void* const* lists, const unsigned long long* 
     return dropped;
 }
 
+// One list's marks in the order it wrote them (a CHAIN): a segment runs from each mark to the next; the end mark starts
+// none. Left out and counted: a clock that ran backwards, a segment longer than max_ticks. `at` = the mark's place in the chain.
+inline unsigned chain_segments(const unsigned long long* keys, const unsigned long long* t, unsigned n, unsigned long long max_ticks, std::vector<Segment>& out) {
+    unsigned dropped = 0;
+    for (unsigned i = 0; i + 1 < n; ++i) {
+        if (keys[i] == KEY_END) continue;
+        if (t[i + 1] >= t[i] && t[i + 1] - t[i] <= max_ticks) out.push_back({keys[i], t[i + 1] - t[i], i});
+        else ++dropped;
+    }
+    return dropped;
+}
+
 } // namespace sh2vr::gputimer

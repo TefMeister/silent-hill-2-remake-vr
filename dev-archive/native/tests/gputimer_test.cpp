@@ -52,6 +52,16 @@ int main() {
     s.clear(); dropped = segments_of(l4, &kd, t, 1, 1000, s);
     check(dropped == 0 && s.empty(), "a mark alone is no segment");
 
+    // a chain: one list's own marks in order
+    const unsigned long long kk[] = {kd, kc, kd, KEY_END, kc, KEY_END};
+    const unsigned long long tt[] = {100, 130, 170, 180, 900, 950};
+    s.clear(); dropped = chain_segments(kk, tt, 6, 1000, s);
+    check(dropped == 0 && s.size() == 4 && s[0].ticks == 30 && s[1].ticks == 40 && s[2].ticks == 10 && s[3].ticks == 50 && s[3].at == 4, "a chain: each mark to the next, the end mark starts none");
+    const unsigned long long tb[] = {100, 90, 5000, 5001, 1, 2};
+    s.clear(); dropped = chain_segments(kk, tb, 6, 1000, s);
+    check(dropped == 2 && s.size() == 2, "a chain: a clock running backwards and an over-long segment are left out");
+    s.clear(); check(chain_segments(kk, tt, 1, 1000, s) == 0 && s.empty(), "a chain of one mark is nothing");
+
     std::printf("gputimer_test: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

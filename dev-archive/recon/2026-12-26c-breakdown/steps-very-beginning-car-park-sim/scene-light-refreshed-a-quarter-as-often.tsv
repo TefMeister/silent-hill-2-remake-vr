@@ -1,0 +1,3 @@
+# scene light refreshed a quarter as often | r.LumenScene.DirectLighting.UpdateFactor=64 r.LumenScene.Radiosity.UpdateFactor=256 | timed work as it is 11.57 ms, with it 11.52 ms
+saved ms	kind	key	hint	as it is	with it
+0.032	I	c00001cbab8077e0	indirect work	0.087	0.055

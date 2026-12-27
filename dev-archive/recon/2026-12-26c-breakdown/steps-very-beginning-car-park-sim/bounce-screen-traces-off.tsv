@@ -1,0 +1,6 @@
+# bounce screen traces off | r.Lumen.ScreenProbeGather.ScreenTraces=0 | timed work as it is 11.54 ms, with it 11.54 ms
+saved ms	kind	key	hint	as it is	with it
+-0.081	I	c00001cef5a136c0	indirect work	0.447	0.528
+0.056	I	c00001cbab379500	indirect work	0.056	0.000
+0.028	I	c00001cef4e94420	indirect work	0.256	0.228
+-0.024	C	800001cbad444c40	compute, largest job 180x198x1 groups	0.589	0.613

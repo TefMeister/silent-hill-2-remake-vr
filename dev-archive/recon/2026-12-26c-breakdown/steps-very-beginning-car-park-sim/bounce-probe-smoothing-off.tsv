@@ -1,0 +1,3 @@
+# bounce probe smoothing off | r.Lumen.ScreenProbeGather.SpatialFilterProbes=0 | timed work as it is 11.59 ms, with it 11.45 ms
+saved ms	kind	key	hint	as it is	with it
+0.073	I	c00001cbab554d00	indirect work	0.073	0.000

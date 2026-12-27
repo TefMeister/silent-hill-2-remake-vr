@@ -1,0 +1,8 @@
+# clouds and sky off | r.VolumetricCloud=0 r.SkyAtmosphere=0 | timed work as it is 11.62 ms, with it 11.58 ms
+saved ms	kind	key	hint	as it is	with it
+-0.180	I	c00001cef5a136c0	indirect work	0.450	0.630
+0.034	D	400001a21cb86893	draws into 836x919 at 836, 3 colour + depth	0.062	0.027
+0.025	C	800001cb968adb90	compute, largest job 8x8x4 groups	0.025	0.000
+-0.024	I	c00001cbab7db440	indirect work	0.387	0.411
+0.022	I	c00001cbab7f2930	indirect work	0.910	0.888
+0.022	I	c00001cef4e94420	indirect work	0.257	0.236

@@ -1,0 +1,4 @@
+# scene light bounces off | r.LumenScene.Radiosity=0 | timed work as it is 11.56 ms, with it 11.42 ms
+saved ms	kind	key	hint	as it is	with it
+0.116	I	c00001cbab7f1610	indirect work	0.116	0.000
+0.025	I	c00001cef5a136c0	indirect work	0.439	0.414
