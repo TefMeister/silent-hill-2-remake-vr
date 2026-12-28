@@ -64,3 +64,16 @@ Tefa's New Game at 23:41:59 crashed at the opening cutscene's first frame (23:42
 - The cure, b209 (`headhold.h`, test 6 of 6): the body is left alone while the load screen is up and in a cutscene's first second. NOT RUN.
   What a run has to show: New Game with a late key (9 s) at least 6 times without a crash (at 4 of 10 that is a 5 % chance if nothing were cured),
   the head right in the cutscene, no head in view after a load.
+
+## 7. The crash in play, a third time (SH2-145, F-668), and what ten crashes share
+
+b208's first start (Continue, the town start, James untouched) crashed at 23:47:26, 138 s after the game's start: exe + B8574F <- + 2AD52B3 <- + 2AD2B10
+<- + 2AFCF52, reading 0xD0. The guard of SH2-079 was standing; its "the manager was missing" never came.
+
+**All ten crashes under exe + 2AFCF52 (the streaming component's tick) came 136 to 141 s after the game's start** `[measured, n=10: seven at + 2AE8984
+(12-10 to 12-19), three at + B8574F (12-26 01:49, 12-27 01:24, tonight)]`: New Game or Continue, car park or town, standing or in the cutscene. No crash
+there at any other time. So it hangs on a clock, not on a place.
+- `[hypothesis]` the engine's first clean-up of unused objects after the load (about 60 s apart; here James appeared at 23:46:30, the crash was 56 s later):
+  something the streaming code still points at is thrown away then. To test: `obj gc` typed soon after a load, several starts; then with our own
+  objects (the three guns, the shadow body) left out one at a time.
+- For runs until it is cured: a start counts as up only after 150 s.
