@@ -662,6 +662,8 @@ void tick(float delta) {
         static bool said_fail = false;
         if (gpu_failed(&why) && !said_fail) { said_fail = true; LOGW("%s wirepaint: the pass switched itself off: %s", TAG, why != nullptr ? why : "?"); }
         if (g_said < 2000) { ++g_said; LOGI("%s wirepaint: in the last %.0f s: passes added for %u views (%u views without trustworthy numbers), %u trace pictures copied, %u views painted, %u skipped (the list's state not known), %u skipped (other); %llu list calls noted", TAG, settings::WIREPAINT_SAY_S, added, no_view, taken, painted, skip_list, skip_other, gpustate::calls_noted()); }
+        // 2026-12-28: it once stopped painting for the rest of a run and only a number in the line above said so
+        if (added > 100 && painted * 10 < added && g_said < 2000) { ++g_said; LOGW("%s wirepaint: ALMOST NOTHING IS PAINTED: %u of %u views in the last %.0f s", TAG, painted, added, settings::WIREPAINT_SAY_S); }
     }
 }
 

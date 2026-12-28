@@ -13,6 +13,7 @@
 
 #include "common.h"
 #include "gpustate.h"
+#include "pictureseats.h"
 #include "settings.h"
 #include "wirepaint_internal.h"
 
@@ -135,11 +136,13 @@ UINT g_heap_step = 0;
 ID3D12Resource* g_cb = nullptr; uint8_t* g_cb_map = nullptr; UINT g_cb_next = 0;
 // Our pictures, one set per SIZE of trace pictures. 2026-12-22, the first live run: the reflections function runs
 // several times a frame at different sizes (1672 x 920 and 836 x 460 on the pretend headset); one set remade at every
-// change made 3,358 pictures in 40 s. A set is made once and kept; SETS sizes at most, a further size is not painted.
+// change made 3,358 pictures in 40 s. A set is made once and kept; SETS sizes at a time. 2026-12-28: a further size takes
+// the seat idle longest (pictureseats.h has the why).
 constexpr int SETS = 6;
-struct PicSet { UINT64 w = 0; UINT h = 0; ID3D12Resource* copy[KINDS] = {}; DXGI_FORMAT fmt[KINDS] = {}; ID3D12Resource* out = nullptr; DXGI_FORMAT out_fmt = DXGI_FORMAT_UNKNOWN; };
+struct PicSet { ID3D12Resource* copy[KINDS] = {}; DXGI_FORMAT fmt[KINDS] = {}; ID3D12Resource* out = nullptr; DXGI_FORMAT out_fmt = DXGI_FORMAT_UNKNOWN; };
 PicSet g_pics[SETS];
-int g_pics_used = 0;
+seats::Seat g_seats[SETS];
+int g_seat_said = 0;
 struct SpanSet { ID3D12Resource* buf = nullptr; uint8_t* map = nullptr; };
 SpanSet g_sets[settings::WIREPAINT_SPAN_SETS];
 std::atomic<const char*> g_why{nullptr};
@@ -207,13 +210,28 @@ D3D12_CPU_DESCRIPTOR_HANDLE heap_at(UINT i) {
     return h;
 }
 
-// the set for pictures of this size: made on first ask, nullptr when every set is taken by another size
+template <typename T> void let_go(T*& p) { if (p != nullptr) { p->Release(); p = nullptr; } }
+void forget_afters_of(const PicSet* trace);
+
+// the set for pictures of this size: made on first ask; nullptr = none yet, and every seat was in use a moment ago
 PicSet* set_for(UINT64 w, UINT h, bool make) {
-    for (int i = 0; i < g_pics_used; ++i) if (g_pics[i].w == w && g_pics[i].h == h) return &g_pics[i];
-    if (!make || g_pics_used >= SETS) return nullptr;
-    PicSet& p = g_pics[g_pics_used++];
-    p.w = w; p.h = h;
-    return &p;
+    const uint64_t now = GetTickCount64();
+    int i = seats::find(g_seats, SETS, w, h);
+    if (i < 0) {
+        if (!make) return nullptr;
+        i = seats::seat_for_new(g_seats, SETS, now);
+        if (i < 0) return nullptr;
+        if (g_seats[i].taken) {
+            if (g_seat_said < 100) { ++g_seat_said; LOGI("%s wirepaint: picture set %d (%llu x %u, not used for %.1f s) is given to %llu x %u", TAG, i, (unsigned long long)g_seats[i].w, g_seats[i].h, (now - g_seats[i].used_ms) / 1000.0, (unsigned long long)w, h); }
+            forget_afters_of(&g_pics[i]);
+            for (ID3D12Resource*& r : g_pics[i].copy) let_go(r);
+            let_go(g_pics[i].out);
+        }
+        g_pics[i] = {}; g_seats[i] = {};
+        g_seats[i].taken = true; g_seats[i].w = w; g_seats[i].h = h;
+    }
+    g_seats[i].used_ms = now;
+    return &g_pics[i];
 }
 UINT heap_slot(const PicSet* p, int k) { return (UINT)(p - g_pics) * (KINDS + 1) + (UINT)k; }
 
@@ -222,7 +240,12 @@ ID3D12Resource* make_copy(int kind, const D3D12_RESOURCE_DESC& d) {
     if (d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D || d.SampleDesc.Count != 1) return nullptr;
     PicSet* p = set_for(d.Width, d.Height, true);
     if (p == nullptr) return nullptr;
-    if (p->copy[kind] != nullptr) return p->fmt[kind] == d.Format ? p->copy[kind] : nullptr;
+    if (p->copy[kind] != nullptr && p->fmt[kind] != d.Format) {   // the game changed the format (a menu setting): a new set, the old one goes when idle
+        g_seats[p - g_pics].stale = true;
+        p = set_for(d.Width, d.Height, true);
+        if (p == nullptr) return nullptr;
+    }
+    if (p->copy[kind] != nullptr) return p->copy[kind];
     D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_DEFAULT;
     D3D12_RESOURCE_DESC t = d; t.Flags = D3D12_RESOURCE_FLAG_NONE; t.MipLevels = 1; t.DepthOrArraySize = 1; t.Alignment = 0;
     ID3D12Resource* r = nullptr;
@@ -342,7 +365,7 @@ void probe_step(ID3D12GraphicsCommandList* l, PicSet* pics, const ViewNumbers& n
     }
     g_probe_numbers = n;
     g_probe_wait = PROBE_WAIT;
-    LOGI("%s wirepaint probe: ask %d taken on pictures of %llu x %u (the part looked at: %u x %u); the numbers follow in a few frames", TAG, asked, (unsigned long long)pics->w, pics->h, w, h);
+    LOGI("%s wirepaint probe: ask %d taken on pictures of %llu x %u (the part looked at: %u x %u); the numbers follow in a few frames", TAG, asked, (unsigned long long)g_seats[pics - g_pics].w, g_seats[pics - g_pics].h, w, h);
 }
 
 // which marker a picture is, by its odd size: -1 = none
@@ -403,17 +426,32 @@ bool paint(ID3D12GraphicsCommandList* l, ID3D12Resource* rad, const D3D12_RESOUR
 // our copy of the view's part of the handed-back picture, and the pass's result, which is copied back over that part.
 // The trace pictures it reads are the first pass's copies of the same view (the passes of one view run in a row).
 constexpr int AFTERS = 4;
-struct AfterSet { UINT w = 0, h = 0; const PicSet* trace = nullptr; ID3D12Resource* fin = nullptr; ID3D12Resource* out = nullptr; DXGI_FORMAT fmt = DXGI_FORMAT_UNKNOWN; };
+struct AfterSet { ID3D12Resource* fin = nullptr; ID3D12Resource* out = nullptr; DXGI_FORMAT fmt = DXGI_FORMAT_UNKNOWN; };
 AfterSet g_afters[AFTERS];
-int g_afters_used = 0;
+seats::Seat g_after_seats[AFTERS];
 std::atomic<unsigned> g_after_painted{0};
 UINT after_heap(const AfterSet* a, int k) { return (UINT)SETS * (KINDS + 1) + (UINT)(a - g_afters) * (KINDS + 1) + (UINT)k; }
 AfterSet* after_for(UINT w, UINT h, const PicSet* trace, bool make) {
-    for (int i = 0; i < g_afters_used; ++i) if (g_afters[i].w == w && g_afters[i].h == h && g_afters[i].trace == trace) return &g_afters[i];
-    if (!make || g_afters_used >= AFTERS) return nullptr;
-    AfterSet& a = g_afters[g_afters_used++];
-    a.w = w; a.h = h; a.trace = trace;
-    return &a;
+    const uint64_t now = GetTickCount64();
+    int i = seats::find(g_after_seats, AFTERS, w, h, trace);
+    if (i < 0) {
+        if (!make) return nullptr;
+        i = seats::seat_for_new(g_after_seats, AFTERS, now);
+        if (i < 0) return nullptr;
+        let_go(g_afters[i].fin); let_go(g_afters[i].out);
+        g_afters[i] = {}; g_after_seats[i] = {};
+        g_after_seats[i].taken = true; g_after_seats[i].w = w; g_after_seats[i].h = h; g_after_seats[i].with = trace;
+    }
+    g_after_seats[i].used_ms = now;
+    return &g_afters[i];
+}
+// the trace pictures of this set are about to go: the second pass's sets that read them go too (they were used with them, so are as idle)
+void forget_afters_of(const PicSet* trace) {
+    for (int i = 0; i < AFTERS; ++i) {
+        if (!g_after_seats[i].taken || g_after_seats[i].with != trace) continue;
+        let_go(g_afters[i].fin); let_go(g_afters[i].out);
+        g_afters[i] = {}; g_after_seats[i] = {};
+    }
 }
 
 struct AfterView { const Slot* slot = nullptr; PicSet* trace = nullptr; UINT w = 0, h = 0, x0 = 0, y0 = 0; };
