@@ -16,15 +16,20 @@ BOX = {"pane1 L": (456, 210, 498, 280), "pane2 L": (530, 215, 570, 285), "pane1 
 def now_is(name):
     try: return json.load(urllib.request.urlopen("http://127.0.0.1:8899/api/console/cvar?name=" + name, timeout=5)).get("float")
     except Exception: return None
-keep = open(CV, "rb").read(); touched = sorted({k for _, d in sets for k in d}); base = {k: now_is(k) for k in touched}
+keep = open(CV, "rb").read(); touched = sorted({k for _, d in sets for k in d if k[0] != "@"}); files = sorted({k for _, d in sets for k in d if k[0] == "@"})   # @lightshare=0 : the switch file sh2vr_lightshare.txt with a 0 in it, taken away again
+sw = lambda k: os.path.join(eyeshot.PROFILE, "sh2vr_" + k[1:] + ".txt"); assert not any(os.path.exists(sw(k)) for k in files), "a switch file is there already"
+base = {k: now_is(k) for k in touched}
 print("before:", base); assert all(v is not None for v in base.values()) and not os.path.exists(OFF)
 def put(d):
+    for k in files:
+        if k in d: open(sw(k), "w").write(d[k] + "\n")
+        elif os.path.exists(sw(k)): os.remove(sw(k))
     open(CV, "wb").write(keep.rstrip() + b"\n" + "".join(f"{k} {d.get(k, base[k]):g}\n" if not isinstance(d.get(k, base[k]), str) else f"{k} {d[k]}\n" for k in touched).encode())
 def place(): return re.findall(r"camera at ([-\d]+ [-\d]+ [-\d]+), yaw ([-\d]+) pitch ([-\d]+)", open(LOG, "rb").read()[-60000:].decode("utf-8", "replace"))[-1]
 try:
     open(OFF, "w").write("glasstest\n"); time.sleep(0.5); at = place()
     for name, d in sets:
-        put(d); time.sleep(3.0); got = {k.split(".")[-1]: now_is(k) for k in d}; fr = []
+        put(d); time.sleep(3.0); got = {k.split(".")[-1]: now_is(k) if k[0] != "@" else d[k] for k in d}; fr = []
         while len(fr) < n:
             if eyeshot.take(1.0): im = Image.open(eyeshot.BMP).convert("RGB"); im.load(); fr.append(np.asarray(im).astype(float).mean(2)); last = im
         last.save(os.path.join(out, name + ".png")); a = np.stack(fr); np.save(os.path.join(out, name + ".npy"), a.astype("float16")); s = []

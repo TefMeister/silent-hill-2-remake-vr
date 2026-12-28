@@ -30,3 +30,15 @@ lighting up and flashing". So: the whole room's light, not one pane. Not looked 
 ## 3. The power lines (SH2-065)
 
 Asked whether they stay put when moving: "power lines are great! really well done" `[verified-live 2026-12-28, Tefa, b207 with after 1, runs 1, part 1]`.
+
+## 4. What feeds the store: 17 sets tried, one lever `[measured 2026-12-28, n=1 round each, 12 pictures]`
+
+- **`r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget` 300 -> 0: still** (jump 0.3 to 1.0 %; two panes of the right eye settle
+  darker, 21 and 27 instead of 29 and 36). At 30 it still jumps (11 to 16 %). The see-through grid's own budget (200 -> 0): no effect.
+- No effect (the jump stays 4 to 25 %): surface light not re-lit (`DirectLighting/Radiosity.UpdateFactor` 100000), no card captures, no surface-cache
+  feedback, always fine / never fine / never coarse tracing (`SupersampleTileBRDFThreshold`, the two distances), `FixedJitterIndex` 0,
+  `TraceMeshSDFs` 0, the game's own `ScreenProbeGather.DownsampleFactor` 16, each eye its own blocking map (`lightshare` 0).
+- So `[inferred]`: every time an OLD entry of the store is traced again it comes out different, for a reason not found; the wall, lit by many entries,
+  averages it away, the glass shows one entry nearly raw. The right eye jumps about twice as much as the left, not explained.
+- Open before budget 0 can be a cure: do NEW places still get their light, does light that changes (flashlight, a door opened) lag behind? Tefa's look.
+  It would also save card time: the store's refresh was 0.4 to 0.9 ms on 2026-12-27 (SH2-168).
