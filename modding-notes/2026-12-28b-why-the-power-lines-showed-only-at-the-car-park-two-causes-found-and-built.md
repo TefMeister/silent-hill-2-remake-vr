@@ -60,3 +60,31 @@ walls, not power lines: left out on purpose. The table is the user's own (made f
   look at is taken again piece by piece all the time; with our CardCapturesPerFrame 300 that is 37 pieces a frame), `r.Shadow.CSM.MaxCascades` 2 -> 3.
 - The wire painting did not skip or fail in those minutes. Whether OFXR-Bridge matters at all is open: it was off only while the rows were High.
 - To do live: High by `profile_set.py`, stand at that spot, record, `flicker.py`; then the suspects one by one through `sh2vr_devcvars.txt`.
+
+## 7. The live check, real headset, b207, evening of 2026-12-28: both causes cured, a third one found
+
+**Cause 1 (lines laid at the world's zero point): cured** `[verified-live 2026-12-28, 2 runs]`. Road walk: 26/26, 36/36,
+121/121, 195/195, 193/188, 162/162 spans (before: 0 everywhere but the car park). Town: 8 of 10 stops the same as the
+loaded parts hold. The two short ones, (870, 47977) 201 of 240 and (-3859, 35699) 292 of 330: held there again, the
+missing part (EastCity_06, EastCity_10) answers "loaded yes, visible no", so its lines are rightly not laid.
+The town loads only after the big-map cutscene; a jump past it finds no streets.
+
+**Cause 2 (nothing painted after a change of the inner size): cured** `[verified-live, n=1 run, four changes]`:
+58, 67, pause menu, 58, 67: every view painted, 0 skipped. The inventory itself was not opened.
+
+**Cause 3, new: the mod gives up on the eye for the rest of the run.** When the eye is further than 100 m from James the
+place of the view's matrices is dropped and looked for again; after 200 tries (under 2 s) `find_matrices` gives up for good.
+Here my own jump (129 m) did it at 23:00:59; from then on 0 views painted, with no other sign. One older run has the same
+line (2026-12-24, 17:11:49), cause not looked into. Any scene whose camera is far from James could do it `[hypothesis]`.
+Put right in the running game by writing 0 over the mod's try counter and its give-up switch: found again at once,
+painting back. The code is NOT changed yet: it must never give up for good, only look less often.
+**So the flower shop comparison of four versions (`versions.py`, 23:04 to 23:06) shows four UNPAINTED pictures: void.**
+
+**What Tefa saw, standing in the street, James at (4054, 48572):** "i'm in the right spot, and power lines are not showing".
+Same view, painting back on as installed: still no line in the puddle, only the mirrored pole (the first pass does not
+reach a puddle's mirror core, as noted on 2026-12-22). With `after 1`, `runs 1`, `part 1`: three thin lines run through the
+puddle to the mirrored pole and two more on its left `[verified-live, n=1 spot, own eye picture]`. Tefa's look: asked.
+
+**Also seen:** `r.ScreenPercentage 67` is put in force at the main menu, but in play the size is 58 until the settings file is
+written again (both runs). One freeze of 12.2 s while loading after a far jump (n=1). Frame time at the road and in town
+13.9 to 14.8 ms without OFXR-Bridge.
