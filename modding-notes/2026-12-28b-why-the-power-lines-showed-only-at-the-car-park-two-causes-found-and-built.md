@@ -73,11 +73,13 @@ The town loads only after the big-map cutscene; a jump past it finds no streets.
 58, 67, pause menu, 58, 67: every view painted, 0 skipped. The inventory itself was not opened.
 
 **Cause 3, new: the mod gives up on the eye for the rest of the run.** When the eye is further than 100 m from James the
-place of the view's matrices is dropped and looked for again; after 200 tries (under 2 s) `find_matrices` gives up for good.
+place of the view's matrices is dropped and looked for again; after 200 tries `find_matrices` gave up for good. The tries were
+never set back when the eye was found, so the misses of a whole run added up `[read in the code]`: a long evening could get
+there without any jump.
 Here my own jump (129 m) did it at 23:00:59; from then on 0 views painted, with no other sign. One older run has the same
 line (2026-12-24, 17:11:49), cause not looked into. Any scene whose camera is far from James could do it `[hypothesis]`.
 Put right in the running game by writing 0 over the mod's try counter and its give-up switch: found again at once,
-painting back. The code is NOT changed yet: it must never give up for good, only look less often.
+painting back. Cured in the code by b208, section 8.
 **So the flower shop comparison of four versions (`versions.py`, 23:04 to 23:06) shows four UNPAINTED pictures: void.**
 
 **What Tefa saw, standing in the street, James at (4054, 48572):** "i'm in the right spot, and power lines are not showing".
@@ -88,3 +90,14 @@ puddle to the mirrored pole and two more on its left `[verified-live, n=1 spot, 
 **Also seen:** `r.ScreenPercentage 67` is put in force at the main menu, but in play the size is 58 until the settings file is
 written again (both runs). One freeze of 12.2 s while loading after a far jump (n=1). Frame time at the road and in town
 13.9 to 14.8 ms without OFXR-Bridge.
+
+## 8. Tefa's look, and b208
+
+Tefa, 23:15, walking the town in the headset with `after 1`, `runs 1`, `part 1`, with a picture of a puddle full of crossing
+lines beside the mirrored pole: **"these look all good!!"** `[verified-live 2026-12-28, Tefa, b207 + those three lines]`.
+Whether the lines shimmer while moving was asked and not answered separately.
+
+**b208** `[compile-verified, 35 test programs pass, never run in the game]`: (1) that version is the default now, also with no
+such lines in the settings file (`WIREPAINT_AFTER/PART/RUNS`); (2) the search for the eye never ends: 200 quick tries, then
+four a second, and a find sets the count back (`eyesearch.h`, `tests/eyesearch_test.cpp`). To check in the game: the far jump
+of 23:00:58 again, (870, 47977) to (-3859, 35699), and painting must be back by itself; the 20 s line says so.

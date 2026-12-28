@@ -1,4 +1,5 @@
 // wirepaint.cpp -- see wirepaint.h. The game-thread and render-thread halves.
+#include "eyesearch.h"
 #include "wirepaint.h"
 
 #include <windows.h>
@@ -40,7 +41,8 @@ std::atomic<float> g_dark{settings::WIREPAINT_DARK}, g_radius{settings::WIREPAIN
 std::atomic<int> g_test{0}, g_rel{1}, g_hit_mode{0}, g_depth_mode{0};
 double g_range_cm = settings::WIREPAINT_RANGE_CM;
 
-// ---- b154: the second pass and the cost keys (all 0 = exactly b150's behaviour) ----
+// ---- b154: the second pass and the cost keys (all 0 = exactly b150's behaviour; since b208 `after 1`, `part 1`, `runs 1` is the
+//      default: the version Tefa wore and kept, 2026-12-28 "these look all good!!") ----
 //   after 1      = a second painting AFTER the engine's resolve, time blend and smoothing, on the picture the reflections
 //                  function hands back, with the mirror direction only (a crisp line where the first pass gives a soft band)
 //   after 2      = the second painting alone (the first pass still copies, paints nothing): to compare
@@ -83,7 +85,7 @@ float g_file_in = 0.0f, g_scan_in = 0.0f, g_cull_in = 0.0f, g_say_in = settings:
 int g_next_set = 0, g_said = 0;
 
 void read_after_keys(const std::wstring& p, bool on) {
-    int after = 0, test = 0, rel = 0, part = 0, runs = 0; float dark = -1.0f;
+    int after = settings::WIREPAINT_AFTER, test = 0, rel = 0, part = settings::WIREPAINT_PART, runs = settings::WIREPAINT_RUNS; float dark = -1.0f;
     if (on) {
         std::wifstream f(p.c_str());
         std::wstring line;
@@ -344,8 +346,7 @@ std::atomic<unsigned> g_added{0}, g_no_view{0};
 
 // ---- the view's matrices, found by their shape (FViewMatrices: 4 x 4 of doubles, row vectors) ----
 int g_proj_at = -1, g_eye_at = -1;   // offsets in the view: the projection; the eye-to-world matrix
-bool g_matrix_gave_up = false;
-int g_matrix_tries = 0;
+eyesearch::Search g_eye_search;       // when to look for them (again): never given up (F-759)
 
 bool is_projection(const double* m) {
     return m[11] == 1.0 && m[15] == 0.0 && m[3] == 0.0 && m[7] == 0.0 && m[1] == 0.0 && m[4] == 0.0 &&
@@ -367,7 +368,8 @@ bool near_pawn(const double* m) {
 
 void find_matrices(const uint8_t* view) {
     static uint8_t bytes[settings::WIREPAINT_VIEW_SCAN_TO + 256];
-    if (g_matrix_gave_up || !g_pawn_known.load()) return;
+    const uint64_t now = GetTickCount64();
+    if (!g_pawn_known.load() || !g_eye_search.due(now)) return;
     if (!copy_guarded(bytes, view, sizeof bytes)) return;
     int proj = -1, eye = -1, rigid_seen = 0;
     for (unsigned o = settings::WIREPAINT_VIEW_SCAN_FROM; o + 128 <= settings::WIREPAINT_VIEW_SCAN_TO && (proj < 0 || eye < 0); o += 8) {
@@ -390,15 +392,14 @@ void find_matrices(const uint8_t* view) {
             if (near_pawn(m) && pair) eye = (int)o;
         }
     }
-    ++g_matrix_tries;
     if (proj >= 0 && eye >= 0) {
-        g_proj_at = proj; g_eye_at = eye;
+        g_proj_at = proj; g_eye_at = eye; g_eye_search.found();
         double p[16], e[16];
         std::memcpy(p, bytes + proj, sizeof p); std::memcpy(e, bytes + eye, sizeof e);
         LOGI("%s wirepaint: the view's matrices found by their shape: projection at view + 0x%X (%.4f, %.4f, off-centre %.4f, %.4f), eye-to-world at view + 0x%X (the eye at %.0f, %.0f, %.0f)", TAG, proj, p[0], p[5], p[8], p[9], eye, e[12], e[13], e[14]);
-    } else if (g_matrix_tries == 1 || g_matrix_tries == 200) {
-        LOGW("%s wirepaint: the view's matrices NOT found yet (try %d): projection %s, eye-to-world %s (%d turn-and-move matrices seen)", TAG, g_matrix_tries, proj >= 0 ? "found" : "not found", eye >= 0 ? "found" : "not found", rigid_seen);
-        if (g_matrix_tries >= 200) { g_matrix_gave_up = true; LOGW("%s wirepaint: giving up on the view's matrices: no pass is added", TAG); }
+    } else if (g_eye_search.miss(now)) {
+        LOGW("%s wirepaint: the view's matrices NOT found (miss %d in a row): projection %s, eye-to-world %s (%d turn-and-move matrices seen)%s", TAG, g_eye_search.missed, proj >= 0 ? "found" : "not found", eye >= 0 ? "found" : "not found", rigid_seen,
+             g_eye_search.slow() ? "; nothing is painted until they are, looked for four times a second from now on" : "");
     }
 }
 

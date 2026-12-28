@@ -49,6 +49,7 @@ constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at
 constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 8000.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
 constexpr float WIREPAINT_TEST_WIRE_RADIUS_CM = 6.0f;
 constexpr double WIREPAINT_CAMERA_NEAR_PAWN_CM = 10000.0;     // the matrix taken for "eye to world" must put the eye this near James
+constexpr int WIREPAINT_AFTER = 1, WIREPAINT_PART = 1, WIREPAINT_RUNS = 1;   // b208: the second pass beside the first (the lines in a puddle's mirror core), the view's part only, the half-size run only: worn and kept by Tefa 2026-12-28
 
 // ---- b154 (2026-12-22, SH2-065): the SECOND painting pass, after the engine's smoothing; the cost keys ----
 // The reflections function's filter branch ends with the call at exe + 0x3505F0B (to exe + 0x4006000, rcx = the frame
