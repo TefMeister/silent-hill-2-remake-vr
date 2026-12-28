@@ -10,6 +10,7 @@
 
 #include "common.h"
 #include "settings.h"
+#include "torchdim.h"
 #include "bridge.h"
 #include "ue.h"
 #include "uevr/API.hpp"
@@ -36,6 +37,9 @@ float g_share = settings::TORCH_SHARE;
 bool g_no_shadows = settings::TORCH_SHADOWS_OFF;
 bool g_shadows_put_off = false;
 int g_said_dim = 0;
+int g_caught = 0, g_caught_was = 0, g_said_fade = 0;   // SH2-183: values dimmed after the game's tick, before the picture
+float g_quiet = 0.0f;
+DWORD g_thread = 0;                               // the game thread (tick's): the lights are touched from no other
 bool g_in_hand = false;              // b055: taken in the left hand
 // where the light sits on the left controller: settings.h, or the six numbers of sh2vr_torchhand.txt in the profile
 // (`x y z pitch yaw roll`: cm and radians; read every 2 s, so it can be tuned while the game runs)
@@ -109,16 +113,16 @@ void read_file() {
 
 // The game writes the brightness itself now and then (switching on, the flicker near a monster): whatever it wrote
 // is taken as its own value and the share of it put in its place, so its own changes still show, dimmer.
-void hold(int k) {
+void hold(int k, bool before_picture) {
     API::UObject* light = g_lights[k];
     if (light == nullptr) return;
     float* now = ue::prop<float>(light, L"Intensity");
     if (now == nullptr) return;
-    if (g_ours[k] >= 0.0f && std::fabs(*now - g_ours[k]) <= 0.002f * (g_ours[k] > 1.0f ? g_ours[k] : 1.0f)) return;   // still ours
-    if (g_ours[k] < 0.0f && g_game[k] >= 0.0f && std::fabs(*now - g_game[k] * g_share) <= 0.002f) { g_ours[k] = *now; return; }
-    g_game[k] = *now;
-    if (std::fabs(g_share - 1.0f) < 0.0005f) { g_ours[k] = *now; return; }
-    g_ours[k] = g_game[k] * g_share;
+    torchdim::Lamp l{g_game[k], g_ours[k]};
+    const bool put = torchdim::step(l, *now, g_share);
+    g_game[k] = l.game; g_ours[k] = l.ours;
+    if (!put) return;
+    if (before_picture) ++g_caught;
     ue::call(light, L"SetIntensity", {g_ours[k]});
     if (g_said_dim < 30) { ++g_said_dim; LOGI("%s torch: light %d: the game's %.1f -> %.1f", TAG, k, g_game[k], g_ours[k]); }
 }
@@ -220,11 +224,22 @@ void tick(float delta) {
     }
     if (g_light == nullptr || !ue::alive(g_light)) { g_light = nullptr; return; }
     turn_body();
-    hold(0);
-    if (g_lights[1] != nullptr && ue::alive(g_lights[1])) hold(1);
+    g_thread = GetCurrentThreadId();
+    hold(0, false);
+    if (g_lights[1] != nullptr && ue::alive(g_lights[1])) hold(1, false);
+    if (g_caught != g_caught_was) { g_caught_was = g_caught; g_quiet = 0.0f; }
+    else if (g_caught > 0 && (g_quiet += delta) > 0.5f) {   // the fade is over: say how many of its values never reached the picture
+        if (g_said_fade < 20) { ++g_said_fade; LOGI("%s torch: a fade is over: %d value(s) of the game's dimmed before the picture (light now %.1f)", TAG, g_caught, g_ours[0]); }
+        g_caught = g_caught_was = 0;
+    }
 }
 
 void on_post_view(int view_index, void* position) {
+    // SH2-183: the last look at the brightness, after the game's tick has written its own and before the picture is drawn
+    if (g_light != nullptr && g_thread == GetCurrentThreadId() && ue::alive(g_light)) {
+        hold(0, true);
+        if (g_lights[1] != nullptr && ue::alive(g_lights[1])) hold(1, true);
+    }
     if (!settings::TORCH_BETWEEN_EYES || g_off || g_in_hand || g_light == nullptr || position == nullptr) return;   // in the hand: the pack's placement stands
     const int e = view_index & 1;
     std::memcpy(g_eye[e], position, sizeof g_eye[e]);   // FVector, three doubles (UE5)

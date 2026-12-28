@@ -109,3 +109,24 @@ brightness left / right eye `[measured 2026-12-29, n=1 round, 9 pictures]` (`flo
   about 4 by 3 m at (20.8k to 21.2k, 30.6k to 30.9k, -340), level RoadToSilentHill_02: one small place on the road to town. That it is a garage: to be
   seen there `[hypothesis]`. NOT the garage door of the town (-7305, 31050).
 - The older glass switch (`sh2vr_glassfix.txt`, SH2-091) is no way round the eye difference: it turned indoor glass white (F-700, Tefa 2026-12-26).
+
+## 10. The garage, 00:28 to 00:42 (real headset, b209, Tefa): NOT reproduced; today's flashing was most likely our own snapshots
+
+- The place is a garage indeed (a station wagon, a narrow window), James at (21022, 30818) `[verified-live]`. Reached by a **New Game, which did not
+  crash**: the first one on b209 (n=1; the log shows the body left alone until 1 s into the cutscene).
+- Shadows High at 00:34:56 (cascades 2 -> 3), Shaders High as well from 00:36:11 (FrontLayer 0 -> 1, card refresh 0 -> 0.125), OFXR off, budget 0. Our own
+  pictures (`flashwatch.py`, 3 times 16 in 8 s, James standing) are steady.
+- Tefa saw it flash ("have to move around a little ... not bright as i remembered, just flashing"), asked "or was that you taking snapshots?", and with no
+  more pictures taken after 00:36:27: "it ain't doing it today anymore. so it really must have been you taking shots of the game. and nothing since you stopped".
+  So the picture tool `eyeshot` can probably be SEEN in the headset `[reported, n=1; never tested on purpose]` (fault row of its own).
+- **It does not explain the night before:** the log of 2026-12-28 00:22 to 00:52 has no snapshot at all `[measured]`. F-753 stays open. What differs from that night: the
+  budget (0 now, 300 then), b209. NEXT (Claude alone): the garage, both rows High, budget 300, a recording of the window while James walks, NO snapshots.
+
+## 11. The flashlight at a constant 20 % (SH2-183, F-761), b210
+
+Tefa: "for the flashlight, i need it to be just a constant 20% strength if possible". Cause, from the log of 00:14 `[measured]` and the code: the game fades the
+lamp on over 2 frames (14.9, 67.2) and off over 16 (62.5 ... 0), writing its full value in every tick; ours ran only before the tick, so those frames were drawn
+at the game's value: off went 13.4 -> 62.5 -> 0. (Section 9's cure, "after the engine's tick", would have been too late: the picture is drawn inside that tick.)
+Cure: the same step once more in `torch::on_post_view`, after the game's tick and before the picture (`torchdim.h`; `torchdim_test.cpp` shows the flash in the old
+order and none in the new, 5 of 5) `[verified-numerically, compile-verified]`. b210 = budget 0 as a row + this; 37 test programs pass; INSTALLED 00:43, NOT RUN.
+In the game: the log line "torch: a fade is over: N value(s) of the game's dimmed before the picture" with N about 34 after switching off (2 lights, 16 to 17 frames).
