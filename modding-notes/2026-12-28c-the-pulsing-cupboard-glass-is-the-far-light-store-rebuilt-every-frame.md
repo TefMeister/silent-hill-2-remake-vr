@@ -31,7 +31,7 @@ lighting up and flashing". So: the whole room's light, not one pane. Not looked 
 
 Asked whether they stay put when moving: "power lines are great! really well done" `[verified-live 2026-12-28, Tefa, b207 with after 1, runs 1, part 1]`.
 
-## 4. What feeds the store: 17 sets tried, one lever `[measured 2026-12-28, n=1 round each, 12 pictures]`
+## 4. What feeds the store: 21 sets tried in all, one lever `[measured 2026-12-28, n=1 round each, 12 to 18 pictures]`
 
 - **`r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget` 300 -> 0: still** (jump 0.3 to 1.0 %; two panes of the right eye settle
   darker, 21 and 27 instead of 29 and 36). At 30 it still jumps (11 to 16 %). The see-through grid's own budget (200 -> 0): no effect.
@@ -42,3 +42,25 @@ Asked whether they stay put when moving: "power lines are great! really well don
   averages it away, the glass shows one entry nearly raw. The right eye jumps about twice as much as the left, not explained.
 - Open before budget 0 can be a cure: do NEW places still get their light, does light that changes (flashlight, a door opened) lag behind? Tefa's look.
   It would also save card time: the store's refresh was 0.4 to 0.9 ms on 2026-12-27 (SH2-168).
+
+## 5. Tefa's look with the budget at 0 (23:31 to 23:41, real headset, b207)
+
+- The cupboard glass stopped pulsing: **"1 yes"**. New rooms and the street light up as normal: "2 yeah" `[verified-live, Tefa, n=1 walk]`.
+- "although the cupboard glass did have the eye difference to where the shine was in left and right eye, now i'm in a spot where a light
+  reflection on the wall is doing the same thing. that was a previous fault by the way" (SH2-091's family; the spot on the wall: not noted, ask).
+- **"i tried the flower shop and that was great no eye difference"**: with the budget at 0 the flower shop's eye difference (SH2-091) was gone.
+- The flashlight: not looked at, the test save has none ("you have to put the old saves back for that").
+
+## 6. The New Game crash (SH2-142, F-665): not our three guns; our head fix is the new suspect
+
+Tefa's New Game at 23:41:59 crashed at the opening cutscene's first frame (23:42:02.5): exe + 4C60C37 <- + 49DABDD <- + 4AD784A, reading address 7.
+"yeah i've had it a few times where new game crashes the game". The log, the crash report and the saves of the run are kept outside the repo.
+
+- The three guns were NOT in the level this time `[measured]`: the suspicion of note 2026-12-26 section 6 is `[disproved]` as the only cause.
+- Every New Game on the shelves, by when `shadows.cpp` (the head made invisible) had run before the first frame `[measured, 15 starts]`:
+  **both of its passes (16 changes, 1 s later the 4 the game had made its own again) before it: 4 crashed of 10; only the first pass: 0 of 5.**
+- `[hypothesis]` the 4 are materials the game makes at run time for the cutscene; ours put over them leaves them to be thrown away while the
+  cutscene still points at them. The budget setting of section 5 was on, but the crash is older than it.
+- The cure, b209 (`headhold.h`, test 6 of 6): the body is left alone while the load screen is up and in a cutscene's first second. NOT RUN.
+  What a run has to show: New Game with a late key (9 s) at least 6 times without a crash (at 4 of 10 that is a 5 % chance if nothing were cured),
+  the head right in the cutscene, no head in view after a load.

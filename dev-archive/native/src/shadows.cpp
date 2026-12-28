@@ -12,7 +12,9 @@
 
 #include "common.h"
 #include "gun.h"
+#include "headhold.h"
 #include "ik.h"
+#include "loadscreen.h"
 #include "settings.h"
 #include "ue.h"
 
@@ -30,6 +32,8 @@ std::vector<int32_t> g_head_slots;          // the body's head material slots, f
 bool g_head_slots_known = false;
 std::vector<API::UObject*> g_head_mats;     // each head slot's own material, put back while a cutscene plays on the flat screen (2026-11-12)
 bool g_head_shown = false;
+bool g_held = false;                        // the body is being left alone right now (headhold.h)
+int g_held_said = 0;
 bool g_copy_holds_head = false;             // the shadow body carries the head slots' own (run-time) materials
 bool g_cut_want = false;                    // the head shown: a cutscene has run for CUTSCENE_BODY_DELAY_S
 float g_cut_for = 0.0f;                     // how long the current cutscene has run
@@ -249,7 +253,16 @@ void tick(float delta) {
     if (!ue::alive(g_body)) { if (auto** b = ue::prop<API::UObject*>(pawn, L"Mesh")) g_body = ue::alive(*b) ? *b : nullptr; }
     if (!ue::alive(g_body)) return;
     if (settings::SHADOWS_WEAPON_ON_TORCH) weapon_channel();
-    if (settings::SHADOWS_HEAD_IN_SHADOW) { body_fix(); if (g_head_slots_known) make_copy(); }
+    if (!settings::SHADOWS_HEAD_IN_SHADOW) return;
+    // b209 (SH2-142, F-665): not behind the load screen and not on a cutscene's first frames: New Game crashed there
+    if (headhold::hold(loadscreen::up(), cutscreen::active(), g_cut_for, settings::CUTSCENE_BODY_DELAY_S)) {
+        if (!g_held) { g_held = true; if (++g_held_said <= 20) LOGI("%s shadows: James's body is left alone (%s)", TAG, cutscreen::active() ? "a cutscene has just begun" : "the load screen is up"); }
+        g_since = settings::SHADOWS_EVERY_S - headhold::LOOK_AGAIN_S;
+        return;
+    }
+    if (g_held) { g_held = false; if (g_held_said <= 20) LOGI("%s shadows: James's body may be touched again (%s)", TAG, cutscreen::active() ? "in a cutscene" : "in play"); }
+    body_fix();
+    if (g_head_slots_known) make_copy();
 }
 
 } // namespace sh2vr::shadows
