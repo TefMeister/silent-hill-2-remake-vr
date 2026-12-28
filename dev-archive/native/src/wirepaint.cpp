@@ -1,4 +1,4 @@
-// wirepaint.cpp -- see wirepaint.h. The game-thread and render-thread halves. [compile-verified 2026-12-22, NOT run]
+// wirepaint.cpp -- see wirepaint.h. The game-thread and render-thread halves.
 #include "wirepaint.h"
 
 #include <windows.h>
@@ -21,6 +21,7 @@
 #include "uevr/API.hpp"
 #include "wirepaint_internal.h"
 #include "wirepaint_math.h"
+#include "wireplace.h"
 
 namespace sh2vr::wirepaint {
 
@@ -64,11 +65,16 @@ std::wstring profile(const wchar_t* f) { return appdata_dir() + L"\\" + settings
 // the game thread: the file, the table, the cables, the near spans
 // =====================================================================================================================
 struct Span { ue::Vec3 p0, p2, s; };                       // in the mesh's own space, or in the world
-struct Cable { int mesh = -1; std::vector<Span> spans; };  // a loaded cable component's spans in the world
+// a loaded cable component and its spans in the world. 2026-12-28: asked where it is in EVERY scan; one the game has not put
+// into the world yet has no spans, a twin (the same mesh at the same place, left over from the world before a death or a
+// load) gives none to the pass (wireplace.h has the why)
+struct Cable { int mesh = -1; bool placed = false, twin = false; unsigned scan = 0; wireplace::Where at; std::vector<Span> spans; };
+struct MeshSeen { int index = -1; int32_t name = 0, number = 0; };   // which table entry a loaded mesh is; its name, since another mesh can move in at its address
 std::vector<std::wstring> g_mesh_names;
 std::vector<std::vector<Span>> g_mesh_spans;
 std::unordered_map<std::wstring, int> g_mesh_index;
-std::unordered_map<API::UObject*, int> g_mesh_seen;
+std::unordered_map<API::UObject*, MeshSeen> g_mesh_seen;
+unsigned g_scan_no = 0;
 std::unordered_map<API::UObject*, Cable> g_cables;
 int32_t g_mesh_offset = -1;
 FILETIME g_table_time{};
@@ -194,39 +200,65 @@ void scan() {
         g_mesh_offset = p->get_offset();
     }
     for (API::UObject* m : API::UObjectHook::get_objects_by_class(sm, false)) {
-        if (g_mesh_seen.count(m)) continue;
+        const API::FName* fname = m->get_fname();
+        const auto known = g_mesh_seen.find(m);
+        if (known != g_mesh_seen.end() && known->second.name == fname->comparison_index && known->second.number == fname->number) continue;
         const std::string n = ue::name_of(m);
         const size_t dot = n.rfind('.');
         int idx = -1;
-        if (dot != std::string::npos && n.find("CableConnect") != std::string::npos) {
+        if (dot != std::string::npos) {   // any mesh the table names: the merged bundles and, since 2026-12-28, the loose single wires (CableX..)
             const std::string s = n.substr(dot + 1);
             const auto it = g_mesh_index.find(std::wstring(s.begin(), s.end()));
             if (it != g_mesh_index.end()) idx = it->second;
         }
-        g_mesh_seen[m] = idx;
+        g_mesh_seen[m] = {idx, fname->comparison_index, fname->number};
     }
-    for (auto it = g_cables.begin(); it != g_cables.end();) { if (!ue::alive(it->first)) it = g_cables.erase(it); else ++it; }
-    size_t added = 0;
+    ++g_scan_no;
+    size_t added = 0, laid = 0, waiting = 0, twins = 0;
     for (API::UObject* c : API::UObjectHook::get_objects_by_class(smc, false)) {
         auto* m = *reinterpret_cast<API::UObject**>(reinterpret_cast<uintptr_t>(c) + g_mesh_offset);
         if (m == nullptr) continue;
         const auto it = g_mesh_seen.find(m);
-        if (it == g_mesh_seen.end() || it->second < 0 || g_cables.count(c)) continue;
+        if (it == g_mesh_seen.end() || it->second.index < 0) continue;
         ue::Vec3 at{}, sc{1, 1, 1};
         ue::Rot r{};
         if (!ue::call_ret(c, L"K2_GetComponentLocation", {}, at) || !ue::call_ret(c, L"K2_GetComponentRotation", {}, r)) continue;
         ue::call_ret(c, L"K2_GetComponentScale", {}, sc);
+        const wireplace::Where now{{at.x, at.y, at.z}, {r.pitch, r.yaw, r.roll}, {sc.x, sc.y, sc.z}};
+        Cable& cab = g_cables[c];
+        cab.scan = g_scan_no;
+        const wireplace::Do what = wireplace::step(cab.placed, cab.mesh, cab.at, it->second.index, now);
+        if (what == wireplace::Do::KEEP) continue;
+        cab.spans.clear();
+        cab.placed = what == wireplace::Do::PLACE;
+        if (!cab.placed) continue;
         ue::Vec3 x, y, z;
         axes(r, x, y, z);
-        Cable& cab = g_cables[c];
-        cab.mesh = it->second;
+        cab.mesh = it->second.index;
+        cab.at = now;
+        ++laid;
         for (const Span& s : g_mesh_spans[cab.mesh]) {
             const ue::Vec3 a = turned(s.p0, x, y, z, sc), b = turned(s.p2, x, y, z, sc);
             cab.spans.push_back({{at.x + a.x, at.y + a.y, at.z + a.z}, {at.x + b.x, at.y + b.y, at.z + b.z}, turned(s.s, x, y, z, sc)});
         }
         added += cab.spans.size();
     }
-    if (added > 0 && g_said < 200) { ++g_said; LOGI("%s wirepaint: %zu spans of newly loaded cables placed in the world (%zu cables loaded)", TAG, added, g_cables.size()); }
+    // gone since the last scan (unloaded, or it shows another mesh now); then the twins among what is left
+    std::vector<const Cable*> firsts;
+    for (auto it = g_cables.begin(); it != g_cables.end();) {
+        Cable& cab = it->second;
+        if (cab.scan != g_scan_no) { it = g_cables.erase(it); continue; }
+        cab.twin = cab.placed && std::any_of(firsts.begin(), firsts.end(), [&](const Cable* f) { return f->mesh == cab.mesh && wireplace::twins(f->at, cab.at); });
+        if (cab.placed && !cab.twin) firsts.push_back(&cab);
+        waiting += !cab.placed;
+        twins += cab.twin;
+        ++it;
+    }
+    static size_t s_waiting = 0, s_twins = 0;
+    if ((added > 0 || waiting != s_waiting || twins != s_twins) && g_said < 400) {
+        ++g_said; s_waiting = waiting; s_twins = twins;
+        LOGI("%s wirepaint: %zu cables laid in the world (%zu spans); %zu loaded, %zu of them not in the world yet, %zu twins left out", TAG, laid, added, g_cables.size(), waiting, twins);
+    }
 }
 
 GpuSpan to_gpu(const ue::Vec3& p0, const ue::Vec3& p2, const ue::Vec3& s, const ue::Vec3& anchor, float radius) {
@@ -241,7 +273,7 @@ GpuSpan to_gpu(const ue::Vec3& p0, const ue::Vec3& p2, const ue::Vec3& s, const 
     return g;
 }
 
-// the spans within range of James, nearest first, into the next buffer; then that buffer is the one new frames use
+// the spans within range of James, the ones in the nearest puddles first (wireplace.h), into the next buffer; then that buffer is the one new frames use
 void cull() {
     API::UObject* pawn = API::get()->get_local_pawn(0);
     ue::Vec3 james{};
@@ -249,7 +281,8 @@ void cull() {
     g_pawn[0].store(james.x); g_pawn[1].store(james.y); g_pawn[2].store(james.z);
     g_pawn_known.store(true);
     const ue::Vec3 anchor{std::round(james.x / 100.0) * 100.0, std::round(james.y / 100.0) * 100.0, std::round(james.z / 100.0) * 100.0};
-    struct Near { double d; const Span* s; };
+    struct Near { double puddle; const Span* s; };
+    const double feet = james.z - settings::WIREPAINT_PAWN_TO_GROUND_CM, here[2] = {james.x, james.y};
     std::vector<Near> near_;
     const float radius = g_radius.load();
     static GpuSpan out[settings::WIREPAINT_MAX_SPANS];
@@ -261,15 +294,18 @@ void cull() {
         out[n++] = to_gpu({james.x, james.y - half, james.z + up}, {james.x, james.y + half, james.z + up}, {0, 0, -sag}, anchor, settings::WIREPAINT_TEST_WIRE_RADIUS_CM);
     } else {
         for (const auto& [c, cab] : g_cables) {
+            if (cab.twin) continue;
             for (const Span& s : cab.spans) {
                 // the span's middle against James, less half its length: a long span whose end is near still counts
                 const double mx = (s.p0.x + s.p2.x) * 0.5 - james.x, my = (s.p0.y + s.p2.y) * 0.5 - james.y, mz = (s.p0.z + s.p2.z) * 0.5 - james.z;
                 const double lx = s.p2.x - s.p0.x, ly = s.p2.y - s.p0.y, lz = s.p2.z - s.p0.z;
                 const double d = std::sqrt(mx * mx + my * my + mz * mz) - 0.5 * std::sqrt(lx * lx + ly * ly + lz * lz);
-                if (d < g_range_cm) near_.push_back({d, &s});
+                if (d >= g_range_cm) continue;
+                const double a[3] = {s.p0.x, s.p0.y, s.p0.z}, b[3] = {s.p2.x, s.p2.y, s.p2.z};
+                near_.push_back({wireplace::span_puddle(a, b, here, feet, settings::WIREPAINT_EYE_CM), &s});
             }
         }
-        std::sort(near_.begin(), near_.end(), [](const Near& a, const Near& b) { return a.d < b.d; });
+        std::sort(near_.begin(), near_.end(), [](const Near& a, const Near& b) { return a.puddle < b.puddle; });
         for (const Near& e : near_) {
             if (n >= settings::WIREPAINT_MAX_SPANS) break;
             out[n++] = to_gpu(e.s->p0, e.s->p2, e.s->s, anchor, radius);

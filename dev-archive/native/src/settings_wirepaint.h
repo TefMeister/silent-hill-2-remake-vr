@@ -41,6 +41,8 @@ constexpr float WIREPAINT_FOG_CM = 6000.0f;                   // the wire fades 
 constexpr float WIREPAINT_SHARP = 1.0f;                        // how far a ray near a level mirror's direction is pulled onto it ("sharp N", 0..1; 0 = the engine's own ray)
 constexpr float WIREPAINT_SHARP_WITHIN_DEG = 35.0f;           // ... and how near it must lie for that ("within N", degrees): the road and puddles, not walls
 constexpr float WIREPAINT_CULL_S = 0.5f;                      // the near spans are picked again this often
+constexpr double WIREPAINT_PAWN_TO_GROUND_CM = 90.0;          // the pawn's place is his middle: 107 where his feet read 17 (note 2026-12-22, section 6)
+constexpr double WIREPAINT_EYE_CM = 170.0;                    // his eyes over the ground: which puddle shows which wire (wireplace.h)
 constexpr float WIREPAINT_SCAN_S = 3.0f;                      // the loaded cables are looked for this often
 constexpr float WIREPAINT_FILE_S = 1.0f;                      // the switch file is read this often
 constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at most this often while on
