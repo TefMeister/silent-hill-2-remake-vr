@@ -77,3 +77,21 @@ there at any other time. So it hangs on a clock, not on a place.
   something the streaming code still points at is thrown away then. To test: `obj gc` typed soon after a load, several starts; then with our own
   objects (the three guns, the shadow body) left out one at a time.
 - For runs until it is cured: a start counts as up only after 150 s.
+
+## 8. The eye difference on glass (SH2-091) is the same noise, one roll of the dice per eye
+
+Tefa, 00:07, in the flower shop, looking at the corner pane: "they are just scattered around, but always the same spot ... it is the window at the
+back, one eye has a lot of light reflecting from it, the other doesn't" (b209, budget 0). James at (3910, 50083), yaw -38; two strips of that pane,
+brightness left / right eye `[measured 2026-12-29, n=1 round, 9 pictures]` (`flower-shop-corner-still-refreshing-still.jpg`):
+
+| | strip 3 | strip 4 |
+| --- | --- | --- |
+| budget 0, as he stood there | 44 / 58 | 65 / 77 |
+| budget 300 (the game's) | each eye jumps by itself, range 52 / 45 % | range 69 / 56 % |
+| budget 0 again, 8 s later | 41 / 42 | 50 / 65 |
+
+- Each eye keeps its own far-light store. While it refreshes, each eye's shine jumps on its own (the pulse); with the budget at 0 each eye stops on
+  whatever its last trace gave, and keeps it: a steady difference, another one after each freeze.
+- So "flower shop ... great no eye difference" (section 5) was chance, not a cure. Budget 0 cures the pulse only.
+- What would cure both: (a) one store for both eyes (the right eye reads the left eye's; `lightshare.h` says the store sits inside each eye's record,
+  not behind a pointer, so this is new work), or (b) finding why the same entry traces differently each time.

@@ -13,6 +13,7 @@ sets = [(a.split(":")[0], dict(kv.split("=") for kv in a.split(":")[1].split(","
 CV, OFF, LOG = (os.path.join(eyeshot.PROFILE, f) for f in ("sh2vr_devcvars.txt", "sh2vr_notune.txt", "log.txt"))
 W0, H0 = 1228, 670   # the boxes were read off a picture of this size (inner size 58); at another size they are scaled with it
 BOX = {"pane1 L": (456, 210, 498, 280), "pane2 L": (530, 215, 570, 285), "pane1 R": (950, 210, 992, 280), "pane2 R": (1025, 215, 1063, 285), "wall": (270, 200, 340, 300), "window": (80, 220, 180, 270)}
+if os.environ.get("BOXES"): BOX = {b.split(":")[0]: tuple(int(v) for v in b.split(":")[1].split(",")) for b in os.environ["BOXES"].split(";")}   # BOXES="name:x0,y0,x1,y1;..." : other spots
 def now_is(name):
     try: return json.load(urllib.request.urlopen("http://127.0.0.1:8899/api/console/cvar?name=" + name, timeout=5)).get("float")
     except Exception: return None
