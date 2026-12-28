@@ -95,3 +95,17 @@ brightness left / right eye `[measured 2026-12-29, n=1 round, 9 pictures]` (`flo
 - So "flower shop ... great no eye difference" (section 5) was chance, not a cure. Budget 0 cures the pulse only.
 - What would cure both: (a) one store for both eyes (the right eye reads the left eye's; `lightshare.h` says the store sits inside each eye's record,
   not behind a pointer, so this is new work), or (b) finding why the same entry traces differently each time.
+
+## 9. Tefa's answers, 2026-12-29 about 00:17 (real headset, b209, own saves, the prison)
+
+- **James's head after a load (SH2-142):** "i didn't when i loaded the prison save": no head or hair seen while the save faded in, with the body left
+  alone until the load screen has gone `[verified-live, Tefa, n=1]`. The New Game itself: still not run on b209.
+- **The flashlight with the budget at 0 (SH2-159):** "can't see anything wrong with the flashlight". With "1 yes 2 yeah" of section 5 all three doubts of
+  section 4 are answered, so the budget is a row of the build from b210 (`tuning.cpp`; `sh2vr_notune.txt` = the game's 300 again).
+- **The flashlight's flick (SH2-183, F-761, on hold):** "the default brightness comes back just a flick and then powers off or dims when turning it on";
+  "was always there, i just couldn't decide if i actually liked it or not". Tefa decides; nothing changed. Cause `[inferred-static]`: the game fades the
+  lamp over some frames, writing its full value every frame after our tick has dimmed it (log 00:14:14: 31.9, 27.8, 23.1, 18.9, 14.9 one frame apart).
+- **Where the room flashed (SH2-179, F-753):** "it was the garage?". His log of 2026-12-28 has James at the two menu changes, and for minutes around them, inside
+  about 4 by 3 m at (20.8k to 21.2k, 30.6k to 30.9k, -340), level RoadToSilentHill_02: one small place on the road to town. That it is a garage: to be
+  seen there `[hypothesis]`. NOT the garage door of the town (-7305, 31050).
+- The older glass switch (`sh2vr_glassfix.txt`, SH2-091) is no way round the eye difference: it turned indoor glass white (F-700, Tefa 2026-12-26).

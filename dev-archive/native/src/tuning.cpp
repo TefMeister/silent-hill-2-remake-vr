@@ -26,6 +26,12 @@ constexpr Row ROWS[] = {
     // the 2026-11-13 judgement was made indoors. Pictures: modding-notes/2026-11-22b. The game's own 1 stays.
     {L"r.DistanceFieldAO", 0.0f},                                             // game: 1
     {L"r.Lumen.ScreenProbeGather.DownsampleFactor", 32.0f},                   // game: 16
+    // b210 (2026-12-29, row SH2-159, F-701, the pulsing cupboard glass): the far-light store traces no OLD entry again (game:
+    // up to 300 a frame). Every new trace of the same entry came out different and glass shows one entry nearly raw, so the
+    // panes jumped 4 to 25 % from frame to frame; with 0: 0.3 to 1 %. New entries are still traced. Tefa, worn 2026-12-28/29:
+    // the pulse "stopped", new rooms and the street as normal, flashlight: "can't see anything wrong". Not cured by it: each
+    // eye has a store of its own, so the shine on glass can differ between the eyes (SH2-091; note 2026-12-28c section 8).
+    {L"r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget", 0.0f},
     // 2026-11-22 (Tefa: "ray tracing off for good yes, we build it around rt off"): the game puts these back to 1 from its
     // own Raytracing setting (the file rewrote itself to On at exit), so they sit here, where they are looked at again
     {L"r.Lumen.HardwareRayTracing", 0.0f},                                    // game: 1 (ray-traced light)
