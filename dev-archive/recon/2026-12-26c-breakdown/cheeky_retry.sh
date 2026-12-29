@@ -8,7 +8,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 P="$APPDATA/UnrealVRMod/SHProto-Win64-Shipping"
 G="/c/Steam/steamapps/common/SILENT HILL 2/SHProto/Plugins/DLSS/Binaries/ThirdParty/Win64/nvngx_dlss.dll"
-OLD="D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27/nvngx_dlss.dll"; NEW="D:/SH2 builds/dlss-holding/nvngx_dlss.dll"
+OLD="D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27/nvngx_dlss.dll"; NEW="D:/SH2 builds/dlss-holding/release-310.7.0-from-nvidia/nvngx_dlss.dll"
 O="$HERE/tools-very-beginning-car-park-sim-2044.tsv"
 run() {   # run <on|off> <label> [extra test]
   if [ "$1" = on ]; then printf 'disableMod=0\n' > "$P/data/cheeky.txt"; else printf 'disableMod=1\n' > "$P/data/cheeky.txt"; fi

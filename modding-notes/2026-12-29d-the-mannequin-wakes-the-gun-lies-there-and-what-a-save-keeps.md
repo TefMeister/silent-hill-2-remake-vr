@@ -241,3 +241,11 @@ empty with 10 rounds in the bag; its body is gone after a load. Not looked at: t
 - **Vanilla:** box at the game's own place, no gun, no mannequin, no line of the list in the log; facing and the short end work there too (2 of 2) `[verified-live, n=1]`. The box's new place is kept by the
   save itself: a Twisted Nightmare save opened in Vanilla would have it at the desk's far end `[inferred]`.
 - 42 desk tests pass. Not seen: the opening cutscene's end, Angela's scene, a real headset's frame rate, Tefa's own eyes.
+
+## 17. NVIDIA's text gone: the normal DLSS file is in (19:02 to 19:08, Tefa: "15 yes of course")
+
+- The developer copy (69,725,808 bytes) went out and is kept aside; NVIDIA's normal copy of the same 310.7.0 (58,977,904 bytes, sha256 be6e434a94ca) is in. The running game holds exactly that file
+  `[measured]`, and our setting still puts the picture model to 11 at the start (the mod's own log).
+- **The text is gone** `[verified-live 2026-12-29, n=1]`: the same scene filmed with both files; with the old one a row of small text stands at the bottom right of each eye, in play and in the cutscene; with the
+  new one nothing (`dlsstext.py`, `f784-compare.jpg`). A plain picture from the connector does not show that text even with the old file: only the film of both eyes does.
+- The frame cost of the normal copy was not measured. The installer (SH2-173) must fetch the normal copy: NVIDIA's kit on GitHub, tag v310.7.0, folder `lib/Windows_x86_64/rel`, never `dev`.
