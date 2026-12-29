@@ -64,3 +64,13 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
 - Pretend head: game yaw = minus the simulator's raw yaw (raw +90 = James faces -90). James turns with it `[measured]`.
 - A removed spawner stays in the object list for about a minute, without a figure.
 - The radio: `SHRadio.SetEnemyIgnored(InEnemyPawn, bInShouldBeIgnored)`. No way to read the radio's level found; nothing built.
+
+## 5. How the game lets James take something (the reader, desk work; `engine-research/inbox/2026-12-29-reader-how-a-pickup-is-taken.md`)
+
+- The look ray starts at James's own Camera part and goes where that part points; icon state 1 = near but not looked at, 2 = looked at.
+  So our gun at 1 was near enough and NOT looked at, although the pretend head pointed at it `[inferred-static]`.
+- Ways to take without a button, none called yet: `SHItemsStatics.RequestCollectItemWithNotify(World, 'Pistol')` (bag plus the note on
+  the screen), `James.Items.CollectItem`, or the game's own `TryStartInteraction` with a clean-up call after it.
+- Taken = the pickup's own `bWasCollected`, which the save keeps. The reader expected no save row for a pickup made while playing; the
+  Vanilla start above shows the save does keep the pickup itself, nameless `[verified-live, n=1]`.
+- NEXT launch, in this order: `takecheck.py` at the gun (where the ray really goes), the A button through VR Bench, `takecheck.py try`.
