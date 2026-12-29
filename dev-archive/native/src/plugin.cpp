@@ -86,6 +86,7 @@
 #include "grabsoff.h"
 #include "meleesound.h"
 #include "newgun.h"
+#include "places.h"
 #include "realcam.h"
 #include "screenfx.h"
 #include "shadows.h"
@@ -154,6 +155,7 @@ public:
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
         newgun::tick(delta);   // 2026-12-22 (SH2-107): the second-gun probe (dev only: no file, nothing)
+        places::tick(delta);   // 2026-12-29 (SH2-149, SH2-185): the list of placed things: the hidden mannequin (The Twisted Nightmare only)
         { selfprof::Scope sp_(selfprof::HOLSTERS); meleesound::tick(delta); }   // 2026-12-05: the melee swing's whoosh muted, the hits kept   // 2026-12-04: the ammo counter on the right side of the gun
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)

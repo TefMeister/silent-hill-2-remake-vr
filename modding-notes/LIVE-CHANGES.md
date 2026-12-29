@@ -17,3 +17,8 @@ Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm
 - The game's DLSS file is still its own 3.7.0.0.
 - 2026-12-27 10:55 to 11:05: the game's nvngx_dlss.dll was 310.7.0.0 for one start (SH2-170), then its own 3.7.0.0 was put back (same hash as the copy in "D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27"). PlayerProfile.sav was changed for single runs only and is byte for byte the copy of 10:48 again.
 - 2026-12-27 11:55 to 12:15: b203 = Cheeky Foveated DLSS 0.7.0 in the profile, b204 = out again (SH2-074). ⚠️ Its OpenXR layer ("Cheeky OpenXR Support", PC-wide) is STILL installed: its uninstaller wants a Yes click. OFXR-Bridge ran from "D:/SH2 builds/tools-holding/ofxr/unpacked" for one start and left nothing behind but its settings folder in the local app data (SH2-075). GameUserSettings.ini and PlayerProfile.sav byte for byte as before.
+
+## 2026-12-29 11:44 to 11:58: b213 of the build history installed (pretend headset session, SH2-149)
+- plugins/sh2vr.dll: b212 + the list of placed things (PL-001, the mannequin asleep behind the table in the room after the first enemy; The Twisted Nightmare only). data/sh2vr_places.txt is new in the profile. Backups of what was replaced: "D:/SH2 builds/_backup-2026-12-29-1144-before-sh2vr-deploy", "-1150-", "-1153-".
+- Put back at the end, checked: the saves (14 files the same by hash); sh2vr_profile.txt (written `vanilla` for one start, removed: there was none before); sh2vr_placecmd.txt and the profile's own sh2vr_places.txt (test files, removed).
+- New named save `mannequin-room-door` (saveswap).

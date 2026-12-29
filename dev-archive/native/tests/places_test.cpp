@@ -1,0 +1,100 @@
+// places_test.cpp -- the list of placed things is read right, and a line without an id or with a doubled id is refused by name
+// (src/places.h; SH2-149, SH2-151, SH2-185). Run by tests/run.sh. No game.
+#include <cstdio>
+#include <string>
+
+#include "../src/places.h"
+
+using namespace sh2vr::places;
+
+static int g_fail = 0, g_pass = 0;
+static void check(bool ok, const char* what) { if (ok) ++g_pass; else { ++g_fail; std::printf("FAIL: %s\n", what); } }
+static bool has(const List& l, const char* part) { for (auto& r : l.refused) if (r.find(part) != std::string::npos) return true; return false; }
+
+int main() {
+    const char* good =
+        "# the room after the first enemy and the gap (SH2-149, SH2-151)\n"
+        "id=PL-001 what=enemy  kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=Lv_X job=SH2-149\r\n"
+        "\n"
+        "id=PL-002 what=item   kind=handgun   where=-10050,30670,91 facing=0 pose=lying rounds=10 gone=owned:handgun map=Lv_X job=SH2-151   # the gun\n";
+    {
+        const List l = parse(good);
+        check(l.places.size() == 2 && l.refused.empty(), "the design's two lines are both taken, nothing refused");
+        const Place* m = l.find("PL-001");
+        check(m != nullptr && m->what == "enemy" && m->kind == "mannequin" && m->pose == "stand" && m->keep == "killed" && m->map == "Lv_X" && m->job == "SH2-149", "the mannequin's words");
+        check(m != nullptr && m->where[0] == -10055 && m->where[1] == 30815 && m->where[2] == 106 && m->facing == -90 && m->line == 2, "its place, facing and line number");
+        check(m != nullptr && m->wakes.size() == 4, "four wake words");
+        if (m != nullptr && m->wakes.size() == 4) {
+            check(m->wakes[0].kind == Wake::NEARBY && m->wakes[0].of == "PL-002" && m->wakes[0].value == 150, "near the gun, 150 cm");
+            check(m->wakes[1].kind == Wake::LOOK && m->wakes[1].value == 2.5, "looked at for 2.5 s");
+            check(m->wakes[2].kind == Wake::HURT, "hurt");
+            check(m->wakes[3].kind == Wake::CLOSE && m->wakes[3].value == 100, "its own attack radius, 100 cm");
+        }
+        const Place* g = l.find("PL-002");
+        check(g != nullptr && g->what == "item" && g->kind == "handgun" && g->rounds == 10 && g->gone == "owned:handgun" && g->pose == "lying", "the gun's words; the remark at the line's end is not read");
+    }
+    {   // no id
+        const List l = parse("what=enemy kind=mannequin where=1,2,3\n");
+        check(l.places.empty() && l.refused.size() == 1 && has(l, "line 1 refused") && has(l, "no id"), "a line without an id is refused, by its line number");
+    }
+    {   // a doubled id: the first stays, the second is refused and both are named
+        const List l = parse("id=PL-001 what=enemy kind=mannequin where=1,2,3\nid=PL-001 what=item kind=handgun where=4,5,6\n");
+        check(l.places.size() == 1 && l.places[0].what == "enemy", "of a doubled id the first line stays");
+        check(l.refused.size() == 1 && has(l, "PL-001 (line 2) refused") && has(l, "already used by line 1"), "the second is refused by name, with the line that has the id");
+    }
+    {   // badly made ids
+        for (const char* id : {"id=PL001", "id=pl-001", "id=PL-", "id=PL-12a", "id=X-001", "id=PL-1234567"}) {
+            const List l = parse(std::string(id) + " what=enemy kind=mannequin where=1,2,3\n");
+            check(l.places.empty() && l.refused.size() == 1 && has(l, "is not PL- and a number"), id);
+        }
+        check(parse("id=PL-1 what=enemy kind=mannequin where=1,2,3\n").places.size() == 1, "PL-1 is an id");
+    }
+    {   // words that are not known refuse the line, each with its reason
+        check(has(parse("id=PL-003 what=door kind=mannequin where=1,2,3\n"), "is not enemy or item"), "an unknown what");
+        check(has(parse("id=PL-003 what=enemy kind=nurse where=1,2,3\n"), "is not known for enemy"), "an unknown kind");
+        check(has(parse("id=PL-003 what=item kind=mannequin where=1,2,3\n"), "is not known for item"), "a kind of the other what");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin\n"), "no where"), "no place");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2\n"), "not three numbers"), "two numbers for a place");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,x\n"), "not three numbers"), "a letter in a place");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 facing=north\n"), "is not a number"), "a facing that is a word");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 pose=dance\n"), "is not stand, hide or lying"), "an unknown pose");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 colour=red\n"), "'colour' is not known"), "an unknown word");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 loose\n"), "not a word=value pair"), "a word with no value");
+        check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 keep=alive\n"), "is not killed"), "an unknown keep");
+        check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 gone=never\n"), "is not owned:<item>"), "an unknown gone");
+        check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 rounds=-4\n"), "rounds"), "rounds below nothing");
+    }
+    {   // wake words
+        for (const char* w : {"wake=door:x", "wake=look", "wake=look:0", "wake=close:near", "wake=near:PL-002", "wake=near:gun:150", "wake=hurt:2", "wake=hurt,,look:1"}) {
+            const List l = parse(std::string("id=PL-003 what=enemy kind=mannequin where=1,2,3 ") + w + "\n");
+            check(l.places.empty() && has(l, "wake word"), w);
+        }
+        const List me = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:me:200\n");
+        check(me.places.size() == 1 && me.places[0].wakes[0].of == "me", "near:me needs no other line");
+        const List lost = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:PL-009:150\n");
+        check(lost.places.empty() && has(lost, "its wake names PL-009, which is not in the list"), "a wake that names a thing the list does not have");
+        const List later = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:PL-004:150\nid=PL-004 what=item kind=handgun where=1,2,3\n");
+        check(later.places.size() == 2 && later.refused.empty(), "the named thing may stand further down the list");
+        const List chain = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:PL-004:150\nid=PL-004 what=enemy kind=mannequin where=1,2,3 wake=near:PL-009:50\n");
+        check(chain.places.empty() && chain.refused.size() == 2, "a line whose named thing was itself refused goes too");
+    }
+    {   // remarks, empty lines, a file with only remarks, a byte-order mark, a removed line's remark
+        check(parse("").places.empty() && parse("").refused.empty(), "an empty file: nothing, no refusal");
+        check(parse("# PL-003 removed 2026-12-30: too easy\n\n   \n").refused.empty(), "a removed line's remark is not a line");
+        const List bom = parse("\xEF\xBB\xBFid=PL-001 what=enemy kind=mannequin where=1,2,3\n");
+        check(bom.places.size() == 1, "a byte-order mark in front of the first line");
+        const List tabs = parse("id=PL-001\twhat=enemy\t kind=mannequin   where=1.5,-2,3e2\n");
+        check(tabs.places.size() == 1 && tabs.places[0].where[0] == 1.5 && tabs.places[0].where[2] == 300, "tabs between the pairs, numbers with a point");
+    }
+    {   // the dev commands
+        check(parse_command("").kind == Command::NONE && parse_command("  \n").kind == Command::NONE, "an empty command file");
+        check(parse_command("here\n").kind == Command::HERE && parse_command(" hand ").kind == Command::HAND, "here, hand");
+        check(parse_command("status").kind == Command::STATUS && parse_command("reset\r\n").kind == Command::RESET, "status, reset");
+        const Command w = parse_command("wake PL-001\nreset\n");
+        check(w.kind == Command::WAKE && w.id == "PL-001", "wake with its id; only the first line counts");
+        check(parse_command("wake").kind == Command::UNKNOWN && parse_command("wake mannequin").kind == Command::UNKNOWN && parse_command("dance").kind == Command::UNKNOWN, "an unknown command is named as such");
+        check(where_text(-10055.4, 30815.2, 106.0, -90.2) == "where=-10055,30815,106 facing=-90", "the ready pair `here` prints");
+    }
+    std::printf("places: %d passed, %d failed\n", g_pass, g_fail);
+    return g_fail != 0;
+}

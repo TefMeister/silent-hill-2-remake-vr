@@ -2039,3 +2039,27 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   unused objects `[hypothesis]`.
 - **A light's value written before the engine tick is overwritten in it** whenever the game animates it (the flashlight fades over 2 frames on, 16 off), and the picture is drawn inside
   that tick: after `on_post_engine_tick` is too late, the stereo view callback is after the write and before the picture `[inferred-static; b210 not run]`.
+
+## 48. Making and holding an enemy of the game's own; its ambush kit; what a save keeps (2026-12-29 /lm, pretend headset; note 2026-12-29c)
+
+- **An enemy from nothing:** a spawner of the general class `Monster_SP_C` (`/Game/Game/AI/Characters/Monster/Monster_SP`) made by
+  a deferred spawn, its `_ActorToSpawn` and `_AIControllerClass` set before the spawn is finished, `_AutoSpawn` and `AutoRespawn`
+  off, then `SetActive(true)` and `SpawnSingle()`: a real figure with its controller and a running mind
+  `[verified-live 2026-12-29, n=4, mannequin: Mannequin_CH_C + Mannequin_AI_C, 200 health]`. No spawner of that kind has to be
+  loaded in the area; the classes were in memory in East City and can be loaded by path elsewhere (`ue::load_class`)
+  `[the loading by path: hypothesis for these classes]`. Code: `native/src/places_enemy.cpp`.
+- **Asleep / awake:** the controller's `DisableBehaviorTree(name)` / `EnableBehaviorTree(name)`. Asleep it stands still in its idle
+  pose (0.0 cm in 140 s). Awake with James in reach it taunts, screams and attacks by itself; out of reach it walks back to its
+  spawner ("Back to SP") `[verified-live, n=3]`. `Teleport Monster(location, rotation)` on the figure puts it.
+- **Other handles read, not all tried:** controller `SetForcedEnemy`, `SetArchEnemy`, `ForceChase`, `SetIgnoreAll` /
+  `ClearIgnoreAll` (tried: it then patrols), `TopBehaviorName()` (the behaviour's name as text: good for logs); figure `Kill Monster`,
+  `MaiHealth._Health`, `Died`, `OnKilled`, `CanBeLookedAt`, the part `Aimed At Counting`; `SHRadio.SetEnemyIgnored`.
+- **The game's ambush kit** (mannequins and creepers): ambush points `SHAmbushPoint_C` / `SMQ_AmbushPoint_C` whose work is the
+  tree `MQ_Ambush`; controller `GotoAmbush`, `SetWantAmbush`, `AbortAmbush`; figure `StartAmbushState(crouch)` / `StopAmbushState`;
+  poses `MQ_Ambush_UnderDesk / BackToWall / Between _01..04`. Calling `StartAmbushState`, or `GotoAmbush` with a point moved to the
+  spot, did not put a mannequin into an ambush `[disproved as a direct route 2026-12-29, n=2 tries]`: its tree decides.
+- **Pickups:** every item lying in the world is an `ItemBase_BP_C` with `ItemData` (table + `RowName`), `Quantity`,
+  `bWasCollected`. The handgun's row is `Pistol`; `CollectItem('Pistol', 1)` on an owner leaves the count at 1.
+- **What a save keeps of ours:** a spawner made at run time IS in the save (its place, the two switches), its figure and its class
+  pointers are not `[verified-live, n=1 save, loaded in Vanilla]`. Dead ends: no god mode through the SHDebug health switches; the
+  played-time number is not a readable field of the statistics part.

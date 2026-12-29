@@ -1,0 +1,11 @@
+# sh2vr_places.txt -- the things The Twisted Nightmare places in the game, one line each (Vanilla reads none of this).
+# A file of the same name one folder up (beside the plugin's log) wins over this one: for trying numbers out while the game runs.
+# id: PL-001 upward, never used twice; a line without an id or with a used one is refused, by name, in the log.
+# where: the game's own map numbers (cm); facing: degrees. Get them in the game with the dev command `here` (or `hand` for a table top):
+#   write one word into sh2vr_placecmd.txt beside the log: here | hand | status | reset | wake PL-001
+# wake: near:<id or me>:<cm> | look:<seconds> | hurt | close:<cm>  (close = its own attack radius: inside it attacks, outside it stays hidden)
+# Taking a line out: delete it and leave a remark:  # PL-003 removed 2026-12-30: <why>
+
+# the room after the first enemy and the squeeze through the gap, the med box on the table (SH2-149, SH2-151)
+id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-149
+id=PL-002 what=item  kind=handgun   where=-10050,30670,91  facing=0   pose=lying rounds=10 gone=owned:handgun               map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-151
