@@ -130,14 +130,23 @@ RoundsEntry* listed_gun() {
 
 void tick(float delta) {
     static LoadedRounds seen;
+    static OwedRounds owed;
+    static API::UObject* pawn_was = nullptr;
     static int said = 0;
+    if (API::UObject* pawn = gun::pawn(); pawn != pawn_was) { pawn_was = pawn; owed.forget(); }
     API::UObject* w = newgun::in_hand() ? nullptr : gun::equipped();   // ours keep their own count
     const int n = w != nullptr ? rounds(w) : -1;
     const int write = seen.tick(n < 0 ? nullptr : w, n, delta);
+    const void* kind = n < 0 ? nullptr : (const void*)w->get_class();
+    if (const int back = owed.tick(n < 0 ? nullptr : w, kind, n, owed.owed > 0 && kind == owed.kind && listed_gun() != nullptr, delta); back > 0) {
+        fill(w, back);
+        LOGI("%s ammo: the new gun came back empty: its %d round(s) loaded by hand are in it again (F-779)", TAG, back);
+    }
     if (write < 0) return;
     RoundsEntry* e = listed_gun();
     if (e == nullptr || e->count < 0 || e->count > settings::ROUNDS_LIST_COUNT_MAX || write > settings::ROUNDS_LIST_COUNT_MAX) {
-        if (said++ < 40) LOGW("%s ammo: loaded by hand: %d round(s) in the gun, but the game's list has no entry for it: a put-away before the next shot loses them", TAG, write);
+        owed.owe(kind, write);
+        if (said++ < 40) LOGI("%s ammo: loaded by hand: %d round(s) in the gun; the game's list has no entry for it yet (a new gun): kept by us until its first shot", TAG, write);
         return;
     }
     const int was = e->count;

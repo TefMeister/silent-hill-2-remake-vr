@@ -1,0 +1,15 @@
+# shoot-only.txt: the pistol is in the right hand already; straight ahead, 5 pulls [SH2-149, a kill by real bullets]
+0.6 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.15 rg say=draw
+1.0
+0.6 R=0.15,1.25,-0.35 L=-0.20,1.20,-0.25 say=aim
+0.12 rt say=shot1
+0.5
+0.12 rt say=shot2
+0.5
+0.12 rt say=shot3
+0.5
+0.12 rt say=shot4
+0.5
+0.12 rt say=shot5
+1.0

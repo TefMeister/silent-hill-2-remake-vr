@@ -74,3 +74,26 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
 - Taken = the pickup's own `bWasCollected`, which the save keeps. The reader expected no save row for a pickup made while playing; the
   Vanilla start above shows the save does keep the pickup itself, nameless `[verified-live, n=1]`.
 - NEXT launch, in this order: `takecheck.py` at the gun (where the ray really goes), the A button through VR Bench, `takecheck.py try`.
+
+## 6. The second launch (15:16, VR Bench on, the build with the fresh-pickup change)
+
+**The gun `[verified-live 2026-12-29, n=1 each]`:**
+- **Taken with the game's own way**: look, A, the game's close-up, Back; `Pistol` and 10 `HandgunAmmo` in the bag, the one on the table
+  gone. Then by the robot: drawn at the right hip, EMPTY (it clicks), the magazine by hand (10), the slide, it fires.
+- **The syringe goes first.** Every pickup has a big invisible box for "looked at": half 45 x 45 x 100 cm for the syringe, 45 x 45 x 60
+  for the gun. The syringe's reaches over the gun's place, so from the desk the game offers the syringe wherever James looks
+  (`aimmap.py`, 6 spots); after it is taken the gun is offered. The med box itself opens with the first A.
+- The first tries (section 2) also asked `GetItemCount` with a wrong parameter name (it is `ItemDataRowName`), which always reads 0.
+  So "the matchbox was not taken either" is NOT shown by them; that the game asked for no pad is.
+- **F-778:** in that close-up Quest X did nothing (our layer stayed on its play rules), so Back was dead. Fixed in the build of 15:3x,
+  not run yet.
+- **F-779:** a new gun loaded by hand is not in the game's own list of rounds before its first shot. The mod now keeps the count itself
+  and gives it back at the next draw; not run yet. Not covered: a save made between loading and the first shot.
+
+**The mannequin:**
+- The whole shipped line, two minutes at the door with the head turning about: asleep, 0.0 cm moved `[verified-live, n=1]`.
+- Woken near the gun it goes for James: scream, two attacks, the first blow after 4.3 s `[verified-live, n=1]`.
+- **Killed by the dev command `hit` it is dead but stays STANDING; shot with real bullets it falls and lies** (bones 2 to 10 cm over the
+  floor) `[verified-live, n=1 and n=2]`. So the standing corpse of section 3 came from the way it was killed. Kill tests need bullets.
+- Named save `sh2-149-shot-dead`: woken at its place, shot dead, the gun taken.
+

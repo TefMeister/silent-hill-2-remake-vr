@@ -212,6 +212,14 @@ bool widget_focused(const wchar_t* class_path) {
     return false;
 }
 
+// a loose thing taken for the first time is shown close up (Zoom, Rotate, Back) without the gameplay menu having the focus and with
+// the movement input not ignored [verified-live 2026-12-29, the syringe and the handgun]. The map is such an "executive" too: it has its own rule
+bool close_up() {
+    auto** items = ue::prop<API::UObject*>(API::get()->get_local_pawn(0), L"Items");
+    auto** exec = items != nullptr && ue::alive(*items) ? ue::prop<API::UObject*>(*items, L"ItemExecutive") : nullptr;
+    return exec != nullptr && ue::alive(*exec) && ue::name_of(*exec).compare(0, 4, "Map_") != 0;
+}
+
 // the game's own answer (the same question cutscreen.cpp asks)
 bool game_says_cutscene() {
     API::UObject* pawn = API::get()->get_local_pawn(0);
@@ -419,6 +427,7 @@ void tick(float delta) {
         else if (API::UObject* pc = (API::UObject*)API::get()->get_player_controller(0)) {
             bool ignored = false;
             if (ue::call_ret(pc, L"IsMoveInputIgnored", {}, ignored) && ignored) { x_back = true; x_why = "the player has no movement control"; }
+            else if (close_up()) { x_back = true; x_why = "a thing just taken is looked at close up"; }   // F-778: its Back was dead
         }
     }
     g_x_back.store(x_back);

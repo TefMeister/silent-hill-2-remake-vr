@@ -3,7 +3,7 @@ import os, sys, time, mq, trial as t
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "2026-12-09d-b065-load-screen"))
 import pressrun as p
 j = mq.james(); bag = mq.field(j, "Items")["address"]
-def own(): return {r: mq.call(bag, "GetItemCount", {"ItemRowName": r}) for r in ("Pistol", "HandgunAmmo", "Syringe")}
+def own(): return {r: mq.call(bag, "GetItemCount", {"ItemDataRowName": r}) for r in ("Pistol", "HandgunAmmo", "Syringe")}
 m = t.mark(); print("before", own()); key = sys.argv[1] if len(sys.argv) > 1 else "e"
 if key == "pad":      # the pad's A through the connector: the button a VR player's right A becomes
     import json, urllib.request
