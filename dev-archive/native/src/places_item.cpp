@@ -124,7 +124,7 @@ void taken(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     const int before = count(pawn, k.ammo_row);
     bool given = false;
     if (p.rounds > 0) if (API::UObject* b = bag(pawn)) given = ue::call(b, L"CollectItem", {ue::name(k.ammo_row), (int32_t)p.rounds});
-    LOGI("%s places: %s TAKEN: James owns %s; its %d round(s) for the bag: %s (carried %d -> %d); %d in the gun at its first draw", TAG, p.id.c_str(), narrow(k.row).c_str(), p.rounds, p.rounds <= 0 ? "none on its line" : given ? "given" : "could NOT be given", before, count(pawn, k.ammo_row));
+    LOGI("%s places: %s TAKEN: James owns %s; its %d round(s) for the bag: %s (carried %d -> %d); %d in the gun at its first draw", TAG, p.id.c_str(), narrow(k.row).c_str(), p.rounds, p.rounds <= 0 ? "none on its line" : given ? "given" : "could NOT be given", before, count(pawn, k.ammo_row), p.loaded);
     if (p.loaded > 0) ammo::pistol_comes_with(p.loaded);   // the only placed gun so far is the pistol
     take_away(m, "taken");
     m.state = Laid::OWNED;

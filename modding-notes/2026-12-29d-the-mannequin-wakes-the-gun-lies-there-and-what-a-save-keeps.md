@@ -181,7 +181,7 @@ Installed: **b215** (The Twisted Nightmare). 42 desk tests pass. Not worn by Tef
 mannequin are only 3.5 degrees apart; outside a fight the syringe has to be taken before the gun (its box covers the gun); the gun comes
 empty with 10 rounds in the bag; its body is gone after a load. Not looked at: the radio, a hiding pose, the mark on the map.
 
-## 13. Tefa's answers, 17:2x, and the gun loaded with seven (built, not installed, not run)
+## 13. Tefa's answers, 17:2x, and the gun loaded with seven (run in section 14)
 
 - **The gun: "loaded with 7 bullets".** Two words on its line now: `loaded=7` (in the gun) and `rounds=0` (into the bag). Way: the keeper of a never-fired gun's rounds
   (F-779, `loadedrounds.h`) is told "the pistol comes with 7" when it is taken; at its first draw, empty and not in the game's list of fired guns, it gets
@@ -190,3 +190,20 @@ empty with 10 rounds in the bag; its body is gone after a load. Not looked at: t
 - **The body after a load:** answered with an idea: killed enemies melt into goop and sink into the floor (`SH2-196`).
 - **The cutscene start:** the game's own fade to white stays where it has one, "like when meeting Angela for the first time" (SH2-092); black elsewhere.
 - **The gun before the syringe:** my question was not clear; asked again in other words. The wear (SH2-149, SH2-151, SH2-193): "need to check".
+
+## 14. The seven bullets run; the radio scene's end measured; NVIDIA's text (17:33 to 17:45, pretend headset)
+
+- **The gun loaded with seven: PASS** `[verified-live 2026-12-29, n=1]` (`sevens.py`, The Twisted Nightmare): taken with A/X, 0 rounds in the bag; first draw 7; put away
+  and drawn 7; saved and loaded before the first shot, drawn 7; shots 6 to 0, the game's own ammo answer the same in all 17 checks; emptied, saved, loaded, drawn: stays 0.
+  Not tried on this build: Vanilla.
+- **Tefa, 17:30: our black covers the switch ALWAYS, also where the game fades to white; the end of a cutscene as short as still hides the glitch** (SH2-092). His own run of
+  2026-12-28 23:33: play handed back 16.877, the switch done 17.076 (0.2 s), black until 18.938, then 1 s of fading in = **3.0 s from getting James back to a clear picture**
+  `[measured, n=1]`. The same on the pretend headset today: stop 05.615, the fade in starts 07.661, clear about 08.66 `[measured, n=1]`. The parts: `CUTSCENE_END_HOLD_S` 2.0
+  and `CUTSCENE_END_FADE_IN_S` 1.0; before the stop another 1.5 s of black (`CUTSCENE_FADE_LEAD_S`) over the scene's own last pictures.
+- **James's facing after the radio scene (SH2-197)** (`radio.py`: the scene played again by its own `Activate`, its once-only mark lifted in memory; from
+  `first-encounter-autosave-a`): through the whole scene James, his root and the control stand at yaw -90, and the first Lying Figure is at bearing -88, 670 cm away: **the game
+  itself puts him facing it**. At the hand-back all three read 0: the armchair `[measured, n=1]`. The scene's own settings: `TeleportTarget` at yaw -90 but
+  `bTeleportPlayerAfterCutscene` false; `bResetCameraToDefaultRotation` true. Who writes the 0 is not known yet.
+- **NVIDIA's text (F-784, SH2-199):** the 310.7.0 file put in on 2026-12-28 is NVIDIA's developer copy (69,725,808 bytes, holds the sentence). The release copy of the same
+  version came from NVIDIA's own kit on GitHub (tag v310.7.0, folder `rel`; 58,977,904 bytes, its git number the same as on NVIDIA's page, NVIDIA's signature, Windows'
+  scanner found nothing, the sentence is not in it; sha256 be6e434a94ca). It lies in the holding folder, NOT installed `[measured]`.
