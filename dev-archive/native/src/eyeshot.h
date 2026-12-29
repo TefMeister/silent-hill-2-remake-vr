@@ -4,9 +4,10 @@
 //
 // How: it rides in the stand-in dlssprobe.cpp keeps in the game's DLSS call. The picture handed to DLSS is the game's
 // own drawn picture, both eyes side by side at the inner size, before the upscale: the reflections are in it. One
-// small pass draws it at half size into a picture of ours (tone-mapped to 8 bits), that is copied to a read-back
-// buffer, and three calls later written out as a BMP. Nothing of the game's is changed; the pass runs just before
-// DLSS's own work, on the same command list (the engine treats its state as dirty after that call anyway).
+// small compute step writes it at half size into a picture of ours (tone-mapped to 8 bits), that is copied to a read-back
+// buffer, and six calls later written out as a BMP. It runs just before DLSS's own work, on the same command list, and may
+// touch ONLY what DLSS changes too (heaps, compute root signature, program): that much the game puts back, no more. Up to
+// b211 it was a drawing, and every snapshot blacked out the right eye for a frame (F-762, 2026-12-29).
 //
 // ASK: save `sh2vr_eyeshot.txt` in the profile (a new modification time = one picture). Its first number is the
 // brightness multiplier (default 1.0). A second word "out" (as in "1.0 out", SH2-170) asks for the FINISHED picture

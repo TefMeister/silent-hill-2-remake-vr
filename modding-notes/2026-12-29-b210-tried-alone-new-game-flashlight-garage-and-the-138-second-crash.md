@@ -77,3 +77,22 @@ James at (21022, 30818, -339), the settings read back from the game's own file (
 - So the flash of walk b is real (two recorders saw the same frames) but RARE, and "the game's own 300 brings it" is NOT shown: 3 flashes in 164 s of walking at 300, all within 37 s; 0 in 164 s at 0.
 - Ruled out as the trigger: our painted power lines being handed over afresh (`wirepaint: 160 spans handed`). It comes every 3 s in every walk; the flashes (03:56:09.5, 16.6, 45.9) fall 0.4 to 2.4 s after one.
 - Seen on the way, F-760 once more: the first part of a start is drawn at 58, every later one at 67, because the settings file is read again when the test writes to it.
+
+## 5. Our snapshots CAN be seen, and worse than thought: a black right eye for one frame (SH2-184, F-762); and why their left eye was noise (SH2-106, F-509)
+
+- The garage, menu as Tefa has it (Medium), James standing, 15 s without, 15.4 s with 29 snapshots, 15 s without (`garage_runs.sh c`, `snapscan.py`), b211 `[measured, pretend headset]`:
+
+| Stretch | whole picture's largest step, window | preview | longest a frame stood |
+|---|---|---|---|
+| before | 0.19 % | 0.32 % | 33 / 50 ms |
+| **with snapshots** | **wholly black for one frame, 23 times** | **the right eye black, 18 times** | 33 / 50 ms |
+| after | 0.18 % | 0.33 % | 33 / 50 ms |
+
+- Only ever the RIGHT eye. No frame stood longer, so writing the file inside the DLSS call is NOT the trouble.
+- **CAUSE, shown without the game** (`tests/eyeshot_test.cpp`: the real `eyeshot.cpp` on Windows' software graphics card, a made-up "game" round it): the snapshot was a DRAWING on the game's own list. After DLSS the
+  game puts back only what DLSS changes (heaps, root signature, program); our target, viewport and scissor stayed, and the game's next drawing landed in OUR picture: 0 % of it in its own. `[measured in the test]`
+- **CURE: a compute step in place of the drawing** (touches only what DLSS overwrites right after): the test's game picture is 100 % drawn again. In the source, NOT YET IN A BUILD or run in the game.
+- **F-509 falls out of the same reading**: both eyes' pictures were named in ONE shared place, which by the time the card read it held the right eye's picture; so the left half showed the rubbish beside the right eye.
+  Old code: left half 0 % the left eye's own; now each eye has its own places: 100 %.
+- What it means for Tefa's words ("it really must have been you taking shots of the game. and nothing since you stopped"): Tefa was right, for the garage on b209 at least. It is NOT the flash of section 4: no snapshot
+  was taken in those walks, and that one is brighter, not black.

@@ -17,7 +17,7 @@ one() {   # build and run one test; everything it says goes to its own log, its 
         printf '@set "PATH=%s;%%PATH%%"\r\n' "$INST"
         printf '@call "%s\\VC\\Auxiliary\\Build\\vcvars64.bat" >nul\r\n' "$VS"
         printf '@cd /d "%s"\r\n' "$(cygpath -w "$OUT")"
-        printf '@cl /nologo /std:c++20 /EHsc /O2 /W4 /Fe%s.exe "%s"\r\n' "$name" "$(cygpath -w "$t")"
+        printf '@cl /nologo /std:c++20 /EHsc /O2 /W4 /I"%s" /Fe%s.exe "%s"\r\n' "$(cygpath -w "$HERE/../include")" "$name" "$(cygpath -w "$t")"
     } > "$bat"
     rm -f "$OUT/$name.exe"   # a failed build must never run an old test
     if ! cmd //c "$(cygpath -w "$bat")" >"$OUT/$name.build.log" 2>&1; then echo "BUILD FAILED: $name"; cat "$OUT/$name.build.log"; echo 1 > "$OUT/$name.verdict"; return; fi

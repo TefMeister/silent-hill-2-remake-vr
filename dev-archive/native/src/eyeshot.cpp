@@ -20,21 +20,26 @@ namespace sh2vr::eyeshot {
 namespace {
 constexpr int WAIT_CALLS = 6;                                  // the read-back is opened this many DLSS calls after the copy
 constexpr DXGI_FORMAT OUT_FORMAT = DXGI_FORMAT_R8G8B8A8_UNORM;
+// 2026-12-29 (SH2-184, F-762): a COMPUTE program, not a drawing. The game puts back after DLSS only what DLSS itself changes: heaps, compute
+// root signature, program. A drawing also set the target, the viewport and the scissor, those stayed ours, and the game's next draw landed in
+// our picture: the right eye was black for one frame at every snapshot (tests/eyeshot_test.cpp).
 const char* SHADER = R"(
-Texture2D tColor : register(t0);
+Texture2D<float4> tColor : register(t0);
+RWTexture2D<unorm float4> tOut : register(u0);
 SamplerState sLin : register(s0);
-cbuffer C : register(b0) { float4 k; }   // k.x: brightness multiplier
-struct V { float4 p : SV_Position; float2 uv : TEXCOORD0; };
-V vs(uint id : SV_VertexID) {
-    V o; o.uv = float2((id << 1) & 2, id & 2); o.p = float4(o.uv * float2(2, -2) + float2(-1, 1), 0, 1); return o;
-}
-float4 ps(V i) : SV_Target {
-    float3 c = max(tColor.SampleLevel(sLin, i.uv, 0).rgb, 0) * k.x;
-    if (any(isnan(c)) || any(isinf(c))) return float4(1, 0, 1, 1);   // a broken number shows as plain magenta
+cbuffer C : register(b0) { float gain; float3 pad; uint4 part; float2 size; };   // part: x, y, width, height in our picture; size: all of it
+[numthreads(8, 8, 1)]
+void cs(uint3 id : SV_DispatchThreadID) {
+    if (id.x >= part.z || id.y >= part.w) return;
+    const uint2 p = part.xy + id.xy;
+    float3 c = max(tColor.SampleLevel(sLin, (p + 0.5) / size, 0).rgb, 0) * gain;
+    if (any(isnan(c)) || any(isinf(c))) { tOut[p] = float4(1, 0, 1, 1); return; }   // a broken number shows as plain magenta
     c = c / (1 + c);
-    return float4(pow(c, 1.0 / 2.2), 1);
+    tOut[p] = float4(pow(c, 1.0 / 2.2), 1);
 }
 )";
+struct Consts { float gain, pad[3]; UINT part[4]; float size[2]; };
+constexpr UINT GROUP = 8;                                      // the program's own group size
 
 std::atomic<bool> g_armed{false};
 std::atomic<float> g_gain{1.0f};
@@ -45,7 +50,8 @@ std::atomic<bool> g_want_out{false};                            // SH2-170: the 
 ID3D12Device* g_dev = nullptr;
 ID3D12RootSignature* g_root = nullptr;
 ID3D12PipelineState* g_pso = nullptr;
-ID3D12DescriptorHeap* g_srv_heap = nullptr; ID3D12DescriptorHeap* g_rtv_heap = nullptr;
+ID3D12DescriptorHeap* g_heap = nullptr;                        // four places: each eye's picture and our own beside it (one shared place showed the left half wrong: F-509)
+UINT g_heap_step = 0;
 ID3D12Resource* g_target = nullptr; ID3D12Resource* g_back = nullptr;
 D3D12_PLACED_SUBRESOURCE_FOOTPRINT g_foot{};
 UINT g_w = 0, g_h = 0;
@@ -76,37 +82,29 @@ void transition(ID3D12GraphicsCommandList* l, ID3D12Resource* r, D3D12_RESOURCE_
 bool make_basics(ID3D12GraphicsCommandList* list) {
     if (g_dev != nullptr) return true;
     if (FAILED(list->GetDevice(IID_PPV_ARGS(&g_dev)))) return fail("no device from the command list");
-    ID3DBlob* vs = nullptr; ID3DBlob* ps = nullptr; ID3DBlob* err = nullptr;
-    if (FAILED(D3DCompile(SHADER, std::strlen(SHADER), "eyeshot", nullptr, nullptr, "vs", "vs_5_0", 0, 0, &vs, &err))) return fail("the vertex program did not compile");
-    if (FAILED(D3DCompile(SHADER, std::strlen(SHADER), "eyeshot", nullptr, nullptr, "ps", "ps_5_0", 0, 0, &ps, &err))) return fail("the pixel program did not compile");
-    D3D12_DESCRIPTOR_RANGE range{}; range.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; range.NumDescriptors = 1;
+    ID3DBlob* cs = nullptr; ID3DBlob* err = nullptr;
+    if (FAILED(D3DCompile(SHADER, std::strlen(SHADER), "eyeshot", nullptr, nullptr, "cs", "cs_5_0", 0, 0, &cs, &err))) return fail("the program did not compile");
+    D3D12_DESCRIPTOR_RANGE range[2]{};
+    range[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV; range[0].NumDescriptors = 1;
+    range[1].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV; range[1].NumDescriptors = 1; range[1].OffsetInDescriptorsFromTableStart = 1;
     D3D12_ROOT_PARAMETER rp[2]{};
-    rp[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; rp[0].DescriptorTable.NumDescriptorRanges = 1; rp[0].DescriptorTable.pDescriptorRanges = &range;
-    rp[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS; rp[1].Constants.Num32BitValues = 4; rp[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    rp[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE; rp[0].DescriptorTable.NumDescriptorRanges = 2; rp[0].DescriptorTable.pDescriptorRanges = range;
+    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS; rp[1].Constants.Num32BitValues = sizeof(Consts) / 4;
     D3D12_STATIC_SAMPLER_DESC samp{};
     samp.Filter = D3D12_FILTER_MIN_MAG_LINEAR_MIP_POINT;
     samp.AddressU = samp.AddressV = samp.AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
-    samp.MaxLOD = D3D12_FLOAT32_MAX; samp.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    samp.MaxLOD = D3D12_FLOAT32_MAX;
     D3D12_ROOT_SIGNATURE_DESC rs{}; rs.NumParameters = 2; rs.pParameters = rp; rs.NumStaticSamplers = 1; rs.pStaticSamplers = &samp;
     ID3DBlob* blob = nullptr;
     if (FAILED(D3D12SerializeRootSignature(&rs, D3D_ROOT_SIGNATURE_VERSION_1, &blob, &err))) return fail("the root signature did not serialise");
     if (FAILED(g_dev->CreateRootSignature(0, blob->GetBufferPointer(), blob->GetBufferSize(), IID_PPV_ARGS(&g_root)))) return fail("the root signature was refused");
     blob->Release();
-    D3D12_GRAPHICS_PIPELINE_STATE_DESC d{};
-    d.pRootSignature = g_root;
-    d.VS = {vs->GetBufferPointer(), vs->GetBufferSize()}; d.PS = {ps->GetBufferPointer(), ps->GetBufferSize()};
-    d.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
-    d.SampleMask = 0xFFFFFFFF;
-    d.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID; d.RasterizerState.CullMode = D3D12_CULL_MODE_NONE;
-    d.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
-    d.NumRenderTargets = 1; d.RTVFormats[0] = OUT_FORMAT; d.SampleDesc.Count = 1;
-    if (FAILED(g_dev->CreateGraphicsPipelineState(&d, IID_PPV_ARGS(&g_pso)))) return fail("the pipeline was refused");
-    vs->Release(); ps->Release();
-    D3D12_DESCRIPTOR_HEAP_DESC hd{}; hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV; hd.NumDescriptors = 1; hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-    if (FAILED(g_dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&g_srv_heap)))) return fail("no descriptor heap");
-    D3D12_DESCRIPTOR_HEAP_DESC rd{}; rd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV; rd.NumDescriptors = 1;
-    if (FAILED(g_dev->CreateDescriptorHeap(&rd, IID_PPV_ARGS(&g_rtv_heap)))) return fail("no target heap");
+    D3D12_COMPUTE_PIPELINE_STATE_DESC d{}; d.pRootSignature = g_root; d.CS = {cs->GetBufferPointer(), cs->GetBufferSize()};
+    if (FAILED(g_dev->CreateComputePipelineState(&d, IID_PPV_ARGS(&g_pso)))) return fail("the pipeline was refused");
+    cs->Release();
+    D3D12_DESCRIPTOR_HEAP_DESC hd{}; hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV; hd.NumDescriptors = 4; hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+    if (FAILED(g_dev->CreateDescriptorHeap(&hd, IID_PPV_ARGS(&g_heap)))) return fail("no descriptor heap");
+    g_heap_step = g_dev->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     return true;
 }
 
@@ -119,10 +117,8 @@ bool make_pictures(UINT w, UINT h) {
     D3D12_HEAP_PROPERTIES heap{}; heap.Type = D3D12_HEAP_TYPE_DEFAULT;
     D3D12_RESOURCE_DESC t{};
     t.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D; t.Width = w; t.Height = h; t.DepthOrArraySize = 1; t.MipLevels = 1;
-    t.Format = OUT_FORMAT; t.SampleDesc.Count = 1; t.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
-    if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, D3D12_RESOURCE_STATE_RENDER_TARGET, nullptr, IID_PPV_ARGS(&g_target)))) return fail("no picture to draw into");
-    D3D12_RENDER_TARGET_VIEW_DESC rv{}; rv.Format = OUT_FORMAT; rv.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
-    g_dev->CreateRenderTargetView(g_target, &rv, g_rtv_heap->GetCPUDescriptorHandleForHeapStart());
+    t.Format = OUT_FORMAT; t.SampleDesc.Count = 1; t.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+    if (FAILED(g_dev->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &t, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&g_target)))) return fail("no picture to write into");
     UINT64 total = 0;
     g_dev->GetCopyableFootprints(&t, 0, 1, 0, &g_foot, nullptr, nullptr, &total);
     D3D12_HEAP_PROPERTIES rb{}; rb.Type = D3D12_HEAP_TYPE_READBACK;
@@ -195,7 +191,7 @@ void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigne
     if (!g_armed.load(std::memory_order_relaxed) || g_wait >= 0 || list == nullptr || color == nullptr) return;
     // SH2-170 (2026-12-27): "out" = the picture DLSS hands back, both eyes, FULL size. Each eye's call writes its own half
     // of the same double-wide picture, so at the LEFT eye's call the whole picture of the frame before is still in it.
-    // DLSS wants its output in the unordered-access state: switched to readable for our one draw, and back.
+    // DLSS wants its output in the unordered-access state: switched to readable for our one step, and back.
     const bool out = g_want_out.load(std::memory_order_relaxed);
     if (out) {
         if (output == nullptr) { g_armed.store(false); LOGW("%s eyeshot: no output picture in this DLSS call", TAG); return; }
@@ -210,36 +206,35 @@ void on_evaluate(ID3D12GraphicsCommandList* list, ID3D12Resource* color, unsigne
     if ((g_parts & part) != 0) return;   // this eye is in already: wait for the other eye's call
     const unsigned div = out ? 1u : 2u;   // the drawn picture at half size, the finished one whole
     if (!make_basics(list) || !make_pictures((UINT)(d.Width / div), d.Height / div)) { g_armed.store(false); return; }
-    if (out) transition(list, color, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    if (out) transition(list, color, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
     g_src_w = d.Width; g_src_h = d.Height; g_src_format = (int)d.Format;
 
     D3D12_SHADER_RESOURCE_VIEW_DESC v{};
     v.Format = view_format(d.Format); v.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     v.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING; v.Texture2D.MipLevels = 1;
-    g_dev->CreateShaderResourceView(color, &v, g_srv_heap->GetCPUDescriptorHandleForHeapStart());
-    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = g_rtv_heap->GetCPUDescriptorHandleForHeapStart();
-    const D3D12_VIEWPORT vp{0.0f, 0.0f, (float)g_w, (float)g_h, 0.0f, 1.0f};
-    const D3D12_RECT all{(LONG)(base_x / div), (LONG)(base_y / div), (LONG)((base_x + part_w) / div), (LONG)((base_y + part_h) / div)};   // only this call's own part
-    const float k[4] = {g_gain.load(), 0.0f, 0.0f, 0.0f};
-    list->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
-    if (g_parts == 0) { const float black[4] = {0, 0, 0, 1}; list->ClearRenderTargetView(rtv, black, 0, nullptr); }
-    list->RSSetViewports(1, &vp); list->RSSetScissorRects(1, &all);
-    list->SetPipelineState(g_pso); list->SetGraphicsRootSignature(g_root);
-    list->SetDescriptorHeaps(1, &g_srv_heap);
-    list->SetGraphicsRootDescriptorTable(0, g_srv_heap->GetGPUDescriptorHandleForHeapStart());
-    list->SetGraphicsRoot32BitConstants(1, 4, k, 0);
-    list->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    list->DrawInstanced(3, 1, 0, 0);
-    if (out) transition(list, color, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    D3D12_CPU_DESCRIPTOR_HANDLE cpu = g_heap->GetCPUDescriptorHandleForHeapStart(); D3D12_GPU_DESCRIPTOR_HANDLE gpu = g_heap->GetGPUDescriptorHandleForHeapStart();
+    const UINT place = (part == 2 ? 2u : 0u) * g_heap_step; cpu.ptr += place; gpu.ptr += place;   // each eye its own two places: the card reads them long after this call
+    g_dev->CreateShaderResourceView(color, &v, cpu);
+    cpu.ptr += g_heap_step;
+    D3D12_UNORDERED_ACCESS_VIEW_DESC u{}; u.Format = OUT_FORMAT; u.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
+    g_dev->CreateUnorderedAccessView(g_target, nullptr, &u, cpu);
+    Consts k{}; k.gain = g_gain.load(); k.size[0] = (float)g_w; k.size[1] = (float)g_h;   // only this call's own part
+    k.part[0] = base_x / div; k.part[1] = base_y / div; k.part[2] = (base_x + part_w) / div - k.part[0]; k.part[3] = (base_y + part_h) / div - k.part[1];
+    list->SetDescriptorHeaps(1, &g_heap);
+    list->SetComputeRootSignature(g_root); list->SetPipelineState(g_pso);
+    list->SetComputeRootDescriptorTable(0, gpu);
+    list->SetComputeRoot32BitConstants(1, sizeof k / 4, &k, 0);
+    list->Dispatch((k.part[2] + GROUP - 1) / GROUP, (k.part[3] + GROUP - 1) / GROUP, 1);
+    if (out) transition(list, color, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     g_parts |= part;
     if (g_parts != 3 && part_w < (unsigned)d.Width) return;   // the other eye's part comes with its own call
     g_parts = 0; g_armed.store(false);
 
-    transition(list, g_target, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    transition(list, g_target, D3D12_RESOURCE_STATE_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COPY_SOURCE);
     D3D12_TEXTURE_COPY_LOCATION dst{}; dst.pResource = g_back; dst.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT; dst.PlacedFootprint = g_foot;
     D3D12_TEXTURE_COPY_LOCATION src{}; src.pResource = g_target; src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
     list->CopyTextureRegion(&dst, 0, 0, 0, &src, nullptr);
-    transition(list, g_target, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    transition(list, g_target, D3D12_RESOURCE_STATE_COPY_SOURCE, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
     g_wait = WAIT_CALLS;
 }
 
