@@ -1,0 +1,12 @@
+b210late9 try 1 02:49:46: clean: running at 155 s, 51 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.5 s | body fixes before the cut 0, after 1 | left alone at 0.0 s, free again 1.4 s after the cut
+b210late9 try 2 02:52:38: clean: running at 156 s, 58 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 0, after 1 | left alone at 0.0 s, free again 1.4 s after the cut
+b210late9 try 3 02:55:28: clean: running at 156 s, 58 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 0, after 1 | left alone at 0.0 s, free again 1.4 s after the cut
+b210late9 try 4 02:58:18: clean: running at 155 s, 58 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.5 s | body fixes before the cut 0, after 1 | left alone at 0.1 s, free again 1.5 s after the cut
+b210late9 try 5 03:01:11: clean: running at 156 s, 48 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.5 s | body fixes before the cut 0, after 1 | left alone at 0.0 s, free again 1.4 s after the cut
+b210late9 try 6 03:04:02: clean: running at 156 s, 57 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 0, after 1 | left alone at 0.2 s, free again 1.4 s after the cut
