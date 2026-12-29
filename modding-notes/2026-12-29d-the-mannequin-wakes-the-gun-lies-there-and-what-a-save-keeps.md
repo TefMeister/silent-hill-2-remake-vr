@@ -85,10 +85,10 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
   (`aimmap.py`, 6 spots); after it is taken the gun is offered. The med box itself opens with the first A.
 - The first tries (section 2) also asked `GetItemCount` with a wrong parameter name (it is `ItemDataRowName`), which always reads 0.
   So "the matchbox was not taken either" is NOT shown by them; that the game asked for no pad is.
-- **F-778:** in that close-up Quest X did nothing (our layer stayed on its play rules), so Back was dead. Fixed in the build of 15:3x,
-  not run yet.
+- **F-778:** in that close-up Quest X did nothing (our layer stayed on its play rules), so Back was dead. Fixed in the build of 15:29 and
+  seen working (section 7).
 - **F-779:** a new gun loaded by hand is not in the game's own list of rounds before its first shot. The mod now keeps the count itself
-  and gives it back at the next draw; not run yet. Not covered: a save made between loading and the first shot.
+  and gives it back at the next draw; seen working (section 7). Not covered: a save made between loading and the first shot.
 
 **The mannequin:**
 - The whole shipped line, two minutes at the door with the head turning about: asleep, 0.0 cm moved `[verified-live, n=1]`.
@@ -96,4 +96,29 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
 - **Killed by the dev command `hit` it is dead but stays STANDING; shot with real bullets it falls and lies** (bones 2 to 10 cm over the
   floor) `[verified-live, n=1 and n=2]`. So the standing corpse of section 3 came from the way it was killed. Kill tests need bullets.
 - Named save `sh2-149-shot-dead`: woken at its place, shot dead, the gun taken.
+
+## 7. The third launch (15:31, build of 15:29): the save tests
+
+**Two new ways to test without a restart:**
+- `recon/2026-12-29d-wakes-gun-saves/reload.py` / `rounds.py`: the game's own `SHGameInstance.ReloadGame` saves the state and comes back
+  from it in **8 seconds**.
+- `tools/menuload.py <named save>`: `BackToMainMenu`, the named save over the swapped slots, `ContinueGame`: **23 seconds** instead of a
+  100 second restart. Only while saveswap has a swap in force.
+
+**What was shown `[verified-live 2026-12-29]`:**
+- Shot dead with real bullets, saved, loaded from disk: **stays dead**, nothing is made (n=2 loads from disk; a round trip more: n=1).
+  Its body is not there any more after the load.
+- Asleep, saved and loaded, twice in a row: the real mannequin again, asleep (n=2).
+- The gun taken, saved, loaded: it does not lie there again (n=3).
+- An older save after the kill (`mannequin-room-door`): the mannequin and the gun are there again.
+- **F-778 cured:** the med box, the syringe and the gun with Quest A and X alone (A opens, A takes, X leaves the close-up).
+- **F-779 was real and is cured:** a new gun, loaded by hand, put away before its first shot, came back EMPTY; the mod gave its 10 rounds
+  back, it fired, 9 left, and from then on it is in the game's own list.
+
+**An EMPTY body on our spawner.** After the first load from disk (15:31) the game itself had put its general figure `Monster_CH_C` on our
+spawner: no model, no mind, 100 health, a body 97 cm above the place. Not our kill's mark (it came with the mark at 0 as well), and nothing
+in the save file tells the two cases apart; the same save loaded again gave none. Once there it stays, save after save. With the mark at 0 our
+mod even took it for the mannequin: an invisible one that never comes `[verified-live, n=1]`. Likely a race while the level loads (the
+spawner's own "make one by itself" is on by default until the save's words reach it) `[hypothesis]`. The build after this one clears such a
+body and makes the spawner anew. `makeghost.py` makes one on demand.
 

@@ -1,0 +1,9 @@
+# away-and-back.txt: the drawn pistol to the hip and away, a moment, drawn again, then one shot [F-779]
+0.6 R=0.20,1.35,-0.10
+0.15 rg say=away
+1.6
+0.15 rg say=draw-again
+1.6
+0.6 R=0.15,1.25,-0.35
+0.15 rt say=shot
+0.8

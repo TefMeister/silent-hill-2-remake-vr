@@ -1,0 +1,22 @@
+# draw-reload.txt: the pistol from the hip, a new magazine by hand, the slide [SH2-149]
+0.5 R=0.20,1.35,-0.10 L=-0.20,1.20,-0.25
+0.15 rg say=pistol
+1.0
+0.6 R=0.15,1.25,-0.35
+0.3 b say=mag-out
+0.6
+0.7 L=-0.20,1.35,-0.10
+0.4 lg say=grab
+0.9 L=0.15,1.22,-0.22 lg say=to-seat
+0.5 lg
+0.4 say=let-go
+0.2 rt say=pull-while-slide-owed
+0.5
+0.7 L=0.15,1.36,-0.30 say=to-slide
+0.4 lg say=slide-grab
+0.7 L=0.15,1.36,-0.14 lg say=pull-back
+0.3 lg
+0.7 L=0.15,1.36,-0.30 lg say=push-forward
+0.3 lg
+0.6 L=-0.20,1.20,-0.25
+0.8

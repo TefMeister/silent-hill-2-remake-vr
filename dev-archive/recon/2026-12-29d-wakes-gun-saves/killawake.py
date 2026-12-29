@@ -1,5 +1,5 @@
 """killawake.py [slot] : the shipped line; James walks to the desk, it wakes and comes; what it does for 6 s; then killed awake (hit), what the body does; then the game's own full save into <slot>. [SH2-149 step 7]"""
-import sys, time, mq, trial as t
+import os, sys, time, mq, trial as t
 def figure():
     for x in mq.of("/Script/Mai.MaiSpawner", "Monster_SP_C"):
         p = mq.loc(x["address"]); f = mq.call(x["address"], "GetSpawnedActor")
@@ -15,7 +15,7 @@ if __name__ == "__main__":
     for y in range(30400, 30700, 40):
         t.james(-9985.0, float(y)); time.sleep(0.45)
         if t.wait("WOKEN", 0.05, m): break
-    print(t.wait("WOKEN", 1, m)); sp, f = figure(); print("alive:", body(f)); hits = lambda: sum("health was" in l for l in open("guard.log")); h0 = hits(); t0 = time.time(); seen = []; first = None
+    print(t.wait("WOKEN", 1, m)); sp, f = figure(); print("alive:", body(f)); hits = lambda: sum("health was" in l for l in open(os.path.expandvars(r"%LOCALAPPDATA%/Temp/guard.log"))); h0 = hits(); t0 = time.time(); seen = []; first = None
     while time.time() - t0 < 6:
         b = top(f)
         if not seen or seen[-1][1] != b: seen.append((round(time.time() - t0, 1), b))
