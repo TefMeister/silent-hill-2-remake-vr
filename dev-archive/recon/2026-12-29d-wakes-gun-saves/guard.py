@@ -15,6 +15,7 @@ while time.time() < end:
             p = mq.james()
             if p != j: j = p; h = mq.field(j, "Health")["address"]; print(time.strftime("%H:%M:%S"), "guarding James", j, flush=True)
         v = mq.field(h, "HealthValue")
+        if isinstance(v, str) and v.startswith("ERR"): raise RuntimeError(v)   # mq.field answers a failure as text: counted as an answer it kept three guards alive after their game
         if isinstance(v, (int, float)) and v < 100: setf(h, "HealthValue", 100.0); print(time.strftime("%H:%M:%S"), "health was %.0f: back to 100" % v, flush=True)
         miss = 0
     except Exception as e:
