@@ -70,6 +70,7 @@
 #include "hitchlog.h"
 #include "loadblack.h"
 #include "moveweapon.h"
+#include "endwalk.h"
 #include "modeguard.h"
 #include "volumeguard.h"
 #include "decalhide.h"
@@ -144,6 +145,7 @@ public:
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
         volumeguard::tick(delta);   // 2026-12-25 (SH2-079): first of all: the guard in front of the game's missing check
         modeguard::tick(delta);     // 2026-12-29 (SH2-145): the same missing game mode, one question further on
+        endwalk::tick(delta);       // 2026-12-29 (SH2-142): the New Game crash, in the engine's own loop
         flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }

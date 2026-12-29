@@ -34,6 +34,14 @@ constexpr size_t MODEGUARD_GETWORLD_SLOT = 0x188;                             //
 constexpr size_t MODEGUARD_WORLD_MODE = 0x150;                                // the world's game mode (exe + 0x29E0F13 reads it)
 constexpr int MODEGUARD_NAMES = 12;                                           // this many askers are named in the log, no more
 
+// The New Game crash (SH2-142): the engine's end-of-frame loop steps past the end of a list that grew under its walk (endwalk.h).
+constexpr bool ENDWALK_ON = true;
+constexpr const wchar_t* ENDWALK_OFF_FILE = L"sh2vr_noendwalk.txt";           // present at the start = not installed
+constexpr unsigned ENDWALK_LOOP_RVA = 0x4C60C28;                             // the read of one entry in the loop
+constexpr unsigned ENDWALK_OVER_RVA = 0x4C60C66;                             // where the game goes on when the walk is over
+constexpr const wchar_t* BODYHOLD_OFF_FILE = L"sh2vr_nobodyhold.txt";         // a test only: present at the start = James's body is touched behind the load screen again (b208's way), so the crash's scene can come up
+constexpr int ENDWALK_LINES = 40;                                            // this many log lines a run, no more
+
 // ---- black all round while the load screen is up (loadblack.cpp, SH2-073 / SH2-089) ----
 constexpr bool LOADBLACK_ON = true;
 constexpr const wchar_t* LOADBLACK_OFF_FILE = L"sh2vr_noloadblack.txt";   // present = off (looked at when a load screen comes)

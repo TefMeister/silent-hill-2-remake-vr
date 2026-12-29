@@ -1,0 +1,12 @@
+b208late9gc03 try 1 03:21:12: clean: running at 105 s, 10 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 2, after 1 | left alone at -, free again - after the cut
+b208late9gc03 try 2 03:23:12: clean: running at 107 s, 10 s into the cutscene | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 2, after 1 | left alone at -, free again - after the cut
+b208late9gc03 try 3 03:25:02: THE GAME IS GONE at 97 s | late key: Enter 9.0 s after the load screen came
+   load screen -> first cut 9.3 s | body fixes before the cut 2, after 0 | left alone at -, free again - after the cut
+   CRASH REPORT 03:25:00: Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000700000007 | 94 s after the start
+   4c60c37 <- 49dabdd <- 4ad784a <- 1685bf <- b61124 <- b6b3cc
+b208late9gc03 try 4 03:26:55: THE GAME IS GONE at 99 s | late key: Enter 9.1 s after the load screen came
+   load screen -> first cut 9.4 s | body fixes before the cut 2, after 0 | left alone at -, free again - after the cut
+   CRASH REPORT 03:26:53: Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0xffffffff0000000a | 95 s after the start
+   4c60c37 <- 49dabdd <- 4ad784a <- 1685bf <- b61124 <- b6b3cc

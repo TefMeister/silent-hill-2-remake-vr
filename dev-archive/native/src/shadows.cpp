@@ -5,6 +5,8 @@
 
 #include "cutscreen.h"
 
+#include <windows.h>
+
 #include <cstdio>
 #include <set>
 #include <string>
@@ -255,7 +257,9 @@ void tick(float delta) {
     if (settings::SHADOWS_WEAPON_ON_TORCH) weapon_channel();
     if (!settings::SHADOWS_HEAD_IN_SHADOW) return;
     // b209 (SH2-142, F-665): not behind the load screen and not on a cutscene's first frames: New Game crashed there
-    if (headhold::hold(loadscreen::up(), cutscreen::active(), g_cut_for, settings::CUTSCENE_BODY_DELAY_S)) {
+    static const bool no_hold = GetFileAttributesW((appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::BODYHOLD_OFF_FILE).c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (no_hold && !g_held_said) { g_held_said = 1; LOGW("%s shadows: TEST: the body is not left alone behind the load screen (%ls)", TAG, settings::BODYHOLD_OFF_FILE); }
+    if (!no_hold && headhold::hold(loadscreen::up(), cutscreen::active(), g_cut_for, settings::CUTSCENE_BODY_DELAY_S)) {
         if (!g_held) { g_held = true; if (++g_held_said <= 20) LOGI("%s shadows: James's body is left alone (%s)", TAG, cutscreen::active() ? "a cutscene has just begun" : "the load screen is up"); }
         g_since = settings::SHADOWS_EVERY_S - headhold::LOOK_AGAIN_S;
         return;

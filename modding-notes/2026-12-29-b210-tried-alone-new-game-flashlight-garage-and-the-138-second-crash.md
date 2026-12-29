@@ -12,9 +12,16 @@ Scripts: `dev-archive/recon/2026-12-29-b210-alone/`. Logs of the runs: kept outs
   alone at 0.0 to 0.2 s, free again 1.4 to 1.5 s after the cut; each ran to 155 s or more, so past the clock of section 2 too.
 - **The control says those six alone prove little:** b208 (before the cure), the same key, 3 of 3 clean as well `[measured]`, though it did 2 body fixes before the cut. The crash needs
   something more than a late key.
-- **Is it the engine's clean-up of unused objects?** (`gc.TimeBetweenPurgingPendingKillObjects`, 61.1 s as shipped) `[hypothesis]`. With it at 2 s, b208 crashed 1 of 3 (95 s after the start,
-  exe + 4C60C37 <- 49DABDD <- 4AD784A, the place of F-665, in the same frame as the first cut) `[measured, n=3]`. That is no more than the 4 of 10 the older builds did without any change, so
-  it proves nothing yet. And a clean-up also fell between our body fix and the cut in the two clean tries (7 s apart, one every 2 s), so "a clean-up between the two" is NOT enough.
+- **THE CAUSE, from the exe and all twelve crash reports of this kind (November to tonight)** `[measured from the reports; the loop read in the exe]`. At the end of a frame the engine walks its list of
+  components that still have something to finish (exe + 4C60900, the loop at 4C60C10). It notes the list's end before it starts and stops only when its place is EXACTLY that number. In every one
+  of the twelve: noted end 2, place 3, no entry in use any more. So a third component came onto the list while the walk ran, all were taken off, the walk stepped from the last entry straight to the new
+  end, never met the old one, and read what lies behind the list. An engine fault; not a freed object, not our body code as such. `recon/2026-12-29-b210-alone/dumpwalk.py` reads it out of a report.
+- What touching James's body behind the load screen has to do with it: it makes it likelier `[hypothesis]`; WHICH component comes on third is not known.
+- **The engine's clean-up of unused objects is not needed for it.** Set to every 2 s: 1 of 3 on b208; every 0.3 s: 2 of 4; as shipped 0 of 3 tonight and 4 of 10 on older builds `[measured]`. Too few to say
+  whether it makes it likelier. (Said too early during the night that it was the trigger; it is not shown.)
+- **The guard, `endwalk.cpp` (b211):** stands at the read in that loop. Past the list's end as it is NOW = the walk is over. `endwalk_test` runs the game's own loop, copied from the installed exe, over such a
+  list: as it is, it reads the rubbish; with the guard it stops. 16 of 16 `[verified-numerically]`. The log says "walked past" for each time.
+- `sh2vr_nobodyhold.txt` in the profile (b211, a test only) puts b208's way back, so that the scene can come up and the guard has something to catch.
 
 ## 2. The crash in play, 136 to 141 s after the start (SH2-145, F-668): read from the exe and the reports, no game
 
