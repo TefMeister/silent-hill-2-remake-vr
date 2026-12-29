@@ -32,10 +32,11 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
   log's "its model: NONE" at that moment means nothing.
 - **At -10050 30670 it is hidden under the papers.** At **-10045 30692 92, facing 20** it is in plain view between the med box and the
   papers (picture `gun1.jpg` in the local work folder).
-- Its prompt icon is awake and watches James (`State` 1, `ObservedActor` James).
-- **Taking it is NOT shown yet.** The E key and the connector's pad A did nothing. The control failed the same way: the game's own
-  matchbox (icon state 2) and health drinks were not taken either, from four sides. So the way of pressing is what fails, not our
-  gun `[verified-live, n=1 round]`.
+- Its prompt icon is awake and watches James (`State` 1, `ObservedActor` James); the game's own matchbox reads 2.
+- **Taking it is NOT shown yet.** E, the connector's pad A and the simulator's own A button did nothing, and the same presses did not
+  take the game's own matchbox or health drinks either. Cause of the first tries `[measured]`: the game had not asked for a pad even
+  once (`0 polls`); it does after the first trigger pull ("spoofed gamepad connection" in the log). After that the simulator's A
+  still did not reach the mod's button layer. NEXT: a start with VR Bench on, then `tools/sim/press.py a`.
 - The item table's rows can be read straight from memory (`row.py`): 338 rows; the model's name sits at +0x20 of a row.
 
 ## 3. What a save keeps (SH2-149 step 7)
@@ -48,8 +49,12 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
   wrote it as a four-byte number and would have spilled into the revive counters; fixed (mark 149) before any kill was tried.
 - The spawner's own `Guid` is all zeros in the session that makes it and real after a load. Two placed enemies made in one session
   would share it `[inferred-static]`.
-- **RISK, not tried:** a save made after the first load may hold the living, sleeping mannequin, and Vanilla may bring it back awake
-  `[hypothesis]`. Test: load `mannequin-room-door`, save with it asleep, load that save in Vanilla.
+- **Vanilla with a second-round save: NO mannequin** `[verified-live 2026-12-29 13:58, n=1 start]`. The save `sh2-149-second-save-asleep`
+  (made after loading `mannequin-room-door`, the mannequin alive and asleep) started in Vanilla: only our empty spawner stands
+  there, no figure, also with James beside the spot for 12 s. The reader's fear (it comes back awake) did not come true here.
+- **But our PICKUP is kept by the save too, and it comes back in Vanilla without a name** (`RowName` None, at -10050 30670 91)
+  `[verified-live, n=1]`. Not looked at: whether it shows a prompt there. To check at the next Vanilla start, then decide whether it
+  must be kept out of the save.
 - The played time IS in the slot file's header (note 2026-12-29c said it was not found). Fall-back only.
 
 ## 4. Things about driving this game
