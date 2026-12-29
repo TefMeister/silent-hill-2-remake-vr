@@ -1,13 +1,16 @@
-// places_internal.h -- between places.cpp and the files that do the placing (places_enemy.cpp; places_item.cpp later).
+// places_internal.h -- between places.cpp and the files that do the placing (places_enemy.cpp, places_item.cpp) and the waking (places_wake.cpp).
 #pragma once
 
 #include <string>
 
 #include "places.h"
+#include "ue.h"
 
 namespace sh2vr::places {
 
 bool say();   // places.cpp: this part's log lines are counted (settings::PLACES_LOG_MAX a run)
+bool level_loaded(const std::string& map);   // places.cpp: this part of the world is loaded ("" = any)
+double cm_from(const ue::Vec3& at, const Place& p);
 
 namespace enemy {
 void tick(float delta, const List& list);          // makes what is due, holds the sleeping ones on their places
@@ -15,6 +18,16 @@ void list_changed(const List& list);               // a line gone: its figure go
 void reset();                                      // everything of ours destroyed; made again by the next ticks
 bool wake(const Place& p, const char* why);        // its mind switched on: from then on it is the game's
 std::string status(const Place& p);                // one plain sentence for the `status` command
+struct Sleeper { API::UObject* figure = nullptr; ue::Vec3 at{}; double health = -1.0; float asleep_s = 0.0f; };
+bool asleep(const Place& p, Sleeper& out);         // is it asleep on its place, and where, for the wake checks (read only)
+void hit(const Place& p, float points);            // dev: hurt by James the game's own way (its health part's ReceiveDamage)
 } // namespace enemy
+
+namespace item {
+void tick(float delta, const List& list);          // lays what is due, takes away what James owns, notices a taking
+void list_changed(const List& list);
+void reset();
+std::string status(const Place& p);
+} // namespace item
 
 } // namespace sh2vr::places

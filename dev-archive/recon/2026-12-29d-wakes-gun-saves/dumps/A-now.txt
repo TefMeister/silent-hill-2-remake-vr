@@ -1,0 +1,2 @@
+object 0x19C488785F0 Monster_SP_C /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121 | class Monster_SP_C
+no such type: Monster_SP_C

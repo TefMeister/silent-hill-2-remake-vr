@@ -1,0 +1,61 @@
+# 2026-12-29d: the mannequin wakes by itself, the gun lies on the table, and what a save keeps [SH2-149 steps 4 to 7; SH2-151]
+
+/lm, pretend headset, nobody in it. Goes on from note `2026-12-29c`; the plan is `2026-12-29b`. Scripts:
+`dev-archive/recon/2026-12-29d-wakes-gun-saves/`; the reader's work on copies of saves: `dev-archive/recon/2026-12-29d-save-reading/`
+and `engine-research/inbox/2026-12-29-reader-what-a-save-keeps-of-a-spawner.md`. Start save: `mannequin-room-door`.
+
+## 1. The wake words, each alone (list with only that word)
+
+| Word | What was done | What came | Tag |
+| --- | --- | --- | --- |
+| `near:PL-002:150` | James in steps of 30 cm from the door to the desk | woke with the head 143 cm from the gun's place | `[verified-live 2026-12-29, n=2]` |
+| `close:100` | steps to the table's far end | woke with the head 98 cm from it over the floor | `[verified-live 2026-12-29, n=1]` |
+| `look:2.5` | looked 1.3 s, away 4 s, looked again | still asleep while away; woke 1.4 s into the second look, 2.6 s in all | `[verified-live 2026-12-29, n=1]` |
+| `look:2.5` through a wall | 6 s straight at it from outside the room | asleep; the log names the wall as what is in between | `[verified-live 2026-12-29, n=1]` |
+| `look:2.5` at the gun from the door | 6 s | asleep: a wall piece hides its chest from there (7.1 degrees off) | `[verified-live 2026-12-29, n=1]` |
+| `hurt` | 40 points taken through its health part | woke at once, 160 of 200 left | `[verified-live 2026-12-29, n=1]` |
+
+- Not run yet: two minutes asleep at the door with the whole shipped line; a hand (not the head) as what comes near.
+- **Seen from the squeeze gap the gun and the mannequin are only about 3.5 degrees apart** `[measured]`: where its chest is in plain
+  view, looking at the gun is also looking at the mannequin (15 degrees). A line can carry its own angle (`look:2.5:5`).
+
+**Woken near the gun it did not attack** `[verified-live, n=3 wakes]`: it had not noticed James and went "Back to SP" (its spawner)
+over and over. `SetArchEnemy` and `SetForcedEnemy` did not change that (6 s each, n=1 each). **`ForceChase(James, true)` did: taunt,
+scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new build.
+
+**The dev hit.** `TakePointDamage` on the figure took nothing (200 -> 200). `MaiHealth.ReceiveDamage(points, James)` takes it.
+
+## 2. The gun on the table
+
+- The game's own pickup `ItemBase_BP_C` (class path `/Game/Game/Gameplay/Interactions/Items/ItemBase_BP`, NOT `/Gameplay/Items/`) made
+  by the mod with row `Pistol` lies there with the game's own model `Handgun_01_A`. The model comes a moment after the making, so the
+  log's "its model: NONE" at that moment means nothing.
+- **At -10050 30670 it is hidden under the papers.** At **-10045 30692 92, facing 20** it is in plain view between the med box and the
+  papers (picture `gun1.jpg` in the local work folder).
+- Its prompt icon is awake and watches James (`State` 1, `ObservedActor` James).
+- **Taking it is NOT shown yet.** The E key and the connector's pad A did nothing. The control failed the same way: the game's own
+  matchbox (icon state 2) and health drinks were not taken either, from four sides. So the way of pressing is what fails, not our
+  gun `[verified-live, n=1 round]`.
+- The item table's rows can be read straight from memory (`row.py`): 338 rows; the model's name sits at +0x20 of a row.
+
+## 3. What a save keeps (SH2-149 step 7)
+
+- A spawner of ours comes back with a save, and **a mannequin killed in its sleep came back dead with it** `[verified-live, n=1]`.
+- **It came back STANDING, like a statue** (it was killed asleep and never fell). To check with a real kill, awake.
+- Marks that survive a save: `Spawn Death Type`, `MonsterLethargic`, `_ReviveCounter`, `_EnterCounter`, `_OverridenMaxNumber`. Lost:
+  `AutoRespawnDelay`, `_UniqueTag`, the `LookAt...` three, the class pointers `[measured, n=1 save and load]`.
+- **"Killed" is written in `_OverridenMaxNumber` of the spawner's `MaiReincarnation` part. The field is ONE BYTE.** The first build
+  wrote it as a four-byte number and would have spilled into the revive counters; fixed (mark 149) before any kill was tried.
+- The spawner's own `Guid` is all zeros in the session that makes it and real after a load. Two placed enemies made in one session
+  would share it `[inferred-static]`.
+- **RISK, not tried:** a save made after the first load may hold the living, sleeping mannequin, and Vanilla may bring it back awake
+  `[hypothesis]`. Test: load `mannequin-room-door`, save with it asleep, load that save in Vanilla.
+- The played time IS in the slot file's header (note 2026-12-29c said it was not found). Fall-back only.
+
+## 4. Things about driving this game
+
+- The game's camera manager is NOT the head: it stood about 1 m behind James and did not turn with the head `[measured]`. The real eye
+  comes from the end of UEVR's view step; the look rule uses that.
+- Pretend head: game yaw = minus the simulator's raw yaw (raw +90 = James faces -90). James turns with it `[measured]`.
+- A removed spawner stays in the object list for about a minute, without a figure.
+- The radio: `SHRadio.SetEnemyIgnored(InEnemyPawn, bInShouldBeIgnored)`. No way to read the radio's level found; nothing built.

@@ -1,5 +1,5 @@
 // places_enemy.cpp -- a placed ENEMY, from its line of the list: made, put on its place facing its way, and held asleep (SH2-149
-// step 3; the wake checks are the next step). What this stands on, all read in the running game on 2026-12-29
+// step 3; what wakes it: places_wake.cpp). What this stands on, all read in the running game on 2026-12-29
 // (modding-notes/2026-12-29c):
 //  - The room of PL-001 has NO mannequin spawner, but the mannequin's figure class, its controller class and the game's general
 //    enemy spawner class (Monster_SP_C) are in memory there. A spawner whose two class pointers name the mannequin makes a real
@@ -12,6 +12,9 @@
 //  - The game's own hiding (StartAmbushState, GotoAmbush with an ambush point moved there) did not take in two tries: that is
 //    Rung B of the design. The pose word `hide` is carried in the list and stands like `stand` until a later step.
 // Not stronger, not faster: the game's own mannequin, untouched (SH2-148's rule).
+//  - KILLED STAYS KILLED, per save (2026-12-29, notes 2026-12-29d): the game's save keeps our spawner; a sleeping figure is not kept
+//    with it, a dead one is. So a spawner of ours that comes back with a dead figure, or with our mark of the kill in it (settings
+//    PLACES_KILLED_FIELD, for when the body was cleared away before the save), is left alone: nothing is made for that line.
 #include <windows.h>
 
 #include <cmath>
@@ -33,7 +36,7 @@ namespace sh2vr::places::enemy {
 namespace {
 struct Made {
     std::string id;
-    enum State { NONE, ASLEEP, AWAKE } state = NONE;
+    enum State { NONE, ASLEEP, AWAKE, KILLED } state = NONE;   // KILLED: in this life or in the save it came from
     ue::Held spawner, figure, controller;
     int tries = 0;
     double where[3] = {0, 0, 0}, facing = 0.0;
@@ -68,6 +71,24 @@ bool mind(API::UObject* ctl, bool on) {
     if (!ue::call(ctl, fn, {ue::name(reason)}) && !ue::call(ctl, fn, {ue::Text{&reason}})) return false;
     bool running = !on;
     return ue::call_ret(ctl, L"IsBehaviorTreeRunning", {}, running) && running == on;
+}
+
+bool dead(API::UObject* fig) { bool d = false; return fig != nullptr && ue::call_ret(fig, L"IsDead", {}, d) && d; }
+float health(API::UObject* fig) {
+    auto** h = ue::prop<API::UObject*>(fig, L"MaiHealth");
+    auto* v = h != nullptr && ue::alive(*h) ? ue::prop<float>(*h, L"_Health") : nullptr;
+    return v != nullptr ? *v : -1.0f;
+}
+// the kill's mark in the spawner itself, which the game's save keeps
+uint8_t* killed_field(API::UObject* sp) {
+    auto** r = ue::prop<API::UObject*>(sp, L"MaiReincarnation");
+    return r != nullptr && ue::alive(*r) ? ue::prop<uint8_t>(*r, settings::PLACES_KILLED_FIELD) : nullptr;
+}
+void killed(Made& m, const char* how) {
+    m.state = Made::KILLED;
+    auto* f = killed_field(m.spawner.get());
+    if (f != nullptr) *f = settings::PLACES_KILLED_MARK;
+    LOGI("%s places: %s KILLED (%s): its mark is %s; every save made from now on knows it", TAG, m.id.c_str(), how, f != nullptr && *f == settings::PLACES_KILLED_MARK ? "in its spawner" : "NOT in its spawner (the field is not there): only the body tells");
 }
 
 bool put(API::UObject* fig, const double where[3], double facing) {
@@ -108,6 +129,18 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
         if (++same_place == 1) sp = o; else ue::call(o, L"K2_DestroyActor", {});   // more than one from an older build: the extra ones go
     }
     const bool taken_over = sp != nullptr;
+    if (taken_over) {   // killed in the save this life came from?
+        API::UObject* body = nullptr;
+        ue::call_ret(sp, L"GetSpawnedActor", {}, body);
+        const auto* f = killed_field(sp);
+        const bool marked = f != nullptr && *f == settings::PLACES_KILLED_MARK, corpse = dead(body);
+        if (marked || corpse) {
+            m.spawner.set(sp); m.figure.set(body); m.controller.set(nullptr);
+            m.state = Made::KILLED;
+            LOGI("%s places: %s was KILLED in this save (%s%s%s): nothing is made", TAG, p.id.c_str(), corpse ? "its body lies here" : "", corpse && marked ? ", " : "", marked ? "the mark is in its spawner" : "");
+            return true;
+        }
+    }
     if (!taken_over && (!ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)sp_cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, sp) || sp == nullptr)) { LOGW("%s places: %s: NOT made: the engine made no spawner", TAG, p.id.c_str()); return false; }
     auto** to_spawn = ue::prop<API::UClass*>(sp, L"_ActorToSpawn");
     auto** ai = ue::prop<API::UClass*>(sp, L"_AIControllerClass");
@@ -179,7 +212,11 @@ void hold(Made& m, const Place& p) {
 void tick(float delta, const List& list) {
     API::UObject* pawn = gun::pawn();
     if (pawn != g_pawn) {   // another James: a death, a load, the main menu. What we made went with the level, or goes now
-        if (g_pawn != nullptr) for (auto& m : g_made) { destroy(m, "another James: a death or a load"); m.tries = 0; m.far_said = false; }
+        if (g_pawn != nullptr) for (auto& m : g_made) {
+            if (m.state == Made::KILLED) { m.spawner.set(nullptr); m.figure.set(nullptr); m.controller.set(nullptr); m.state = Made::NONE; }   // the save tells whether it is still dead
+            else destroy(m, "another James: a death or a load");
+            m.tries = 0; m.far_said = false;
+        }
         g_pawn = pawn; g_settle = 0.0f;
     } else if (pawn != nullptr) g_settle += delta;
     for (auto& m : g_made) if (m.state == Made::ASLEEP) m.asleep_s += delta;
@@ -190,7 +227,8 @@ void tick(float delta, const List& list) {
     for (const auto& p : list.places) {
         if (p.what != "enemy") continue;
         Made& m = slot(p.id);
-        if (m.state == Made::ASLEEP) hold(m, p);
+        if ((m.state == Made::ASLEEP || m.state == Made::AWAKE) && dead(m.figure.get())) killed(m, m.state == Made::ASLEEP ? "in its sleep" : "after it woke");
+        else if (m.state == Made::ASLEEP) hold(m, p);
         else if (m.state == Made::NONE && m.tries < settings::PLACES_MAKE_TRIES) due = true;
     }
     if (!due) return;
@@ -216,14 +254,9 @@ void tick(float delta, const List& list) {
         if (m.state != Made::NONE || m.tries >= settings::PLACES_MAKE_TRIES) continue;
         const double cm = std::sqrt((at.x - p.where[0]) * (at.x - p.where[0]) + (at.y - p.where[1]) * (at.y - p.where[1]) + (at.z - p.where[2]) * (at.z - p.where[2]));
         if (cm > settings::PLACES_WITHIN_CM) continue;
-        if (!p.map.empty()) {   // its part of the world must be loaded: "Level <package>.<name>.PersistentLevel"
-            const std::wstring pkg(p.map.begin(), p.map.end());
-            const size_t slash = pkg.rfind(L'/');
-            const std::wstring level = L"Level " + pkg + L"." + (slash == std::wstring::npos ? pkg : pkg.substr(slash + 1)) + L".PersistentLevel";
-            if (API::get()->find_uobject<API::UObject>(level) == nullptr) {
-                if (!m.map_said && say()) { m.map_said = true; LOGI("%s places: %s waits: its part of the world (%s) is not loaded", TAG, p.id.c_str(), p.map.c_str()); }
-                continue;
-            }
+        if (!level_loaded(p.map)) {   // its part of the world must be loaded
+            if (!m.map_said && say()) { m.map_said = true; LOGI("%s places: %s waits: its part of the world (%s) is not loaded", TAG, p.id.c_str(), p.map.c_str()); }
+            continue;
         }
         if (!make(m, p, pawn) && m.tries >= settings::PLACES_MAKE_TRIES) LOGW("%s places: %s: given up for this run after %d tries", TAG, p.id.c_str(), m.tries);
     }
@@ -253,9 +286,33 @@ bool wake(const Place& p, const char* why) {
     API::UObject* ctl = m.controller.get();
     if (m.state != Made::ASLEEP || ctl == nullptr) { LOGW("%s places: wake: %s is not asleep on its place (%s)", TAG, p.id.c_str(), status(p).c_str()); return false; }
     const bool ok = mind(ctl, true);
+    // It must know its enemy, or it wakes beside a James it has not noticed and walks "back to its spawner" [verified-live 2026-12-29,
+    // n=3 wakes; SetArchEnemy and SetForcedEnemy did not change it]. The game's ForceChase does: taunt, scream, attack at 4 s; the
+    // word is let go by the game itself once it has perceived him (clearWhenPerceived)
+    const bool chase = ue::call(ctl, L"ForceChase", {gun::pawn(), true});
     m.state = Made::AWAKE;   // from here on it is the game's: nothing of ours writes to it any more
-    LOGI("%s places: %s WOKEN by %s after %.0f s asleep: its mind is %s", TAG, p.id.c_str(), why, m.asleep_s, ok ? "ON" : "NOT on (the call was refused)");
+    LOGI("%s places: %s WOKEN by %s after %.0f s asleep: its mind is %s, %s", TAG, p.id.c_str(), why, m.asleep_s, ok ? "ON" : "NOT on (the call was refused)", chase ? "it goes for James" : "it could NOT be sent at James");
     return ok;
+}
+
+bool asleep(const Place& p, Sleeper& out) {
+    Made& m = slot(p.id);
+    if (m.state != Made::ASLEEP) return false;
+    out.figure = m.figure.get();
+    if (out.figure == nullptr || !ue::call_ret(out.figure, L"K2_GetActorLocation", {}, out.at)) return false;
+    out.health = health(out.figure);
+    out.asleep_s = m.asleep_s;
+    return true;
+}
+
+void hit(const Place& p, float points) {
+    API::UObject* fig = slot(p.id).figure.get();
+    API::UObject* pawn = gun::pawn();
+    auto** h = ue::prop<API::UObject*>(fig, L"MaiHealth");
+    if (fig == nullptr || pawn == nullptr || h == nullptr || !ue::alive(*h)) { LOGW("%s places: hit: %s or James is not there (%p %p)", TAG, p.id.c_str(), (void*)fig, (void*)pawn); return; }
+    const float before = health(fig);
+    const bool ok = ue::call(*h, L"ReceiveDamage", {points, pawn});   // TakePointDamage on the figure took nothing [verified-live 2026-12-29]; no hit reaction this way
+    LOGI("%s places: hit: %s for %.0f points: %s; its health %.0f -> %.0f, dead %s", TAG, p.id.c_str(), points, ok ? "called" : "REFUSED", before, health(fig), dead(fig) ? "yes" : "no");
 }
 
 std::string status(const Place& p) {
@@ -263,12 +320,12 @@ std::string status(const Place& p) {
     char b[320];
     if (m.state == Made::NONE) std::snprintf(b, sizeof b, "not made (tries %d of %d this life)", m.tries, settings::PLACES_MAKE_TRIES);
     else {
-        ue::Vec3 at{}; float hp = -1.0f;
+        ue::Vec3 at{};
         API::UObject* fig = m.figure.get();
         if (fig != nullptr) ue::call_ret(fig, L"K2_GetActorLocation", {}, at);
-        if (fig != nullptr) if (auto** h = ue::prop<API::UObject*>(fig, L"MaiHealth")) if (ue::alive(*h)) if (auto* v = ue::prop<float>(*h, L"_Health")) hp = *v;
+        const float hp = health(fig);
         std::snprintf(b, sizeof b, "%s for %.0f s, figure %s at %.0f %.0f %.0f, health %.0f, furthest from its place %.1f cm, put back %d time(s), mind switched off again %d time(s)",
-                      m.state == Made::ASLEEP ? "ASLEEP" : "AWAKE (the game's now)", m.asleep_s, fig != nullptr ? "there" : "GONE", at.x, at.y, at.z, hp, m.worst_cm, m.put_back, m.slept_again);
+                      m.state == Made::ASLEEP ? "ASLEEP" : m.state == Made::KILLED ? "KILLED" : "AWAKE (the game's now)", m.asleep_s, fig != nullptr ? "there" : "GONE", at.x, at.y, at.z, hp, m.worst_cm, m.put_back, m.slept_again);
     }
     return b;
 }

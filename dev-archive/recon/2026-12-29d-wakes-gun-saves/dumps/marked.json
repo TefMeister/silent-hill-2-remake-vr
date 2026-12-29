@@ -1,0 +1,389 @@
+{
+ "spawner": {
+  "Monster_SP_C.UberGraphFrame": {},
+  "Monster_SP_C.MaiReincarnation": {
+   "address": "0x19C4485D9C0",
+   "className": "MaiReincarnationComponent",
+   "fullName": "MaiReincarnationComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121.MaiReincarnation"
+  },
+  "Monster_SP_C.MaiChaseArea": {
+   "address": "0x19C4887B470",
+   "className": "MaiChaseAreaComponent",
+   "fullName": "MaiChaseAreaComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121.MaiChaseArea"
+  },
+  "Monster_SP_C.MaiSpawnArea": {
+   "address": "0x19C48878BC0",
+   "className": "MaiSpawnAreaComponent",
+   "fullName": "MaiSpawnAreaComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121.MaiSpawnArea"
+  },
+  "Monster_SP_C.AutoRespawn": false,
+  "Monster_SP_C.AutoRespawnDelay": 77.5,
+  "Monster_SP_C.Size": {
+   "LowerBound": {
+    "Type": 0,
+    "Value": 1.0
+   },
+   "UpperBound": {
+    "Type": 0,
+    "Value": 1.0
+   }
+  },
+  "Monster_SP_C.goalPoint": {
+   "offset": 1304,
+   "type": "SoftObjectProperty"
+  },
+  "Monster_SP_C.MonsterLethargic": true,
+  "Monster_SP_C.Dead On Spawn": false,
+  "Monster_SP_C.Spawn Death Type": 2,
+  "NPC_SP_C.UberGraphFrame": {},
+  "NPC_SP_C.TextRender": null,
+  "NPC_SP_C.StaticMesh": null,
+  "NPC_SP_C.DefaultSceneRoot": {
+   "address": "0x19C210D5B00",
+   "className": "SceneComponent",
+   "fullName": "SceneComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121.DefaultSceneRoot"
+  },
+  "NPC_SP_C.GoalActionPoint": null,
+  "NPC_SP_C.LookAtActor": null,
+  "NPC_SP_C.LookAtActorPriority": 3,
+  "NPC_SP_C.LookAtActorRange": 123.0,
+  "NPC_SP_C.LookAtComponentTag": "PL-001-killed",
+  "SHAISpawner.bUseCustomWeaponClass": true,
+  "SHAISpawner.CustomWeaponClass": null,
+  "MaiSingleSpawner._ActorSpawned": {
+   "address": "0x19D5FB9D9C0",
+   "className": "Mannequin_CH_C",
+   "fullName": "Mannequin_CH_C /Game/Game/Maps/Main/Main.main.PersistentLevel.Mannequin_CH_C_2147473164"
+  },
+  "MaiSingleSpawner._ActorToSpawn": {
+   "address": "0x1992C0A0780",
+   "className": "Mannequin_CH_C"
+  },
+  "MaiSingleSpawner._SpawnVariants": [],
+  "MaiSingleSpawner._EnableVariants": false,
+  "MaiSingleSpawner._AIControllerClass": {
+   "address": "0x1992C0A7400",
+   "className": "Mannequin_AI_C"
+  },
+  "MaiSingleSpawner._OverrideAIControllerClass": true,
+  "MaiSingleSpawner._BehaviorTree": {
+   "offset": 1024,
+   "type": "SoftObjectProperty"
+  },
+  "MaiSingleSpawner._OverrideBehaviorTree": false,
+  "MaiSingleSpawner._BlackboardConfig": [],
+  "MaiSingleSpawner._ActionGraph": {
+   "offset": 1096,
+   "type": "SoftObjectProperty"
+  },
+  "MaiSingleSpawner._ActorTag": {
+   "TagName": "None"
+  },
+  "MaiSpawner._Text": null,
+  "MaiSpawner._LastGroundName": "StaticMeshActor_1124::StaticMeshComponent0",
+  "MaiSpawner._SpawnOnPersistant": true,
+  "MaiSpawner._UniqueTag": "PL-001-killed",
+  "MaiSpawner._SpawnAreas": [
+   {
+    "address": "0x19C48878BC0",
+    "className": "MaiSpawnAreaComponent"
+   }
+  ],
+  "MaiSpawner._ChaseAreas": [
+   {
+    "address": "0x19C4887B470",
+    "className": "MaiChaseAreaComponent"
+   }
+  ],
+  "MaiSpawner._AutoSpawn": false,
+  "MaiSpawner._Enabled": true,
+  "MaiSpawner._Spawned": 1,
+  "MaiSpawner._AddGameplayTags": {
+   "GameplayTags": [],
+   "ParentTags": []
+  },
+  "MaiSpawner._RemoveGameplayTags": {
+   "GameplayTags": [],
+   "ParentTags": []
+  },
+  "MaiSpawner._CanSpawnConditions": {
+   "_Debug": false,
+   "_List": [],
+   "_Listeners": [],
+   "_MatchType": {
+    "enumType": "EConditionMatchType",
+    "value": 0
+   }
+  },
+  "MaiSpawner._OnSpawnNotifies": {
+   "_Debug": false,
+   "_IgnoreFailure": false,
+   "_List": []
+  },
+  "MaiSpawner._OnDespawnNotifies": {
+   "_Debug": false,
+   "_IgnoreFailure": false,
+   "_List": []
+  },
+  "MaiSpawner.AfterSpawn": {
+   "type": "MulticastInlineDelegateProperty"
+  },
+  "MaiSpawner.BeforeDespawn": {
+   "type": "MulticastInlineDelegateProperty"
+  },
+  "Actor.PrimaryActorTick": {},
+  "Actor.bNetTemporary": false,
+  "Actor.bOnlyRelevantToOwner": false,
+  "Actor.bAlwaysRelevant": false,
+  "Actor.bReplicateMovement": false,
+  "Actor.bCallPreReplication": true,
+  "Actor.bCallPreReplicationForReplay": true,
+  "Actor.bHidden": true,
+  "Actor.bTearOff": false,
+  "Actor.bForceNetAddressable": false,
+  "Actor.bExchangedRoles": true,
+  "Actor.bNetLoadOnClient": true,
+  "Actor.bNetUseOwnerRelevancy": false,
+  "Actor.bRelevantForNetworkReplays": true,
+  "Actor.bRelevantForLevelBounds": true,
+  "Actor.bReplayRewindable": false,
+  "Actor.bAllowTickBeforeBeginPlay": false,
+  "Actor.bAutoDestroyWhenFinished": false,
+  "Actor.bCanBeDamaged": true,
+  "Actor.bBlockInput": false,
+  "Actor.bCollideWhenPlacing": false,
+  "Actor.bFindCameraComponentWhenViewTarget": true,
+  "Actor.bGenerateOverlapEventsDuringLevelStreaming": false,
+  "Actor.bIgnoresOriginShifting": false,
+  "Actor.bEnableAutoLODGeneration": false,
+  "Actor.bIsEditorOnlyActor": false,
+  "Actor.bActorSeamlessTraveled": false,
+  "Actor.bReplicates": false,
+  "Actor.bCanBeInCluster": false,
+  "Actor.bAllowReceiveTickEventOnDedicatedServer": true,
+  "Actor.bReplicateUsingRegisteredSubObjectList": false,
+  "Actor.bActorEnableCollision": true,
+  "Actor.bActorIsBeingDestroyed": false,
+  "Actor.bAsyncPhysicsTickEnabled": false,
+  "Actor.UpdateOverlapsMethodDuringLevelStreaming": {
+   "enumType": "EActorUpdateOverlapsMethod",
+   "value": 0
+  },
+  "Actor.DefaultUpdateOverlapsMethodDuringLevelStreaming": {
+   "enumType": "EActorUpdateOverlapsMethod",
+   "value": 2
+  },
+  "Actor.InitialLifeSpan": 0.0,
+  "Actor.CustomTimeDilation": 1.0,
+  "Actor.RemoteRole": 0,
+  "Actor.RayTracingGroupId": -1,
+  "Actor.AttachmentReplication": {
+   "AttachComponent": null,
+   "AttachParent": null,
+   "AttachSocket": "None",
+   "LocationOffset": {},
+   "RelativeScale3D": {},
+   "RotationOffset": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   }
+  },
+  "Actor.ReplicatedMovement": {
+   "AngularVelocity": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "LinearVelocity": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "Location": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "LocationQuantizationLevel": {
+    "enumType": "EVectorQuantization",
+    "value": 0
+   },
+   "Rotation": {
+    "x": 0.0,
+    "y": 0.0,
+    "z": 0.0
+   },
+   "RotationQuantizationLevel": {
+    "enumType": "ERotatorQuantization",
+    "value": 0
+   },
+   "ServerFrame": 0,
+   "ServerPhysicsHandle": -1,
+   "VelocityQuantizationLevel": {
+    "enumType": "EVectorQuantization",
+    "value": 0
+   },
+   "bRepPhysics": false,
+   "bSimulatedPhysicSleep": false
+  },
+  "Actor.Owner": null,
+  "Actor.NetDriverName": "GameNetDriver",
+  "Actor.Role": 3,
+  "Actor.NetDormancy": 1,
+  "Actor.SpawnCollisionHandlingMethod": {
+   "enumType": "ESpawnActorCollisionHandlingMethod",
+   "value": 1
+  },
+  "Actor.AutoReceiveInput": 0,
+  "Actor.InputPriority": 0,
+  "Actor.InputComponent": null,
+  "Actor.NetCullDistanceSquared": 225000000.0,
+  "Actor.NetTag": 0,
+  "Actor.NetUpdateFrequency": 100.0,
+  "Actor.MinNetUpdateFrequency": 2.0,
+  "Actor.NetPriority": 1.0,
+  "Actor.Guid": {
+   "A": 1488307840,
+   "B": 1092397826,
+   "C": -1367862117,
+   "D": 729438841
+  },
+  "Actor.bSaveGame": true,
+  "Actor.bUpdatedFromSaveGame": true,
+  "Actor.Instigator": null,
+  "Actor.Children": [
+   {
+    "address": "0x19D5FB9D9C0",
+    "className": "Mannequin_CH_C"
+   }
+  ],
+  "Actor.RootComponent": {
+   "address": "0x19C210D5B00",
+   "className": "SceneComponent",
+   "fullName": "SceneComponent /Game/Game/Maps/Main/Main.main.PersistentLevel.Monster_SP_C_2147475121.DefaultSceneRoot"
+  },
+  "Actor.Layers": [],
+  "Actor.ParentComponent": {
+   "offset": 464,
+   "type": "WeakObjectProperty"
+  },
+  "Actor.Tags": {
+   "count": 1,
+   "innerType": "NameProperty",
+   "type": "array"
+  },
+  "Actor.OnTakeAnyDamage": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnTakePointDamage": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnTakeRadialDamage": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnActorBeginOverlap": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnActorEndOverlap": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnBeginCursorOver": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnEndCursorOver": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnClicked": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnReleased": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnInputTouchBegin": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnInputTouchEnd": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnInputTouchEnter": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnInputTouchLeave": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnActorHit": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnDestroyed": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnEndPlay": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.OnBeginPlay": {
+   "type": "MulticastSparseDelegateProperty"
+  },
+  "Actor.InstanceComponents": [],
+  "Actor.BlueprintCreatedComponents": [
+   {
+    "address": "0x19C210D5B00",
+    "className": "SceneComponent"
+   },
+   {
+    "address": "0x19C48878BC0",
+    "className": "MaiSpawnAreaComponent"
+   },
+   {
+    "address": "0x19C4887B470",
+    "className": "MaiChaseAreaComponent"
+   },
+   {
+    "address": "0x19C4485D9C0",
+    "className": "MaiReincarnationComponent"
+   }
+  ]
+ },
+ "Monster_SP_C.MaiReincarnation": {
+  "MaiReincarnationComponent._Data": [
+   {
+    "_Chance": {
+     "LowerBound": "<struct>",
+     "UpperBound": "<struct>"
+    },
+    "_EnterCountToActivate": 0,
+    "_HealthPercent": {
+     "LowerBound": "<struct>",
+     "UpperBound": "<struct>"
+    },
+    "_PreCooldown": 5,
+    "_SeizuresNumber": 3
+   }
+  ],
+  "MaiReincarnationComponent._MaxNumber": 0,
+  "MaiReincarnationComponent._ReviveCountLimit": true,
+  "MaiReincarnationComponent._OverridenParams": false,
+  "MaiReincarnationComponent._OverridenData": [],
+  "MaiReincarnationComponent._OverridenMaxNumber": 7,
+  "MaiReincarnationComponent._ReviveCounter": 7,
+  "MaiReincarnationComponent._EnterCounter": 7,
+  "MaiReincarnationComponent._CalcEntrance": false,
+  "MaiAreaComponent._Color": {
+   "A": 255,
+   "B": 50,
+   "G": 127,
+   "R": 205
+  },
+  "MaiAreaComponent._Shape": {
+   "_Extents": {
+    "x": 500.0,
+    "y": 500.0,
+    "z": 100.0
+   },
+   "_Shape": {
+    "enumType": "EMaiShapeType",
+    "value": 3
+   }
+  }
+ }
+}

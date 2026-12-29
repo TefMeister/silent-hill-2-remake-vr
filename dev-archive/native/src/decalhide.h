@@ -43,9 +43,14 @@
 //                          on screen (s). Defaults in settings.h.
 #pragma once
 
+#include "common.h"
+
 namespace sh2vr::decalhide {
 
 void tick(float delta);                                                     // game thread, every frame
+// 2026-12-29 (SH2-149): the same line for others (places_wake.cpp): from a to b through what can be seen, James himself never in the
+// way. 1 = something is hit (`hit` = its component, or null when that is gone), 0 = nothing in between, -1 = cannot be asked
+int first_hit(API::UObject* pawn, const double a[3], const double b[3], API::UObject*& hit);
 void on_view(const void* position, const void* rotation, bool is_double);   // the eye's place and direction this frame
 
 } // namespace sh2vr::decalhide

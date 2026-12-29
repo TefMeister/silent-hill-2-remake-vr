@@ -8,8 +8,9 @@
 //
 // id: its own series, PL-001 upward, never used twice. A line without an id, with a badly made one, or with one already used
 // is REFUSED BY NAME (a log line; tests/places_test.cpp), so nothing sits in the list unnamed (Tefa's rule of 2026-12-25).
-// wake: near:<id or me>:<cm> (the player near another placed thing, or near this one) | look:<seconds> | hurt | close:<cm>
-// (close = its own ATTACK RADIUS, Tefa 2026-12-29: inside it the enemy attacks, outside it stays hidden).
+// wake: near:<id or me>[:<cm>] (the player near another placed thing, or near this one) | look[:<seconds>[:<degrees>]] | hurt |
+// close[:<cm>] (its own ATTACK RADIUS, Tefa 2026-12-29: inside it the enemy attacks, outside it stays hidden). A number left out
+// is the default of settings_places.h; the line's own number rules. The rule itself: wakerule.h.
 // Only in The Twisted Nightmare (gameprofile). This header is pure: no game, no UEVR. The live part is places.cpp.
 #pragma once
 
@@ -19,12 +20,15 @@
 #include <string>
 #include <vector>
 
+#include "settings_places.h"
+
 namespace sh2vr::places {
 
 struct Wake {
     enum Kind { NEARBY, LOOK, HURT, CLOSE } kind = HURT;
     std::string of;       // NEARBY (not NEAR: a word of windows.h): the id of the thing the player must come near, or "me"
     double value = 0.0;   // NEARBY / CLOSE: cm; LOOK: seconds
+    double degrees = settings::PLACES_LOOK_DEG;   // LOOK: how far the middle of the view may be off its chest
 };
 
 struct Place {
@@ -43,8 +47,9 @@ struct List {
 };
 
 struct Command {
-    enum Kind { NONE, HERE, HAND, STATUS, RESET, WAKE, UNKNOWN } kind = NONE;
-    std::string id;     // WAKE: which one
+    enum Kind { NONE, HERE, HAND, STATUS, RESET, WAKE, HIT, UNKNOWN } kind = NONE;
+    std::string id;     // WAKE, HIT: which one
+    double value = 0;   // HIT: how many points
     std::string text;   // the line as written, for the log
 };
 
@@ -86,11 +91,12 @@ inline bool parse_wake(const std::string& text, std::vector<Wake>& out, std::str
     for (const std::string& raw : detail::split(text, ',')) {
         const auto part = detail::split(detail::trim(raw), ':');
         Wake w;
+        const auto num = [&part](size_t i, double fallback, double& v) { v = fallback; return part.size() <= i || (detail::number(part[i], v) && v > 0); };   // left out = the default
         if (part[0] == "hurt" && part.size() == 1) w.kind = Wake::HURT;
-        else if (part[0] == "look" && part.size() == 2 && detail::number(part[1], w.value) && w.value > 0) w.kind = Wake::LOOK;
-        else if (part[0] == "close" && part.size() == 2 && detail::number(part[1], w.value) && w.value > 0) w.kind = Wake::CLOSE;
-        else if (part[0] == "near" && part.size() == 3 && (part[1] == "me" || detail::good_id(part[1])) && detail::number(part[2], w.value) && w.value > 0) { w.kind = Wake::NEARBY; w.of = part[1]; }
-        else { why = "its wake word '" + detail::trim(raw) + "' is not one of near:<id or me>:<cm>, look:<seconds>, hurt, close:<cm>"; return false; }
+        else if (part[0] == "look" && part.size() <= 3 && num(1, settings::PLACES_LOOK_S, w.value) && num(2, settings::PLACES_LOOK_DEG, w.degrees)) w.kind = Wake::LOOK;
+        else if (part[0] == "close" && part.size() <= 2 && num(1, settings::PLACES_CLOSE_CM, w.value)) w.kind = Wake::CLOSE;
+        else if (part[0] == "near" && (part.size() == 2 || part.size() == 3) && (part[1] == "me" || detail::good_id(part[1])) && num(2, settings::PLACES_NEAR_CM, w.value)) { w.kind = Wake::NEARBY; w.of = part[1]; }
+        else { why = "its wake word '" + detail::trim(raw) + "' is not one of near:<id or me>[:<cm>], look[:<seconds>[:<degrees>]], hurt, close[:<cm>]"; return false; }
         out.push_back(w);
     }
     return true;
@@ -161,7 +167,7 @@ inline List parse(const std::string& text) {
     return list;
 }
 
-// one dev command, the first line of sh2vr_placecmd.txt: here | hand | status | reset | wake <id>
+// one dev command, the first line of sh2vr_placecmd.txt: here | hand | status | reset | wake <id> | hit <id> <points>
 inline Command parse_command(const std::string& text) {
     Command c;
     c.text = detail::trim(detail::split(text, '\n')[0]);
@@ -174,6 +180,7 @@ inline Command parse_command(const std::string& text) {
     else if (w.size() == 1 && w[0] == "status") c.kind = Command::STATUS;
     else if (w.size() == 1 && w[0] == "reset") c.kind = Command::RESET;
     else if (w.size() == 2 && w[0] == "wake" && detail::good_id(w[1])) { c.kind = Command::WAKE; c.id = w[1]; }
+    else if (w.size() == 3 && w[0] == "hit" && detail::good_id(w[1]) && detail::number(w[2], c.value) && c.value > 0) { c.kind = Command::HIT; c.id = w[1]; }
     return c;
 }
 

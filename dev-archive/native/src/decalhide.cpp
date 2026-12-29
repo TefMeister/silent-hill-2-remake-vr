@@ -135,7 +135,7 @@ bool find_fns() {
 }
 
 // a line through the world; the component hit (nullptr: nothing, or its object is gone)
-API::UObject* trace(API::UObject* pawn, const double a[3], const double b[3], bool complex = true) {
+API::UObject* trace(API::UObject* pawn, const double a[3], const double b[3], bool complex = true, bool* any = nullptr) {
     alignas(16) uint8_t buf[1024];
     std::memset(buf, 0, (size_t)g_fn.trace_size);
     std::memcpy(buf + g_fn.o_ctx, &pawn, sizeof pawn);
@@ -145,6 +145,7 @@ API::UObject* trace(API::UObject* pawn, const double a[3], const double b[3], bo
     buf[g_fn.o_ignore_self] |= g_fn.m_ignore_self;   // James himself is never a surface
     g_fn.kismet->process_event(g_fn.trace, buf);     // channel 0 = visibility, no debug drawing, nothing ignored
     if ((buf[g_fn.o_ret] & g_fn.m_ret) == 0) return nullptr;
+    if (any != nullptr) *any = true;
     int32_t weak[2];                                 // a weak pointer: the object's index and its serial number
     std::memcpy(weak, buf + g_fn.o_hit_comp, sizeof weak);
     auto* arr = API::FUObjectArray::get();
@@ -553,6 +554,14 @@ void frame(API::UObject* pawn, float delta) {
     g_n_out_now = out_now;
 }
 } // namespace
+
+int first_hit(API::UObject* pawn, const double a[3], const double b[3], API::UObject*& hit) {
+    hit = nullptr;
+    if (pawn == nullptr || !find_fns()) return -1;
+    bool any = false;
+    hit = trace(pawn, a, b, true, &any);
+    return any ? 1 : 0;
+}
 
 void on_view(const void* position, const void* rotation, bool is_double) {
     if (g_mode < 0 || position == nullptr || rotation == nullptr || !is_double) return;

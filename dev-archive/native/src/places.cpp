@@ -1,13 +1,14 @@
 // places.cpp -- the list of placed things, live: read at the start and again whenever the file changes, the dev commands, and
-// the tick of what is placed (places_enemy.cpp now; places_item.cpp is the gun's step). See places.h. Only in The Twisted
+// the tick of what is placed (places_enemy.cpp, places_item.cpp) and of what wakes it (places_wake.cpp). See places.h. Only in The Twisted
 // Nightmare: in Vanilla this file reads nothing, logs nothing and makes nothing.
 //
-// Which step runs last (PROTOCOL 11): the placing runs after the load screen is down; the wake checks (a later step) only read.
+// Which step runs last (PROTOCOL 11): the placing runs after the load screen is down; the wake checks only read.
 // Nothing of ours writes to a figure after it woke: from then on it is the game's.
 #include "places.h"
 
 #include <windows.h>
 
+#include <cmath>
 #include <fstream>
 #include <iterator>
 
@@ -20,6 +21,7 @@
 #include "settings.h"
 #include "settings_places.h"
 #include "ue.h"
+#include "wakerule.h"
 
 namespace sh2vr::places {
 
@@ -63,6 +65,7 @@ void read_list_if_changed() {
         if (!g_list.places.empty() || first) LOGI("%s places: no %s in the profile or its data folder: nothing is placed", TAG, narrow_path(settings::PLACES_LIST_FILE).c_str());
         g_list = List{};
         enemy::list_changed(g_list);
+        item::list_changed(g_list);
         return;
     }
     g_list = parse(text_of(path));
@@ -72,6 +75,7 @@ void read_list_if_changed() {
          (int)g_list.places.size(), ids.empty() ? "" : ": ", ids.c_str(), (int)g_list.refused.size());
     for (const auto& r : g_list.refused) LOGW("%s places: %s", TAG, r.c_str());   // every refusal, always: nothing is dropped in silence
     enemy::list_changed(g_list);
+    item::list_changed(g_list);
 }
 
 void run(const Command& c) {
@@ -79,7 +83,7 @@ void run(const Command& c) {
     switch (c.kind) {
     case Command::NONE: return;
     case Command::UNKNOWN:
-        LOGW("%s places: the command '%s' is not one of here | hand | status | reset | wake <id>", TAG, c.text.c_str());
+        LOGW("%s places: the command '%s' is not one of here | hand | status | reset | wake <id> | hit <id> <points>", TAG, c.text.c_str());
         return;
     case Command::HERE: {
         ue::Vec3 at{}; ue::Rot r{};
@@ -96,18 +100,21 @@ void run(const Command& c) {
     case Command::STATUS:
         LOGI("%s places: status: %d line(s) in the list, %d refused, James %s", TAG, (int)g_list.places.size(), (int)g_list.refused.size(), pawn != nullptr ? "in play" : "not there");
         for (const auto& p : g_list.places) {
-            const std::string s = p.what == "enemy" ? enemy::status(p) : "the items are a later step: not placed";
+            const std::string s = p.what == "enemy" ? enemy::status(p) : item::status(p);
             LOGI("%s places: status: %s %s %s at %.0f %.0f %.0f facing %.0f: %s", TAG, p.id.c_str(), p.what.c_str(), p.kind.c_str(), p.where[0], p.where[1], p.where[2], p.facing, s.c_str());
         }
         return;
     case Command::RESET:
         LOGI("%s places: reset: everything of ours goes and is placed again from the list", TAG);
         enemy::reset();
+        item::reset();
         return;
-    case Command::WAKE: {
+    case Command::WAKE:
+    case Command::HIT: {
         const Place* p = g_list.find(c.id);
-        if (p == nullptr) { LOGW("%s places: wake: %s is not in the list", TAG, c.id.c_str()); return; }
-        if (p->what != "enemy") { LOGW("%s places: wake: %s is no enemy", TAG, c.id.c_str()); return; }
+        if (p == nullptr) { LOGW("%s places: %s: %s is not in the list", TAG, c.text.c_str(), c.id.c_str()); return; }
+        if (p->what != "enemy") { LOGW("%s places: %s: %s is no enemy", TAG, c.text.c_str(), c.id.c_str()); return; }
+        if (c.kind == Command::HIT) { enemy::hit(*p, (float)c.value); return; }
         enemy::wake(*p, "the dev command");
         return;
     }
@@ -116,6 +123,16 @@ void run(const Command& c) {
 } // namespace
 
 bool say() { return g_said < settings::PLACES_LOG_MAX && ++g_said; }
+
+// "Level <package>.<name>.PersistentLevel" is in memory while that part of the world is loaded
+bool level_loaded(const std::string& map) {
+    if (map.empty()) return true;
+    const std::wstring pkg(map.begin(), map.end());
+    const size_t slash = pkg.rfind(L'/');
+    return API::get()->find_uobject<API::UObject>(L"Level " + pkg + L"." + (slash == std::wstring::npos ? pkg : pkg.substr(slash + 1)) + L".PersistentLevel") != nullptr;
+}
+
+double cm_from(const ue::Vec3& at, const Place& p) { return std::sqrt((at.x - p.where[0]) * (at.x - p.where[0]) + (at.y - p.where[1]) * (at.y - p.where[1]) + (at.z - p.where[2]) * (at.z - p.where[2])); }
 
 void tick(float delta) {
     if (gameprofile::vanilla()) return;   // SH2-146: Vanilla has nothing of ours in the game's content
@@ -129,6 +146,8 @@ void tick(float delta) {
         if (g_cmd_seen.changed(there, when)) run(parse_command(text_of(cmd)));   // a command left from an earlier run is not run (F-606)
     }
     enemy::tick(delta, g_list);
+    item::tick(delta, g_list);
+    wake::tick(delta, g_list);   // last: it reads what the two above left, and only wakes
 }
 
 } // namespace sh2vr::places

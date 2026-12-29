@@ -65,9 +65,16 @@ int main() {
         check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 rounds=-4\n"), "rounds"), "rounds below nothing");
     }
     {   // wake words
-        for (const char* w : {"wake=door:x", "wake=look", "wake=look:0", "wake=close:near", "wake=near:PL-002", "wake=near:gun:150", "wake=hurt:2", "wake=hurt,,look:1"}) {
+        for (const char* w : {"wake=door:x", "wake=look:0", "wake=look:2:0", "wake=look:2:15:1", "wake=look:", "wake=close:near", "wake=close:100:2", "wake=near", "wake=near:gun:150", "wake=near:me:x", "wake=hurt:2", "wake=hurt,,look:1"}) {
             const List l = parse(std::string("id=PL-003 what=enemy kind=mannequin where=1,2,3 ") + w + "\n");
             check(l.places.empty() && has(l, "wake word"), w);
+        }
+        const List bare = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:me,look,close,look:4:8\n");   // a number left out = the default
+        check(bare.places.size() == 1 && bare.places[0].wakes.size() == 4, "wake words without their numbers are taken");
+        if (bare.places.size() == 1 && bare.places[0].wakes.size() == 4) {
+            const auto& w = bare.places[0].wakes;
+            check(w[0].value == 150 && w[1].value == 2.5 && w[1].degrees == 15 && w[2].value == 100, "and stand at the defaults of settings_places.h");
+            check(w[3].value == 4 && w[3].degrees == 8, "look with its own angle");
         }
         const List me = parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 wake=near:me:200\n");
         check(me.places.size() == 1 && me.places[0].wakes[0].of == "me", "near:me needs no other line");
@@ -92,6 +99,9 @@ int main() {
         check(parse_command("status").kind == Command::STATUS && parse_command("reset\r\n").kind == Command::RESET, "status, reset");
         const Command w = parse_command("wake PL-001\nreset\n");
         check(w.kind == Command::WAKE && w.id == "PL-001", "wake with its id; only the first line counts");
+        const Command h = parse_command("hit PL-001 50");
+        check(h.kind == Command::HIT && h.id == "PL-001" && h.value == 50, "hit with its id and points");
+        check(parse_command("hit PL-001").kind == Command::UNKNOWN && parse_command("hit PL-001 x").kind == Command::UNKNOWN, "hit without points is not a command");
         check(parse_command("wake").kind == Command::UNKNOWN && parse_command("wake mannequin").kind == Command::UNKNOWN && parse_command("dance").kind == Command::UNKNOWN, "an unknown command is named as such");
         check(where_text(-10055.4, 30815.2, 106.0, -90.2) == "where=-10055,30815,106 facing=-90", "the ready pair `here` prints");
     }
