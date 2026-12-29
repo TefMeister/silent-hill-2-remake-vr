@@ -5,7 +5,7 @@
 //
 // GONE is asked of the game, never kept by us: while James owns the item (GetItemCount of its row >= 1) nothing lies there. So it
 // follows every save and load by itself. The game's save may keep a pickup we made (it does keep a spawner): one that already lies on
-// the place is taken over, never doubled.
+// the place comes back nameless: it is removed and a fresh one laid, never doubled.
 #include <windows.h>
 
 #include <cmath>
@@ -80,22 +80,27 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     auto* gs = ue::cdo(L"Class /Script/Engine.GameplayStatics");
     if (cls == nullptr || table == nullptr || gs == nullptr) { LOGW("%s places: %s: NOT made (try %d of %d): missing: pickup class %p, item table %p, statics %p", TAG, p.id.c_str(), m.tries, settings::PLACES_MAKE_TRIES, (void*)cls, (void*)table, (void*)gs); return false; }
     API::UObject* it = nullptr;
-    int same = 0;
-    for (auto* o : cls->get_objects_matching<API::UObject>(false)) {   // one the save kept on this place: taken over
+    int kept = 0;
+    // One the save kept on this place comes back WITHOUT its name (row None) [verified-live 2026-12-29]; its name decides its model
+    // when it is made, so it is not refilled: it goes, and a fresh one is laid. One of the game's own with another name is let be
+    for (auto* o : cls->get_objects_matching<API::UObject>(false)) {
         ue::Vec3 at{};
         if (!ue::alive(o) || !ue::valid(o) || !ue::call_ret(o, L"K2_GetActorLocation", {}, at) || cm_from(at, p) > SAME_ITEM_CM) continue;
-        if (++same == 1) it = o; else ue::call(o, L"K2_DestroyActor", {});
+        const auto* had = ue::prop<RowHandle>(o, L"ItemData");
+        const std::wstring row = had != nullptr ? ue::str(had->row) : L"";
+        if (row != L"None" && row != k.row) continue;
+        ++kept;
+        ue::call(o, L"K2_DestroyActor", {});
     }
-    const bool taken_over = it != nullptr;
     ue::Transform t{};
     t.pos = {p.where[0], p.where[1], p.where[2]};
-    if (!taken_over && (!ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, it) || it == nullptr)) { LOGW("%s places: %s: NOT made: the engine made no pickup", TAG, p.id.c_str()); return false; }
+    if ((!ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, it) || it == nullptr)) { LOGW("%s places: %s: NOT made: the engine made no pickup", TAG, p.id.c_str()); return false; }
     auto* data = ue::prop<RowHandle>(it, L"ItemData");
     auto* quantity = ue::prop<int32_t>(it, L"Quantity");
     if (data != nullptr) { data->table = table; data->row = ue::name(k.row); }
     if (quantity != nullptr) *quantity = 1;
     API::UObject* done = nullptr;
-    if (!taken_over) ue::call_ret(gs, L"FinishSpawningActor", {it, t}, done);
+    ue::call_ret(gs, L"FinishSpawningActor", {it, t}, done);
     m.actor.set(it);
     if (data == nullptr || quantity == nullptr) { LOGW("%s places: %s: NOT made: the pickup has no ItemData / Quantity (%p %p)", TAG, p.id.c_str(), (void*)data, (void*)quantity); take_away(m, "it is not what was read"); return false; }
     const bool placed = ue::call(it, L"K2_SetActorLocationAndRotation", {t.pos, lie(p), false});
@@ -104,7 +109,7 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     for (int i = 0; i < 3; ++i) m.where[i] = p.where[i];
     m.facing = p.facing;
     m.state = Laid::LIES;
-    LOGI("%s places: %s LIES (%s): the game's own pickup %s%s, item %s x%d, %s at %.0f %.0f %.0f facing %.0f, its model: %s", TAG, p.id.c_str(), p.job.c_str(), ue::name_of(it).c_str(), taken_over ? " (the one the save kept, taken over)" : "",
+    LOGI("%s places: %s LIES (%s): the game's own pickup %s%s, item %s x%d, %s at %.0f %.0f %.0f facing %.0f, its model: %s", TAG, p.id.c_str(), p.job.c_str(), ue::name_of(it).c_str(), kept > 0 ? " (the nameless one the save kept here is gone)" : "",
          narrow(ue::str(data->row)).c_str(), *quantity, placed ? "put" : "could NOT be put", p.where[0], p.where[1], p.where[2], p.facing, shape != nullptr && *shape != nullptr ? ue::name_of(*shape).c_str() : "NONE");
     return true;
 }
