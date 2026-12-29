@@ -87,3 +87,83 @@ What is read: `CollectItem(row, quantity, flag)` gives an item by its row name, 
   the game's own pickup may be part of a short scene `[recalled, not checked]`). If it does harm, the later one is
   turned into handgun ammo in The Twisted Nightmare: its own small job, after the scene works.
 - The mark on the map (SH2-151's other half) is not in this plan: how James's map marks are made is unread.
+
+## Part 4. Saves
+
+Tefa's rule: after dying it hides again; once killed it stays dead, and a taken gun stays taken, after a save and a load.
+- **The gun** needs nothing of ours: it lies exactly while James does not own the handgun (Part 3).
+- **Dying, or any load:** everything we placed is gone with the level, so after every load screen the list is gone
+  through afresh and each thing is put back in its starting state, unless its record says otherwise.
+- **Killed stays dead** needs one record of ours per placed enemy (`killed`), and that record has to belong to the SAVE,
+  not to the PC: kill it, do not save, die, and it must be back. Design `[all of it hypothesis until step 1 reads two
+  things: the game's played-time number, and where its save files lie]`:
+  - while playing, the plugin keeps the live records in memory (`PL-001 killed`);
+  - when the game writes a save file (seen by the file's time changing in the save folder), the live records are written
+    beside it as a small file of ours, stamped with the game's own played time at that moment;
+  - after a load, the plugin reads the game's played time and takes the record file whose stamp matches (the newest on a
+    tie; none found = nothing killed yet). No hook into the game's loading is needed, only one readable number.
+  - A save taken with the mod and loaded in Vanilla: Vanilla places nothing, the record file is ignored. A save from
+    before the mod: no record file, the trap is armed, as it should be.
+- If the played time cannot be read: fall-back, said plainly as weaker: one record file for the whole profile, the
+  mannequin counted as dead once killed even if that kill was never saved. Tefa is asked before this is taken.
+- The mannequin killed is read from its health at zero or the figure being destroyed, whichever the look shows the game does.
+
+## Part 5. Lines in a list (the first piece of the placing app, SH2-185)
+
+One text file, `sh2vr_places.txt`, shipped with the mod; a file of the same name in the profile folder wins (for
+trying things out). One line per placed thing, `word=value` pairs, `#` starts a remark. Read once at the start and
+again whenever the file changes (so a number can be tuned with the game up). Only in The Twisted Nightmare.
+
+```
+# the room after the first enemy and the gap (SH2-149, SH2-151)
+id=PL-001 what=enemy  kind=mannequin where=0,0,0 facing=0 pose=hide  wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=<level name> job=SH2-149
+id=PL-002 what=item   kind=handgun   where=0,0,0 facing=0 pose=lying rounds=10 gone=owned:handgun               map=<level name> job=SH2-151
+```
+
+- `id`: its own series, **PL-001 upward** (placed things), a number never used twice. A line without an id, or an id
+  used twice, is refused with a log line naming it (a desk test), so nothing sits in the list unnamed. Taking one out:
+  the line goes and a remark stays (`# PL-003 removed 2026-12-30: <why>`); its record files forget it at the next save.
+- `what` / `kind`: enemy (mannequin now; the other enemies are words in a small table in the code, like the guns'
+  table) or item (handgun now; the game's items by row name and our own guns later).
+- `where` / `facing`: the game's own map numbers in cm and degrees; `map` names the level so a line sleeps elsewhere.
+- `pose`: a word from a small table (`hide`, `stand`, `lying` now); each word is the game's own state or animation.
+- `wake`: any of `near:<id or me>:<cm>`, `look:<seconds>`, `hurt`, `close:<cm>`. Reserved, not built now: `door:<name>`
+  (Tefa's "wake up after player has closed door x") and `taken:<id>`.
+- `keep`: what is remembered in the save (`killed`); `gone`: when it is not placed at all (`owned:<item>`).
+- Dev commands (one per write of `sh2vr_placecmd.txt`, like the guns'): `here` writes James's place and facing to the
+  log as a ready `where= facing=` pair, `hand` the same for the right hand (a table top); `wake PL-001`; `reset`
+  (everything back to its start); `status`. `here` and `hand` are how the numbers above get filled in: the seed of
+  the placing app.
+- Code shape: `places.h/.cpp` (the list, the records, the tick), `places_enemy.cpp`, `places_item.cpp`,
+  `tests/places_test.cpp`; every number with a name in one settings table; all of it behind `gameprofile` nightmare.
+- Which step runs last: the placing runs after the load screen is down and before the wake checks; the wake checks only
+  read. Nothing of ours writes to the figure after it woke: from then on it is the game's.
+
+## Part 6. The plan, for Tefa's yes
+
+Each step: built by Opus, then checked on the pretend headset before the next. Step 1 is a look, nothing is kept.
+1. **A look in the running game (throwaway).** A named save right in front of that room (from
+   `first-encounter-autosave-a`, James made unhurtable for the look). Written down: which enemy spawners are loaded
+   there and whether a mannequin's is; the mannequin's own hiding state, if the game has one we can reach; what a woken
+   mannequin does (attacks or just walks); the handgun's item name and the game's pickup for it; what taking a gun
+   James already owns does; the game's played-time number and its save folder; the table's and the hiding spot's map
+   numbers; a picture of the room. Ends with one line per ladder: "Rung A" or "Rung B".
+2. **The list and its reader.** The file, the refusals, the `here` / `hand` / `status` commands. Nothing appears in
+   the game yet. Check: desk tests; `here` prints a line; Vanilla log has no places lines.
+3. **The mannequin stands hidden.** From its line: made, behind the table, facing it, still. Check: pictures from the
+   doorway and from the gun's side; two minutes without it moving; the radio quiet or not; nothing in Vanilla.
+4. **Near the gun: it comes.** Check: the robot walks to the table, the log names the wake, James gets attacked
+   (health watch on; from our named save).
+5. **Looked at, hurt, too close.** Each alone, from the same save.
+6. **The gun on the table.** Lies there, is taken, has rounds, shoots; gone once owned, still gone after a save and load.
+7. **Saves.** Die: it hides again. Kill, save, load: it stays dead. Kill, no save, load: it is back.
+8. **Tefa wears it** (one short list, each line with its ID) and tunes the numbers in the list file.
+Later, each its own small job, not in this plan: the map mark (SH2-151), the game's later handgun, a jump animation
+if Rung B looks tame, `door:` wakes, the app with windows (SH2-185).
+
+## What is NOT established
+
+Everything under "guessed" in Part 1; whether an enemy we place counts for the game (radio, danger mode, the kill
+counters at the end); whether a pickup made at run time works; the played-time number. What would show the DESIGN is
+wrong and not a number: step 1 finding no way to make a mannequin in that room at all (no spawner, the class not
+loadable); then the scene needs an enemy the room does have, or waits for SH2-148's read of how the game places enemies.
