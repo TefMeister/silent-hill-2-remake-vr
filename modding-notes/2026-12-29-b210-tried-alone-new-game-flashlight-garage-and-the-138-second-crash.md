@@ -77,6 +77,11 @@ James at (21022, 30818, -339), the settings read back from the game's own file (
 - So the flash of walk b is real (two recorders saw the same frames) but RARE, and "the game's own 300 brings it" is NOT shown: 3 flashes in 164 s of walking at 300, all within 37 s; 0 in 164 s at 0.
 - Ruled out as the trigger: our painted power lines being handed over afresh (`wirepaint: 160 spans handed`). It comes every 3 s in every walk; the flashes (03:56:09.5, 16.6, 45.9) fall 0.4 to 2.4 s after one.
 - Seen on the way, F-760 once more: the first part of a start is drawn at 58, every later one at 67, because the settings file is read again when the test writes to it.
+- **TEN MORE MINUTES, by turns in one start (a b five times, 60 s of walking each, all at picture size 67): 0 flashing frames in all ten parts**, about 31,000 game frames in the window and 29,000 in
+  the preview `[measured, pretend headset]`. Read before each part: only the budget changes.
+- **THE SUM: at the game's 300, 464 s of walking, one cluster of three flashes in 37 s of one single start; at our 0, 464 s, none.** So: the flash exists without snapshots and without the headset, it is rare,
+  and NO setting is shown to bring it or to cure it. F-753 stays open. Not known what was special about that start (03:54:33); its log has nothing at the three moments. Next time: record every walk
+  anyway and let `flashscan.py` look; a second cluster would give something to compare.
 
 ## 5. Our snapshots CAN be seen, and worse than thought: a black right eye for one frame (SH2-184, F-762); and why their left eye was noise (SH2-106, F-509)
 
@@ -91,8 +96,20 @@ James at (21022, 30818, -339), the settings read back from the game's own file (
 - Only ever the RIGHT eye. No frame stood longer, so writing the file inside the DLSS call is NOT the trouble.
 - **CAUSE, shown without the game** (`tests/eyeshot_test.cpp`: the real `eyeshot.cpp` on Windows' software graphics card, a made-up "game" round it): the snapshot was a DRAWING on the game's own list. After DLSS the
   game puts back only what DLSS changes (heaps, root signature, program); our target, viewport and scissor stayed, and the game's next drawing landed in OUR picture: 0 % of it in its own. `[measured in the test]`
-- **CURE: a compute step in place of the drawing** (touches only what DLSS overwrites right after): the test's game picture is 100 % drawn again. In the source, NOT YET IN A BUILD or run in the game.
+- **CURE: a compute step in place of the drawing** (touches only what DLSS overwrites right after): the test's game picture is 100 % drawn again. In **b212** (installed).
 - **F-509 falls out of the same reading**: both eyes' pictures were named in ONE shared place, which by the time the card read it held the right eye's picture; so the left half showed the rubbish beside the right eye.
   Old code: left half 0 % the left eye's own; now each eye has its own places: 100 %.
 - What it means for Tefa's words ("it really must have been you taking shots of the game. and nothing since you stopped"): Tefa was right, for the garage on b209 at least. It is NOT the flash of section 4: no snapshot
   was taken in those walks, and that one is brighter, not black.
+- **b212, the same test in the same place: 29 snapshots, 0 frames that differ.** The whole picture's largest step is 0.24 % with snapshots against 0.19 and 0.21 % without (window), 0.32 against 0.33 and 0.32 %
+  (preview); one of the 29 pictures looked at: both eyes clean `[measured, pretend headset, 2026-12-29]`. F-762 and F-509 are fixed.
+- Found on the way: the picture tool's ask file and the "runs on behind other windows" switch stayed in the profile after a test run. With them there every start takes one snapshot (one black frame up to b211)
+  and the game does not pause behind another window. `quit.sh` takes both away now.
+
+## 6. Where it stands at the end (b212 installed)
+
+- Starts of tonight that ran past the 138 second crash's clock: see `starts.py` (more than 135 s after the injector's log began): 14 (6 on b210, 6 on b211, 1 on b212, 1 on the control b208), none crashed, none said "nobody to ask". So F-668's guard
+  has not been needed yet; the row stays open.
+- Only a person can settle: the flashlight switched on and off against a wall in the real headset; a New Game with ten seconds of waiting at "press any button to play"; the garage in the real headset with
+  both rows High and nobody taking snapshots (F-753, rare).
+- Next: one far-light store read by both eyes (SH2-091), then OFXR-Bridge in the launcher (SH2-173).

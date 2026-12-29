@@ -10,3 +10,5 @@ if tasklist | grep -qi "SHProto-Win64-Shipping"; then
   sleep 8; taskkill //F //IM CrashReportClient.exe >/dev/null 2>&1
 fi
 python "$DEV/tools/saveswap.py" end 2>&1 | tail -1
+# 2026-12-29: our own switches for a test run go too, or the game would not pause behind other windows when Tefa plays, and every start would take a snapshot
+python "$DEV/tools/sim/frontback.py" off >/dev/null; rm -f "$APPDATA/UnrealVRMod/SHProto-Win64-Shipping/sh2vr_eyeshot.txt"
