@@ -66,6 +66,7 @@ void read_list_if_changed() {
         g_list = List{};
         enemy::list_changed(g_list);
         item::list_changed(g_list);
+        move::list_changed(g_list);
         return;
     }
     g_list = parse(text_of(path));
@@ -76,6 +77,7 @@ void read_list_if_changed() {
     for (const auto& r : g_list.refused) LOGW("%s places: %s", TAG, r.c_str());   // every refusal, always: nothing is dropped in silence
     enemy::list_changed(g_list);
     item::list_changed(g_list);
+    move::list_changed(g_list);
 }
 
 void run(const Command& c) {
@@ -100,7 +102,7 @@ void run(const Command& c) {
     case Command::STATUS:
         LOGI("%s places: status: %d line(s) in the list, %d refused, James %s", TAG, (int)g_list.places.size(), (int)g_list.refused.size(), pawn != nullptr ? "in play" : "not there");
         for (const auto& p : g_list.places) {
-            const std::string s = p.what == "enemy" ? enemy::status(p) : item::status(p);
+            const std::string s = p.what == "enemy" ? enemy::status(p) : p.what == "move" ? move::status(p) : item::status(p);
             LOGI("%s places: status: %s %s %s at %.0f %.0f %.0f facing %.0f: %s", TAG, p.id.c_str(), p.what.c_str(), p.kind.c_str(), p.where[0], p.where[1], p.where[2], p.facing, s.c_str());
         }
         return;
@@ -147,6 +149,7 @@ void tick(float delta) {
     }
     enemy::tick(delta, g_list);
     item::tick(delta, g_list);
+    move::tick(delta, g_list);
     wake::tick(delta, g_list);   // last: it reads what the two above left, and only wakes
 }
 

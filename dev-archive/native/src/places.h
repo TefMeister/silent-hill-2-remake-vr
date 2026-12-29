@@ -5,7 +5,9 @@
 //
 //   id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=<level> job=SH2-149
 //   id=PL-002 what=item  kind=handgun   where=-10050,30670,91  facing=0   pose=lying loaded=7 rounds=0 gone=owned:handgun map=<level> job=SH2-151
+//   id=PL-003 what=move  kind=medbox    was=-10038,30717,93 where=-10048,30750,93 facing=-100 map=<level> job=SH2-198
 //
+// was: only for what=move, a thing the GAME put there: the place it stands at in the game (places_move.cpp).
 // id: its own series, PL-001 upward, never used twice. A line without an id, with a badly made one, or with one already used
 // is REFUSED BY NAME (a log line; tests/places_test.cpp), so nothing sits in the list unnamed (Tefa's rule of 2026-12-25).
 // wake: near:<id or me>[:<cm>] (the player near another placed thing, or near this one) | look[:<seconds>[:<degrees>]] | hurt |
@@ -34,6 +36,7 @@ struct Wake {
 struct Place {
     std::string id, what, kind, pose, map, job, keep, gone;
     double where[3] = {0, 0, 0};
+    double was[3] = {0, 0, 0};   // what=move: where the game has it
     double facing = 0.0;
     int rounds = 0;   // into the bag with it
     int loaded = 0;   // in the gun itself
@@ -84,8 +87,8 @@ inline bool one_of(const std::string& s, std::initializer_list<const char*> word
 } // namespace detail
 
 // the words the code knows so far; a word not in these tables refuses the line (so a typing mistake cannot place nothing in silence)
-inline bool known_what(const std::string& s) { return detail::one_of(s, {"enemy", "item"}); }
-inline bool known_kind(const std::string& what, const std::string& s) { return what == "enemy" ? detail::one_of(s, {"mannequin"}) : detail::one_of(s, {"handgun"}); }
+inline bool known_what(const std::string& s) { return detail::one_of(s, {"enemy", "item", "move"}); }
+inline bool known_kind(const std::string& what, const std::string& s) { return what == "enemy" ? detail::one_of(s, {"mannequin"}) : what == "move" ? detail::one_of(s, {"medbox"}) : detail::one_of(s, {"handgun"}); }
 inline bool known_pose(const std::string& s) { return detail::one_of(s, {"stand", "hide", "lying"}); }
 
 inline bool parse_wake(const std::string& text, std::vector<Wake>& out, std::string& why) {
@@ -114,7 +117,7 @@ inline List parse(const std::string& text) {
         line = detail::trim(line);
         if (line.empty()) continue;
         Place p; p.line = n;
-        std::string why; bool has_where = false;
+        std::string why; bool has_where = false, has_was = false;
         std::string word;
         std::vector<std::string> words;
         for (char c : line) { if (c == ' ' || c == '\t') { if (!word.empty()) { words.push_back(word); word.clear(); } } else word.push_back(c); }
@@ -134,6 +137,11 @@ inline List parse(const std::string& text) {
             else if (key == "facing") { if (!detail::number(value, p.facing)) { why = "its facing '" + value + "' is not a number"; break; } }
             else if (key == "rounds") { double r = 0; if (!detail::number(value, r) || r < 0 || r > 999) { why = "its rounds '" + value + "' is not a number from 0 to 999"; break; } p.rounds = (int)r; }
             else if (key == "loaded") { double r = 0; if (!detail::number(value, r) || r < 0 || r > 99) { why = "its loaded '" + value + "' is not a number from 0 to 99"; break; } p.loaded = (int)r; }
+            else if (key == "was") {
+                const auto xyz = detail::split(value, ',');
+                if (xyz.size() != 3 || !detail::number(xyz[0], p.was[0]) || !detail::number(xyz[1], p.was[1]) || !detail::number(xyz[2], p.was[2])) { why = "its was '" + value + "' is not three numbers x,y,z"; break; }
+                has_was = true;
+            }
             else if (key == "where") {
                 const auto xyz = detail::split(value, ',');
                 if (xyz.size() != 3 || !detail::number(xyz[0], p.where[0]) || !detail::number(xyz[1], p.where[1]) || !detail::number(xyz[2], p.where[2])) { why = "its where '" + value + "' is not three numbers x,y,z"; break; }
@@ -147,9 +155,10 @@ inline List parse(const std::string& text) {
             if (p.id.empty()) why = "it has no id (every placed thing needs its own, PL-001 upward)";
             else if (!detail::good_id(p.id)) why = "its id '" + p.id + "' is not PL- and a number";
             else if (list.find(p.id) != nullptr) why = "the id " + p.id + " is already used by line " + std::to_string(list.find(p.id)->line);
-            else if (!known_what(p.what)) why = "its what '" + p.what + "' is not enemy or item";
+            else if (!known_what(p.what)) why = "its what '" + p.what + "' is not enemy, item or move";
             else if (!known_kind(p.what, p.kind)) why = "the kind '" + p.kind + "' is not known for " + p.what;
             else if (!has_where) why = "it has no where=x,y,z";
+            else if ((p.what == "move") != has_was) why = has_was ? "only a move has a was=x,y,z" : "a move needs was=x,y,z, where the game has it";
             else if (!p.pose.empty() && !known_pose(p.pose)) why = "its pose '" + p.pose + "' is not stand, hide or lying";
             else if (!p.keep.empty() && p.keep != "killed") why = "its keep '" + p.keep + "' is not killed";
             else if (!p.gone.empty() && p.gone.compare(0, 6, "owned:") != 0) why = "its gone '" + p.gone + "' is not owned:<item>";

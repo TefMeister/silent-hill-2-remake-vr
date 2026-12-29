@@ -5,8 +5,10 @@
 #   write one word into sh2vr_placecmd.txt beside the log: here | hand | status | reset | wake PL-001
 # wake: near:<id or me>:<cm> | look:<seconds> | hurt | close:<cm>  (close = its own attack radius: inside it attacks, outside it stays hidden)
 # a gun: loaded = the rounds in it when it is first drawn (0 to 99), rounds = the rounds that go into the bag with it
+# what=move: a thing the GAME put there goes to another place: was = where the game has it, where = where it goes (kinds: medbox)
 # Taking a line out: delete it and leave a remark:  # PL-003 removed 2026-12-30: <why>
 
 # the room after the first enemy and the squeeze through the gap, the med box on the table (SH2-149, SH2-151)
 id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-149
 id=PL-002 what=item  kind=handgun   where=-10045,30692,92  facing=20  pose=lying loaded=7 rounds=0 gone=owned:handgun               map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-151
+id=PL-003 what=move  kind=medbox    was=-10038,30717,93 where=-10048,30750,93 facing=-100 map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198

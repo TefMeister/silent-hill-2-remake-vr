@@ -34,6 +34,8 @@ constexpr double PLACES_MARK_NEAR_CM = 20.0;
 // the game's own pickup (places_item.cpp), read live 2026-12-29
 constexpr const wchar_t* PLACES_ITEM_ASSET = L"/Game/Game/Gameplay/Interactions/Items/ItemBase_BP.ItemBase_BP_C";
 constexpr const wchar_t* PLACES_ITEM_TABLE = L"DataTable /Game/Game/Gameplay/Data/Items/Items_DT.Items_DT";
+constexpr const wchar_t* PLACES_MEDBOX_ASSET = L"/Game/Game/Gameplay/Interactions/Items/Containers/Instances/ItemsContainer_FirstAidKit_BP.ItemsContainer_FirstAidKit_BP_C";   // the med box (places_move.cpp)
+constexpr double PLACES_MOVE_SAME_CM = 5.0;      // a thing of the game's this near the place its line names is that thing
 constexpr const wchar_t* PLACES_SLEEP_REASON = L"sh2vr-places";   // the reason handed to the controller's DisableBehaviorTree / EnableBehaviorTree
 
 } // namespace sh2vr::settings

@@ -112,6 +112,10 @@ uevr.sdk.callbacks.on_lua_event(function(eventName, eventData)
 	elseif eventName == "sh2vr_cutover" then
 		-- 2026-12-19, b116 (SH2-078): the plugin says a cutscene is over (James holds the view again) while the game's flag lingers
 		SH2VR_CUT_OVER = (eventData == "1")
+	elseif eventName == "sh2vr_face" then
+		-- 2026-12-29, b216 (SH2-197): a cutscene on the flat screen is over: main.lua's own direction for James starts again from
+		-- where the game leaves him ("0" = one began: nothing waits)
+		SH2VR_FACE = (eventData == "1")
 	elseif eventName == "sh2vr_fly" then
 		-- 2026-12-22 (SH2-105, flyhold.cpp): Enhanced VR Presence's camera flies: main.lua keeps the head's turn as it was
 		-- (no re-centre, the control rotation from the kept turn), so James and the view do not turn with the flown head

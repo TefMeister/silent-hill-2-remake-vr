@@ -51,7 +51,7 @@ int main() {
         check(parse("id=PL-1 what=enemy kind=mannequin where=1,2,3\n").places.size() == 1, "PL-1 is an id");
     }
     {   // words that are not known refuse the line, each with its reason
-        check(has(parse("id=PL-003 what=door kind=mannequin where=1,2,3\n"), "is not enemy or item"), "an unknown what");
+        check(has(parse("id=PL-003 what=door kind=mannequin where=1,2,3\n"), "is not enemy, item or move"), "an unknown what");
         check(has(parse("id=PL-003 what=enemy kind=nurse where=1,2,3\n"), "is not known for enemy"), "an unknown kind");
         check(has(parse("id=PL-003 what=item kind=mannequin where=1,2,3\n"), "is not known for item"), "a kind of the other what");
         check(has(parse("id=PL-003 what=enemy kind=mannequin\n"), "no where"), "no place");
@@ -94,6 +94,14 @@ int main() {
         check(bom.places.size() == 1, "a byte-order mark in front of the first line");
         const List tabs = parse("id=PL-001\twhat=enemy\t kind=mannequin   where=1.5,-2,3e2\n");
         check(tabs.places.size() == 1 && tabs.places[0].where[0] == 1.5 && tabs.places[0].where[2] == 300, "tabs between the pairs, numbers with a point");
+    }
+    {   // b216 (SH2-198): a thing of the game's own, moved
+        const List ok = parse("id=PL-003 what=move kind=medbox was=-10038,30717,93 where=-10048,30750,93 facing=-100 job=SH2-198\n");
+        check(ok.places.size() == 1 && ok.refused.empty() && ok.places[0].was[1] == 30717 && ok.places[0].where[1] == 30750 && ok.places[0].facing == -100, "a move: from where, to where");
+        check(has(parse("id=PL-003 what=move kind=medbox where=1,2,3\n"), "a move needs was=x,y,z"), "a move without the game's place is refused");
+        check(has(parse("id=PL-003 what=move kind=medbox was=1,2 where=1,2,3\n"), "is not three numbers"), "a broken place is refused");
+        check(has(parse("id=PL-003 what=item kind=handgun was=1,2,3 where=1,2,3\n"), "only a move has a was"), "an item has no place of the game's");
+        check(has(parse("id=PL-003 what=move kind=handgun was=1,2,3 where=1,2,3\n"), "is not known for move"), "a kind that cannot be moved");
     }
     {   // the dev commands
         check(parse_command("").kind == Command::NONE && parse_command("  \n").kind == Command::NONE, "an empty command file");

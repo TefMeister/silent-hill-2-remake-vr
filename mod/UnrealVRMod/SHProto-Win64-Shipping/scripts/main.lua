@@ -3846,6 +3846,19 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 			turnDelta = status.turnStep or 0
 		end
 
+		-- sh2vr b216 (SH2-197, Tefa 2026-12-29: "James has to face that first enemy when the cutscene finishes"): this block stands
+		-- still while a cutscene has the view, and turnStep is what James faced before it. The first time it runs after one, the sum
+		-- starts from where the game left him, for wherever the head points now.
+		if SH2VR_FACE == true then
+			SH2VR_FACE = nil
+			local left = currentPawn:K2_GetActorRotation()
+			if left ~= nil and left.Yaw ~= nil then
+				pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", string.format("after the cutscene: the game left James at yaw %.0f, the pack's own turn stood at %.0f, the head at %.0f: the game's is kept", left.Yaw, turnDelta, status.currentHMDYaw or 0)) end)
+				status.turnStep = left.Yaw + (status.currentHMDYaw or 0)
+				turnDelta = status.turnStep
+			end
+		end
+
 		local deltaRotation = turnDelta - (status.currentHMDYaw or 0)
 		currentPawn.View:OverrideControlRotation(
 			uevrUtils.rotator(hmdRotation.Pitch, deltaRotation, hmdRotation.Roll), -- Pitch required for item indicators

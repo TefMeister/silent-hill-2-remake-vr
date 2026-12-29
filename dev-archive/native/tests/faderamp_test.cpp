@@ -35,6 +35,20 @@ int main() {
     check(at_view(1.0f, 1.0f, true, false) == AtView::PUT_BACK, "black, ours, but switched off by the game: put back");
     check(at_view(-1.0f, 1.0f, true, false) == AtView::LEAVE, "nothing wanted and off: left alone");
 
+    // b216: the end's numbers from the small file
+    const CutTune def{0.2f, 0.15f, 0.3f};
+    CutTune c = read_tune("", def);
+    check(c.lead == 0.2f && c.hold == 0.15f && c.in == 0.3f, "an empty file changes nothing");
+    c = read_tune("lead=1.5 hold=0 in=1", def);
+    check(c.lead == 1.5f && c.hold == 0.0f && c.in == 1.0f, "all three");
+    c = read_tune("hold=0.4\r\n", def);
+    check(c.lead == 0.2f && c.hold == 0.4f && c.in == 0.3f, "one alone");
+    c = read_tune("in= hold=-3 lead=99", def);
+    check(c.lead == 0.2f && c.hold == 0.15f && c.in == 0.3f, "no number, below nothing, far too long: left as they were");
+    c = read_tune("begin=2 in=0.5", def);
+    check(c.in == 0.5f, "a word that only ends like ours is not ours");
+    check(into_light(0.0f, 0.2f) == 0.0f && into_light(0.1f, 0.2f) == 0.5f && into_light(0.3f, 0.2f) == 1.0f && into_light(0.0f, 0.0f) == 1.0f, "from black into the game's grey");
+
     // b199 (Tefa 2026-12-25: "game's own light"): in which colour a cutscene ends
     check(light_end(false, true, false), "the scene fades to a light colour by itself: it ends in that");
     check(!light_end(false, false, false), "a dark fade of its own, or none seen: black");

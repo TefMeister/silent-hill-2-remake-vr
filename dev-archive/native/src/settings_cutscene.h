@@ -23,23 +23,35 @@ constexpr float CUTSCENE_FADE_HOLD_S = 0.6f;         // black this long after ou
 // exactly at the cutscene sequence's last frame (the opening: 6561 frames at 30 = 218.7 s, the flag 218.7 s), but the
 // camera comes back during its last second. So the black comes this long before the sequence's end, and holds until
 // the game lets go (at most CUTSCENE_EARLY_MAX_S, then it fades back in anyway).
-constexpr double CUTSCENE_FADE_LEAD_S = 1.5;
+// b216 (Tefa 2026-12-29: "fade out from a cutscene has to be shortened as much as possible, so it still masks some glitching stuff"): 1.5 -> 0.2.
+// In every cutscene on the shelves the cutscene's camera holds the view until its stop (50 logs read 2026-12-29), and the stop blackens in its own frame.
+constexpr double CUTSCENE_FADE_LEAD_S = 0.2;
 constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
 // b134 [ID SH2-092] (Tefa 2026-12-20, worn b131: "this way we can always have the cutscene end be black and fade the game
 // world in over like 3 seconds, longer if needed"): at a cutscene's END the world fades in over this long; the flat
 // screen fades out over CUTSCENE_END_FADE_OUT_S when the sequence has CUTSCENE_FADE_LEAD_S left (was 0.25 s, a cut).
 // b136 (Tefa worn b135: "for cutscene end ... just a quick 0.1 second fade out for the last frame ... and then after the
 // 0.1s fade out of cutscene fade the game world in in 1 second"): 3.0 -> 1.0 in, 1.2 -> 0.1 out.
-constexpr float CUTSCENE_END_FADE_IN_S = 1.0f;
+constexpr float CUTSCENE_END_FADE_IN_S = 0.3f;   // b216: 1.0 -> 0.3 (as short as hides the glitch, his words above)
 constexpr float CUTSCENE_END_FADE_OUT_S = 0.1f;
 // b198 (Tefa 2026-12-21: "just straight black and frozen frame until back in gameplay and fade that in over 3 seconds, but so that the
 // first 2 seconds are completely black and the last 1 second brings the view back"): the 2 s, counted from James being back in play
 // (he holds the view and can move), which is waited for at most this long.
-constexpr float CUTSCENE_END_HOLD_S = 2.0f;
+// b216: 2.0 -> 0.2: filmed on the pretend headset, the switch shows 0.35 s of rubbish (James from behind, the armchair, a zoomed lens, no hands) and even no hold at all hid it;
+// the 0.2 s is the margin for the real headset's lower frame rate. Tried live with CUTSCENE_TUNE_FILE: "lead=0.2 hold=0.2 in=0.3" in it wins over these three, read at every cutscene's start.
+constexpr float CUTSCENE_END_HOLD_S = 0.2f;
+constexpr const wchar_t* CUTSCENE_TUNE_FILE = L"sh2vr_cuttune.txt";
 constexpr float CUTSCENE_PLAY_WAIT_MAX_S = 4.0f;
 // b199 (Tefa 2026-12-25, asked black or the game's own light colour: "game's own light"): a cutscene that fades to a light colour by itself
 // ends in it (cutfade.cpp); one with a dark fade or none, and a skipped one, in black.
 constexpr const wchar_t* CUTSCENE_BLACK_FILE = L"sh2vr_cutblack.txt";   // in the profile = every cutscene ends in black (to compare)
+// b216 (Tefa 2026-12-29: "our mod must still fade to black, even when the game is fading to white"): never any more; the light end is kept behind this.
+constexpr bool CUTSCENE_END_LIGHT = false;
+// b216, the START (the same day: "we still need that original fade in to be preserved where it happens in the game, like when meeting Angela for the
+// first time"): our black covers the switch, and by the time it opens the game's own fade in from its fog grey (0.19 0.20 0.20) is nearly over. So where
+// the game had such a fade under our black, the black goes over into that grey first, and the picture comes in from the grey.
+constexpr float CUTSCENE_START_LIGHT_FROM = 0.05f;   // how light the game's own colour must be (its blacks are 0)
+constexpr float CUTSCENE_START_TO_LIGHT_S = 0.2f;    // from our black into it
 constexpr float CUTSCENE_WHITE_FROM = 0.25f;                            // how light that colour must be
 // b134 [ID SH2-092] (Tefa: "for skip a cutscene ... can we make this skip button dim the 2d screen as it gets full and go
 // completely to 0 at 95%?"): the skip button's ring (BaseSkipWidget_BP_C, a UCWProgressWidget: its float Percent 0..1,

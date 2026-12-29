@@ -1,4 +1,4 @@
-"""radio.py [secs] : the radio cutscene played again by its own Activate (from first-encounter-autosave-a, the save right after it: once-only lifted in memory),
+"""radio.py [secs] [seconds of right stick first: James turned] : the radio cutscene played again by its own Activate (from first-encounter-autosave-a, the save right after it: once-only lifted in memory),
 and round its end every ~0.06 s, when something changed: James's place and facing, his root part's facing, the control's, the view's holder, the enemy's bearing. SH2-197 / SH2-092"""
 import json, math, sys, time, urllib.request, mq, trial as t
 def yaw(a, n="K2_GetActorRotation"):
@@ -6,6 +6,8 @@ def yaw(a, n="K2_GetActorRotation"):
 def bearing(a, b): return math.degrees(math.atan2(b["y"] - a["y"], b["x"] - a["x"]))
 def setf(a, name, v):
     r = urllib.request.Request(mq.B + "explorer/field", data=json.dumps({"address": a, "fieldName": name, "value": v}).encode(), headers={"Content-Type": "application/json"}); return urllib.request.urlopen(r, timeout=4).read()[:80]
+def lua(code):
+    r = urllib.request.Request(mq.B + "lua/exec", data=json.dumps({"code": code}).encode(), headers={"Content-Type": "application/json"}); return urllib.request.urlopen(r, timeout=6).read()[:160]
 def player(level="MartinStreetEncounter_Cine"):
     return [a for c, f, a in mq.find("SHCutscenePlayer_0", 40) if c == "SHCutscenePlayer" and level in f][0]
 def enemy(level="LyingFigure_SP"):
@@ -33,4 +35,6 @@ if __name__ == "__main__":
     secs = float(sys.argv[1]) if len(sys.argv) > 1 else 80
     a = player(); print("lifted:", setf(a, "bPlayOnlyOnce", False), setf(a, "bPlayedOnce", False)); j = mq.james()
     sp = mq.field(mq.field(a, "LevelSequenceActor")["address"], "SequencePlayer")["address"]; print("length", mq.call(sp, "GetDuration"), "frame rate", mq.call(sp, "GetFrameRate"))
-    t.raw_head(0.0); t.james(-9230.0, 31040.0, 111.0); time.sleep(0.5); print("before: James", yaw(j)); m = t.mark(); print("Activate:", mq.call(a, "Activate")); watch(secs); say(m)
+    t.raw_head(0.0); t.james(-9230.0, 31040.0, 111.0); time.sleep(0.5)
+    if len(sys.argv) > 2: import stick; stick.hold(float(sys.argv[2])); time.sleep(0.5)
+    print("before: James", yaw(j)); m = t.mark(); print("Activate:", mq.call(a, "Activate")); watch(secs); say(m)

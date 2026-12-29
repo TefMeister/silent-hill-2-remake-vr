@@ -11,6 +11,7 @@
 #include <windows.h>
 
 #include <atomic>
+#include <fstream>
 #include <string>
 #include <chrono>
 #include <thread>
@@ -19,6 +20,7 @@
 #include "bridge.h"
 #include "buttons.h"
 #include "common.h"
+#include "faderamp.h"
 #include "firstperson.h"
 #include "realcam.h"
 #include "settings.h"
@@ -151,7 +153,24 @@ bool fade_wanted() {
 bool holds_black() { return g_fade != Fade::Idle; }
 bool black_now() { return manual_black(); }
 bool fade(float from, float to, float seconds, bool hold) { return camera_fade(from, to, seconds, hold); }
+// b216: the end's three numbers, from the settings or the small file (settings::CUTSCENE_TUNE_FILE), read when a cutscene begins.
+CutTune g_tune{(float)settings::CUTSCENE_FADE_LEAD_S, settings::CUTSCENE_END_HOLD_S, settings::CUTSCENE_END_FADE_IN_S};
+void read_tune_file() {
+    const CutTune def{(float)settings::CUTSCENE_FADE_LEAD_S, settings::CUTSCENE_END_HOLD_S, settings::CUTSCENE_END_FADE_IN_S};
+    std::ifstream f(appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_TUNE_FILE);
+    std::string line;
+    if (f) std::getline(f, line);
+    g_tune = read_tune(line.c_str(), def);
+    if (!line.empty()) LOGI("%s cutscreen: the end's numbers from the file: black %.2f s before it, held %.2f s, the picture back over %.2f s", TAG, g_tune.lead, g_tune.hold, g_tune.in);
+}
+
 void switch_now(bool want) {
+    if (want) read_tune_file();
+    // b216 (SH2-197, Tefa 2026-12-29: "James has to face that first enemy when the cutscene finishes, right now he faces the armchair"): the pack keeps
+    // James's direction as its own sum of stick turns and writes it over the game's every frame outside a cutscene, so every cutscene ended with him
+    // facing where he faced BEFORE it (111 in, 111 out, while the scene had him at -90) [measured 2026-12-29]. This tells the pack to start again from
+    // where the game leaves him (main.lua, SH2VR_FACE).
+    if (!dev_forced()) bridge::tell_lua("sh2vr_face", want ? "0" : "1");
     if (g_said < 40) { ++g_said; LOGI("%s cutscreen: cutscene %s, flat screen going %s", TAG, want ? "began" : "ended", want ? "on" : "off"); }
     g_flat = want;
     g_busy.store(true);
@@ -265,7 +284,8 @@ void tick(float delta) {
         g_ev_now = true;
     }
     skip_dim(delta);   // b134 [ID SH2-092], every frame (cutskip.cpp)
-    if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now) return;   // b119: an event of the cutscene player = look now
+    if (g_since < settings::CUTSCENE_CHECK_S && !g_ev_now && !(g_fade == Fade::Holding && !g_flat)) return;   // b216: the end's short hold is counted every frame
+      // b119: an event of the cutscene player = look now
     g_ev_now = false;
     const float looked = g_since;
     g_since = 0.0f;
@@ -281,6 +301,7 @@ void tick(float delta) {
     else if (g_paused_sp != nullptr && (g_fade == Fade::StartBlack || g_fade == Fade::Holding)) want = true;
     else if (g_frozen_grace > 0.0f) { g_frozen_grace -= looked; want = true; }
     // b119: what the cutscene player's events did since the last look (on_event_pre)
+    if (g_ev_stopped && g_flat && !dev_forced()) bridge::tell_lua("sh2vr_face", "1");   // b216: at the stop itself, before the pack has the view again (told at the switch too: scenes that end without this event)
     if (g_ev_stopped) { g_ev_stopped = false; if (g_paused_sp != nullptr) { LOGI("%s cutevent: the frozen sequence was stopped: it will not be played on", TAG); g_paused_sp = nullptr; } }
     if (g_ev_start_black) {
         g_ev_start_black = false;
@@ -298,7 +319,7 @@ void tick(float delta) {
     if (g_ev_goes_on) {
         g_ev_goes_on = false;
         double left = 0.0;   // b198: a camera cut in the sequence's own last second and a half is not "it goes on" (the picture came back for a blink)
-        const bool last_cut = g_early_by_time && sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S + 0.1;
+        const bool last_cut = g_early_by_time && sequence_left(left) && left <= g_tune.lead + 0.1;
         if (g_flat && g_fade == Fade::Early && want && !last_cut) {
             camera_fade(1.0f, 0.0f, settings::CUTSCENE_FADE_IN_S, false);
             if (g_said < 40) { ++g_said; LOGI("%s cutscreen: a cutscene camera came back while black before an end: the cutscene goes on, fading back in", TAG); }
@@ -328,14 +349,14 @@ void tick(float delta) {
         if (!g_flat && g_fade_t == 0.0f && !back_in_play() && g_play_wait < settings::CUTSCENE_PLAY_WAIT_MAX_S) { g_play_wait += looked; return; }
         g_fade_t += looked;
         // b119: a long hold when nothing of the cutscene is lost by it (frozen, or the cutscene over); else b117's short one
-        const float hold = !g_flat ? settings::CUTSCENE_END_HOLD_S : g_paused_sp == nullptr ? settings::CUTSCENE_FADE_HOLD_S : settings::CUTSCENE_SETTLE_HOLD_S;
+        const float hold = !g_flat ? g_tune.hold : g_paused_sp == nullptr ? settings::CUTSCENE_FADE_HOLD_S : settings::CUTSCENE_SETTLE_HOLD_S;
         if (g_fade_t < hold) return;
         // b119 (SH2-078, Tefa on b118: "James is without a head"): at a cutscene's start the black stays until his head is shown
         const bool head = !g_flat || shadows::head_shown();
         if (!head && g_fade_t < settings::CUTSCENE_HEAD_WAIT_MAX_S) return;
-        const float in_s = g_flat ? settings::CUTSCENE_FADE_IN_S : settings::CUTSCENE_END_FADE_IN_S;   // b134 [ID SH2-092]: the world in slowly at the end
+        const float in_s = g_flat ? settings::CUTSCENE_FADE_IN_S : g_tune.in;   // b134 [ID SH2-092]: the world in slowly at the end
         hold_report(g_flat ? "the start" : "the end");
-        const bool ok = camera_fade(1.0f, 0.0f, in_s, false);
+        const bool ok = g_flat ? start_fade_in(in_s) : camera_fade(1.0f, 0.0f, in_s, false);
         if (g_said < 40) { ++g_said; LOGI("%s cutscreen: the switch is done, fading back in over %.1f s after %.2f s of black since the switch and %.2f s of waiting for the player to be back in play (%s%s)", TAG, in_s, g_fade_t, g_play_wait, ok ? "made" : "the fade call was REFUSED", g_flat ? (head ? ", James's head shown" : ", James's head NOT shown yet: the wait ran out") : ""); }
         resume_sequence();
         g_fade = Fade::Idle;
@@ -352,7 +373,7 @@ void tick(float delta) {
         }
     } else if (g_fade == Fade::Idle && g_flat && want && !g_early_used && fade_wanted() && !g_busy.load()) {
         double left = 0.0;
-        if (sequence_left(left) && left <= settings::CUTSCENE_FADE_LEAD_S && left > -1.0 && (end_colour(), camera_fade(skip_dark(), 1.0f, settings::CUTSCENE_END_FADE_OUT_S, true))) {   // b134: a fade-out of the flat picture; b198: from where the skip has it, never lighter again
+        if (sequence_left(left) && left <= g_tune.lead && left > -1.0 && (end_colour(), camera_fade(skip_dark(), 1.0f, settings::CUTSCENE_END_FADE_OUT_S, true))) {   // b134: a fade-out of the flat picture; b198: from where the skip has it, never lighter again
             if (g_said < 40) { ++g_said; LOGI("%s cutscreen: %.2f s left in the cutscene: black now, held until the game lets go", TAG, left); }
             g_fade = Fade::Early; g_fade_t = 0.0f; g_early_used = true; g_early_by_time = true;
         }

@@ -46,8 +46,13 @@ ue::Color g_theirs{};
 
 // the game's own fade in this cutscene
 bool g_game_have = false;
+// b216: the light colour the game had set under our black at this cutscene's start (alpha 0 = none), and our way from the black into it
+constexpr ue::Color NO_LIGHT{0.0f, 0.0f, 0.0f, 0.0f};   // spelled out: an empty ue::Color is WHITE (the first try of b216 found a white fade in every scene by it)
+ue::Color g_light = NO_LIGHT;
+float g_into_t = -1.0f, g_into_in_s = 0.0f;   // seconds on that way, under 0 = not on it; the fade in that follows
 ue::Color g_game{};
 float g_game_most = 0.0f;
+bool g_flat_start = false;     // b216: a cutscene is beginning (its light colour is looked for); its end is not
 int g_said_fade = 0;
 bool say() { return g_said_fade < 60 && ++g_said_fade > 0; }
 
@@ -104,14 +109,28 @@ bool apply(float amount) {
 }
 } // namespace
 
-bool manual_fade(float amount) { g_ramp.stop(); return apply(amount); }
+bool manual_fade(float amount) {
+    if (g_into_t >= 0.0f) { g_into_t = -1.0f; g_colour = MARK; }   // b216: a new black on the way into the light: black
+    g_ramp.stop();
+    return apply(amount);
+}
 bool manual_black() { return manual_fade(1.0f); }
-bool fade_running() { return g_ramp.on; }
+bool fade_running() { return g_ramp.on || g_into_t >= 0.0f; }
 bool darken(float amount) { const float r = g_ramp.value(); return apply(r > amount ? r : amount); }   // a fade under way goes on: the darker of the two
 
 bool camera_fade(float from, float to, float seconds, bool hold) {
+    if (g_into_t >= 0.0f) { g_into_t = -1.0f; g_colour = MARK; }
     if (!apply(from)) return false;
     g_ramp.start(from, to, seconds, hold);
+    return true;
+}
+
+bool start_fade_in(float seconds) {
+    if (g_light.a <= 0.0f) return camera_fade(1.0f, 0.0f, seconds, false);
+    if (!apply(1.0f)) return false;
+    g_ramp.stop();
+    g_into_t = 0.0f; g_into_in_s = seconds;
+    if (say()) LOGI("%s cutfade: the start: the game fades in from %.2f %.2f %.2f here: our black goes into that first (%.1f s), then the picture comes in from it", TAG, g_light.r, g_light.g, g_light.b, settings::CUTSCENE_START_TO_LIGHT_S);
     return true;
 }
 
@@ -119,12 +138,23 @@ bool camera_fade(float from, float to, float seconds, bool hold) {
 void frame_begin(float delta) {
     g_wish_before = g_wish;
     g_wish = -1.0f;
+    if (g_into_t >= 0.0f) {   // b216: still fully covered, the cover's colour goes from black to the game's own
+        g_into_t += delta;
+        const float k = into_light(g_into_t, settings::CUTSCENE_START_TO_LIGHT_S);
+        g_colour = ue::Color{g_light.r * k, g_light.g * k, g_light.b * k, 1.0f};
+        apply(1.0f);
+        if (k < 1.0f) return;
+        g_into_t = -1.0f;
+        g_ramp.start(1.0f, 0.0f, g_into_in_s, false);
+        return;
+    }
     if (!g_ramp.on) return;
     if (!g_ramp.step(delta)) { apply(g_ramp.value()); return; }
     // done, and nothing is held: the fade is switched off, unless the game has set its own meanwhile
     API::UObject* cm = camera_manager();
     Fades f{};
-    if (cm != nullptr && (!read(cm, f) || same(f.colour, g_colour)))
+    // (b216: one of the same colour but darker than our last is the game's own, still fading in: it goes on alone)
+    if (cm != nullptr && (!read(cm, f) || (same(f.colour, g_colour) && !(g_light.a > 0.0f && f.amount > g_wish_before + 0.004f))))
         ue::call(cm, L"StartCameraFade", {ue::Arg(0.0f), ue::Arg(0.0f), ue::Arg(0.01f), ue::Arg(g_colour), ue::Arg(false), ue::Arg(false)});
     g_colour = MARK;
 }
@@ -136,8 +166,10 @@ void fade_at_view() {
     if (cm == nullptr) return;
     Fades f{};
     if (!read(cm, f)) { set(cm, g_wish); return; }
-    const bool ours = same(f.colour, g_colour);
     const bool on = switched_on(cm);
+    // b216: fading in from the game's own colour, one of that colour and darker than ours is the game's fade, not ours: it wins
+    const bool ours = same(f.colour, g_colour) && !(g_light.a > 0.0f && g_ramp.on && f.amount > g_wish + 0.004f);
+    if (!ours && on && g_flat_start && g_wish > 0.996f && f.amount > 0.05f && light(f.colour) > settings::CUTSCENE_START_LIGHT_FROM && g_light.a <= 0.0f) { g_light = f.colour; g_light.a = 1.0f; }
     const AtView what = at_view(g_wish, f.amount, ours, on);
     if (g_wish > 0.996f) {
         ++g_views;
@@ -168,21 +200,22 @@ void note_game_fade() {
     }
     if (f.amount > g_game_most) { g_game_most = f.amount; g_game = f.colour; }
 }
-void new_cutscene() { g_colour = MARK; g_game_have = false; g_game_most = 0.0f; g_views = g_changed = 0; g_lightest = 1.0f; }
+void new_cutscene() { g_light = NO_LIGHT; g_into_t = -1.0f; g_flat_start = true; g_colour = MARK; g_game_have = false; g_game_most = 0.0f; g_views = g_changed = 0; g_lightest = 1.0f; }
 
 // Tefa 2026-12-21: "finish with a fade to black, oh or fade to white maybe, both other cutscenes were outside where the games own cutscenes
 // fade in and out going white not black to complement the fog!"; 2026-12-25: "game's own light". So since b199 a cutscene whose own fade is light
 // ends in that colour (faderamp.h light_end). What it costs: black hides a frame the injector drops at the switch, a light colour shows it.
 void end_colour() {
     g_colour = MARK;
+    g_light = NO_LIGHT; g_into_t = -1.0f; g_flat_start = false;
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::CUTSCENE_BLACK_FILE;
     const bool black_asked = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
     const bool game_light = g_game_have && light(g_game) > settings::CUTSCENE_WHITE_FROM;
     const bool dark_already = g_wish > 0.0f || g_wish_before > 0.0f;   // the skip's dimming, this frame or the one before (its stop comes between two)
-    const bool to_light = light_end(black_asked, game_light, dark_already);
+    const bool to_light = settings::CUTSCENE_END_LIGHT && light_end(black_asked, game_light, dark_already);
     if (to_light) { g_colour = g_game; g_colour.a = 1.0f; }
     if (say()) LOGI("%s cutfade: the end in %s (the game's own fade here: %s%s)", TAG, to_light ? "the game's own light colour" : "black", !g_game_have ? "none seen" : game_light ? "a light one" : "a dark one",
-                    !game_light || to_light ? "" : black_asked ? "; sh2vr_cutblack.txt asks for black" : "; the picture was already dimmed: a skip");
+                    !game_light || to_light ? "" : !settings::CUTSCENE_END_LIGHT ? "; ours is always black" : black_asked ? "; sh2vr_cutblack.txt asks for black" : "; the picture was already dimmed: a skip");
 }
 
 } // namespace sh2vr::cutscreen

@@ -36,4 +36,10 @@ void reset();
 std::string status(const Place& p);
 } // namespace item
 
+namespace move {   // places_move.cpp: a thing of the game's own, taken to another place
+void tick(float delta, const List& list);
+void list_changed(const List& list);
+std::string status(const Place& p);
+} // namespace move
+
 } // namespace sh2vr::places

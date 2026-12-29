@@ -55,6 +55,7 @@ void hold_report(const char* which);   // one line: was the black touched by the
 void note_game_fade();
 void new_cutscene();
 void end_colour();
+bool start_fade_in(float seconds); // b216: the picture in at a cutscene's start: from black, or through the game's own light colour where it had one under our black
 
 // cutskip.cpp (b198)
 void skip_dim(float delta);
