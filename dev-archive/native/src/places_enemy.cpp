@@ -84,10 +84,14 @@ uint8_t* killed_field(API::UObject* sp) {
     auto** r = ue::prop<API::UObject*>(sp, L"MaiReincarnation");
     return r != nullptr && ue::alive(*r) ? ue::prop<uint8_t>(*r, settings::PLACES_KILLED_FIELD) : nullptr;
 }
+// a dead one's spawner is switched off, and the save keeps that: left on, the game filled it with an empty body at every fresh start
+// from a save made after the kill [verified-live 2026-12-29, 2 of 2 starts], and in Vanilla nobody would clear that away
+void switch_off(API::UObject* sp) { if (sp != nullptr && ue::valid(sp)) sp->set_bool_property(L"_Enabled", false); }
 void killed(Made& m, const char* how) {
     m.state = Made::KILLED;
     auto* f = killed_field(m.spawner.get());
     if (f != nullptr) *f = settings::PLACES_KILLED_MARK;
+    switch_off(m.spawner.get());
     LOGI("%s places: %s KILLED (%s): its mark is %s; every save made from now on knows it", TAG, m.id.c_str(), how, f != nullptr && *f == settings::PLACES_KILLED_MARK ? "in its spawner" : "NOT in its spawner (the field is not there): only the body tells");
 }
 
@@ -172,6 +176,7 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
         if (marked || corpse) {
             m.spawner.set(sp); m.figure.set(body); m.controller.set(nullptr);
             m.state = Made::KILLED;
+            switch_off(sp);
             LOGI("%s places: %s was KILLED in this save (%s%s%s): nothing is made", TAG, p.id.c_str(), corpse ? "its body lies here" : "", corpse && marked ? ", " : "", marked ? "the mark is in its spawner" : "");
             return true;
         }

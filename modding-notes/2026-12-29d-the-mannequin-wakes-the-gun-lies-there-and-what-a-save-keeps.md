@@ -115,10 +115,22 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
 - **F-779 was real and is cured:** a new gun, loaded by hand, put away before its first shot, came back EMPTY; the mod gave its 10 rounds
   back, it fired, 9 left, and from then on it is in the game's own list.
 
-**An EMPTY body on our spawner.** After the first load from disk (15:31) the game itself had put its general figure `Monster_CH_C` on our
-spawner: no model, no mind, 100 health, a body 97 cm above the place. Not our kill's mark (it came with the mark at 0 as well), and nothing
-in the save file tells the two cases apart; the same save loaded again gave none. Once there it stays, save after save. With the mark at 0 our
-mod even took it for the mannequin: an invisible one that never comes `[verified-live, n=1]`. Likely a race while the level loads (the
-spawner's own "make one by itself" is on by default until the save's words reach it) `[hypothesis]`. The build after this one clears such a
-body and makes the spawner anew. `makeghost.py` makes one on demand.
+**An EMPTY body on our spawner `[verified-live 2026-12-29, n=3 of 3 fresh starts, one of them in Vanilla]`.** Starting the game from a save
+made after the kill, the game itself puts its general figure `Monster_CH_C` on our spawner: no model, no mind, 100 health, a body 97 cm above
+the place. Loading the same save from the main menu, or `ReloadGame`, does not. A save made while the mannequin sleeps gave none (n=1 fresh
+start, n=2 from the menu). Once there it stays, save after save. With the kill's mark set back to 0 our mod even took it for the mannequin:
+an invisible one that never comes `[verified-live, n=1]`. Why only after a kill: not known (the mark sits in the "most revivals" number, which
+may be read after all `[hypothesis]`).
 
+## 8. The fourth and fifth launch (15:49 The Twisted Nightmare, 15:57 Vanilla)
+
+- **The mod clears the empty body**: seen at the fresh start (twice in 0.4 s: the spawner made anew was filled once more) and on bodies made
+  on purpose with `makeghost.py`, with the mark (nothing stands there) and without (the real mannequin is made) `[verified-live, n=2 each way]`.
+- **A dead one's spawner is now switched off** (`_Enabled`), and the save keeps that, so that Vanilla stays clean too.
+- **James killed by it** (10 health, one blow): "YOU DIED, press any button to play", A, and it hides again, asleep, the gun lies there
+  `[verified-live, n=1]`. Killed by it when the newest save was made after ITS death: it stays dead `[verified-live, n=1]`.
+- **Our pickup in Vanilla was not harmless:** it came back nameless, still there to be looked at; after the syringe was taken, A opened an
+  empty close-up and gave nothing `[verified-live, n=1]`. `RF_Transient` does not keep it out of a save, `Actor.bSaveGame` off does not
+  either on one the save already knew; a destroyed one does stay out `[verified-live, n=1 each]`. The mod now lays a fresh one with
+  `bSaveGame` off from its birth.
+- One start (15:46) froze at the splash while UEVR was hooking in, before any of our code; the next one went through.

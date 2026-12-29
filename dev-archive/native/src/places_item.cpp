@@ -4,8 +4,8 @@
 // the pick-up move and the inventory are then the game's own [hypothesis until this file's first run].
 //
 // GONE is asked of the game, never kept by us: while James owns the item (GetItemCount of its row >= 1) nothing lies there. So it
-// follows every save and load by itself. The game's save may keep a pickup we made (it does keep a spawner): one that already lies on
-// the place comes back nameless: it is removed and a fresh one laid, never doubled.
+// follows every save and load by itself. Ours is kept OUT of the save (bSaveGame); one from a save of an older build comes back
+// nameless: it is removed and a fresh one laid, never doubled.
 #include <windows.h>
 
 #include <cmath>
@@ -99,6 +99,9 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     auto* quantity = ue::prop<int32_t>(it, L"Quantity");
     if (data != nullptr) { data->table = table; data->row = ue::name(k.row); }
     if (quantity != nullptr) *quantity = 1;
+    // never in a save: a kept one comes back nameless, and in Vanilla it could be "taken" for nothing [verified-live 2026-12-29]. The
+    // game's own switch for it, set before its birth is finished (on one a save already knew it changed nothing)
+    it->set_bool_property(L"bSaveGame", false);
     API::UObject* done = nullptr;
     ue::call_ret(gs, L"FinishSpawningActor", {it, t}, done);
     m.actor.set(it);
