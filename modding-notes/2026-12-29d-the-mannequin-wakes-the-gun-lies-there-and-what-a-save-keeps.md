@@ -180,3 +180,13 @@ number) was written here first and is `[disproved]`: with the mark in another fi
 Installed: **b215** (The Twisted Nightmare). 42 desk tests pass. Not worn by Tefa. Open questions for the wear: from the gap the gun and the
 mannequin are only 3.5 degrees apart; outside a fight the syringe has to be taken before the gun (its box covers the gun); the gun comes
 empty with 10 rounds in the bag; its body is gone after a load. Not looked at: the radio, a hiding pose, the mark on the map.
+
+## 13. Tefa's answers, 17:2x, and the gun loaded with seven (built, not installed, not run)
+
+- **The gun: "loaded with 7 bullets".** Two words on its line now: `loaded=7` (in the gun) and `rounds=0` (into the bag). Way: the keeper of a never-fired gun's rounds
+  (F-779, `loadedrounds.h`) is told "the pistol comes with 7" when it is taken; at its first draw, empty and not in the game's list of fired guns, it gets
+  them. Said again for every new James who owns it, so a save before the first shot does not leave an empty gun and an empty bag. A gun fired once is never
+  refilled. 42 desk tests pass (nine new checks) `[compile-verified]`. Known gap: seven taken out by hand, then a save and a load before any shot: seven again.
+- **The body after a load:** answered with an idea: killed enemies melt into goop and sink into the floor (`SH2-196`).
+- **The cutscene start:** the game's own fade to white stays where it has one, "like when meeting Angela for the first time" (SH2-092); black elsewhere.
+- **The gun before the syringe:** my question was not clear; asked again in other words. The wear (SH2-149, SH2-151, SH2-193): "need to check".

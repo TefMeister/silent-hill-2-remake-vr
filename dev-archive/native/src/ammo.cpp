@@ -14,6 +14,7 @@ namespace sh2vr::ammo {
 
 namespace {
 int g_checks = 0, g_disagree = 0;
+int g_pistol_comes_with = 0;   // waits for the pistol to be in the hand: its class is only known then
 } // namespace
 
 bool known_gun(API::UObject* weapon) {
@@ -128,19 +129,26 @@ RoundsEntry* listed_gun() {
 }
 } // namespace
 
+void pistol_comes_with(int n) { g_pistol_comes_with = n > settings::ROUNDS_LIST_COUNT_MAX ? settings::ROUNDS_LIST_COUNT_MAX : n; }
+
 void tick(float delta) {
     static LoadedRounds seen;
     static OwedRounds owed;
     static API::UObject* pawn_was = nullptr;
     static int said = 0;
-    if (API::UObject* pawn = gun::pawn(); pawn != pawn_was) { pawn_was = pawn; owed.forget(); }
+    if (API::UObject* pawn = gun::pawn(); pawn != pawn_was) { pawn_was = pawn; owed.forget(); g_pistol_comes_with = 0; }
     API::UObject* w = newgun::in_hand() ? nullptr : gun::equipped();   // ours keep their own count
     const int n = w != nullptr ? rounds(w) : -1;
     const int write = seen.tick(n < 0 ? nullptr : w, n, delta);
     const void* kind = n < 0 ? nullptr : (const void*)w->get_class();
+    if (g_pistol_comes_with > 0 && n >= 0 && gun::is_pistol(w)) {
+        owed.comes_with(kind, g_pistol_comes_with);
+        LOGI("%s ammo: the placed pistol is in the hand with %d round(s): it comes with %d, given if it is empty and was never fired", TAG, n, g_pistol_comes_with);
+        g_pistol_comes_with = 0;
+    }
     if (const int back = owed.tick(n < 0 ? nullptr : w, kind, n, owed.owed > 0 && kind == owed.kind && listed_gun() != nullptr, delta); back > 0) {
         fill(w, back);
-        LOGI("%s ammo: the new gun came back empty: its %d round(s) loaded by hand are in it again (F-779)", TAG, back);
+        LOGI("%s ammo: a never-fired gun was empty in the hand: its %d round(s) are in it (F-779, SH2-151)", TAG, back);
     }
     if (write < 0) return;
     RoundsEntry* e = listed_gun();

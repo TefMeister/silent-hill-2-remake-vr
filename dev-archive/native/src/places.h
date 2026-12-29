@@ -4,7 +4,7 @@
 // starts a remark. Design: modding-notes/2026-12-29b; what the look in the running game found: modding-notes/2026-12-29c.
 //
 //   id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=<level> job=SH2-149
-//   id=PL-002 what=item  kind=handgun   where=-10050,30670,91  facing=0   pose=lying rounds=10 gone=owned:handgun map=<level> job=SH2-151
+//   id=PL-002 what=item  kind=handgun   where=-10050,30670,91  facing=0   pose=lying loaded=7 rounds=0 gone=owned:handgun map=<level> job=SH2-151
 //
 // id: its own series, PL-001 upward, never used twice. A line without an id, with a badly made one, or with one already used
 // is REFUSED BY NAME (a log line; tests/places_test.cpp), so nothing sits in the list unnamed (Tefa's rule of 2026-12-25).
@@ -35,7 +35,8 @@ struct Place {
     std::string id, what, kind, pose, map, job, keep, gone;
     double where[3] = {0, 0, 0};
     double facing = 0.0;
-    int rounds = 0;
+    int rounds = 0;   // into the bag with it
+    int loaded = 0;   // in the gun itself
     std::vector<Wake> wakes;
     int line = 0;   // its line in the file, for the log
 };
@@ -132,6 +133,7 @@ inline List parse(const std::string& text) {
             else if (key == "gone") p.gone = value;
             else if (key == "facing") { if (!detail::number(value, p.facing)) { why = "its facing '" + value + "' is not a number"; break; } }
             else if (key == "rounds") { double r = 0; if (!detail::number(value, r) || r < 0 || r > 999) { why = "its rounds '" + value + "' is not a number from 0 to 999"; break; } p.rounds = (int)r; }
+            else if (key == "loaded") { double r = 0; if (!detail::number(value, r) || r < 0 || r > 99) { why = "its loaded '" + value + "' is not a number from 0 to 99"; break; } p.loaded = (int)r; }
             else if (key == "where") {
                 const auto xyz = detail::split(value, ',');
                 if (xyz.size() != 3 || !detail::number(xyz[0], p.where[0]) || !detail::number(xyz[1], p.where[1]) || !detail::number(xyz[2], p.where[2])) { why = "its where '" + value + "' is not three numbers x,y,z"; break; }

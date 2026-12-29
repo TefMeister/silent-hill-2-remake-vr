@@ -17,7 +17,7 @@ int main() {
         "# the room after the first enemy and the gap (SH2-149, SH2-151)\n"
         "id=PL-001 what=enemy  kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=Lv_X job=SH2-149\r\n"
         "\n"
-        "id=PL-002 what=item   kind=handgun   where=-10050,30670,91 facing=0 pose=lying rounds=10 gone=owned:handgun map=Lv_X job=SH2-151   # the gun\n";
+        "id=PL-002 what=item   kind=handgun   where=-10050,30670,91 facing=0 pose=lying loaded=7 rounds=10 gone=owned:handgun map=Lv_X job=SH2-151   # the gun\n";
     {
         const List l = parse(good);
         check(l.places.size() == 2 && l.refused.empty(), "the design's two lines are both taken, nothing refused");
@@ -32,7 +32,7 @@ int main() {
             check(m->wakes[3].kind == Wake::CLOSE && m->wakes[3].value == 100, "its own attack radius, 100 cm");
         }
         const Place* g = l.find("PL-002");
-        check(g != nullptr && g->what == "item" && g->kind == "handgun" && g->rounds == 10 && g->gone == "owned:handgun" && g->pose == "lying", "the gun's words; the remark at the line's end is not read");
+        check(g != nullptr && g->what == "item" && g->kind == "handgun" && g->rounds == 10 && g->loaded == 7 && g->gone == "owned:handgun" && g->pose == "lying", "the gun's words; the remark at the line's end is not read");
     }
     {   // no id
         const List l = parse("what=enemy kind=mannequin where=1,2,3\n");
@@ -64,6 +64,7 @@ int main() {
         check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 keep=alive\n"), "is not killed"), "an unknown keep");
         check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 gone=never\n"), "is not owned:<item>"), "an unknown gone");
         check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 rounds=-4\n"), "rounds"), "rounds below nothing");
+        check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 loaded=100\n"), "loaded"), "more in the gun than any gun holds");
     }
     {   // wake words
         for (const char* w : {"wake=door:x", "wake=look:0", "wake=look:2:0", "wake=look:2:15:1", "wake=look:", "wake=close:near", "wake=close:100:2", "wake=near", "wake=near:gun:150", "wake=near:me:x", "wake=hurt:2", "wake=hurt,,look:1"}) {

@@ -36,6 +36,19 @@ int main() {
         o.owe(&g_pass, 7); listed = true; frames(&pistol, &g_pass); check(o.owed == 0, "in the list after its first shot: ours is forgotten");
         listed = false; o.owe(&g_pass, 7); o.forget(); frames(nullptr, nullptr); in_gun = 0; frames(&pistol, &g_pass); check(given == 1, "another James: nothing is owed");
     }
+    // a placed gun comes with seven in it (SH2-151, Tefa 2026-12-29)
+    {
+        sh2vr::OwedRounds o; int in_gun = 0, given = 0; bool listed = false;
+        auto frames = [&](const void* gun, const void* kind, int n = 60) { for (int i = 0; i < n; ++i) if (const int b = o.tick(gun, kind, in_gun, listed, 1 / 90.0f); b > 0) { in_gun = b; ++given; } };
+        o.comes_with(&g_pass, 7); frames(&pistol, &g_pass, 10); check(given == 0, "not before the game had its moment with the drawn gun");
+        frames(&pistol, &g_pass); check(given == 1 && in_gun == 7, "its first draw: seven in it");
+        in_gun = 0; frames(&pistol, &g_pass); check(given == 1, "the magazine taken out in the hand: no second seven");
+        o.forget(); listed = true; o.comes_with(&g_pass, 7); frames(nullptr, nullptr); frames(&pistol, &g_pass); check(given == 1 && o.owed == 0, "a gun that was fired once and is empty gets nothing after a load");
+        listed = false; in_gun = 4; o.comes_with(&g_pass, 7); frames(nullptr, nullptr); frames(&pistol, &g_pass); check(given == 1 && in_gun == 4 && o.owed == 0, "nor one that holds some");
+        in_gun = 0; o.comes_with(&g_pass, 7); frames(nullptr, nullptr); frames(&pistol, &g_pass); check(given == 2 && in_gun == 7, "saved before the first shot, loaded: the seven are there again");
+        o.owe(&g_pass, 10); o.comes_with(&g_pass, 7); check(o.owed == 10, "rounds loaded by hand rule over the seven");
+        frames(&pistol, &g_pass, 200); o.forget(); in_gun = 0; frames(&pistol, &g_pass); o.comes_with(&g_pass, 7); frames(&pistol, &g_pass, 3); check(given == 3 && in_gun == 7, "already in the hand when it is said: given at once");
+    }
     std::printf("loadedrounds: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

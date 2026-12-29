@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "ammo.h"
 #include "common.h"
 #include "cutscreen.h"
 #include "gun.h"
@@ -38,6 +39,7 @@ struct Laid {
     int tries = 0;
     double where[3] = {0, 0, 0}, facing = 0.0;
     bool map_said = false;
+    bool asked = false;   // this James: does he own it already (then its own rounds are owed to it, should it never have been fired)
 };
 std::vector<Laid> g_laid;
 API::UObject* g_pawn = nullptr;
@@ -122,7 +124,8 @@ void taken(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     const int before = count(pawn, k.ammo_row);
     bool given = false;
     if (p.rounds > 0) if (API::UObject* b = bag(pawn)) given = ue::call(b, L"CollectItem", {ue::name(k.ammo_row), (int32_t)p.rounds});
-    LOGI("%s places: %s TAKEN: James owns %s; its %d round(s): %s (carried %d -> %d)", TAG, p.id.c_str(), narrow(k.row).c_str(), p.rounds, p.rounds <= 0 ? "none on its line" : given ? "given" : "could NOT be given", before, count(pawn, k.ammo_row));
+    LOGI("%s places: %s TAKEN: James owns %s; its %d round(s) for the bag: %s (carried %d -> %d); %d in the gun at its first draw", TAG, p.id.c_str(), narrow(k.row).c_str(), p.rounds, p.rounds <= 0 ? "none on its line" : given ? "given" : "could NOT be given", before, count(pawn, k.ammo_row));
+    if (p.loaded > 0) ammo::pistol_comes_with(p.loaded);   // the only placed gun so far is the pistol
     take_away(m, "taken");
     m.state = Laid::OWNED;
 }
@@ -131,7 +134,7 @@ void taken(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
 void tick(float delta, const List& list) {
     API::UObject* pawn = gun::pawn();
     if (pawn != g_pawn) {
-        if (g_pawn != nullptr) for (auto& m : g_laid) { take_away(m, "another James: a death or a load"); m.tries = 0; }
+        if (g_pawn != nullptr) for (auto& m : g_laid) { take_away(m, "another James: a death or a load"); m.tries = 0; m.asked = false; }
         g_pawn = pawn; g_settle = 0.0f;
     } else if (pawn != nullptr) g_settle += delta;
     if ((g_check += delta) < settings::PLACES_CHECK_S) return;
@@ -144,6 +147,11 @@ void tick(float delta, const List& list) {
         if (k == nullptr) continue;
         Laid& m = slot(p.id);
         if (!at_known) { if (!ue::call_ret(pawn, L"K2_GetActorLocation", {}, at)) return; at_known = true; }
+        if (!m.asked && p.loaded > 0 && g_settle >= settings::PLACES_SETTLE_S) {   // wherever he stands: a save before the first shot forgets the rounds
+            const int own = count(pawn, k->row);
+            if (own >= 0) m.asked = true;
+            if (own >= 1) ammo::pistol_comes_with(p.loaded);
+        }
         if (cm_from(at, p) > settings::PLACES_WITHIN_CM) continue;
         const int have = p.gone.empty() ? 0 : count(pawn, k->row);
         if (have < 0) continue;   // not to be asked right now
