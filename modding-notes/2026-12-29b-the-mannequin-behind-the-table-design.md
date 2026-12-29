@@ -167,3 +167,15 @@ Everything under "guessed" in Part 1; whether an enemy we place counts for the g
 counters at the end); whether a pickup made at run time works; the played-time number. What would show the DESIGN is
 wrong and not a number: step 1 finding no way to make a mannequin in that room at all (no spawner, the class not
 loadable); then the scene needs an enemy the room does have, or waits for SH2-148's read of how the game places enemies.
+
+## Tefa's answers, 2026-12-29 11:1x
+
+"13 yes 14 yes 15 it, and the app, needs to be able to have a proximity radius, where the enemy attacks 16 yes 17 gets
+swapped for the revolver". So:
+- The eight-step plan: approved.
+- Hurt before it wakes: it attacks at once (Part 2, as proposed).
+- Every placed enemy has its own attack radius: a number on its list line (`close:<cm>`, Part 5) and a field in the
+  placing app later. Inside it the enemy attacks, outside it stays hidden; leaving the room leaves it hidden.
+- Standing next to it wakes it: yes, that is this same radius (100 cm to start with, Tefa tunes it).
+- The game's later handgun is swapped for the revolver (Part 3's proposal "left alone" is withdrawn): its own job,
+  SH2-189, after this scene works. Step 1 only notes where and how the game gives its handgun.
