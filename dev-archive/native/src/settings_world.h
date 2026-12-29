@@ -25,6 +25,15 @@ constexpr uint8_t VOLUMEGUARD_AROUND[] = {               // read from the exe 20
 };
 constexpr unsigned long long VOLUMEGUARD_SAY_AGAIN_MS = 30000;   // the count is said at once the first time, then at most this often
 
+// ---- the crash at exe + 0xB8574F (modeguard.cpp, SH2-145 / F-668) ----
+constexpr bool MODEGUARD_ON = true;
+constexpr const wchar_t* MODEGUARD_OFF_FILE = L"sh2vr_nomodeguard.txt";       // present at the start = not installed
+constexpr unsigned MODEGUARD_CALLS_RVA[2] = {0x2AD52A2, 0x2AD2B4B};           // the two calls whose answer the game reads without a test
+constexpr unsigned MODEGUARD_REAL_RVA = 0x2AE8D70;                            // what they call: the game mode's manager at + 0x400, or null
+constexpr size_t MODEGUARD_GETWORLD_SLOT = 0x188;                             // an object's own "which world am I in" (exe + 0x5088C5E calls it)
+constexpr size_t MODEGUARD_WORLD_MODE = 0x150;                                // the world's game mode (exe + 0x29E0F13 reads it)
+constexpr int MODEGUARD_NAMES = 12;                                           // this many askers are named in the log, no more
+
 // ---- black all round while the load screen is up (loadblack.cpp, SH2-073 / SH2-089) ----
 constexpr bool LOADBLACK_ON = true;
 constexpr const wchar_t* LOADBLACK_OFF_FILE = L"sh2vr_noloadblack.txt";   // present = off (looked at when a load screen comes)

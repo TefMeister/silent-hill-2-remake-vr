@@ -2,7 +2,9 @@
    posted to the game's window (no focus taken). KNOWN.md's route: Enter at the warning until the main menu exists,
    Down, Enter, Down x4, Enter (START GAME), about 32 s of loading, Enter at PRESS ANY BUTTON TO PLAY, the cutscene
    (about 3 min 40 s). Ends when the plugin's log says "cutscene ended" (or after 6 minutes). New Game does not
-   replace the Continue save."""
+   replace the Continue save.
+   newgame.py late <seconds>   (2026-12-29, SH2-142) no key at all until <seconds> after the mod's "the load screen came"
+                               line, then Enter once a second until the cutscene began: the late key that crashed older builds."""
 import ctypes, ctypes.wintypes as w, os, subprocess, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "2026-12-03b-graded-bar"))
 import ue
@@ -41,6 +43,19 @@ def menu():
     except Exception: return False
 
 
+def log_line_time(text, since):
+    """the log's own clock (seconds of the day) of the first line with this text, or None"""
+    with open(LOG, "r", errors="replace") as f:
+        f.seek(since)
+        for line in f:
+            if text in line: h, m, s = line[12:24].split(":"); return int(h) * 3600 + int(m) * 60 + float(s)
+    return None
+
+
+def now_s():
+    n = time.localtime(); return n.tm_hour * 3600 + n.tm_min * 60 + n.tm_sec + time.time() % 1
+
+
 def log_has(text, since):
     with open(LOG, "r", errors="replace") as f:
         f.seek(since); return text in f.read()
@@ -57,6 +72,18 @@ for _ in range(4): key("down")
 key("enter"); say("START GAME pressed")
 since = os.path.getsize(LOG)
 t1 = time.time(); began = False
+if len(sys.argv) > 2 and sys.argv[1] == "late":
+    LATE = float(sys.argv[2]); came = None
+    while time.time() - t1 < 150 and came is None:
+        time.sleep(0.25); came = log_line_time("loadscreen: the load screen came", since)
+        if came is None and not windows(): say("the game is gone before the load screen"); sys.exit(2)
+    if came is None: say("no load screen in 150 s"); sys.exit(1)
+    while (now_s() - came) % 86400 < LATE: time.sleep(0.05)
+    say("late key: Enter %.1f s after the load screen came" % ((now_s() - came) % 86400))
+    for _ in range(40):
+        key("enter")
+        if log_has("cutscreen: cutscene began", since): began = True; say("the opening cutscene began"); break
+        if not windows(): say("the game is gone (a crash?): stopped"); sys.exit(2)
 while time.time() - t1 < 480:
     time.sleep(6)
     if not windows():   # 2026-12-26: after a crash this went on pressing Enter for 8 minutes, into the NEXT start of the game
