@@ -47,3 +47,27 @@ Scripts: `dev-archive/recon/2026-12-29-b210-alone/`. Logs of the runs: kept outs
   (both lights together); the light reads 13.4 when on, 0.0 when off `[measured]`.
 - **Twelve of them recorded, the window and the simulator's preview, every frame looked at** (`torchclip.py`, checked on made clips first): the lit wall stays at its steady level up to the switch and
   then only falls; highest frame around a switch 0 % over the steady level in the window, at most 7 % (0.6 of 256) in the preview. No flash in 12 `[measured, pretend headset]`.
+- **THE CONTROL, b209, the build Tefa saw it on, the same place and the same check: 8 switches of 8 with a flash**, the lit wall at +98 to +131 % over its steady level for a moment (window; +109 to +139 % in the
+  preview) `[measured]`. So the check sees what Tefa saw, on and off alike, and b210's late step takes it away. Left for Tefa: a look in the real headset.
+
+## 4. The garage on the road to town, Shaders and Shadows on High in the game's own menu (SH2-179, F-753), pretend headset, b211
+
+James at (21022, 30818, -339), the settings read back from the game's own file (both rows 2), no snapshots, window and preview recorded and every frame compared (`flashscan.py`).
+
+| Part | probes budget | standing | flashing frames | largest step of any one tile, preview |
+|---|---|---|---|---|
+| a, as installed | 0 | 50 s | 0 of 2,315 | 1.0 of 255 |
+| b, tuning off, the game's own value | 300 | 50 s | 0 of 2,264 | 0.7 of 255 |
+| a2, as installed again | 0 | 50 s | 0 of 2,169 | 0.8 of 255 |
+
+- **Standing still: nothing flashes, neither with our calm glass nor with the game's own 300** `[measured, pretend headset]`. So this did NOT reproduce F-753, and says nothing about whether the calm glass cures it.
+- **WALKING, F-753 IS REPRODUCED, for the first time** (VR Bench's stick, 44 s to and fro, both rows High, no snapshots) `[measured, pretend headset]`:
+
+| Part | probes budget | flashing frames, window | flashing frames, preview | the flash |
+|---|---|---|---|---|
+| walk a, as installed (b211) | 0 | 0 of 2,297 | 0 of 2,082 | none |
+| walk b, tuning off, the game's own value | 300 | 2 | 4 | three moments (6.6, 13.7, 43.1 s into the clip), ONE frame each, the whole picture 25 to 32 % brighter |
+
+- Looked at frame by frame: for one frame the walls, shelves and tyres of the whole room light up; in the preview (both eyes) at 13.7 s it is the RIGHT eye only.
+- Fits Tefa's words: "started flashing bright reflections like pulsing but not in order, but randomly doing it while i was stnding and differently when i was moving". (Standing: not seen here.)
+- The first garage run (03:47) meant to walk too and stood still: with VR Bench off neither its stick nor the connector's pad reaches James.

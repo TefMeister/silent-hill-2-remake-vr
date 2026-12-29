@@ -5,8 +5,8 @@ then walk a little to and fro, and writes the times of each part (seconds into t
 No snapshots otherwise (F-762). The start is startsim.sh road-sawmill-gate; this only drives a running game."""
 import json, os, re, subprocess, sys, time
 H = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(H, "..")
-for d in ("2026-12-03b-graded-bar", "../tools"): sys.path.insert(0, os.path.join(R, d))
-import ue
+for d in ("2026-12-03b-graded-bar", "../tools", "2026-12-17-loading-hitch"): sys.path.insert(0, os.path.join(R, d))
+import ue, vbwalk   # VR Bench's stick: the connector's pad moves nobody while VR Bench is on (first garage run, 03:47)
 OBS = os.path.expanduser("~/github-backups/_lanes-next-wt/plugins/lanes/tools/obs-rec.py")
 LOG = os.path.expandvars(r"%APPDATA%/UnrealVRMod/SHProto-Win64-Shipping/log.txt")
 EXE, SPOT = "SHProto-Win64-Shipping.exe", (21022.0, 30818.0, -330.0)
@@ -34,10 +34,10 @@ def part(name, secs, f=None):
     if f is None: time.sleep(secs)
     else: f(secs)
     parts[name] = (round(s, 1), round(time.time() - t0, 1))
-def to_and_fro(secs):
+def to_and_fro(secs):   # forward, back, left, right, a step and a half each; ends where it began, give or take a wall
     e, k = time.time() + secs, 0
     while time.time() < e:
-        ue.post("/api/input/gamepad", {"leftStick": {"x": (0, 0.6, 0, -0.6)[k % 4], "y": (0.6, 0, -0.6, 0)[k % 4]}, "duration": 1.2}); time.sleep(1.5); k += 1
+        x, y = ((0, 1), (0, -1), (-1, 0), (1, 0))[k % 4]; vbwalk.stick(x, y, 1.3); time.sleep(0.4); k += 1
         where.append([round(v) for v in ue.loc(pawn)])
 def shots(secs):
     import eyeshot; e, k = time.time() + secs, 0
