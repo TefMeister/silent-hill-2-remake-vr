@@ -21,6 +21,8 @@ Scripts: `dev-archive/recon/2026-12-29-b210-alone/`. Logs of the runs: kept outs
   whether it makes it likelier. (Said too early during the night that it was the trigger; it is not shown.)
 - **The guard, `endwalk.cpp` (b211):** stands at the read in that loop. Past the list's end as it is NOW = the walk is over. `endwalk_test` runs the game's own loop, copied from the installed exe, over such a
   list: as it is, it reads the rubbish; with the guard it stops. 16 of 16 `[verified-numerically]`. The log says "walked past" for each time.
+- **The guard in the real game (b211, pretend headset), b208's way put back and the clean-up at 0.3 s, five late New Games: no crash in 5, and one catch**: try 2, 03:32:18, "walked past its list 1 time(s)", load
+  screen still up, the moment b208 died at; the game went on into the cutscene `[measured, n=1 catch]`. The same settings on b208: 2 crashes in 4.
 - `sh2vr_nobodyhold.txt` in the profile (b211, a test only) puts b208's way back, so that the scene can come up and the guard has something to catch.
 
 ## 2. The crash in play, 136 to 141 s after the start (SH2-145, F-668): read from the exe and the reports, no game
@@ -38,3 +40,10 @@ Scripts: `dev-archive/recon/2026-12-29-b210-alone/`. Logs of the runs: kept outs
 - `modeguard.cpp` (written, SH2-145): stands at the two calls without a test (2AD52A2 and 2AD2B4B); no manager = counted, a block of zeros handed back (an empty list,
   answer "no", what the game itself concludes at its tested call), and the asker, its world and that world's game mode are named in the log at that moment.
   Test `modeguard_test` 10 of 10 `[verified-numerically]`.
+
+## 3. The flashlight (SH2-183, F-761), b211, prison gun room, pretend headset
+
+- Switched 16 times with the game's own key (F posted to its window): **the late step ran at every one, 16 of 16**: 36 to 44 of the game's values dimmed before the picture after "off", 12 to 18 after "on"
+  (both lights together); the light reads 13.4 when on, 0.0 when off `[measured]`.
+- **Twelve of them recorded, the window and the simulator's preview, every frame looked at** (`torchclip.py`, checked on made clips first): the lit wall stays at its steady level up to the switch and
+  then only falls; highest frame around a switch 0 % over the steady level in the window, at most 7 % (0.6 of 256) in the preview. No flash in 12 `[measured, pretend headset]`.

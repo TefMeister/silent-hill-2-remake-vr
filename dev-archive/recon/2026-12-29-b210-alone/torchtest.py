@@ -17,9 +17,11 @@ def switch():
     import subprocess; return subprocess.run([sys.executable, os.path.join(R, "..", "tools", "sim", "press.py"), "lt", "0.2"]).returncode
 
 
-def lamp():
-    for r in ue.get("/api/explorer/search?query=LightMain&limit=60")["results"]:
-        if "PersistentLevel.Flashlight_BP_C" in (r.get("fullName") or ""): return r["address"]
+def lamp():   # the flashlight in the level, then its own field LightMain
+    for r in ue.get("/api/explorer/search?query=Flashlight_BP_C&limit=60")["results"]:
+        if r.get("className") == "Flashlight_BP_C" and "PersistentLevel." in (r.get("fullName") or ""):
+            v = ue.field(r["address"], "LightMain"); v = v.get("value", v) if isinstance(v, dict) else v
+            return v.get("address") if isinstance(v, dict) else v
 
 
 L = lamp(); print("the main light:", "found" if L else "NOT FOUND")
