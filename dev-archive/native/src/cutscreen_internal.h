@@ -50,6 +50,7 @@ bool manual_fade(float amount);   // this dark now; a timed fade under way ends
 bool manual_black();
 bool darken(float amount);        // at least this dark; a timed fade under way goes on
 bool camera_fade(float from, float to, float seconds, bool hold);   // over some seconds; hold = stays there
+int black_frames();               // b216: fully dark frames running up to now
 bool fade_running();              // a timed fade is under way or holds its last darkness
 void hold_report(const char* which);   // one line: was the black touched by the game?
 void note_game_fade();

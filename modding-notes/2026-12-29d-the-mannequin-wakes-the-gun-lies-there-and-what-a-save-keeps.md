@@ -207,3 +207,22 @@ empty with 10 rounds in the bag; its body is gone after a load. Not looked at: t
 - **NVIDIA's text (F-784, SH2-199):** the 310.7.0 file put in on 2026-12-28 is NVIDIA's developer copy (69,725,808 bytes, holds the sentence). The release copy of the same
   version came from NVIDIA's own kit on GitHub (tag v310.7.0, folder `rel`; 58,977,904 bytes, its git number the same as on NVIDIA's page, NVIDIA's signature, Windows'
   scanner found nothing, the sentence is not in it; sha256 be6e434a94ca). It lies in the holding folder, NOT installed `[measured]`.
+
+## 15. James's facing, the short end, the med box (b216, 17:45 to 18:15, pretend headset)
+
+- **Why James faced the armchair (SH2-197): the pack's own turn** `[verified-live 2026-12-29, n=3]`. `main.lua` keeps its own sum of the right stick's turns (`status.turnStep`) and writes
+  it over the game's direction every frame outside cutscenes. So after EVERY cutscene James faced where he had faced before it: turned to 111 before the scene, -90 all through it
+  (the enemy at -88), 111 after it; 0 before, 0 after; head turned 40 with it, 71. Cure: at a cutscene's stop the mod tells the pack (`sh2vr_face`), and the pack takes James's own yaw
+  plus the head's as its new sum. **10 ends run, 10 times -90** (head 0, 40, -30, 15; stick turned before or not; with and without our black) `[verified-live, n=10]`.
+- **The end (SH2-092), filmed at 60 pictures a second** (`endfilm.py`, sheets of every frame). Without our black the switch shows 0.35 to 0.4 s of rubbish: James from behind, the
+  armchair flat, a zoomed lens, no hands. Lead 0.2 s was too tight: in 1 end of 3 the injector kept showing the last half-lit picture for 0.25 s while it rebuilt its view. Now the black
+  begins 0.35 s before the stop, the switch waits for 6 fully black frames, 0.2 s of black after it, 0.3 s of fading in. **6 of 6 ends clean: 0.45 to 0.47 s of black, clear 0.25 s
+  later** `[verified-live, n=6]`; before: 3.0 s from getting James back to a clear picture. `sh2vr_cuttune.txt` ("lead=0.35 hold=0.2 in=0.3") changes the numbers without a build.
+  A real headset draws fewer pictures a second than the pretend one: not seen there yet.
+- **The start:** always our black over the switch; where the game has its own light fade in, the picture then comes in from that light. In the first build an empty colour (white by
+  default in our code) was taken for such a fade in EVERY scene: a white flash at the radio scene's start, my slip, seen in the film and cured (`NO_LIGHT`); three starts filmed since, no
+  white. The start through the game's grey (Angela, `Lv_EastCity_06_Logic`): see below if run.
+- **The med box (SH2-198)** is one actor of the game's (`ItemsContainer_FirstAidKit_BP_C_2`, at -10038 30717 93, facing -100); the syringe hangs on it and goes with it. New kind of line in
+  `sh2vr_places.txt`: `what=move`, with `was=` (where the game has it) and `where=` (PL-003, now -10048 30750 93: the desk's far end, 65 cm from the mannequin). Moved at the start and
+  at each load `[verified-live, n=3]`; seen in a picture on the desk, clear of the gun. The gun is offered first when James looks at it.
+- **Likely the same after a load, not measured:** the pack's sum starts at 0, so the direction a save holds would be lost the same way (perhaps part of SH2-104's 90 degrees).

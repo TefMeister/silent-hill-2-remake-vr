@@ -25,7 +25,11 @@ constexpr float CUTSCENE_FADE_HOLD_S = 0.6f;         // black this long after ou
 // the game lets go (at most CUTSCENE_EARLY_MAX_S, then it fades back in anyway).
 // b216 (Tefa 2026-12-29: "fade out from a cutscene has to be shortened as much as possible, so it still masks some glitching stuff"): 1.5 -> 0.2.
 // In every cutscene on the shelves the cutscene's camera holds the view until its stop (50 logs read 2026-12-29), and the stop blackens in its own frame.
-constexpr double CUTSCENE_FADE_LEAD_S = 0.2;
+// 0.2 was too tight (filmed, 1 end in 3): the injector shows the last picture it was given for about 0.25 s while it rebuilds its view, and that one
+// was still half lit. 0.35 = the 0.1 s fade and a quarter second of black before the stop; and the switch itself waits for the frames below.
+constexpr double CUTSCENE_FADE_LEAD_S = 0.35;
+constexpr int CUTSCENE_BLACK_FRAMES = 6;             // this many fully black frames running before the flat screen goes on or off (a stop that comes without the lead; a start)
+constexpr float CUTSCENE_BLACK_WAIT_MAX_S = 0.5f;    // and never waited for longer than this: the switch comes either way
 constexpr float CUTSCENE_EARLY_MAX_S = 5.0f;
 // b134 [ID SH2-092] (Tefa 2026-12-20, worn b131: "this way we can always have the cutscene end be black and fade the game
 // world in over like 3 seconds, longer if needed"): at a cutscene's END the world fades in over this long; the flat

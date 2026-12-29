@@ -30,6 +30,7 @@ static_assert(sizeof(ue::Color) == 16 && sizeof(Fades) == 20);
 
 ue::Color g_colour = MARK;     // what we fade to
 float g_wish = -1.0f;          // this frame's darkness, under 0 = none of ours
+int g_black_n = 0;             // b216: fully dark frames running
 float g_wish_before = -1.0f;   // and the frame's before it
 FadeRamp g_ramp;
 int g_at = 0;                  // where the fade colour stands in the camera manager; 0 not looked, -1 not found
@@ -115,6 +116,7 @@ bool manual_fade(float amount) {
     return apply(amount);
 }
 bool manual_black() { return manual_fade(1.0f); }
+int black_frames() { return g_black_n; }
 bool fade_running() { return g_ramp.on || g_into_t >= 0.0f; }
 bool darken(float amount) { const float r = g_ramp.value(); return apply(r > amount ? r : amount); }   // a fade under way goes on: the darker of the two
 
@@ -137,6 +139,7 @@ bool start_fade_in(float seconds) {
 // First thing in the frame, before anyone asks for a darkness.
 void frame_begin(float delta) {
     g_wish_before = g_wish;
+    g_black_n = g_wish > 0.996f ? g_black_n + 1 : 0;
     g_wish = -1.0f;
     if (g_into_t >= 0.0f) {   // b216: still fully covered, the cover's colour goes from black to the game's own
         g_into_t += delta;

@@ -305,7 +305,7 @@ void tick(float delta) {
     if (g_ev_stopped) { g_ev_stopped = false; if (g_paused_sp != nullptr) { LOGI("%s cutevent: the frozen sequence was stopped: it will not be played on", TAG); g_paused_sp = nullptr; } }
     if (g_ev_start_black) {
         g_ev_start_black = false;
-        if (!g_flat) { g_fade = Fade::StartBlack; g_fade_t = 0.0f; pause_sequence(); }   // b198: also out of the black after the last one (a cutscene right behind a cutscene)
+        if (!g_flat) { g_fade = Fade::StartBlack; g_fade_t = 0.0f; pause_sequence(); manual_black(); }   // b216: black in THIS frame too: the game's own fog grey stood in it for one frame (filmed, 1 start in 3); b198: also out of the black after the last one (a cutscene right behind a cutscene)
     }
     if (g_ev_end_black) {
         g_ev_end_black = false;
@@ -424,6 +424,10 @@ void tick(float delta) {
         g_size = API::VR::get_mod_value<std::string>(KEY_SIZE);
         g_distance = API::VR::get_mod_value<std::string>(KEY_DISTANCE);
     }
+    // b216: the black must have reached the headset first: the injector keeps showing the last picture it has while it rebuilds its view
+    static float black_wait = 0.0f;
+    if ((g_fade == Fade::Early || g_fade == Fade::StartBlack) && black_frames() < settings::CUTSCENE_BLACK_FRAMES && (black_wait += looked) < settings::CUTSCENE_BLACK_WAIT_MAX_S) { g_ev_now = true; return; }   // looked at again next frame
+    black_wait = 0.0f;
     if (g_fade == Fade::Early || g_fade == Fade::StartBlack) {   // already black (b118: before the end; b119: from the camera cut): switch now, then the hold and the fade back
         switch_now(want);
         g_fade = Fade::Holding; g_fade_t = 0.0f;
