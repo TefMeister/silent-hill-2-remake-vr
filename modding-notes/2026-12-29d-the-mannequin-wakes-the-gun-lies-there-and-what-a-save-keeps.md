@@ -221,8 +221,23 @@ empty with 10 rounds in the bag; its body is gone after a load. Not looked at: t
   A real headset draws fewer pictures a second than the pretend one: not seen there yet.
 - **The start:** always our black over the switch; where the game has its own light fade in, the picture then comes in from that light. In the first build an empty colour (white by
   default in our code) was taken for such a fade in EVERY scene: a white flash at the radio scene's start, my slip, seen in the film and cured (`NO_LIGHT`); three starts filmed since, no
-  white. The start through the game's grey (Angela, `Lv_EastCity_06_Logic`): see below if run.
+  white. The start through the game's own fog grey: section 16.
 - **The med box (SH2-198)** is one actor of the game's (`ItemsContainer_FirstAidKit_BP_C_2`, at -10038 30717 93, facing -100); the syringe hangs on it and goes with it. New kind of line in
   `sh2vr_places.txt`: `what=move`, with `was=` (where the game has it) and `where=` (PL-003, now -10048 30750 93: the desk's far end, 65 cm from the mannequin). Moved at the start and
   at each load `[verified-live, n=3]`; seen in a picture on the desk, clear of the gun. The gun is offered first when James looks at it.
-- **Likely the same after a load, not measured:** the pack's sum starts at 0, so the direction a save holds would be lost the same way (perhaps part of SH2-104's 90 degrees).
+
+## 16. The foggy start, the loads, Vanilla; b216 saved and installed (18:15 to 18:33)
+
+- **The game's own fog fade in after our black** (three scenes of `Lv_EastCity_06_Logic`, James taken there, `greystart.py`): black over the switch about 1.15 s, 0.2 s into the game's grey (0.19 0.20
+  0.20), then the picture comes in from it `[verified-live 2026-12-29, n=3]`. The first film had the grey in one frame BEFORE our black (1 start in 3): the tick after the camera cut did not set
+  the black again while the game's fade track set its own. Black is set in that tick now, and the switch waits for 6 black frames at the start too (0.5 s at most, both ends):
+  3 of 3 clean. Angela's own scene uses the same grey `[inferred from its log]`, it was not played.
+- **A scene that stops dead** (as a skip does, `cut` in `endfilm.py`): 4 of 4 go black at once and come back clean; the last picture before the black is drawn half as big again for 1 or 2 film
+  frames (n=3 of 4). Left alone: a real skip is dimmed by then. A second try of the radio scene after such a stop did not start (its player keeps thinking it runs): one per load.
+- **Loads (SH2-200):** every load turned James to yaw 0, whatever the save held (176 to 0, 112 to 0) `[verified-live, n=2]`: the pack's own sum was empty after a load and read as 0. No sum = James's own yaw
+  now. 129, -119, -81 (head turned 35) kept over three saves and loads `[verified-live, n=3]`. Whether SH2-104's shoulders (90 degrees off after a load) change with it: not looked at.
+- **The med box:** from in front of the gun: A takes the gun, A opens the box, A takes the syringe; box, gun and syringe the same after a save and a load `[verified-live, n=1]`. Which one is offered
+  follows the look; only from right in front of the box (y 30735 and up) is the box offered while James looks at the gun (`offermap.py`).
+- **Vanilla:** box at the game's own place, no gun, no mannequin, no line of the list in the log; facing and the short end work there too (2 of 2) `[verified-live, n=1]`. The box's new place is kept by the
+  save itself: a Twisted Nightmare save opened in Vanilla would have it at the desk's far end `[inferred]`.
+- 42 desk tests pass. Not seen: the opening cutscene's end, Angela's scene, a real headset's frame rate, Tefa's own eyes.

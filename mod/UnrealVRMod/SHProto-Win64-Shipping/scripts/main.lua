@@ -3835,6 +3835,9 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 			status.currentHMDYaw = 0
 		end
 
+		-- sh2vr b216 (SH2-200): a new level or a load starts with no sum at all, which was taken for 0: every load turned James to
+		-- the same direction, whatever the save held (176 in, 0 out). No sum = start from where the game has him, as after a cutscene.
+		local freshTurn = status.turnStep == nil
 		local turnDelta = 0
 		if configui.getValue("use_snap_turn") then
 			turnDelta = (status.turnStep or 0)
@@ -3849,11 +3852,11 @@ uevr.sdk.callbacks.on_post_engine_tick(function(engine, delta)
 		-- sh2vr b216 (SH2-197, Tefa 2026-12-29: "James has to face that first enemy when the cutscene finishes"): this block stands
 		-- still while a cutscene has the view, and turnStep is what James faced before it. The first time it runs after one, the sum
 		-- starts from where the game left him, for wherever the head points now.
-		if SH2VR_FACE == true then
+		if SH2VR_FACE == true or freshTurn then
 			SH2VR_FACE = nil
 			local left = currentPawn:K2_GetActorRotation()
 			if left ~= nil and left.Yaw ~= nil then
-				pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", string.format("after the cutscene: the game left James at yaw %.0f, the pack's own turn stood at %.0f, the head at %.0f: the game's is kept", left.Yaw, turnDelta, status.currentHMDYaw or 0)) end)
+				pcall(function() uevr.params.functions.dispatch_custom_event("sh2vr_say", string.format((freshTurn and "after a load: " or "after the cutscene: ") .. "the game left James at yaw %.0f, the pack's own turn stood at %.0f, the head at %.0f: the game's is kept", left.Yaw, turnDelta, status.currentHMDYaw or 0)) end)
 				status.turnStep = left.Yaw + (status.currentHMDYaw or 0)
 				turnDelta = status.turnStep
 			end

@@ -22,3 +22,8 @@ Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm
 - plugins/sh2vr.dll: b212 + the list of placed things (PL-001, the mannequin asleep behind the table in the room after the first enemy; The Twisted Nightmare only). data/sh2vr_places.txt is new in the profile. Backups of what was replaced: "D:/SH2 builds/_backup-2026-12-29-1144-before-sh2vr-deploy", "-1150-", "-1153-".
 - Put back at the end, checked: the saves (14 files the same by hash); sh2vr_profile.txt (written `vanilla` for one start, removed: there was none before); sh2vr_placecmd.txt and the profile's own sh2vr_places.txt (test files, removed).
 - New named save `mannequin-room-door` (saveswap).
+
+## 2026-12-29 17:33 to 18:33: b216 of the build history installed (pretend headset session, SH2-092, 151, 197, 198, 200)
+- plugins/sh2vr.dll, scripts/main.lua, scripts/sh2vr_bridge.lua, data/sh2vr_places.txt (PL-002 with 7 bullets, PL-003 the med box moved). Backups of what was replaced: "D:/SH2 builds/_backup-2026-12-29-17..18..-before-sh2vr-deploy".
+- Put back at the end, checked: the saves (14 files the same by hash); sh2vr_profile.txt (written `vanilla` for one start, removed); sh2vr_cuttune.txt, sh2vr_nofade.txt, the profile's own sh2vr_places.txt (test files, removed).
+- NOT changed: the DLSS file (the developer copy is still in; the release copy waits for Tefa's yes, SH2-199).
