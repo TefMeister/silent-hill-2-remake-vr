@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <string>
 
+#include "../src/placemark.h"
 #include "../src/places.h"
 
 using namespace sh2vr::places;
@@ -104,6 +105,15 @@ int main() {
         check(parse_command("hit PL-001").kind == Command::UNKNOWN && parse_command("hit PL-001 x").kind == Command::UNKNOWN, "hit without points is not a command");
         check(parse_command("wake").kind == Command::UNKNOWN && parse_command("wake mannequin").kind == Command::UNKNOWN && parse_command("dance").kind == Command::UNKNOWN, "an unknown command is named as such");
         check(where_text(-10055.4, 30815.2, 106.0, -90.2) == "where=-10055,30815,106 facing=-90", "the ready pair `here` prints");
+    }
+    {   // the mark of a kill: one spot for every id, by its number and never by its place (placemark.h)
+        double a1[3], a2[3], a9[3], no[3];
+        check(mark_place("PL-001", a1) && mark_place("PL-002", a2) && mark_place("PL-999999", a9), "every good id has a spot");
+        check(a1[2] < -20000 && a9[2] == a1[2], "far under the world");
+        check(!mark_is_at(a1, a2) && !mark_is_at(a2, a1) && mark_is_at(a1, a1), "two ids never share one");
+        const double near1[3] = {a1[0] + 3, a1[1] - 3, a1[2] + 3};
+        check(mark_is_at(near1, a1) && !mark_is_at(near1, a2), "a save that rounds a little still finds its own");
+        check(!mark_place("", no) && !mark_place("PL-", no) && !mark_place("PL-000", no) && !mark_place("XX-001", no), "no id, no spot");
     }
     std::printf("places: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail != 0;

@@ -4,7 +4,7 @@ j = mq.james(); bag = mq.field(j, "Items")["address"]; S = [a for c, f, a in mq.
 own = lambda: {r: mq.call(bag, "GetItemCount", {"ItemDataRowName": r}) for r in ("Syringe", "Pistol", "HandgunAmmo")}
 t.james(-10000.0, 30690.0); time.sleep(0.4); print("start", own())
 for i in range(6):
-    if own()["HandgunAmmo"]: break
+    if own()["Pistol"]: break
     close = isinstance(mq.field(bag, "ItemExecutive"), dict); key = "x" if close else "a"
     if not close: am.aim(-10045.0, 30692.0, 92.0)
     n = am.near(); st = {k: (mq.field(q[2], "State") or {}).get("value") for k, q in n.items()}; m = t.mark(); t0 = time.time()

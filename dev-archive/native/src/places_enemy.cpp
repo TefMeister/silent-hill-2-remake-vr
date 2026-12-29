@@ -12,9 +12,8 @@
 //  - The game's own hiding (StartAmbushState, GotoAmbush with an ambush point moved there) did not take in two tries: that is
 //    Rung B of the design. The pose word `hide` is carried in the list and stands like `stand` until a later step.
 // Not stronger, not faster: the game's own mannequin, untouched (SH2-148's rule).
-//  - KILLED STAYS KILLED, per save (2026-12-29, notes 2026-12-29d): the game's save keeps our spawner; a sleeping figure is not kept
-//    with it, a dead one is. So a spawner of ours that comes back with a dead figure, or with our mark of the kill in it (settings
-//    PLACES_KILLED_FIELD, for when the body was cleared away before the save), is left alone: nothing is made for that line.
+//  - KILLED STAYS KILLED, per save: the mark is places_mark.cpp's. Our spawner itself is kept OUT of every save (bSaveGame): each life
+//    makes its own. One found on the place comes from a save of an older build and goes, with whatever the game had put on it.
 #include <windows.h>
 
 #include <cmath>
@@ -79,38 +78,10 @@ float health(API::UObject* fig) {
     auto* v = h != nullptr && ue::alive(*h) ? ue::prop<float>(*h, L"_Health") : nullptr;
     return v != nullptr ? *v : -1.0f;
 }
-// the kill's mark in the spawner itself, which the game's save keeps
-uint8_t* killed_field(API::UObject* sp) {
-    auto** r = ue::prop<API::UObject*>(sp, L"MaiReincarnation");
-    return r != nullptr && ue::alive(*r) ? ue::prop<uint8_t>(*r, settings::PLACES_KILLED_FIELD) : nullptr;
-}
-// a dead one's spawner is switched off, and the save keeps that: left on, the game filled it with an empty body at every fresh start
-// from a save made after the kill [verified-live 2026-12-29, 2 of 2 starts], and in Vanilla nobody would clear that away
-void switch_off(API::UObject* sp) { if (sp != nullptr && ue::valid(sp)) sp->set_bool_property(L"_Enabled", false); }
 void killed(Made& m, const char* how) {
     m.state = Made::KILLED;
-    auto* f = killed_field(m.spawner.get());
-    if (f != nullptr) *f = settings::PLACES_KILLED_MARK;
-    switch_off(m.spawner.get());
-    LOGI("%s places: %s KILLED (%s): its mark is %s; every save made from now on knows it", TAG, m.id.c_str(), how, f != nullptr && *f == settings::PLACES_KILLED_MARK ? "in its spawner" : "NOT in its spawner (the field is not there): only the body tells");
-}
-
-// An EMPTY body on our spawner: the game's general figure (Monster_CH_C: no model, no mind, but a body in the way). Seen 2026-12-29
-// after one start from a save, not after others: the game had filled the spawner itself before the save's words reached it, and by
-// then its figure class is the general default (a save does not keep the class). Never ours to keep
-bool empty_body(API::UObject* fig) {
-    return fig != nullptr && ue::alive(fig) && ue::valid(fig) && ue::name_of((API::UObject*)fig->get_class()).find("Mannequin_CH_C") == std::string::npos;
-}
-bool clear_empty(API::UObject* sp, const std::string& id) {
-    API::UObject* fig = nullptr;
-    if (sp == nullptr || !ue::call_ret(sp, L"GetSpawnedActor", {}, fig) || !empty_body(fig)) return false;
-    API::UObject* ctl = nullptr;
-    ue::call_ret(fig, L"GetController", {}, ctl);
-    const std::string what = ue::name_of(fig);
-    if (ctl != nullptr && ue::valid(ctl)) ue::call(ctl, L"K2_DestroyActor", {});
-    ue::call(fig, L"K2_DestroyActor", {});
-    if (say()) LOGW("%s places: %s: the game had put an EMPTY body on its spawner (%s): taken away", TAG, id.c_str(), what.c_str());
-    return true;
+    const bool ok = mark::set(m.id);
+    LOGI("%s places: %s KILLED (%s): its mark is %s", TAG, m.id.c_str(), how, ok ? "set: every save made from now on knows it" : "NOT set (the game made none): a save will not know it");
 }
 
 bool put(API::UObject* fig, const double where[3], double facing) {
@@ -139,49 +110,26 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
     t.pos = {p.where[0], p.where[1], p.where[2]};
     const double half = p.facing * 3.14159265358979323846 / 360.0;
     t.rot = {0.0, 0.0, std::sin(half), std::cos(half)};
-    // 2026-12-29, third build of the day (b213 of the build history): the game SAVES a spawner we made (read 2026-12-29: a save taken with PL-001 asleep came back with our spawner on the
-    // place, switched as we left it, its figure class back at the game's default and no figure). So one that already stands on
-    // the place is taken over, and only a place that has none gets a new one: never a second spawner for one line, save after save.
-    API::UObject* sp = nullptr;
-    int same_place = 0;
+    int old = 0;   // from a save of an older build, which kept our spawner: it goes, with the figure on it
     for (auto* o : sp_cls->get_objects_matching<API::UObject>(false)) {
         ue::Vec3 at{};
-        if (!ue::alive(o) || !ue::valid(o) || !ue::call_ret(o, L"K2_GetActorLocation", {}, at)) continue;
-        if (std::abs(at.x - p.where[0]) > SAME_SPAWNER_CM || std::abs(at.y - p.where[1]) > SAME_SPAWNER_CM || std::abs(at.z - p.where[2]) > SAME_SPAWNER_CM) continue;
-        if (++same_place == 1) sp = o; else ue::call(o, L"K2_DestroyActor", {});   // more than one from an older build: the extra ones go
-    }
-    bool taken_over = sp != nullptr;
-    if (taken_over && clear_empty(sp, p.id)) {   // such a spawner still points at the body it had: a new one, with the mark carried over
-        const auto* f = killed_field(sp);
-        const bool marked = f != nullptr && *f == settings::PLACES_KILLED_MARK;
-        ue::call(sp, L"K2_DestroyActor", {});
-        sp = nullptr; taken_over = false;
-        if (marked) {
-            API::UObject* done = nullptr;
-            if (ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)sp_cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, sp) && sp != nullptr) {
-                sp->set_bool_property(L"_AutoSpawn", false);
-                sp->set_bool_property(L"AutoRespawn", false);
-                ue::call_ret(gs, L"FinishSpawningActor", {sp, t}, done);
-            }
-            m.spawner.set(sp); m.figure.set(nullptr); m.controller.set(nullptr);
-            killed(m, "in this save, its spawner made anew without the empty body");
-            return true;
+        if (!ue::alive(o) || !ue::valid(o) || !ue::call_ret(o, L"K2_GetActorLocation", {}, at) || cm_from(at, p) > SAME_SPAWNER_CM) continue;
+        API::UObject *body = nullptr, *its_ctl = nullptr;
+        if (ue::call_ret(o, L"GetSpawnedActor", {}, body) && ue::alive(body) && ue::valid(body)) {
+            if (ue::call_ret(body, L"GetController", {}, its_ctl) && ue::alive(its_ctl) && ue::valid(its_ctl)) ue::call(its_ctl, L"K2_DestroyActor", {});
+            ue::call(body, L"K2_DestroyActor", {});
         }
+        ue::call(o, L"K2_DestroyActor", {});
+        ++old;
     }
-    if (taken_over) {   // killed in the save this life came from?
-        API::UObject* body = nullptr;
-        ue::call_ret(sp, L"GetSpawnedActor", {}, body);
-        const auto* f = killed_field(sp);
-        const bool marked = f != nullptr && *f == settings::PLACES_KILLED_MARK, corpse = dead(body);
-        if (marked || corpse) {
-            m.spawner.set(sp); m.figure.set(body); m.controller.set(nullptr);
-            m.state = Made::KILLED;
-            switch_off(sp);
-            LOGI("%s places: %s was KILLED in this save (%s%s%s): nothing is made", TAG, p.id.c_str(), corpse ? "its body lies here" : "", corpse && marked ? ", " : "", marked ? "the mark is in its spawner" : "");
-            return true;
-        }
+    if (mark::there(p.id)) {
+        m.state = Made::KILLED;
+        LOGI("%s places: %s was KILLED in this save (its mark is there): nothing is made%s", TAG, p.id.c_str(), old > 0 ? "; an older build's spawner is taken away" : "");
+        return true;
     }
-    if (!taken_over && (!ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)sp_cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, sp) || sp == nullptr)) { LOGW("%s places: %s: NOT made: the engine made no spawner", TAG, p.id.c_str()); return false; }
+    API::UObject* sp = nullptr;
+    if (!ue::call_ret(gs, L"BeginDeferredActorSpawnFromClass", {pawn, (API::UObject*)sp_cls, t, SPAWN_ALWAYS, (API::UObject*)nullptr}, sp) || sp == nullptr) { LOGW("%s places: %s: NOT made: the engine made no spawner", TAG, p.id.c_str()); return false; }
+    sp->set_bool_property(L"bSaveGame", false);     // before its birth is finished, or the save knows it already
     auto** to_spawn = ue::prop<API::UClass*>(sp, L"_ActorToSpawn");
     auto** ai = ue::prop<API::UClass*>(sp, L"_AIControllerClass");
     struct Arr { void* data; int32_t num, max; };
@@ -193,7 +141,7 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
     sp->set_bool_property(L"_AutoSpawn", false);    // it makes its figure when WE ask
     sp->set_bool_property(L"AutoRespawn", false);   // a killed one is not made again by the game (the save step decides that)
     API::UObject* done = nullptr;
-    if (!taken_over) ue::call_ret(gs, L"FinishSpawningActor", {sp, t}, done);
+    ue::call_ret(gs, L"FinishSpawningActor", {sp, t}, done);
     m.spawner.set(sp);
     if (to_spawn == nullptr || ai == nullptr) { LOGW("%s places: %s: NOT made: the spawner has no _ActorToSpawn / _AIControllerClass (%p %p)", TAG, p.id.c_str(), (void*)to_spawn, (void*)ai); destroy(m, "the spawner is not what was read"); return false; }
     ue::call(sp, L"SetActive", {true});
@@ -212,7 +160,7 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
     m.facing = p.facing; m.stand_z = p.where[2];
     m.state = Made::ASLEEP; m.asleep_s = 0.0f; m.worst_cm = 0.0; m.put_back = 0; m.slept_again = 0;
     LOGI("%s places: %s MADE (%s): %s, controller %s, by our own spawner %s%s; %s; %s at %.0f %.0f %.0f facing %.0f; pose '%s' (stands as the game's idle for now)", TAG, p.id.c_str(), p.job.c_str(),
-         ue::name_of(fig).c_str(), ue::name_of(ctl).c_str(), ue::name_of(sp).c_str(), taken_over ? (same_place > 1 ? " (the one the save kept on this place, taken over; extra ones removed)" : " (the one the save kept on this place, taken over)") : by_itself ? " (it made the figure when switched on)" : "",
+         ue::name_of(fig).c_str(), ue::name_of(ctl).c_str(), ue::name_of(sp).c_str(), old > 0 ? " (an older build's one, kept by the save, is taken away)" : by_itself ? " (it made the figure when switched on)" : "",
          asleep ? "its mind is OFF: it sleeps" : "its mind could NOT be switched off", placed ? "put" : "could NOT be put", p.where[0], p.where[1], p.where[2], p.facing, p.pose.c_str());
     if (!asleep) LOGW("%s places: %s: it is AWAKE against the list: nothing holds it", TAG, p.id.c_str());
     return true;
@@ -269,7 +217,6 @@ void tick(float delta, const List& list) {
         Made& m = slot(p.id);
         if ((m.state == Made::ASLEEP || m.state == Made::AWAKE) && dead(m.figure.get())) killed(m, m.state == Made::ASLEEP ? "in its sleep" : "after it woke");
         else if (m.state == Made::ASLEEP) hold(m, p);
-        else if (m.state == Made::KILLED) clear_empty(m.spawner.get(), m.id);   // it can come after we looked
         else if (m.state == Made::NONE && m.tries < settings::PLACES_MAKE_TRIES) due = true;
     }
     if (!due) return;
@@ -319,7 +266,7 @@ void list_changed(const List& list) {
 }
 
 void reset() {
-    for (auto& m : g_made) { destroy(m, "reset"); m.tries = 0; m.far_said = false; m.map_said = false; }
+    for (auto& m : g_made) { destroy(m, "reset"); mark::clear(m.id); m.tries = 0; m.far_said = false; m.map_said = false; }
 }
 
 bool wake(const Place& p, const char* why) {

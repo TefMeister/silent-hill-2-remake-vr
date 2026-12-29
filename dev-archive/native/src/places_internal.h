@@ -23,6 +23,12 @@ bool asleep(const Place& p, Sleeper& out);         // is it asleep on its place,
 void hit(const Place& p, float points);            // dev: hurt by James the game's own way (its health part's ReceiveDamage)
 } // namespace enemy
 
+namespace mark {   // places_mark.cpp: the kill of an id, kept by the game's own save
+bool there(const std::string& id);
+bool set(const std::string& id);
+void clear(const std::string& id);                 // dev: `reset`
+} // namespace mark
+
 namespace item {
 void tick(float delta, const List& list);          // lays what is due, takes away what James owns, notices a taking
 void list_changed(const List& list);

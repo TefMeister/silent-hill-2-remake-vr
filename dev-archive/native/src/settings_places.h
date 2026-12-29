@@ -27,11 +27,10 @@ constexpr float PLACES_WAKE_SAY_S = 5.0f;        // the count of `look` in the l
 constexpr const wchar_t* PLACES_SPAWNER_ASSET = L"/Game/Game/AI/Characters/Monster/Monster_SP.Monster_SP_C";              // the game's general enemy spawner
 constexpr const wchar_t* PLACES_MANNEQUIN_ASSET = L"/Game/Game/AI/Characters/Mannequin/Mannequin_CH.Mannequin_CH_C";      // the figure
 constexpr const wchar_t* PLACES_MANNEQUIN_AI_ASSET = L"/Game/Game/AI/Characters/Mannequin/Mannequin_AI.Mannequin_AI_C";   // its controller
-// KILLED, IN THE SAVE ITSELF (Tefa 2026-12-29: "it has to be per save"). The game's save keeps our spawner, and with it a figure that
-// is dead; and this number of the spawner's reincarnation part, which the game reads only while its "override" switch is on (it is
-// off) [verified-live 2026-12-29, n=1 load; modding-notes/2026-12-29d]. Written at the kill, so it is in every save made after it
-constexpr const wchar_t* PLACES_KILLED_FIELD = L"_OverridenMaxNumber";
-constexpr unsigned char PLACES_KILLED_MARK = 149;   // the field is ONE byte (its neighbours are the revive counters)
+// the mark of a kill (places_mark.cpp, placemark.h): an empty pickup of the game's, far under the world, one spot for every id
+constexpr double PLACES_MARK_Z = -50000.0;
+constexpr double PLACES_MARK_STEP_CM = 100.0;
+constexpr double PLACES_MARK_NEAR_CM = 20.0;
 // the game's own pickup (places_item.cpp), read live 2026-12-29
 constexpr const wchar_t* PLACES_ITEM_ASSET = L"/Game/Game/Gameplay/Interactions/Items/ItemBase_BP.ItemBase_BP_C";
 constexpr const wchar_t* PLACES_ITEM_TABLE = L"DataTable /Game/Game/Gameplay/Data/Items/Items_DT.Items_DT";

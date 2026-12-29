@@ -38,7 +38,7 @@ def watch(secs):
         if b != last: print("   %.1f s after: %s" % (time.time() - t0, b)); last = b
         time.sleep(0.4)
 seen = set()
-for c in sys.argv[1:]:
+for c in (sys.argv[1:] if __name__ == "__main__" else []):
     print("####", c); 
     if c != "again": fresh()
     if c == "killed": t.cmd("hit PL-001 500"); time.sleep(2.0)
