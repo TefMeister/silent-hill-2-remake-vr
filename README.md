@@ -47,7 +47,7 @@ Where it stands
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-29):** The power lines show in the puddles across the whole game (worn and approved), and the pulsing glass holds still. A steady 72 frames a second, with OFXR-Bridge by tig3rmast3r drawing the frames in between. New in The Twisted Nightmare: a mannequin of ours hides behind a table in an early room, wakes when you go for the gun there, attacks, and once shot stays dead in that save. A crash when loading a save is cured too; both checked on the pretend headset, not worn yet. Three new guns fire, reload by hand and swap, with stand-in models. Still open: a rare crash two minutes in (a guard is in), a glass shine that differs between the eyes, a smear on moving things.
+**Newest (2026-12-29):** The power lines show in the puddles across the whole game (worn and approved), at a steady 72 frames a second, with OFXR-Bridge by tig3rmast3r drawing the frames in between. A cutscene now hands the game back after about half a second of black instead of three seconds, and James keeps facing where the scene left him, also after loading a save. In The Twisted Nightmare a mannequin of ours wakes when you go for the gun on its table. The cutscenes and the mannequin are checked on the pretend headset, not worn yet. Three new guns work by hand (stand-in models). Still open: a rare crash two minutes in (a guard is in), a glass shine that differs between the eyes, a smear on moving things.
 <!-- /where it stands -->
 
 Played in a real headset since October 2026, and still being built. The line above is always the newest state.
