@@ -170,7 +170,9 @@ number) was written here first and is `[disproved]`: with the mark in another fi
   something else can: seen on the cured build, a cutscene's light section and a Lying Figure's wire material `[verified-live, n=2]`; both
   loads went on. Held by its name now (`ue::Held`). 18 loads without a crash.
 - Mine to own: at the cured build's fifth load another exception came and I called the cure disproved for a few minutes; it was a
-  different place (+2D26236) and the game had survived it. It is F-783, seen in 6 of 451 kept logs since 2026-12-04.
+  different place (+2D26236) and the game had survived it. (Three old copies of `guard.py` were still running through all of these loads, reading
+  James's health five times a second through the connector: they may well be what F-783 was this time; they cannot be the crash, whose
+  cause was seen by name. `guard.py` now stops with its game, and an older copy stops when a newer one starts.) It is F-783, seen in 6 of 451 kept logs since 2026-12-04.
 - The start script hid a failed install (a crash reporter window held the file): it now stops there (`cmp` of built and installed).
 
 ## 12. Where it stands
