@@ -2026,3 +2026,16 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   standing unchanged `[verified-live, pretend headset, n=1]`. Moving and the flashlight: not looked at.
 - **Dead ends, do not repeat:** covering part of the view to save card time (bands over a quarter of each eye: nothing; only the WHOLE
   view hidden saves, 40 %, lit or unlit alike); the bounce light's cost as one per-pixel step; pairing clock marks inside a frame cut.
+
+## 47. The far-light store and glass; two crashes by their clock; when a light set by us reaches the picture (2026-12-28/29, real headset, b207 to b209; note `2026-12-28c`)
+
+- **Glass reads Lumen's radiance cache (far-light store) nearly raw** at the game's Medium (`r.Lumen.TranslucencyReflections.FrontLayer.Allow` 0). Every entry traced again comes out
+  different, so small panes jump 4 to 25 % from frame to frame while a wall moves 0.2 % `[measured, n=2 places]`. `r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget` 0 (game 300)
+  stops old entries from being traced again, new ones still are: 0.3 to 1 %, nothing else seen to change `[verified-live, Tefa]`. 30 is not enough. 20 other sets do nothing.
+- **Each eye has a store of its own** (inside the view's record, not behind a pointer): with the budget at 0 each eye keeps its own last value, a steady difference of the shine (SH2-091).
+  `r.Lumen.TranslucencyReflections.RadianceCache` 0 is no way out: indoor glass turns white (F-700).
+- **New Game crash, exe + 4C60C37** (F-665): 4 of 10 starts in which our head fix had finished before the cutscene's first frame, 0 of 5 where not; our three guns are not needed for it `[measured]`.
+- **Crash under exe + 2AFCF52** (the streaming component's tick): ten of ten 136 to 141 s after the program's start, at any place `[measured]`; first suspect the engine's first clean-up of
+  unused objects `[hypothesis]`.
+- **A light's value written before the engine tick is overwritten in it** whenever the game animates it (the flashlight fades over 2 frames on, 16 off), and the picture is drawn inside
+  that tick: after `on_post_engine_tick` is too late, the stereo view callback is after the write and before the picture `[inferred-static; b210 not run]`.

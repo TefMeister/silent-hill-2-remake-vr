@@ -130,3 +130,12 @@ at the game's value: off went 13.4 -> 62.5 -> 0. (Section 9's cure, "after the e
 Cure: the same step once more in `torch::on_post_view`, after the game's tick and before the picture (`torchdim.h`; `torchdim_test.cpp` shows the flash in the old
 order and none in the new, 5 of 5) `[verified-numerically, compile-verified]`. b210 = budget 0 as a row + this; 37 test programs pass; INSTALLED 00:43, NOT RUN.
 In the game: the log line "torch: a fade is over: N value(s) of the game's dimmed before the picture" with N about 34 after switching off (2 lights, 16 to 17 frames).
+
+## 12. What Tefa's run showed besides (log of 23:49 to 00:41, read afterwards)
+
+- **F-759 is cured** `[verified-live 2026-12-29, real headset, n=1]`: at the New Game the mod lost the eye, counted 200 misses at 00:28:01 and found it again at 00:28:12;
+  every view was painted from then on. Before b208 that was the end of the reflections for the run.
+- The program ends with 0xC0000409 when it is quit: as in 523 of 594 runs on the shelf `[measured]`, the known harmless one (dossier 41, F-328). Not a new crash.
+- b208's crash of 23:47 (section 7) did not come on b209's start: past 141 s without it, 52 minutes in all (n=1).
+- The settings file carries no test line any more: the budget 0 comes from the build (b210). `road-sawmill-gate` is a new named save, seconds past the garage.
+- NEXT, pretend headset only (Tefa 2026-12-29: "you can only use pretend headset"): `claude-memory/next/silent-hill-2-remake-vr.md`, entry BH.
