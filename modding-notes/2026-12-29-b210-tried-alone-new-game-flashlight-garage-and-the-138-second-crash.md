@@ -71,3 +71,9 @@ James at (21022, 30818, -339), the settings read back from the game's own file (
 - Looked at frame by frame: for one frame the walls, shelves and tyres of the whole room light up; in the preview (both eyes) at 13.7 s it is the RIGHT eye only.
 - Fits Tefa's words: "started flashing bright reflections like pulsing but not in order, but randomly doing it while i was stnding and differently when i was moving". (Standing: not seen here.)
 - The first garage run (03:47) meant to walk too and stood still: with VR Bench off neither its stick nor the connector's pad reaches James.
+- **THE SAME AGAIN, LONGER, BY TURNS IN ONE START (a b a b, 60 s of walking each): 0 flashing frames in all four parts**, about 2,800 to 3,000 game frames each, window and preview `[measured]`.
+  Before each part all 17 settings our tuning touches were read (`rowsread.py`): only the budget changes between the parts. (`sh2vr_notune.txt` does not put our other rows back, it only stops
+  our tuning from putting them again; b = everything ours but the budget.)
+- So the flash of walk b is real (two recorders saw the same frames) but RARE, and "the game's own 300 brings it" is NOT shown: 3 flashes in 164 s of walking at 300, all within 37 s; 0 in 164 s at 0.
+- Ruled out as the trigger: our painted power lines being handed over afresh (`wirepaint: 160 spans handed`). It comes every 3 s in every walk; the flashes (03:56:09.5, 16.6, 45.9) fall 0.4 to 2.4 s after one.
+- Seen on the way, F-760 once more: the first part of a start is drawn at 58, every later one at 67, because the settings file is read again when the test writes to it.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# garage_runs.sh ab | walk | abab | c : the garage on the road to town, pretend headset. [ID SH2-179, F-753; SH2-184, F-762]   2026-12-29
+# garage_runs.sh ab | walk | abab | long | c : the garage on the road to town, pretend headset. [ID SH2-179, F-753; SH2-184, F-762]   2026-12-29
 #   ab = Shaders and Shadows raised in the game's own menu (2 = High). a: as installed; b: our tuning off and the game's own 300 probes back
 #        (what the flashing was seen with); a2: as installed again. Standing 20 s, walking 30 s, no snapshots. One start for all three.
 #   walk = a and b, VR Bench on, 4 s standing and 44 s walking to and fro (the ab run of 03:47 stood still: the pad did not reach James)
@@ -28,6 +28,20 @@ if [ "$1" = abab ]; then   # walking only, 60 s each, a b a b in one start, VR B
   grep -hE "modeguard: [n0-9]|endwalk: the" "$P/log.txt" | cut -c1-260 | tail -5
   bash "$Q/quit.sh" | tail -2; python $L/vrbench/vrbench.py stop | tail -1; python $L/clash.py take live silent-hill-2-remake-vr | tail -1
   echo "GARAGE abab DONE $(date +%H:%M:%S)"; exit 0
+fi
+if [ "$1" = long ]; then   # walking, 60 s each, a b by turns five times in one start; the file read once first, so every part has the same picture size (F-760)
+  python $L/vrbench/vrbench.py start "C:/Steam/steamapps/common/SILENT HILL 2/SHProto/Binaries/Win64/SHProto-Win64-Shipping.exe" 2>&1 | tail -1
+  PROFILE_SET="Adv_ShadersQuality=2 Adv_ShadowQuality=2" bash "$Q/startsim.sh" road-sawmill-gate 2>&1 | tail -1; sleep 12; J="$O/rows-long.json"; rm -f "$J"
+  printf '\n# read again\n' >> "$CV"; sleep 5
+  for k in 1 2 3 4 5; do
+    python rowsread.py "$J"; python garage.py garage-long-a$k 1 60 | grep -E "label|James at"
+    echo "test only 2026-12-29" > "$NT"; printf '\n%s 300\n' "$BUDGET" >> "$CV"; sleep 8
+    python rowsread.py "$J"; python garage.py garage-long-b$k 1 60 | grep -E "label|James at"
+    back; sleep 8
+  done
+  grep -hE "modeguard: [n0-9]|endwalk: the" "$P/log.txt" | cut -c1-260 | tail -5
+  bash "$Q/quit.sh" | tail -2; python $L/vrbench/vrbench.py stop | tail -1; python $L/clash.py take live silent-hill-2-remake-vr | tail -1
+  echo "GARAGE long DONE $(date +%H:%M:%S)"; exit 0
 fi
 if [ "$1" = ab ] || [ "$1" = walk ]; then
   [ -n "${NOSTART:-}" ] || PROFILE_SET="Adv_ShadersQuality=2 Adv_ShadowQuality=2" bash "$Q/startsim.sh" road-sawmill-gate 2>&1 | tail -3; sleep 5
