@@ -143,14 +143,18 @@ void make_hand_mesh(API::UObject* pistol) {
     auto* cls = ue::find_class(L"Class /Script/Engine.StaticMeshComponent");
     API::UObject* owner = nullptr;
     if (ctrl != nullptr) ue::call_ret(ctrl, L"GetOwner", {}, owner);
-    if (asset == nullptr || cls == nullptr || owner == nullptr) {
+    if (cls == nullptr || owner == nullptr || (asset == nullptr && !settings::HAND_MAG_FROM_PISTOL)) {
         if (g_mesh_missing_logs++ < 3) LOGW("%s reload: no magazine to draw in the hand (mesh asset %s, component class %s, controller owner %s); the gesture still works", TAG, asset ? "found" : "NOT LOADED", cls ? "ok" : "missing", owner ? "ok" : "missing");
         return;
     }
     Transform t;
     API::UObject* comp = nullptr;
     if (!ue::call_ret(owner, L"AddComponentByClass", {(API::UObject*)cls, true, t, false}, comp) || comp == nullptr) { LOGW("%s reload: could not make the hand magazine component", TAG); return; }
-    ue::call(comp, L"SetStaticMesh", {asset});
+    // the box is the unseen carrier of the fit; the game holds its model in memory only now and then, and until 2026-12-29 the
+    // pistol's own magazine stayed away with it (invisible in the hand, 3 of 6 reloads that day)
+    if (asset != nullptr) ue::call(comp, L"SetStaticMesh", {asset});
+    static int no_box = 0;
+    if (asset == nullptr && no_box++ < 3) LOGI("%s reload: the ammo box's model is not in memory: carried without it", TAG);
     ue::call(comp, L"SetCollisionEnabled", {(int32_t)0});
     bool attached = false;
     ue::call_ret(comp, L"K2_AttachTo", {ctrl, ue::name(L""), (int32_t)0, false}, attached);
@@ -161,7 +165,7 @@ void make_hand_mesh(API::UObject* pistol) {
     const bool box = g_hand_copy == nullptr;   // the copy failed: the ammo box shows, as before
     ue::call(comp, L"SetVisibility", {box});
     ue::call(comp, L"SetHiddenInGame", {!box});
-    if (box && settings::HAND_MAG_FROM_PISTOL) LOGW("%s reload: could not copy the pistol's magazine; the ammo box shows instead", TAG);
+    if (box && settings::HAND_MAG_FROM_PISTOL) LOGW("%s reload: could not copy the pistol's magazine; %s", TAG, asset != nullptr ? "the ammo box shows instead" : "NOTHING shows (the box is not in memory either)");
     drive_magazine_copy();
 }
 

@@ -2063,3 +2063,23 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
 - **What a save keeps of ours:** a spawner made at run time IS in the save (its place, the two switches), its figure and its class
   pointers are not `[verified-live, n=1 save, loaded in Vanilla]`. Dead ends: no god mode through the SHDebug health switches; the
   played-time number is not a readable field of the statistics part.
+
+## 49. What of ours a save keeps, how to keep things out of it, and two traps after a load (2026-12-29 /lm, pretend headset; note 2026-12-29d)
+
+- **The save file is readable:** a clear header (played time = the 8-byte number after the second `AD DE`, 100 ns steps), one zlib stream, an
+  ordinary UE 5.1 save `[measured, 13 files]`. Tools: `dev-archive/recon/2026-12-29d-save-reading/`; the reader's paper `engine-research/readers/`.
+- **`Actor.bSaveGame`** (the studio's own field, on by default) turned off before `FinishSpawningActor` keeps an actor out of every save
+  `[verified-live, pickup and spawner]`; turned off later it does nothing. `RF_Transient` does nothing `[disproved]`.
+- **A pickup without a row (`ItemBase_BP_C`), far under the world, is a per-save marker:** it comes back with its exact place
+  `[verified-live, z -50000, ReloadGame n=3, fresh starts n=2]`.
+- **A spawner of ours in a save is refilled by the game at a fresh start** with an empty `Monster_CH_C` once a real fight has been saved; a
+  menu load and `ReloadGame` do not do it. Cause not known. So: never let one into a save.
+- **`ForceChase`** right after the wake stops the "Back to SP" walk `[verified-live]`. Killed through `ReceiveDamage` the mannequin stays standing;
+  shot, it falls.
+- **Trap 1, bones:** `IsBoneHiddenByName` says yes for a bone under a hidden one; unhiding the parent shows it. Hide children after the parent is shown.
+- **Trap 2, kept addresses:** after a load ANOTHER object can stand at an asset's old address, and UEVR's "exists" says yes to it. Anything kept over
+  a load is held by its name (`ue::Held`); it crashed the game in shadows.cpp (F-782), the ammo counter before it (F-599).
+- **How a loose pickup is taken** (the ray, the icon's states, the second ray at the press): `readers/2026-12-29-reader-how-a-pickup-is-taken.md`
+  `[inferred-static]`; live: A takes, X backs out of the close-up, in a fight there is no close-up.
+- **Filed with it, in `readers/`:** every frame cost measured until 2026-12-26 in one table (`2026-12-26-reader-earlier-cost-measurements.md`), and why the exe's own
+  per-step card timers are of no use, compiled out (`2026-12-26-reader-gpu-timing-in-the-exe.md`; our own timer is section 46).

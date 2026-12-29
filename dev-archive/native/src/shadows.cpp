@@ -79,9 +79,13 @@ bool get_bool(API::UObject* o, const wchar_t* name, bool& v) {
 }
 
 API::UObject* invisible_material() {
-    static API::UObject* m = nullptr;
-    if (!ue::alive(m)) m = API::get()->find_uobject<API::UObject>(settings::SHADOWS_INVISIBLE_MATERIAL);
-    return m;
+    // held by its NAME too (F-782): a load may throw the material away and put another thing at its address; `alive` alone said yes
+    // to that thing, James's head was given it as a material, and the game died there (3 crashes in 14 loads, 2026-12-29)
+    static ue::Held m;
+    if (API::UObject* o = m.get()) return o;
+    if (ue::alive(m.o)) { static int said = 0; if (said++ < 20) LOGI("%s shadows: the invisible material is gone from its address, %s stands there now: looked up anew", TAG, ue::name_of(m.o).c_str()); }
+    m.set(API::get()->find_uobject<API::UObject>(settings::SHADOWS_INVISIBLE_MATERIAL));
+    return m.get();
 }
 
 bool name_says_head(const std::string& material_name) {
@@ -154,6 +158,11 @@ void body_fix() {
         }
         else if (!g_head_shown && mat != inv) { ue::call(g_body, L"SetMaterial", {i, inv}); ++changed; }
     }
+    // the neck FIRST: while it is hidden every bone under it answers "hidden" too, so the eyes were passed over, came out with
+    // the neck and floated in view for a second after every load, until the next look (F-781; Tefa saw them 2026-12-29)
+    bool hidden = false;
+    const API::FName neck = ue::name(settings::SHADOWS_HEAD_BONE);
+    if (ue::call_ret(g_body, L"IsBoneHiddenByName", {neck}, hidden) && hidden) { ue::call(g_body, L"UnHideBoneByName", {neck}); ++changed; }
     // the eyeballs: hidden by bone in play, shown in a cutscene (their material is never touched: the game builds its
     // animated eye material from it at a cutscene's start)
     for (const wchar_t* eb : settings::SHADOWS_EYE_BONES) {
@@ -163,9 +172,6 @@ void body_fix() {
         if (g_head_shown && eye_hidden) { ue::call(g_body, L"UnHideBoneByName", {bn}); ++changed; }
         else if (!g_head_shown && !eye_hidden) { ue::call(g_body, L"HideBoneByName", {bn, (int32_t)0}); ++changed; }
     }
-    bool hidden = false;
-    const API::FName neck = ue::name(settings::SHADOWS_HEAD_BONE);
-    if (ue::call_ret(g_body, L"IsBoneHiddenByName", {neck}, hidden) && hidden) { ue::call(g_body, L"UnHideBoneByName", {neck}); ++changed; }
     // 2026-11-12 23:4x: James's eyes were dark in cutscenes with this step on and right with it off (simulator stills,
     // DLSS on) even with his own materials back: the shadow trick itself (the body casting none, a hidden copy casting
     // it) darkens the eyes. In a cutscene the game's own setup comes back whole: the body casts, the copy does not.

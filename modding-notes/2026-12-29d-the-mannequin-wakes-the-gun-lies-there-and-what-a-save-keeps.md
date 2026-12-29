@@ -119,14 +119,14 @@ scream, attack at 4.1 s** (n=1). Built into the wake; NOT yet seen on the new bu
 made after the kill, the game itself puts its general figure `Monster_CH_C` on our spawner: no model, no mind, 100 health, a body 97 cm above
 the place. Loading the same save from the main menu, or `ReloadGame`, does not. A save made while the mannequin sleeps gave none (n=1 fresh
 start, n=2 from the menu). Once there it stays, save after save. With the kill's mark set back to 0 our mod even took it for the mannequin:
-an invisible one that never comes `[verified-live, n=1]`. Why only after a kill: not known (the mark sits in the "most revivals" number, which
-may be read after all `[hypothesis]`).
+an invisible one that never comes `[verified-live, n=1]`. **The cause is not known.** That it was our mark (the "most revivals"
+number) was written here first and is `[disproved]`: with the mark in another field it came back at the next fresh start (section 9).
 
 ## 8. The fourth and fifth launch (15:49 The Twisted Nightmare, 15:57 Vanilla)
 
 - **The mod clears the empty body**: seen at the fresh start (twice in 0.4 s: the spawner made anew was filled once more) and on bodies made
   on purpose with `makeghost.py`, with the mark (nothing stands there) and without (the real mannequin is made) `[verified-live, n=2 each way]`.
-- **A dead one's spawner is now switched off** (`_Enabled`), and the save keeps that, so that Vanilla stays clean too.
+- Tried and taken out again: a dead one's spawner switched off (`_Enabled`). The body came all the same (16:01) `[disproved]`.
 - **James killed by it** (10 health, one blow): "YOU DIED, press any button to play", A, and it hides again, asleep, the gun lies there
   `[verified-live, n=1]`. Killed by it when the newest save was made after ITS death: it stays dead `[verified-live, n=1]`.
 - **Our pickup in Vanilla was not harmless:** it came back nameless, still there to be looked at; after the syringe was taken, A opened an
@@ -134,3 +134,47 @@ may be read after all `[hypothesis]`).
   either on one the save already knew; a destroyed one does stay out `[verified-live, n=1 each]`. The mod now lays a fresh one with
   `bSaveGame` off from its birth.
 - One start (15:46) froze at the splash while UEVR was hooking in, before any of our code; the next one went through.
+
+## 9. The empty body cured: our spawner never goes into a save (16:14 to 16:23, b214)
+
+- **Moving the mark did not cure it** (16:11, mark in `Spawn Death Type`: the body was there again). Fresh starts with it: 5 (one of them
+  in Vanilla, 15:57); without it: saves in which the mannequin had never been awake. Cause not known `[hypothesis: from the
+  second session on our spawner has a guid, the game then stores its figure too and brings it back by the general class]`.
+- **The cure takes the thing away it needs:** `Actor.bSaveGame` off on the spawner before its birth is finished, so no save has it; a
+  spawner found on the place comes from an older build's save and is destroyed with its figure. The KILL is kept by a mark of its own:
+  an empty pickup (`ItemBase_BP_C`, no row) 500 m under the world, on a spot computed from the id (PL-001: 100, 0, -50000). The game
+  saves such a thing with its exact place. `src/places_mark.cpp`, `placemark.h`; `reset` takes the mark away.
+- `[verified-live 2026-12-29]`: the untouched room's save (older build's spawner in it): spawner replaced, one mannequin; shot dead with real
+  bullets: mark set; `ReloadGame`: mark there, nothing made (n=3); fresh start, The Twisted Nightmare: nothing of ours but the mark, no
+  body, the gun does not lie there (n=1); fresh start, Vanilla: the same (n=1); an alive save loaded in Vanilla from the main menu:
+  nothing at all (n=1). NOT shown: a fresh Vanilla start from an ALIVE save (only the menu load).
+
+## 10. The magazine nobody saw (F-780) and James's eyeballs (F-781)
+
+- **The magazine in the left hand was invisible at 3 of 6 reloads** `[measured, today's logs]`: `make_hand_mesh` gave up when the game's
+  ammo BOX model was not in memory, though the box is only the unseen carrier. Now the carrier goes without a model. Checked in the
+  failing case (box not in memory, fresh start and after a load): seen, against a picture of the same hand empty (`magpair.py`)
+  `[verified-live, n=2]`.
+- **Tefa, at the monitor: "i saw James eyeballs show up on the monitor just now".** After EVERY load they floated in view for one second:
+  the body step asked whether the eye bones are hidden while the neck above them was still hidden (a bone under a hidden one answers
+  "hidden"), then showed the neck, and the eyes with it; the next step a second later hid them. In the kept logs: about 150 times "body
+  fix 1: 16", then "2: 4" (the four eye bones). Now the neck first: "1: 20" and nothing after it (18 loads). `eyesweep.py`: shown on
+  purpose they are seen when James looks straight ahead; `eyeburst.py`: 25 pictures from half a second before to 1.8 s after the step, in
+  that direction, none `[verified-live, n=1 series]`.
+
+## 11. A crash at a load (F-782), found while checking the eyes
+
+- Loads one after another (`loads.py`): **3 crashes in 14 loads**, always 1.0 s after the shadow body is made, on the first `SetMaterial` of
+  the head (game +4837518, then the game's own tick at +4CA1EB3). Before the eye step, so the new order was not it.
+- Cause: `shadows.cpp` kept the ADDRESS of the game's invisible material and asked only whether something lives there. After a load
+  something else can: seen on the cured build, a cutscene's light section and a Lying Figure's wire material `[verified-live, n=2]`; both
+  loads went on. Held by its name now (`ue::Held`). 18 loads without a crash.
+- Mine to own: at the cured build's fifth load another exception came and I called the cure disproved for a few minutes; it was a
+  different place (+2D26236) and the game had survived it. It is F-783, seen in 6 of 451 kept logs since 2026-12-04.
+- The start script hid a failed install (a crash reporter window held the file): it now stops there (`cmp` of built and installed).
+
+## 12. Where it stands
+
+Installed: **b215** (The Twisted Nightmare). 42 desk tests pass. Not worn by Tefa. Open questions for the wear: from the gap the gun and the
+mannequin are only 3.5 degrees apart; outside a fight the syringe has to be taken before the gun (its box covers the gun); the gun comes
+empty with 10 rounds in the bag; its body is gone after a load. Not looked at: the radio, a hiding pose, the mark on the map.
