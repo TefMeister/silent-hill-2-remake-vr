@@ -43,16 +43,14 @@ Our launcher follows the steps of praydog's UEVR injector, uevr-frontend, which 
 https://github.com/praydog/uevr-frontend
 
 
-Where it stands (2026-12-23)
+Where it stands
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
 **Newest (2026-12-28):** A steady 72 frames a second in the headset for the first time (worn at the lookout car park): OFXR-Bridge by tig3rmast3r draws the frames in between, and a newer DLSS version makes the picture far better; cutscenes now end cleanly. Three new guns (a revolver, a lever-action sawn-off, a tommy gun) are fired, reloaded by hand and swapped on the pretend headset, with stand-in models, not worn yet. Still open: a crash at New Game when the key is pressed late, a smear on moving things, and a fault at the town map.
 <!-- /where it stands -->
 
-Played in a real headset since October 2026; still being built, now at build 177. Newest: three extra guns, a revolver, a
-lever-action sawn-off whose lever is worked by hand and a tommy gun, each drawn with a short or a long press at a holster.
-They use stand-in models for now and were checked on a pretend headset, not worn yet.
+Played in a real headset since October 2026, and still being built. The line above is always the newest state.
 
 
 Main features
