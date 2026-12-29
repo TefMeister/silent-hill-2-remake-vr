@@ -47,7 +47,7 @@ Where it stands
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2026-12-28):** A steady 72 frames a second in the headset for the first time (worn at the lookout car park): OFXR-Bridge by tig3rmast3r draws the frames in between, and a newer DLSS version makes the picture far better; cutscenes now end cleanly. Three new guns (a revolver, a lever-action sawn-off, a tommy gun) are fired, reloaded by hand and swapped on the pretend headset, with stand-in models, not worn yet. Still open: a crash at New Game when the key is pressed late, a smear on moving things, and a fault at the town map.
+**Newest (2026-12-29):** The power lines show in the puddles across the whole game (worn and approved), and the pulsing glass indoors holds still. A steady 72 frames a second with OFXR-Bridge by tig3rmast3r drawing the frames in between. The crash that could end a New Game is found and guarded, and the flashlight no longer flicks to full brightness; both checked on the pretend headset, not worn yet. Three new guns fire, reload by hand and swap there too, with stand-in models. Still open: a rare crash two minutes after a start (a guard is in), a shine on glass that differs between the eyes, and a smear on moving things.
 <!-- /where it stands -->
 
 Played in a real headset since October 2026, and still being built. The line above is always the newest state.
