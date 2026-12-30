@@ -23,11 +23,16 @@ def shift(l, r):
     a, b = detail(l), detail(r); h, w = a.shape; x0, x1, y0, y1 = int(w * .35), int(w * .75), int(h * .2), int(h * .8); m = cv2.matchTemplate(b, a[y0:y1, x0:x1], cv2.TM_CCOEFF_NORMED); _, best, _, at = cv2.minMaxLoc(m); return at[0] - x0, at[1] - y0, best
 
 
-def compare(l, r):
+def match(l, r):
+    """where each spot of the left eye sits in the right one, and which spots are sure: (rough step, fine step, sure). Made once, it serves every pair of pictures of the same view"""
+    dx, dy, _ = shift(l, r); h, w = l.shape; M = np.float32([[1, 0, -dx], [0, 1, -dy]]); near = cv2.warpAffine(r, M, (w, h)); real = cv2.warpAffine(np.ones_like(r, np.float32), M, (w, h))
+    f, back = flow(l, near), flow(near, l); again = over(back, f) + f; seen = over(real, f) > 0.99
+    return M, f, (np.hypot(again[..., 0], again[..., 1]) < 1.5) & seen & (np.abs(f[..., 1] - (np.median(f[..., 1][seen]) if seen.any() else 0)) < 6)
+
+
+def compare(l, r, how=None):
     """l, r: grey float pictures. Returns the soft difference in percent of the left eye (nan where the spot is not in both eyes, too dark or blown out) and the right eye laid over the left"""
-    dx, dy, _ = shift(l, r); h, w = l.shape; M = np.float32([[1, 0, -dx], [0, 1, -dy]]); full = r; r = cv2.warpAffine(full, M, (w, h)); real = cv2.warpAffine(np.ones_like(full, np.float32), M, (w, h))
-    f, back = flow(l, r), flow(r, l); again = over(back, f) + f; seen = over(real, f) > 0.99; lay = over(r.astype(np.float32), f)
-    good = (np.hypot(again[..., 0], again[..., 1]) < 1.5) & seen & (l > 6) & (l < 235) & (lay > 6) & (lay < 235) & (np.abs(f[..., 1] - np.median(f[..., 1][seen]) if seen.any() else 0) < 6)
+    M, f, sure = how or match(l, r); lay = over(cv2.warpAffine(r, M, (l.shape[1], l.shape[0])).astype(np.float32), f); good = sure & (l > 6) & (l < 235) & (lay > 6) & (lay < 235)
     w = good.astype(np.float32); n = cv2.GaussianBlur(w, (0, 0), SOFT / 2); soft = lambda p: cv2.GaussianBlur(p.astype(np.float32) * w, (0, 0), SOFT / 2) / np.maximum(n, 1e-3)
     d = 100 * (soft(lay) - soft(l)) / np.maximum(soft(l), 1); return np.where(good & (n > 0.5), d, np.nan), lay
 

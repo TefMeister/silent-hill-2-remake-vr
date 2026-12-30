@@ -12,12 +12,13 @@ import re
 import numpy as np
 import shimread as r
 from concurrent.futures import ProcessPoolExecutor
+SETTLE = float(os.environ.get("SETTLE", "2.5"))   # seconds after a change. A set that changes how BRIGHT the room is needs 8: with 64 frames of memory a quarter of the step is left after 2.5 s and reads as SLOW (2026-12-31)
 PLACES = {"2": (-8066, 30840, 105, 10), "3": (-9168, 30989, 102, 114), "4": (-9236, 30476, 108, -88)}   # James, and the camera's turn in the place line
 SETS = [("base", {}), ("grid16", {"r.Lumen.ScreenProbeGather.DownsampleFactor": "16"}), ("budget300", {"r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget": "300"}),
         ("ray10", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": "10"}), ("jitter0", {"r.Lumen.ScreenProbeGather.FixedJitterIndex": "0"}), ("keep32", {"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated": "32"})]
 
-G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b220 (b219: DistanceThreshold 0.005; b218: MaxFramesAccumulated 10 too), read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
-FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 64, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 1, G + "TemporalFilterProbes": 1, G + "Temporal.DistanceThreshold": 0.0015}
+G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b221 (b220: ScreenTraces 1 and the two TraceMeshSDFs 0 and 1; b219: DistanceThreshold 0.005; b218: MaxFramesAccumulated 10 too), read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
+FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 64, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 0, "r.Lumen.TraceMeshSDFs.Allow": 1, "r.Lumen.Reflections.TraceMeshSDFs": 0, G + "TemporalFilterProbes": 1, G + "Temporal.DistanceThreshold": 0.0015}
 
 
 def same(a, b): return a is not None and abs(a - b) < 1e-5
@@ -53,7 +54,7 @@ if __name__ == "__main__":
         open(s.TURN, "w").write("%d 0 0.5 1\n" % turn); time.sleep(2.5); print("place %s: turned by %d, the camera now looks %s, wanted %d" % (k, turn, cam_yaw(s.LOG), want), flush=True)
         for rd in (1, 2):
             for tag, d in sets:
-                open(s.CV, "wb").write(keep.rstrip() + b"\n" + "".join("%s %s\n" % (c, d.get(c, "%g" % v)) for c, v in base.items()).encode()); time.sleep(2.5); f = os.path.join(out, "p%s-%s-%d.npy" % (k, tag, rd)); np.save(f, s.burst()); files.append((tag, rd, f))
+                open(s.CV, "wb").write(keep.rstrip() + b"\n" + "".join("%s %s\n" % (c, d.get(c, "%g" % v)) for c, v in base.items()).encode()); time.sleep(SETTLE); f = os.path.join(out, "p%s-%s-%d.npy" % (k, tag, rd)); np.save(f, s.burst()); files.append((tag, rd, f))
     finally:
         # a line taken out of the file leaves its last value in the game (2026-12-30: "base" of a second run stood at 32): first the old values, then the file
         open(s.CV, "wb").write(keep.rstrip() + b"\n" + "".join("%s %g\n" % i for i in base.items()).encode()); time.sleep(2.5); print("back to:", {c: s.now_is(c) for c in base}, flush=True); open(s.CV, "wb").write(keep); [os.remove(f) for f in (s.ASK, s.TURN, s.OFF) if os.path.exists(f)]; ue.call(p, "SetActorHiddenInGame", {"bNewHidden": False})

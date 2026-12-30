@@ -218,3 +218,26 @@ James led the way Tefa ran (`shimrun.py`), then every patch held against its own
 - The web (two searches): several reports of Lumen differing between the eyes, no cure; Epic calls Lumen in stereo experimental.
 - NEXT, own run (`shimeyes.py`, garage and corridor): base, `ScreenTraces 0`, `ScreenSpaceBentNormal 0`, `RadianceCache.NumProbesToTraceBudget 300`, `RadianceCache 0`, memory 10, threshold 0.005, grid 16, and
   `r.Lumen.DiffuseIndirect.Allow 0` as the control (no bounce light at all: is the difference gone?).
+
+## 17. b221: the eye difference is the bounce light's look into the eye's own picture `[measured 2026-12-31 01:14 to 01:52, own runs, real headset on the desk, three starts]`
+
+Both eyes at the same moment (`shimeyes.py`), the camera put where Tefa's headset was. Share of the shared picture lit differently by more than 10 % (worst 1 % in brackets):
+
+| set | wall by the garage hole | garage | corridor | town start |
+| --- | --- | --- | --- | --- |
+| b220 | 8.9 to 9.2 % (57 to 59 %), 5 rounds | 1.0 to 4.0 % | 0.0 % | 0.0 % |
+| `ScreenTraces 0` alone | 0.4 % (6, 8 %) | 3.0 % | | |
+| `ScreenTraces 0` + `TraceMeshSDFs.Allow 1` | 0.0 % (4 %) | 0.3 to 2.6 % | 0.0 % | |
+| **the same, reflections left on the coarse trace (b221)** | **0.1 % (4 %); from the mod itself 0.0 % (3 %)** | | | **0.0 % (1 %)** |
+
+- No bounce light at all: 0.0 %. No help at the wall: `ScreenSpaceBentNormal 0`, budget 300, `RadianceCache 0`, memory 10, 12 or 24 steps of the screen trace instead of 50; 6 steps = as good as off.
+- Why `[inferred from the maps]`: the light is first looked for in the eye's own picture; at the picture's edge there is nothing more to look up and the darker store of the room answers. The other eye still sees that part.
+- `ScreenTraces 0` alone makes the room by the wall darker (44 against 63, tone-curved levels) and leaves light after the door (2.6 % after 24 pictures). With the objects' fine shapes traced as well: garage 46 against 43,
+  corridor 49 against 47, town 153 against 152, **but the wall by the hole stays darker, 46 to 49 against 63**: that glow came from the picture trace.
+- Shimmer at the garage gap (8 s to settle): b220 0.9, 1.8 %; b221 1.3, 0.8 %. Window 0.1, 0.0 %. Door, still too bright after 24 pictures: 0.1, 0.1 % (b220 1.4 % the same night).
+- White spots (`dots`, soft blobs a picture; Tefa's own game on b220: 2.2 over 6 s): b220 0.2 to 0.4, b221 0.0 to 0.2 in 1 s. **Small numbers: fewer, not proven gone.** Threshold 0.005 gives 0.7: b220's stricter
+  threshold is not what makes them. Not from the reflections' grid, the ray ceiling or the light grid either.
+- Card time (`shimcost.py`, two rounds each, the readings wander by about 1 ms): garage room 16.6 -> 15.4 ms; town start 17.8 -> 19.2 ms.
+- `r.Lumen.Reflections.TraceMeshSDFs 0` keeps the puddles and wires as approved: without it the second setting would have switched the reflections to the fine trace too.
+- A trap: a set that changes how bright the room is needs 8 s before measuring with 64 frames of memory (after 2.5 s it read as 8 to 12 % shimmer). `SETTLE=8`.
+- SH2-060 (the shadow on the gun on another side for each eye) had these picture traces among its suspects: may be better in b221 `[hypothesis, not looked at]`.

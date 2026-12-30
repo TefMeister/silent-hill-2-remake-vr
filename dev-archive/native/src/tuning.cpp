@@ -43,6 +43,14 @@ constexpr Row ROWS[] = {
     // patches after a door). A stricter rule for which old light may be used again: patches still off after 24 pictures 20-26 % -> 0-4 %, the
     // garage gap as calm as before (0.7 %). 0.001 is too strict: the shimmer is back (3.6 %). Note 2026-12-30, section 15.
     {L"r.Lumen.ScreenProbeGather.Temporal.DistanceThreshold", 0.0015f},       // game: 0.005
+    // b221 (2026-12-31, SH2-082, SH2-091): THE TWO EYES GOT DIFFERENT BOUNCE LIGHT. The bounce light first looks for light in the eye's own
+    // picture (its screen traces) and only then in the store of the room. At the edge of a picture there is nothing more to look up, so a wall
+    // was up to 59 % darker in the eye whose edge it stood at (Tefa: "that eye difference in shade"). Looking only in the store: both eyes agree
+    // (over 10 %: 9.2 -> 0.1 % of the shared picture). The store alone is coarse and darker near walls, so each object's fine shape is traced
+    // again; for the bounce light only, the reflections stay on the coarse one as they were. No dearer on the card. Note 2026-12-30, section 17.
+    {L"r.Lumen.ScreenProbeGather.ScreenTraces", 0.0f},                        // game: 1
+    {L"r.Lumen.TraceMeshSDFs.Allow", 1.0f},                                   // game: 0 at this quality
+    {L"r.Lumen.Reflections.TraceMeshSDFs", 0.0f},                             // game: 1, but without effect while the line above was 0
     // 2026-11-22 (Tefa: "ray tracing off for good yes, we build it around rt off"): the game puts these back to 1 from its
     // own Raytracing setting (the file rewrote itself to On at exit), so they sit here, where they are looked at again
     {L"r.Lumen.HardwareRayTracing", 0.0f},                                    // game: 1 (ray-traced light)
