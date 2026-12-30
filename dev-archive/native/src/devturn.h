@@ -4,6 +4,8 @@
 // (b147-b150) the injector's rotation offset turned by 60 degrees: its value changed in the log, the picture did not.
 // b151: `sh2vr_turn.txt` in the profile holds "<degrees> [mode]" and is read every half second; while it is there the
 // view is HELD turned by that many degrees (+ = right) about the world's up axis; the file away = no turn.
+// 2026-12-30: "<degrees> <mode> <sway> <speed>": the view turns steadily to and fro about that direction, `sway` degrees to each side at
+// `speed` degrees a second (swaypath.h): a slow look round nobody has to make, the same every time (the shimmer, SH2-082).
 //   mode 0 (default): the turn is added to the engine's view rotation in on_pre_calculate_stereo_view_offset, AFTER the
 //       pack's on_early write (its decoupled yaw) and BEFORE the injector adds the headset: everything downstream
 //       (the eyes' offsets, the pack's body yaw, our own post steps) sees one turned view.

@@ -56,3 +56,50 @@ Caution: tuning.cpp looks at its rows again and would put 32 back; `sh2vr_notune
 - Two things to know: a test that changes the size must write it in the FILE (set another way it is put back within a second), section 4 included. And 67 costs the card
   about a tenth more than 58 (63 -> 72 % busy at the car park with OFXR-Bridge, 2026-12-28): the frame rate WITHOUT OFXR-Bridge at 67 in play has not been measured.
 - The 67 lives in this PC's settings file only; a player's install has no such line and runs at the game's own size.
+
+## 6. b217 run on the real headset: the size stays at 67 `[verified-live 2026-12-30, 3 starts and 4 loads inside a run]`
+
+- Every start the game put 58 back once, in the main menu, and the log says within the same second "the file's value again: it reads 67". Never again in play; every place
+  line in play that was not a test of mine reads 67. No line of the file was named "NOT in force any more". The write-back falls in the menu, so no hitch in play.
+- Side effect found: two start scripts waited for the text "58" and lost 200 s; both now take either line (`start.py`, `repro045.py`).
+- Frame time without OFXR-Bridge at 67, standing: 17.8 ms in the room after the garage, 19 ms in the kitchen, at best 20 ms at the car park (my measuring ran beside it, so
+  these are upper bounds). Not compared with 58.
+
+## 7. A tool that sees between frames: b218, `eyeburst` and a steady head turn
+
+- `sh2vr_eyeburst.txt` ("gain pictures x y width height") saves up to 48 finished pictures of the left eye, one frame after the other, lossless (`eyeburst.cpp`, right after the
+  DLSS call). `sh2vr_turn.txt` takes two more numbers, how far and how fast the view turns to and fro (`swaypath.h`). Test `eyeburst_test` 34 of 34; all 44 test programs pass.
+- `shimburst.py` (sets of settings in turn), `shimscan.py` (where does it change most), `walkburst.py` (James carried along), `shimnow.py` (a person says "now").
+  Checked on made pictures: nothing = 0.08, sparkle in 0.4 % of the points = 0.12.
+- My first script of the evening (`shimtest.py`) compared unequal parts of the picture: the finished left eye is ALWAYS the first 2112 columns, whatever the inner size.
+  Its first table was thrown away. And the headset on the desk trembles by up to a pixel: pictures have to be lined up before they are compared.
+
+## 8. The game's own finished picture does not shimmer in five places `[measured 2026-12-30, real headset on the desk, b217 / b218]`
+
+| place | what was tried | result |
+| --- | --- | --- |
+| car park, trees and wires, slow head turn | 67, size 100, size 58, light grid 16; 2 rounds | FINE 0.109, 0.101, 0.107, 0.108: all at the tool's floor |
+| kitchen window, torn paper against the sky, standing | the same, one picture every half second | 0.30 to 0.34, 0.27, 0.32, 0.31 |
+| car park, room after the garage, kitchen, mannequin's room, prison gun room | 0.7 s standing, and turning | soft light 0.03 to 0.2 % of the light there |
+| prison gun room | flashlight on and off; James carried at 1 m/s | no difference; 0.12 to 0.14 |
+| prison gun room, control | the old DLSS model at 58 against today's | 0.111 against 0.100: ten percent |
+
+- Neither A (too few pixels) nor B (the light grid) makes a shimmer there. So the test of section 4 has no winner: there was nothing to calm.
+- What does change: swaying leaves and grass (real), falling leaves and drips (real), the light under the parked car at the car park (51 to 58 in 0.7 s, 14 %: n=2, cause not
+  looked for), the coffee pot by the kitchen window (about 4 %).
+- What this cannot say: the finest pixel crawl is under the floor (pictures are softened by 0.8 pixel before they are moved); the game's last steps after DLSS (tone, sharpening) are
+  not in the picture; walking was carried by jumps, not by his legs; OFXR-Bridge was off.
+- `[hypothesis]` what Tefa sees is made AFTER this picture: the game's last steps, the way to the headset, or OFXR-Bridge's in-between pictures. Or it sits in a place not tried.
+- **NEXT, and it needs Tefa for five minutes:** he plays as always (his icon), stands before something that shimmers and says "now"; `shimnow.py <name>` takes three bursts. Shimmer in the
+  numbers = made in the game, and the place is known. Nothing = made after it: then OFXR-Bridge off, the game's Sharpen lower, Virtual Desktop's sharpening off, one at a time, his eyes.
+
+## 9. The crash in play, SH2-145: the guard met it for the first time, and the game fell one step further on
+
+- 22:35:13, b217, 39 s after James came into play: "modeguard: nobody to ask: SHFXRaingWettingSubcomp (James's rain part) ... World Main, that world's game mode: none", twice, and at
+  once a read of 0x3B0 at exe + 2A7EF85 <- 2A7FCEB <- 2AB09F8 <- B8D03D <- B8D785 <- B8CF3B <- B8F85F <- B8F6FE <- 2AB6412 <- 494608B `[measured, n=1]`. So a third user
+  of the missing game mode; guarding user by user does not end.
+- The clock again: 308.2 s after the injector's log began. The nine before: 124.2 to 125.2. **Both are whole turns of about 61.6 s (5 and 2), the engine's clean-up of unused objects,
+  and both are the FIRST such turn after James came into play** (269 s this time, because the start script sat in the menu; 68 to 89 before) `[inferred]`.
+- The next start's game mode was watched four times a second (`gmwatch.py`): there, alive, not being destroyed, through the same turn, and no crash. So it is not always lost.
+- Next, no game needed: what a clean-up can take the game mode away with (only a thing marked for removal is taken out of the world's field), and a guard one level higher: no game mode =
+  James's parts are not ticked that frame. Kept outside the repo: `D:/SH2 builds/sh2-145-crash-2026-12-30`.

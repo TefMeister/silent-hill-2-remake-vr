@@ -9,12 +9,14 @@
 
 #include "common.h"
 #include "settings.h"
+#include "swaypath.h"
 
 namespace sh2vr::devturn {
 
 namespace {
 float g_yaw = 0.0f;        // degrees, + = right; 0 = off
 int g_mode = 0;
+float g_middle = 0.0f, g_sway = 0.0f, g_speed = 0.0f; double g_t = 0.0;   // the steady turn: about where, how far, how fast, since when
 int g_log_left = 0;        // view calls still to be logged after a change
 double g_origin[3]{};      // the camera's origin as the pre call saw it (mode 1 swings the eye about it)
 double g_in_yaw[2]{};      // the yaw each eye came in with (the log)
@@ -29,23 +31,25 @@ double norm180(double a) { a = std::fmod(a, 360.0); if (a > 180.0) a -= 360.0; i
 void tick(float delta) {
     static float in = 0.0f;
     in -= delta;
+    if (g_sway > 0.0f) { g_t += delta; g_yaw = g_middle + (float)swaypath::at(g_t, g_sway, g_speed); }   // every frame, before the views are asked for: both eyes get the same
     if (in > 0.0f) return;
     in = settings::DEVTURN_LOOK_S;
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_turn.txt";
-    float yaw = 0.0f;
+    float yaw = 0.0f, sway = 0.0f, speed = 0.0f;
     int mode = 0;
     if (GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES) {
         FILE* f = nullptr;
         if (_wfopen_s(&f, p.c_str(), L"r") == 0 && f != nullptr) {
-            const int n = fscanf_s(f, "%f %d", &yaw, &mode);
+            const int n = fscanf_s(f, "%f %d %f %f", &yaw, &mode, &sway, &speed);
             std::fclose(f);
             if (n < 1 || yaw < -360.0f || yaw > 360.0f) yaw = 0.0f;
             if (n < 2 || mode < 0 || mode > 1) mode = 0;
+            if (n < 4 || !(sway > 0.0f && sway <= 90.0f) || !(speed > 0.0f && speed <= 720.0f)) sway = speed = 0.0f;
         }
     }
-    if (yaw == g_yaw && mode == g_mode) return;
-    LOGI("%s devturn: the view is now held turned by %.1f degrees, mode %d (was %.1f, mode %d; sh2vr_turn.txt, a dev helper)", TAG, yaw, mode, g_yaw, g_mode);
-    g_yaw = yaw; g_mode = mode; g_log_left = 4; g_wrote_any = false;
+    if (yaw == g_middle && mode == g_mode && sway == g_sway && speed == g_speed) return;
+    LOGI("%s devturn: the view is now held turned by %.1f degrees, mode %d, swaying %.1f to each side at %.1f a second (was %.1f, mode %d; sh2vr_turn.txt, a dev helper)", TAG, yaw, mode, sway, speed, g_middle, g_mode);
+    g_yaw = g_middle = yaw; g_sway = sway; g_speed = speed; g_t = 0.0; g_mode = mode; g_log_left = 4; g_wrote_any = false;
 }
 
 void on_pre_view(int view_index, void* position, void* rotation, bool is_double) {

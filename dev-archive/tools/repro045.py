@@ -38,7 +38,7 @@ def start():
     if os.path.exists(eyeshot.ASK): os.remove(eyeshot.ASK)   # as in the three starts that showed the mess: the picture tool asked for only once in play
     first = os.path.join(RECON, "2026-12-09f-first-person")
     subprocess.run([sys.executable, os.path.join(first, "launch.py")], cwd=first)
-    p.until(lambda: "r.ScreenPercentage 58" in p.log_from(0), 200, 1.0)
+    p.until(lambda: "r.ScreenPercentage 58" in p.log_from(0) or "put r.ScreenPercentage back" in p.log_from(0), 200, 1.0)   # b217 on puts its own size back at once, so 58 may never show
     time.sleep(MENU_WAIT); p.key("enter", 0.5)
     subprocess.run([sys.executable, os.path.join(first, "inplay.py")], cwd=first)
     time.sleep(2)
