@@ -8,6 +8,7 @@ os.environ["FRAMES"] = "48"; os.environ.setdefault("GAIN", "8"); sys.dont_write_
 import numpy as np, cv2
 from PIL import Image
 import shimplace as sp, shimread as r
+os.environ["FRAMES"] = "48"   # shimplace.py asks for 36 when it is loaded
 A, B, Z, YAW, SPEED, AT = (-8120.0, 29890.0), (-8658.0, 29998.0), 102.0, 150, 250.0, (1, 6, 12, 24, 47)
 
 
@@ -16,7 +17,7 @@ def off(pics, end):
     m, e = r.patches(pics.astype(np.float32)), r.patches(end.astype(np.float32)).mean(0); return np.where((e > 14) & (e < 235), 100 * (m - e) / np.maximum(e, 1), np.nan), e
 
 
-def line(d): return " | ".join("%2d: bright %4.1f %% dark %4.1f %% worst %3.0f %%" % (t, 100 * np.nanmean(d[t] > 6), 100 * np.nanmean(d[t] < -6), np.nanpercentile(np.abs(d[t]), 99)) for t in AT)
+def line(d): return " | ".join("%2d: bright %4.1f %% dark %4.1f %% worst %3.0f %%" % (t, 100 * (d[t] > 6).sum() / max(1, np.isfinite(d[t]).sum()), 100 * (d[t] < -6).sum() / max(1, np.isfinite(d[t]).sum()), np.nanpercentile(np.abs(d[t]), 99)) for t in AT)
 
 
 def picture(end, d, f):
@@ -29,7 +30,7 @@ def picture(end, d, f):
 if __name__ == "__main__":
     import shimburst as s, ue
     out, rounds = sys.argv[1], int(sys.argv[2]); os.makedirs(out, exist_ok=True); sets = [(a.split(":")[0], dict(kv.split("=") for kv in a.split(":", 1)[1].split(",") if kv)) for a in sys.argv[3:]] or [("base", {})]
-    wrong = {c: s.now_is(c) for c, v in sp.FRESH.items() if s.now_is(c) != v}
+    wrong = {c: s.now_is(c) for c, v in sp.FRESH.items() if not sp.same(s.now_is(c), v)}
     if wrong: raise SystemExit("not as after a start: %s" % wrong)
     base = {c: s.now_is(c) for c in sorted({c for _, d in sets for c in d})}; print("now:", {c.split("Gather.")[-1]: v for c, v in base.items()}, flush=True)
     if None in base.values(): raise SystemExit("a setting is not known: nothing done")

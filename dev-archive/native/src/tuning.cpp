@@ -1,6 +1,7 @@
 // tuning.cpp -- see tuning.h.
 #include "tuning.h"
 
+#include <algorithm>
 #include <windows.h>
 
 #include <cmath>
@@ -37,6 +38,11 @@ constexpr Row ROWS[] = {
     // wander by more than 1 %: 5.2 % of the picture at 10, 2.1 at 32, 0.8 at 64 (note 2026-12-30, section 11). Tefa at the monitor, not
     // told which was which: "3 was best" = 64. The flashlight's light follows as fast as before, no frame time.
     {L"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated", 64.0f},      // game: 10
+    // b220 (2026-12-31, SH2-082): the price of the 64: wall that has just come into view starts with a wrong, too bright first light, and the
+    // long memory held on to it (Tefa on b219: "light and shadows possibly too get stuck on walls and then gradually dissapear", boxy
+    // patches after a door). A stricter rule for which old light may be used again: patches still off after 24 pictures 20-26 % -> 0-4 %, the
+    // garage gap as calm as before (0.7 %). 0.001 is too strict: the shimmer is back (3.6 %). Note 2026-12-30, section 15.
+    {L"r.Lumen.ScreenProbeGather.Temporal.DistanceThreshold", 0.0015f},       // game: 0.005
     // 2026-11-22 (Tefa: "ray tracing off for good yes, we build it around rt off"): the game puts these back to 1 from its
     // own Raytracing setting (the file rewrote itself to On at exit), so they sit here, where they are looked at again
     {L"r.Lumen.HardwareRayTracing", 0.0f},                                    // game: 1 (ray-traced light)
@@ -223,10 +229,11 @@ void tick(float delta) {
             LOGI("%s tuning: %s", TAG, simple ? "sh2vr_simplerefl.txt is in the profile: the simple reflections for this run" : "sh2vr_simplerefl.txt is gone: the full Lumen reflections again");
         }
         const float before = v->get_float();
-        if (std::fabs(before - want) < 0.001f) { g_tries[k] = 0; continue; }
+        const float close = want == 0.0f ? 0.001f : (std::min)(0.001f, 0.1f * std::fabs(want));   // b220: a wanted 0.0015 is not "there" at 0.002
+        if (std::fabs(before - want) < close) { g_tries[k] = 0; continue; }
         v->set(want);
         ++put;
-        if (std::fabs(v->get_float() - want) >= 0.001f && ++g_tries[k] >= settings::TUNING_MAX_TRIES) {
+        if (std::fabs(v->get_float() - want) >= close && ++g_tries[k] >= settings::TUNING_MAX_TRIES) {
             // 2026-12-21: some values (MaxRoughnessToTrace) ignore a plain set but take a console command: one last try
             wchar_t cmd[160];
             swprintf_s(cmd, L"%ls %g", r.name, want);

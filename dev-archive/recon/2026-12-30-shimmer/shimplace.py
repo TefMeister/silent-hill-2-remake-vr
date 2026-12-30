@@ -16,8 +16,11 @@ PLACES = {"2": (-8066, 30840, 105, 10), "3": (-9168, 30989, 102, 114), "4": (-92
 SETS = [("base", {}), ("grid16", {"r.Lumen.ScreenProbeGather.DownsampleFactor": "16"}), ("budget300", {"r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget": "300"}),
         ("ray10", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": "10"}), ("jitter0", {"r.Lumen.ScreenProbeGather.FixedJitterIndex": "0"}), ("keep32", {"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated": "32"})]
 
-G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b219 (b218: MaxFramesAccumulated 10), read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
-FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 64, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 1, G + "TemporalFilterProbes": 1}
+G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b220 (b219: DistanceThreshold 0.005; b218: MaxFramesAccumulated 10 too), read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
+FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 64, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 1, G + "TemporalFilterProbes": 1, G + "Temporal.DistanceThreshold": 0.0015}
+
+
+def same(a, b): return a is not None and abs(a - b) < 1e-5
 
 
 def jumps(m, good):
@@ -40,8 +43,8 @@ if __name__ == "__main__":
     import shimburst as s, ue
     out, k = sys.argv[1], sys.argv[2]; x, y, z, want = PLACES[k]; want += int(os.environ.get("TURN_BY", "0")); os.makedirs(out, exist_ok=True)
     sets = [(a.split(":")[0], dict(kv.split("=") for kv in a.split(":", 1)[1].split(",") if kv)) for a in sys.argv[3:] if a != "--mend"] or SETS
-    off = {c: v for c, v in FRESH.items() if s.now_is(c) != v}
-    if off and "--mend" in sys.argv: keep = open(s.CV, "rb").read(); open(s.CV, "wb").write(keep.rstrip() + b"\n" + "".join("%s %g\n" % i for i in off.items()).encode()); time.sleep(2.5); open(s.CV, "wb").write(keep); time.sleep(1.5); off = {c: v for c, v in FRESH.items() if s.now_is(c) != v}
+    off = {c: v for c, v in FRESH.items() if not same(s.now_is(c), v)}
+    if off and "--mend" in sys.argv: keep = open(s.CV, "rb").read(); open(s.CV, "wb").write(keep.rstrip() + b"\n" + "".join("%s %g\n" % i for i in off.items()).encode()); time.sleep(2.5); open(s.CV, "wb").write(keep); time.sleep(1.5); off = {c: v for c, v in FRESH.items() if not same(s.now_is(c), v)}
     if off: raise SystemExit("not as after a start (add --mend): %s" % {c: s.now_is(c) for c in off})
     base = {c: s.now_is(c) for c in sorted({c for _, d in sets for c in d})}; gone = [c for c, v in base.items() if v is None]; print("the game's now:", base, "NOT KNOWN: %s" % gone if gone else "")
     sets = [(t, d) for t, d in sets if not any(c in gone for c in d)]; base = {c: v for c, v in base.items() if v is not None}; keep = open(s.CV, "rb").read(); p = ue.pawn(); files = []

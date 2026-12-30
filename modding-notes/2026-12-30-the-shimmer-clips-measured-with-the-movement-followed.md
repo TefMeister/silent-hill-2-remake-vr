@@ -176,3 +176,23 @@ Patches whose light wanders by more than 1 % (James hidden, view swaying by half
   By the log he ran x -8120 y 29890 to x -8658 y 29998 and back. The settings then: b219 (memory 64); the comparison had ended at 00:10:59.
 - `shimrun.py` leads James the same way, stops, and holds every patch of the next 48 pictures against its own settled light (checked on made pictures). To run: base, the old 10, 32, 64 with the quick
   mode, a smaller distance threshold, the budget 300. First question: is it there with the old 10 as well?
+
+## 15. b220: the stuck patches are the first wrong light of wall that comes into view, held by the long memory `[measured 2026-12-31 00:22 to 00:38, own runs, real headset on the desk]`
+
+James led the way Tefa ran (`shimrun.py`), then every patch held against its own settled light. Patches still too bright (more than 6 %) 24 pictures after the stop, all rounds:
+
+| memory / distance threshold | wall after the door | garage gap (wander by more than 1 %) |
+| --- | --- | --- |
+| 10 / 0.005 (the game's own) | 0.0 to 0.3 % | 5.1 to 5.3 % |
+| 64 / 0.005 (b219) | 6 to 28 %, mostly over 10 | 0.3 to 0.9 % |
+| 32 / 0.005 | 12.5, 15.7 % | 2.0, 2.2 % |
+| 64 / 0.002 | 0.2 to 6.2 % | 0.5, 0.6 % |
+| **64 / 0.0015 (b220)** | **0.1 to 4.0 %; from the mod itself 2.4 %** | **0.7 %; from the mod itself 1.0, 1.6 %** |
+| 64 / 0.001 | 0.0 to 2.6 % | 3.4, 3.9 %: the shimmer is back |
+
+- The maps show Tefa's boxes: straight-edged, at the top of the wall over the torn paper and beside the door, up to 40 % too bright at first. They are the parts the door frame hid a moment before `[inferred]`.
+- No help: the quick mode (fraction 0.02, amount 1), the budget 300, the far-light store off, the traces on the screen off. `RejectBasedOnNormal` stands at 1 already.
+- The rounds differ much (one b219 round gave 6 %, one b220 round 0.0 % from the first picture on: that one is not counted). At least three rounds a set, sets in turn.
+- `tuning.cpp`: the second row, and values are now compared to within a tenth of what is wanted (0.002 would have passed for 0.0015). 44 test programs pass.
+- 0.0015 lies near the edge (0.001 brings the shimmer back) and the threshold goes with the distance: other places can differ `[hypothesis]`. **If patches are still seen: memory 10 while James moves and 64 when he stands**
+  (the old 10 clears the wall in under 24 pictures), by the mod, each frame.
