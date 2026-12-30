@@ -16,8 +16,8 @@ PLACES = {"2": (-8066, 30840, 105, 10), "3": (-9168, 30989, 102, 114), "4": (-92
 SETS = [("base", {}), ("grid16", {"r.Lumen.ScreenProbeGather.DownsampleFactor": "16"}), ("budget300", {"r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget": "300"}),
         ("ray10", {"r.Lumen.ScreenProbeGather.MaxRayIntensity": "10"}), ("jitter0", {"r.Lumen.ScreenProbeGather.FixedJitterIndex": "0"}), ("keep32", {"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated": "32"})]
 
-G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b218, read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
-FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 10, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 1, G + "TemporalFilterProbes": 1}
+G = "r.Lumen.ScreenProbeGather."   # as they stand after a start of b219 (b218: MaxFramesAccumulated 10), read 2026-12-30; anything else = a leftover of a test, and "base" would not be base
+FRESH = {G + "DownsampleFactor": 32, G + "FixedJitterIndex": -1, G + "MaxRayIntensity": 40, G + "RadianceCache.NumProbesToTraceBudget": 0, G + "Temporal.MaxFramesAccumulated": 64, G + "TracingOctahedronResolution": 8, G + "ScreenTraces": 1, G + "TemporalFilterProbes": 1}
 
 
 def jumps(m, good):

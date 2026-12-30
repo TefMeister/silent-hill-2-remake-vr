@@ -32,6 +32,11 @@ constexpr Row ROWS[] = {
     // the pulse "stopped", new rooms and the street as normal, flashlight: "can't see anything wrong". Not cured by it: each
     // eye has a store of its own, so the shine on glass can differ between the eyes (SH2-091; note 2026-12-28c section 8).
     {L"r.Lumen.ScreenProbeGather.RadianceCache.NumProbesToTraceBudget", 0.0f},
+    // b219 (2026-12-30, row SH2-082, THE SHIMMER): how many frames the bounce light remembers. In a dark room with a small, very bright
+    // opening (garage gap, boarded windows) the light round it faded over some 24 frames and jumped back in one, up to 9 %. Patches that
+    // wander by more than 1 %: 5.2 % of the picture at 10, 2.1 at 32, 0.8 at 64 (note 2026-12-30, section 11). Tefa at the monitor, not
+    // told which was which: "3 was best" = 64. The flashlight's light follows as fast as before, no frame time.
+    {L"r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated", 64.0f},      // game: 10
     // 2026-11-22 (Tefa: "ray tracing off for good yes, we build it around rt off"): the game puts these back to 1 from its
     // own Raytracing setting (the file rewrote itself to On at exit), so they sit here, where they are looked at again
     {L"r.Lumen.HardwareRayTracing", 0.0f},                                    // game: 1 (ray-traced light)

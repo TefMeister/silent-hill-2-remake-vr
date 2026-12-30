@@ -145,4 +145,14 @@ Patches whose light wanders by more than 1 % (James hidden, view swaying by half
   now puts the old values back itself and refuses to start when anything is off.
 - James's sleeve covered the spot that shimmers most in my first table (Tefa saw it): hidden since. The memory costs no card time by its nature `[inferred]`, not measured.
 - **Open: what a long memory does to light that really changes** (flashlight on and off, a door opening, James's hand near a wall): the bounced part may lag by up to 64 frames. To look at before it goes in.
-- Tefa at the monitor: "some settings are clearly better than others from looking at the monitor". 23:34 `shimshow.py`, blind, by beeps: 1 = grid 16, 2 = as it is, 3 = memory 64, 4 = memory 32. His pick: (waiting)
+- Tefa at the monitor: "some settings are clearly better than others from looking at the monitor". 23:34 `shimshow.py`, blind, by beeps: 1 = grid 16, 2 = as it is, 3 = memory 64, 4 = memory 32. His pick, not told which was which: **"3 was best in the 1st sopt"** = memory 64.
+
+## 12. b219: the bounce light remembers 64 frames `[verified-live 2026-12-30 23:43, real headset on the desk; n=2 starts of the setting, by file and by the mod]`
+
+- One row in `tuning.cpp` (`r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated` 10 -> 64). The log: "tuning: ... 10 -> 64" at 23:43:38, and put back by itself after a test had left 10.
+- Garage gap, the mod's own value against the old: 0.3 / 0.6 % of the patches wander by more than 1 %, old 5.1 / 5.3 %. Jumps 0 against 1.5 to 3.9.
+- **Light that really changes does not trail:** the flashlight in the prison gun room, on and off, 4 switches a set (`shimlag.py`): after 16 pictures 7 % of the way missing, as before 6 %; up: 4 % both.
+- **No frame time:** 24.7 21.4 24.2 23.2 ms with 64, 28.2 24.4 26.1 26.6 with 10, in turn, same view.
+- James carried along at 0.6 m/s by the window: no difference to the old value (fine 0.10, soft 0.010, both). Carried by jumps, not walked.
+- SH2-183 looked at in the same go (real headset, left eye, whole picture): 3 switches, no picture brighter than the settled one. The right eye and a wall close by: not looked at.
+- Left: the grid 16 on top would calm a little more and costs card time; not needed for now. Tefa wears b219. The third place never showed its fault in my runs: ask him there.
