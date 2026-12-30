@@ -126,3 +126,23 @@ first low and 2 high beeps don't count, then the next 3 pairs are 3 different pl
   against 300 (**worn by Tefa and it cured the pulsing cupboard glass, SH2-159: not to be put back without looking at that glass**; the shimmer is older than it, b123); a longer memory
   (`Temporal.MaxFramesAccumulated`); the probes' jitter (`FixedJitterIndex`, to prove the cause only).
 - **NEXT: `shimplace.py <out> 2`, then 3 and 4** (own start through saveswap, headset on the desk): James at the same places, six sets, two rounds, about a minute a place. Pictures: `D:/SH2 builds/sh2-082-now`.
+
+## 11. The settings at Tefa's places: a longer memory of the bounce light calms it `[measured 2026-12-30 23:30, own run, headset on the desk, 2 rounds]`
+
+Patches whose light wanders by more than 1 % (James hidden, view swaying by half a degree, `shimplace.py`; the settings checked against a fresh start before each place):
+
+| set | garage gap | boarded window with blinds | window across the room |
+| --- | --- | --- | --- |
+| as it is (memory 10 frames, grid 32) | 5.1 / 5.3 % | 2.5 / 1.3 % | 0.1 / 0.0 % |
+| `r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated` 32 | 2.0 / 2.2 % | 0.3 / 0.5 % | 0.0 % |
+| the same, 64 | **0.7 / 0.9 %** | **0.2 / 0.1 %** | 0.0 % |
+| light grid 16 (the game's own) | 3.7 / 3.3 % | 0.3 / 0.6 % | 0.0 % |
+
+- The third place did not show its fault in my run (0.1 %), so it says nothing.
+- Ray ceiling 10 and the budget 300: no help at the garage gap (n=2). Jitter off: WORSE (9 to 11 %). Without the traces on the screen: no better. More rays (`TracingOctahedronResolution` 16): better
+  together with memory 32 (1.6 -> 0.5 to 1.0 %), four times the rays, cost not measured.
+- Tables of 23:27 and 23:29 are NOT to be used against "base": a line taken out of the settings file leaves its last value in the game, so their "base" stood at memory 32, then at 16 rays. `shimplace.py`
+  now puts the old values back itself and refuses to start when anything is off.
+- James's sleeve covered the spot that shimmers most in my first table (Tefa saw it): hidden since. The memory costs no card time by its nature `[inferred]`, not measured.
+- **Open: what a long memory does to light that really changes** (flashlight on and off, a door opening, James's hand near a wall): the bounced part may lag by up to 64 frames. To look at before it goes in.
+- Tefa at the monitor: "some settings are clearly better than others from looking at the monitor". 23:34 `shimshow.py`, blind, by beeps: 1 = grid 16, 2 = as it is, 3 = memory 64, 4 = memory 32. His pick: (waiting)
