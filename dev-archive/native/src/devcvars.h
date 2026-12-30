@@ -5,6 +5,9 @@
 // 2026-11-12: a line "uevr <Setting> <value>" sets one of the VR injector's OWN settings instead (the names in its
 // config.txt, e.g. "uevr VR_RenderingMethod 3"), through its plugin interface, logged before -> after. Made so the
 // alternate-eye warp can be switched on after the inject, the way its author says to, without the injector's menu.
+// 2026-12-30 (SH2-182): r.ScreenPercentage from the file is KEPT in force (looked at once a second, cvarhold.h): the game puts its
+// DLSS mode's size back before each load. So a test that changes the size writes it in this FILE; set any other way it is
+// put back within a second. No such line in the file: the game's own size stays.
 #pragma once
 
 namespace sh2vr::devcvars {

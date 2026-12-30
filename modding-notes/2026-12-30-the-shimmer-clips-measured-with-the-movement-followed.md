@@ -41,3 +41,18 @@ Place lines of the last run: 119 at 58, 48 at 67; the kept logs of that evening 
 As it is; then `r.ScreenPercentage 100` alone; back; then `...DownsampleFactor 16` alone; back; then `r.Lumen.DiffuseIndirect.Allow 0` as the control.
 100 calms it = A, then find the smallest size that does. 16 or the control calms it = B. None = neither, and the flat game is looked at next.
 Caution: tuning.cpp looks at its rows again and would put 32 back; `sh2vr_notune.txt` stops that. Read each value back before the look.
+
+## 5. The picture size stays at 67: b217 (SH2-182, F-760), written with no game running `[compile-verified, 43 test programs pass, never run]`
+
+- Cause `[measured]`: `devcvars.cpp` put the file's values only when the FILE changed. The game writes its DLSS mode's size (58) back once or twice a run, some
+  15 s before the load screen goes up (last run: 19:04:26, load screen 19:04:42); in all 41 logs looked at the size changed that seldom (37 runs one
+  change, 4 runs two). Nobody looked again.
+- Cure: `cvarhold.h`, one look a second; not the file's value = put again, so it falls behind the loading. Five answers within 60 s = something fights us: left
+  alone, said in the log. `tests/cvarhold_test.cpp` plays the log's own case.
+- Only this one line is kept. The other lines of the file, if the game takes any back, are now NAMED in the log once ("NOT in force any more"), nothing changed: play was
+  judged with them as they are. Read those lines in the next run's log.
+- What the first run has to show: "the game put r.ScreenPercentage back to 58; the file's value again: it reads 67" before the load screen; every place line in play
+  reads 67; no hitch in play from it.
+- Two things to know: a test that changes the size must write it in the FILE (set another way it is put back within a second), section 4 included. And 67 costs the card
+  about a tenth more than 58 (63 -> 72 % busy at the car park with OFXR-Bridge, 2026-12-28): the frame rate WITHOUT OFXR-Bridge at 67 in play has not been measured.
+- The 67 lives in this PC's settings file only; a player's install has no such line and runs at the game's own size.

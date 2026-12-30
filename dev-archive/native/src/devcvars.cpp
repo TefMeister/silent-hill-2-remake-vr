@@ -8,8 +8,10 @@
 #include <cwchar>
 #include <fstream>
 #include <string>
+#include <vector>
 
 #include "common.h"
+#include "cvarhold.h"
 #include "settings.h"
 #include "smooth.h"
 #include "uevr/API.hpp"
@@ -21,6 +23,13 @@ constexpr float CHECK_S = 1.0f;
 constexpr const wchar_t* FILE_NAME = L"sh2vr_devcvars.txt";
 float g_since = CHECK_S;
 FILETIME g_seen{};
+// SH2-182 (F-760, 2026-12-30): the ONE line of the file that is kept in force. The game writes its DLSS mode's size (58) back
+// before each load screen, so the chosen 67 held at the main menu only. The other lines are not kept: play has been judged with
+// them as they are, and whether the game takes any of them back is only written to the log (g_put, once a line).
+constexpr const wchar_t* HELD_NAME = L"r.ScreenPercentage";
+CvarHold g_hold;
+struct Put { std::wstring name; API::IConsoleVariable* var; float value; bool said; };
+std::vector<Put> g_put;
 
 std::wstring path() { return appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + FILE_NAME; }
 
@@ -31,19 +40,42 @@ bool changed(const std::wstring& p) {
     g_seen = a.ftLastWriteTime;
     return true;
 }
+
+// once a second, whether or not the file changed
+void look_again(float dt) {
+    for (Put& p : g_put) {
+        const float now = p.var->get_float();
+        if (p.name == HELD_NAME) {
+            const auto what = g_hold.look(now, dt);
+            if (what == CvarHold::Do::PUT) {
+                p.var->set(g_hold.want());
+                LOGI("%s devcvars: the game put %ls back to %g; the file's value again: it reads %g", TAG, p.name.c_str(), now, p.var->get_float());
+            } else if (what == CvarHold::Do::GIVE_UP) {
+                LOGW("%s devcvars: %ls is put back to %g again and again (%d times within %g s): left alone until the file is written again", TAG,
+                     p.name.c_str(), now, CvarHold::MAX_PUTS, CvarHold::WINDOW_S);
+            }
+        } else if (!p.said && std::fabs(now - p.value) > 0.001f) {
+            p.said = true;
+            LOGI("%s devcvars: NOT in force any more: %ls reads %g, the file had put %g (only said, nothing changed)", TAG, p.name.c_str(), now, p.value);
+        }
+    }
+}
 } // namespace
 
 void tick(float delta) {
     g_since += delta;
     if (g_since < CHECK_S) return;
+    const float dt = g_since;
     g_since = 0.0f;
     const std::wstring p = path();
-    if (!changed(p)) return;
+    if (!changed(p)) { look_again(dt); return; }
     auto* cm = API::get()->get_console_manager();
     if (cm == nullptr) return;
     std::wifstream f(p.c_str());
     std::wstring line;
     int applied = 0, missing = 0;
+    g_hold.release();   // the file as it is now decides again
+    g_put.clear();
     while (std::getline(f, line)) {
         const size_t hash = line.find(L'#');
         if (hash != std::wstring::npos) line.erase(hash);
@@ -112,6 +144,9 @@ void tick(float delta) {
             }
         }
         LOGI("%s devcvars: %ls %g -> %g%s", TAG, name.c_str(), before, v->get_float(), how);
+        std::erase_if(g_put, [&](const Put& q) { return q.name == name; });   // the same name twice: the last line counts
+        g_put.push_back({name, v, v->get_float(), false});
+        if (name == HELD_NAME) g_hold.arm(value);
     }
     LOGI("%s devcvars: file read, %d applied, %d not found", TAG, applied, missing);
 }
