@@ -196,3 +196,25 @@ James led the way Tefa ran (`shimrun.py`), then every patch held against its own
 - `tuning.cpp`: the second row, and values are now compared to within a tenth of what is wanted (0.002 would have passed for 0.0015). 44 test programs pass.
 - 0.0015 lies near the edge (0.001 brings the shimmer back) and the threshold goes with the distance: other places can differ `[hypothesis]`. **If patches are still seen: memory 10 while James moves and 64 when he stands**
   (the old 10 clears the wall in under 24 pictures), by the mod, each frame.
+
+## 16. b220 worn: the squares are gone, but the eyes differ in shade, and the garage lights still shift, now with white spots `[reported, Tefa, 2026-12-31 about 01:04, real headset]`
+
+- The corridor (test 8): "not those squares but like that eye difference in shade does appear just ever so slightly, but clearly there".
+- The garage (test 9): "the lights in the garage are still shifting, maybe not as bad as they were, but not good either and now they have like white spots in them as well, not just shimmering -
+  also they have that eye difference going on - so this is most likely something to do with the uevr side of things, i'm not sure of course, but this has been giong on for years without anyone
+  figuring out what to do about it".
+- **All shimmer numbers in sections 8 to 15 are of the LEFT eye alone** (`eyeburst`), so none of them could show this. First job: the same pictures of both eyes at the same moment.
+- Suspects, not checked here yet: (a) our own budget 0 (SH2-159): the far-light store is not traced again, and each eye keeps its own last value, measured on glass (note 2026-12-28c section 8);
+  (b) each eye has its own bounce-light history and its own random rays, so with a long memory each settles on its own answer; (c) the stricter threshold of b220 drops old light more often: white spots.
+
+### The eye difference measured, in Tefa's own game where he had left it `[measured 2026-12-31 01:06, 14 pictures of both eyes, one place, pictures only: nothing moved, nothing set]`
+
+- James at (-8077 30845 102), camera (-8151 30801 72) yaw 34. `eyediff.py` finds the same spot in both eyes and compares the soft light (checked on made pictures with known differences).
+- **37 % of the shared picture is lit differently by more than 5 %, 26 % by more than 10 %, 18 % by more than 20 %; the worst 1 % by 59 %.** It stands still: each eye's own light hardly moves over the 14 pictures.
+- **Where: towards the edge of each eye's own picture.** The left eye is darker at its right edge, the right eye darker at its left edge, exactly where the other eye still sees further. That is what light
+  worked out from the picture itself does (the screen traces of the bounce light, or its close-range shadowing): at the edge there is nothing more to look up `[hypothesis]`. The picture is taken before
+  the post effects, so it is not the vignette.
+- The white spots are in his pictures too: small bright dots for a moment on beams, the shelf and the edges of the gap (12 finished pictures of one eye).
+- The web (two searches): several reports of Lumen differing between the eyes, no cure; Epic calls Lumen in stereo experimental.
+- NEXT, own run (`shimeyes.py`, garage and corridor): base, `ScreenTraces 0`, `ScreenSpaceBentNormal 0`, `RadianceCache.NumProbesToTraceBudget 300`, `RadianceCache 0`, memory 10, threshold 0.005, grid 16, and
+  `r.Lumen.DiffuseIndirect.Allow 0` as the control (no bounce light at all: is the difference gone?).
