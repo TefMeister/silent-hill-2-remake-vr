@@ -156,3 +156,14 @@ Patches whose light wanders by more than 1 % (James hidden, view swaying by half
 - James carried along at 0.6 m/s by the window: no difference to the old value (fine 0.10, soft 0.010, both). Carried by jumps, not walked.
 - SH2-183 looked at in the same go (real headset, left eye, whole picture): 3 switches, no picture brighter than the settled one. The right eye and a wall close by: not looked at.
 - Left: the grid 16 on top would calm a little more and costs card time; not needed for now. Tefa wears b219. The third place never showed its fault in my runs: ask him there.
+
+## 13. Tefa wore b219 (2026-12-30 23:53 to 2026-12-31 00:02): much less shimmer, but light gets stuck on walls `[reported]`
+
+- "8 shimmering is much less, but it's only trailing in that area, when i moved further away the trailing stops 10 that shimmer that is just floating around these araes has lessend and stopped, but in
+  other areas it's like light and shadows possibly too get stuck on walls and then gradually dissapear. 11 flick is gone thanks!, much better this way". SH2-183 closed on these words.
+- `[inferred]` the stuck light is the price of the memory of 64 frames (about 1.8 s at 36 drawn frames a second). My flashlight test of section 12 was the wrong test for it: there the direct light is
+  most of the change, and the average over the picture hides a slow wall.
+- The game's own help texts (read in the program): `Temporal.DistanceThreshold`: "Lower values reduce ghosting from characters when near a wall but increase flickering"; `Temporal.MaxFastUpdateModeAmount`:
+  "fast-responding temporal filter to use when traces hit a moving object. Values closer to 1 cause more noise, but also faster reaction"; `Temporal.RejectBasedOnNormal`: "can reduce streaking".
+- NEXT: `shimlive.py` in his own game, blind, by beeps: 1 = memory 32, 2 = 64 with the quick mode sooner and fully (fraction 0.02, amount 1), 3 = the old 10, 4 = 64 as b219. Or alone: the view turned
+  fast and stopped, James led past a window, and how long a wall takes to settle.
