@@ -103,3 +103,26 @@ Caution: tuning.cpp looks at its rows again and would put 32 back; `sh2vr_notune
 - The next start's game mode was watched four times a second (`gmwatch.py`): there, alive, not being destroyed, through the same turn, and no crash. So it is not always lost.
 - Next, no game needed: what a clean-up can take the game mode away with (only a thing marked for removal is taken out of the world's field), and a guard one level higher: no game mode =
   James's parts are not ticked that frame. Kept outside the repo: `D:/SH2 builds/sh2-145-crash-2026-12-30`.
+
+## 10. FOUND IN THE GAME'S OWN PICTURE: the light round small bright gaps fades and jumps back `[measured 2026-12-30 23:11, n=3 places, Tefa in the headset]`
+
+Tefa played from his own icon (b218, OFXR-Bridge as always) and stood still at what shimmered; `shimwatch.py` took 3 x 36 finished left-eye pictures each time. His words: "the
+first low and 2 high beeps don't count, then the next 3 pairs are 3 different places, then the one after that don't count either". So 2, 3, 4 shimmer; 1 and 5 do not (5 = the control).
+
+| set | where | patches whose light wanders by more than 1 % | worst 1 % of the patches |
+| --- | --- | --- | --- |
+| 2 | garage, daylight through the gap over and under the door | 3.7 to 3.9 % | 2.4 % |
+| 3 | boarded window with blinds, near | 0.6 to 1.2 % | 0.8 to 1.1 % |
+| 4 | boarded window with mesh, across a dark room | 0.1 to 1.0 % | 0.5 to 1.0 % |
+| 5 | control | 0.0 % | 0.1 % |
+
+- **Corrects section 8's guess: it is NOT made after the game.** Section 8 looked in the wrong places (turned away from the openings, or averaged them away over the whole picture).
+- All three are the same thing: a dark room with a small, very bright opening. The spots lie ROUND the opening: the shelf beside the garage gap, the floor under it, the wall and frame round the window.
+- The course in time, one patch by the garage window (every other frame): 83 82 80 77 74 71 69 67 65 64 62 61 | 82 80 78 75 73 71. It fades for about 24 frames and is back in one.
+  By place 4's window: 43 42 41 | 45 45 44 43 ... 36. That is a light that is hit now and then and forgotten in between, not a swaying shadow `[inferred]`.
+- With his head's movement followed by optical flow (`shimread.py`; checked on a made wall: a 10 % flicker reads 7.8, a 10 % drift 2.6, a still wall 0.01).
+- `[hypothesis]` Lumen's bounce light (screen probe gather): each probe shoots few rays, a small bright gap is hit by luck. The light under the parked car (section 8) fits as well.
+- Suspects, none tried at these places yet: the ceiling on one ray's brightness (`MaxRayIntensity`, a lower one costs nothing); our light grid 32 against the game's 16; our `NumProbesToTraceBudget` 0
+  against 300 (**worn by Tefa and it cured the pulsing cupboard glass, SH2-159: not to be put back without looking at that glass**; the shimmer is older than it, b123); a longer memory
+  (`Temporal.MaxFramesAccumulated`); the probes' jitter (`FixedJitterIndex`, to prove the cause only).
+- **NEXT: `shimplace.py <out> 2`, then 3 and 4** (own start through saveswap, headset on the desk): James at the same places, six sets, two rounds, about a minute a place. Pictures: `D:/SH2 builds/sh2-082-now`.
