@@ -170,7 +170,8 @@ Patches whose light wanders by more than 1 % (James hidden, view swaying by half
 
 ## 14. What sticks: soft boxy patches of light high on the corridor wall, for a second or two after the door `[reported + 5 of Tefa's headset pictures, 2026-12-31 00:09 to 00:12]`
 
-- The blind comparison in the headset is no use for it ("these tests i cant do like that as these 'stuck' lights dissapear in a second or 2"; "ignore the beeps"). No more beep tests for this.
+- The blind comparison in the headset is no use for it ("these tests i cant do like that as these 'stuck' lights dissapear in a second or 2"; "ignore the beeps", and then: "no no i meant for this test ignore the beeps": his
+  pictures are not tied to any beep number. Beeps as such are fine).
 - His pictures 00:11:36, 00:11:46, 00:12:06 (own marks): a patch with soft, straight edges at the top of the wall, above the torn wallpaper, seen right after running through the door with the clock.
   By the log he ran x -8120 y 29890 to x -8658 y 29998 and back. The settings then: b219 (memory 64); the comparison had ended at 00:10:59.
 - `shimrun.py` leads James the same way, stops, and holds every patch of the next 48 pictures against its own settled light (checked on made pictures). To run: base, the old 10, 32, 64 with the quick
