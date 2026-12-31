@@ -3,12 +3,18 @@
 # id: PL-001 upward, never used twice; a line without an id or with a used one is refused, by name, in the log.
 # where: the game's own map numbers (cm); facing: degrees. Get them in the game with the dev command `here` (or `hand` for a table top):
 #   write one word into sh2vr_placecmd.txt beside the log: here | hand | status | reset | wake PL-001
-# wake: near:<id or me>:<cm> | look:<seconds> | hurt | close:<cm>  (close = its own attack radius: inside it attacks, outside it stays hidden)
+# wake: near:<id or me>:<cm> | look:<seconds>:<degrees>:<cm> | hurt | close:<cm>  (close = its own attack radius: inside it attacks, outside it stays hidden;
+#   look's cm: only looking from this near counts, left out = from anywhere)
 # a gun: loaded = the rounds in it when it is first drawn (0 to 99), rounds = the rounds that go into the bag with it
 # what=move: a thing the GAME put there goes to another place: was = where the game has it, where = where it goes (kinds: medbox)
+# what=remove: a thing the GAME put there is taken out of sight and reach, with what lies in it: was = where the game has it (kinds: medbox)
+# in: the item lies in the game's own drawer that stands there; where = its place while that drawer is open
+# gone: owned:<item> = not there while James owns one | taken = once taken it never lies there again, kept by the save
 # Taking a line out: delete it and leave a remark:  # PL-003 removed 2026-12-30: <why>
 
-# the room after the first enemy and the squeeze through the gap, the med box on the table (SH2-149, SH2-151)
-id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-149
+# the room after the first enemy and the squeeze through the gap: the mannequin, the gun, a drink in the other desk's drawer (SH2-149, SH2-151, SH2-198)
+id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5:15:250,hurt,close:100 keep=killed map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-149
 id=PL-002 what=item  kind=handgun   where=-10045,30692,92  facing=20  pose=lying loaded=7 rounds=0 gone=owned:handgun               map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-151
-id=PL-003 what=move  kind=medbox    was=-10038,30717,93 where=-10048,30750,93 facing=-100 map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198
+# PL-003 removed 2026-12-31: the med box is not moved any more, it goes altogether (PL-004), Tefa on b226
+id=PL-004 what=remove kind=medbox   was=-10038,30717,93 map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198
+id=PL-005 what=item  kind=drink     where=-9612,30981.5,70 in=-9612.5,30989,71.4 facing=0 pose=lying gone=taken map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198

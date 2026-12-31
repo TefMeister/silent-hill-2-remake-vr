@@ -82,6 +82,7 @@ void let_go(float delta, bool living) {
 }
 } // namespace
 
+API::UObject* health_part() { return g_health.get(); }
 bool dying() { return g_watch.dying && !g_off && firstperson::on(); }
 
 void tick(float delta) {
@@ -94,7 +95,7 @@ void tick(float delta) {
     const float t = g_watch.t;
     const auto what = g_watch.tick(hv != nullptr, same, hp, delta, settings::DEATH_BLACK_AT_S);
     const bool on = !g_off && firstperson::on();
-    if (what == DeathWatch::DIED && say()) LOGI("%s deathview: James's health is gone: %s", TAG, on ? "the view rides his head, his own arms are shown" : "left to the game (switched off)");
+    if (what == DeathWatch::DIED && say()) LOGI("%s deathview: James's health is gone: %s", TAG, on ? "the view rides his head, nothing of him is drawn" : "left to the game (switched off)");
     if (what == DeathWatch::BLACK_NOW && on) {
         g_black = cutscreen::fade(0.0f, 1.0f, settings::DEATH_BLACK_S, true);
         g_alive_s = g_up_since = 0.0f;

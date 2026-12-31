@@ -530,7 +530,7 @@ bool pickup_running() {
     return exe != nullptr && *exe != nullptr && ue::alive(*exe);
 }
 void given_tick(float delta) {
-    if ((g_given_look += delta) < settings::GIVEN_GUN_LOOK_S) return;
+    if ((g_given_look += delta) < (g_given_gun >= 0 ? 0.0f : settings::GIVEN_GUN_LOOK_S)) return;
     const float dt = g_given_look;
     g_given_look = 0.0f;
     // a save fills the bag a moment after its James is there: what comes in that time was his already

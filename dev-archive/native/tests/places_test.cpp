@@ -51,7 +51,7 @@ int main() {
         check(parse("id=PL-1 what=enemy kind=mannequin where=1,2,3\n").places.size() == 1, "PL-1 is an id");
     }
     {   // words that are not known refuse the line, each with its reason
-        check(has(parse("id=PL-003 what=door kind=mannequin where=1,2,3\n"), "is not enemy, item or move"), "an unknown what");
+        check(has(parse("id=PL-003 what=door kind=mannequin where=1,2,3\n"), "is not enemy, item, move or remove"), "an unknown what");
         check(has(parse("id=PL-003 what=enemy kind=nurse where=1,2,3\n"), "is not known for enemy"), "an unknown kind");
         check(has(parse("id=PL-003 what=item kind=mannequin where=1,2,3\n"), "is not known for item"), "a kind of the other what");
         check(has(parse("id=PL-003 what=enemy kind=mannequin\n"), "no where"), "no place");
@@ -62,12 +62,12 @@ int main() {
         check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 colour=red\n"), "'colour' is not known"), "an unknown word");
         check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 loose\n"), "not a word=value pair"), "a word with no value");
         check(has(parse("id=PL-003 what=enemy kind=mannequin where=1,2,3 keep=alive\n"), "is not killed"), "an unknown keep");
-        check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 gone=never\n"), "is not owned:<item>"), "an unknown gone");
+        check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 gone=never\n"), "is not taken or owned:<item>"), "an unknown gone");
         check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 rounds=-4\n"), "rounds"), "rounds below nothing");
         check(has(parse("id=PL-003 what=item kind=handgun where=1,2,3 loaded=100\n"), "loaded"), "more in the gun than any gun holds");
     }
     {   // wake words
-        for (const char* w : {"wake=door:x", "wake=look:0", "wake=look:2:0", "wake=look:2:15:1", "wake=look:", "wake=close:near", "wake=close:100:2", "wake=near", "wake=near:gun:150", "wake=near:me:x", "wake=hurt:2", "wake=hurt,,look:1"}) {
+        for (const char* w : {"wake=door:x", "wake=look:0", "wake=look:2:0", "wake=look:2:15:0", "wake=look:2:15:x", "wake=look:2:15:250:1", "wake=look:", "wake=close:near", "wake=close:100:2", "wake=near", "wake=near:gun:150", "wake=near:me:x", "wake=hurt:2", "wake=hurt,,look:1"}) {
             const List l = parse(std::string("id=PL-003 what=enemy kind=mannequin where=1,2,3 ") + w + "\n");
             check(l.places.empty() && has(l, "wake word"), w);
         }
@@ -100,8 +100,22 @@ int main() {
         check(ok.places.size() == 1 && ok.refused.empty() && ok.places[0].was[1] == 30717 && ok.places[0].where[1] == 30750 && ok.places[0].facing == -100, "a move: from where, to where");
         check(has(parse("id=PL-003 what=move kind=medbox where=1,2,3\n"), "a move needs was=x,y,z"), "a move without the game's place is refused");
         check(has(parse("id=PL-003 what=move kind=medbox was=1,2 where=1,2,3\n"), "is not three numbers"), "a broken place is refused");
-        check(has(parse("id=PL-003 what=item kind=handgun was=1,2,3 where=1,2,3\n"), "only a move has a was"), "an item has no place of the game's");
+        check(has(parse("id=PL-003 what=item kind=handgun was=1,2,3 where=1,2,3\n"), "only a move or a remove has a was"), "an item has no place of the game's");
         check(has(parse("id=PL-003 what=move kind=handgun was=1,2,3 where=1,2,3\n"), "is not known for move"), "a kind that cannot be moved");
+    }
+    {   // b227 (SH2-198): the med box out, a drink in the desk's drawer; the look that counts only from near (SH2-149)
+        const List r = parse("id=PL-004 what=remove kind=medbox was=-10038,30717,93 job=SH2-198\n");
+        check(r.places.size() == 1 && r.refused.empty() && r.places[0].was[0] == -10038 && r.places[0].where[1] == 30717, "a remove: the game's place, which is also how near James has to be");
+        check(has(parse("id=PL-004 what=remove kind=medbox\n"), "a remove needs was=x,y,z"), "a remove without a place is refused");
+        check(has(parse("id=PL-004 what=remove kind=medbox was=1,2,3 where=4,5,6\n"), "a remove has no where"), "a remove puts nothing anywhere");
+        check(has(parse("id=PL-004 what=remove kind=drink was=1,2,3\n"), "is not known for remove"), "a kind that cannot be taken out");
+        const List d = parse("id=PL-005 what=item kind=drink where=-9612,30981.5,70 in=-9612.5,30989,71.4 pose=lying gone=taken\n");
+        check(d.places.size() == 1 && d.refused.empty() && d.places[0].in_drawer && d.places[0].in[2] == 71.4 && d.places[0].where[1] == 30981.5 && d.places[0].gone == "taken", "a drink in a drawer, gone once taken");
+        check(!parse("id=PL-002 what=item kind=handgun where=1,2,3\n").places[0].in_drawer, "without in= it lies in the open");
+        check(has(parse("id=PL-005 what=item kind=drink where=1,2,3 in=1,2\n"), "its in '1,2' is not three numbers"), "a broken drawer place is refused");
+        check(has(parse("id=PL-005 what=enemy kind=mannequin where=1,2,3 in=1,2,3\n"), "only an item lies in a drawer"), "no mannequin in a drawer");
+        const List near = parse("id=PL-001 what=enemy kind=mannequin where=1,2,3 wake=look:2.5:15:250,look\n");
+        check(near.places.size() == 1 && near.places[0].wakes[0].within == 250 && near.places[0].wakes[0].degrees == 15 && near.places[0].wakes[1].within == 0, "a look with its own distance; without one from anywhere");
     }
     {   // the dev commands
         check(parse_command("").kind == Command::NONE && parse_command("  \n").kind == Command::NONE, "an empty command file");

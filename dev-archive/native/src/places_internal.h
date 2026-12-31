@@ -42,4 +42,16 @@ void list_changed(const List& list);
 std::string status(const Place& p);
 } // namespace move
 
+namespace remove {   // places_remove.cpp: a thing of the game's own, taken out of sight and reach with what lies in it
+void tick(float delta, const List& list);
+void list_changed(const List& list);
+std::string status(const Place& p);
+} // namespace remove
+
+namespace drawer {   // places_drawer.cpp: the game's own drawers, and a thing of ours in one
+API::UObject* at(const double where[3]);                              // the drawer standing there, or null
+bool place_now(API::UObject* drawer, const Place& p, ue::Vec3& out);  // where p lies with the drawer as it stands now
+std::string hang(API::UObject* drawer, API::UObject* item);           // hung on its moving part, the game's own way; what came of it, for the log
+} // namespace drawer
+
 } // namespace sh2vr::places

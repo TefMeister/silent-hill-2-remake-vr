@@ -36,6 +36,8 @@ constexpr const wchar_t* PLACES_ITEM_ASSET = L"/Game/Game/Gameplay/Interactions/
 constexpr const wchar_t* PLACES_ITEM_TABLE = L"DataTable /Game/Game/Gameplay/Data/Items/Items_DT.Items_DT";
 constexpr const wchar_t* PLACES_MEDBOX_ASSET = L"/Game/Game/Gameplay/Interactions/Items/Containers/Instances/ItemsContainer_FirstAidKit_BP.ItemsContainer_FirstAidKit_BP_C";   // the med box (places_move.cpp)
 constexpr double PLACES_MOVE_SAME_CM = 5.0;      // a thing of the game's this near the place its line names is that thing
+constexpr double PLACES_REMOVE_NEAR_CM = 60.0;   // the med box to take out: a save made with b216 to b226 holds it 35 cm from the game's place
+constexpr const wchar_t* PLACES_DRAWER_ASSET = L"/Game/Game/Gameplay/Interactions/InteractiveFurniture/Drawers/InteractiveDrawer_Base_ABP.InteractiveDrawer_Base_ABP_C";   // every drawer of the game is one
 constexpr const wchar_t* PLACES_SLEEP_REASON = L"sh2vr-places";   // the reason handed to the controller's DisableBehaviorTree / EnableBehaviorTree
 
 } // namespace sh2vr::settings

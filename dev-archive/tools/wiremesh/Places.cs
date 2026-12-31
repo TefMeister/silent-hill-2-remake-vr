@@ -46,7 +46,7 @@ static class Places {
                     var c = root != null && !root.IsNull && root.TryLoad(out var r0) && r0 != null ? r0 : e;
                     var t = World(c);
                     var r = t.Rotator();
-                    var text = Newtonsoft.Json.JsonConvert.SerializeObject(e.Properties.Where(p => !p.Name.Text.StartsWith("UCS") && p.Name.Text != "BlueprintCreatedComponents").Select(p => p.Name.Text + "=" + p.Tag?.ToString()));
+                    var text = Newtonsoft.Json.JsonConvert.SerializeObject(e.Properties.Where(p => !p.Name.Text.StartsWith("UCS") && p.Name.Text != "BlueprintCreatedComponents").Select(p => { var s = p.Tag?.ToString() ?? ""; return p.Name.Text + "=" + (s.Contains("FStructFallback") ? Newtonsoft.Json.JsonConvert.SerializeObject(p.Tag) : s); }));
                     lines.Add(string.Format(Inv, "{0}|{1}|{2}|{3}|{4:0.#} {5:0.#} {6:0.#}|{7:0.#}|{8:0.##} {9:0.##} {10:0.##}|{11}",
                         level, type, e.Outer?.Name, e.Name, t.Translation.X, t.Translation.Y, t.Translation.Z, r.Yaw, t.Scale3D.X, t.Scale3D.Y, t.Scale3D.Z, text.Substring(0, Math.Min(9000, text.Length))));
                 }

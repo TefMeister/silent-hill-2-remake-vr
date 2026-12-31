@@ -6,8 +6,8 @@
 //   close:<cm>          the same round the enemy itself: its own attack radius (Tefa 2026-12-29: inside it attacks, outside it
 //                       stays hidden). Measured flat, over the floor, so the number means what it says to somebody standing there;
 //                       a floor above or below does not count (PLACES_CLOSE_HEIGHT_CM)
-//   look:<s>[:<deg>]    the middle of the view within <deg> of its chest with nothing in between, seconds added up; looking away
-//                       only stops the count
+//   look:<s>[:<deg>[:<cm>]]  the middle of the view within <deg> of its chest with nothing in between, seconds added up; looking away
+//                       only stops the count. With <cm>: only while the head is that near it
 //   hurt                its health is below the highest it had while asleep
 #pragma once
 
@@ -48,9 +48,10 @@ inline double look_deg(const Seen& s) {
     for (int i = 0; i < 3; ++i) dot += s.fwd[i] * (c[i] - s.head[i]) / d;
     return std::acos(dot > 1.0 ? 1.0 : dot < -1.0 ? -1.0 : dot) * 180.0 / 3.14159265358979323846;
 }
+inline bool near_enough(const Wake& w, const Seen& s) { return w.within <= 0.0 || air_cm(s.head, s.me) <= w.within; }
 // is the line to its chest worth asking the game for? (a look word on the line, and the angle right)
 inline bool wants_line(const Place& p, const Seen& s) {
-    for (const Wake& w : p.wakes) if (w.kind == Wake::LOOK && look_deg(s) <= w.degrees) return true;
+    for (const Wake& w : p.wakes) if (w.kind == Wake::LOOK && look_deg(s) <= w.degrees && near_enough(w, s)) return true;
     return false;
 }
 
@@ -77,7 +78,7 @@ inline std::string check(const Place& p, const List& list, const Seen& s, double
                 why = b;
             }
         } else if (w.kind == Wake::LOOK) {
-            if (!s.clear || look_deg(s) > w.degrees) continue;
+            if (!s.clear || look_deg(s) > w.degrees || !near_enough(w, s)) continue;
             if (!counted) { c.look_s += dt; counted = true; }
             if (c.look_s < w.value || !why.empty()) continue;
             std::snprintf(b, sizeof b, "LOOKED AT for %.1f s in all (limit %.1f, within %.0f degrees; now %.1f)", c.look_s, w.value, w.degrees, look_deg(s));

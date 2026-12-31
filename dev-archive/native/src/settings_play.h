@@ -80,7 +80,25 @@ constexpr int DEATH_LOG_MAX = 80;
 
 // ---- a gun just picked up goes into the hand (holsters.cpp + gungiven.h, SH2-206, b226) ----
 constexpr const wchar_t* GIVEN_GUN_ROWS[] = {L"Pistol", L"Shotgun", L"Rifle"};   // the game's rows, as in HOLSTER_SPOTS
-constexpr float GIVEN_GUN_LOOK_S = 0.2f;         // how often James's bag is asked
+constexpr float GIVEN_GUN_LOOK_S = 0.05f;        // how often James's bag is asked (b227: 0.2 before; every picture while a gun is owed)
+// b227 [ID SH2-206]: the picked-up gun's model stays in the hand until the real one is there (heldover.cpp)
+constexpr double HELDOVER_MOVED_CM = 1.0;        // it has left its place
+constexpr double HELDOVER_HAND_CM = 35.0;        // ... and is this near a hand's bone
+constexpr double HELDOVER_STEADY_CM = 1.0;       // ... and rides with it: it moved less than this against the hand in one picture
+constexpr float HELDOVER_MAX_S = 3.0f;           // no real gun by then: the copy goes, the hand opens
+constexpr const wchar_t* HELDOVER_BONE_L = L"hand_l_bn";
+constexpr const wchar_t* HELDOVER_BONE_R = L"hand_r_bn";
+// b227 [ID SH2-205] (Tefa: "when he dies, the body must dissapear completely with hands too"): what is still on show at a death is looked
+// for this long after it (deathhide.cpp)
+constexpr float DEATH_HIDE_AT_S[] = {0.0f, 0.1f, 0.3f, 1.0f, 2.0f, 3.5f};
+constexpr int DEATH_HIDE_NAMED = 12;             // so many of them by name in the log
+// b227 [ID SH2-036]: the game's hurt colour, blur and red cross held at what they are at full health (hurtfx.cpp)
+constexpr bool HURTFX_OFF = true;
+constexpr const wchar_t* HURTFX_KEEP_FILE = L"sh2vr_hurtcolour_on.txt";   // present = the game's own hurt colour stays (looked for with each new James)
+constexpr float HURTFX_FULL_HEALTH = 100.0f;     // at and over this the game itself has them all at 0 [measured 2026-12-31]
+constexpr float HURTFX_AFTER_S = 3.0f;           // healed: held on while the game lets them run down
+constexpr float HURTFX_SAY_S = 20.0f;
+constexpr int HURTFX_LOG_MAX = 30;
 constexpr float GIVEN_GUN_SETTLE_S = 3.0f;      // a new James this long: what his save puts in the bag is no gift
 constexpr float GIVEN_GUN_TRY_S = 3.0f;          // the game may refuse the draw while the pick-up still runs: asked again this long, counted only while nothing of the game's is in the way
 

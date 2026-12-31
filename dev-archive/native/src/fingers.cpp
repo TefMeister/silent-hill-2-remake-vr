@@ -30,6 +30,8 @@ std::vector<Handler> g_handlers;
 std::map<std::string, std::map<std::string, bool>> g_states;   // animStates[animID][animName]
 std::map<std::string, Lerp> g_lerps;                           // lerpList[animID.."-"..animName]
 std::string g_last_grip[2] = {"?", "?"};                       // what the bridge last said each hand holds
+std::string g_lent[2];                                         // b227 [ID SH2-206]: a grip lent to a hand the pack still calls empty
+float g_lent_s[2] = {0.0f, 0.0f};
 int g_last_montage = -1;
 
 const char* hand_str(Hand h) { return h == LEFT ? "left" : "right"; }
@@ -149,10 +151,15 @@ std::vector<std::string> unique_targets() {   // forEachUniqueTarget
 
 // getAttachmentStateAndExtension, from the bridge's word for the hand: "-" nothing held, "+" the default grip,
 // else the grip animation's name ("pistol" -> "_pistol")
-bool held(Hand hand, std::string& ext) {
+bool silent(const std::string& g) { return g.empty() || g == "-" || g == "attachment_none"; }
+std::string grip_of(Hand hand) {
     const std::string g = hand == LEFT ? bridge::grip_left() : bridge::grip_right();
+    return silent(g) && !g_lent[hand].empty() ? g_lent[hand] : g;
+}
+bool held(Hand hand, std::string& ext) {
+    const std::string g = grip_of(hand);
     ext.clear();
-    if (g.empty() || g == "-" || g == "attachment_none") return false;
+    if (silent(g)) return false;
     if (g != "+") ext = "_" + g;
     return true;
 }
@@ -240,8 +247,10 @@ void tick(float delta) {
     if (g_handlers.empty()) return;
     // a hand's held weapon changed (the pack's attachments module decided it), or a montage ended: re-pose
     for (int hi = LEFT; hi <= RIGHT; ++hi) {
-        const std::string g = hi == LEFT ? bridge::grip_left() : bridge::grip_right();
-        if (g != g_last_grip[hi]) { g_last_grip[hi] = g; update_state((Hand)hi); }
+        if (!g_lent[hi].empty() && ((g_lent_s[hi] -= delta) <= 0.0f || !silent(hi == LEFT ? bridge::grip_left() : bridge::grip_right()))) g_lent[hi].clear();
+        const std::string g = grip_of((Hand)hi);
+        // a lent grip every picture: a move of the game's that drives the arms opens the hand again (ik.cpp copies its pose just before this)
+        if (g != g_last_grip[hi] || !g_lent[hi].empty()) { g_last_grip[hi] = g; update_state((Hand)hi); }
     }
     if (bridge::montage_count() != g_last_montage) {
         g_last_montage = bridge::montage_count();
@@ -262,6 +271,8 @@ void tick(float delta) {
 }
 
 bool exists() { return !g_handlers.empty(); }
+
+void lend_grip(Hand hand, const char* word, float seconds) { g_lent[hand] = word != nullptr ? word : ""; g_lent_s[hand] = seconds; }
 
 void hold_pose(Hand hand, const std::string& pose_id) {
     const std::string hs = hand_str(hand);

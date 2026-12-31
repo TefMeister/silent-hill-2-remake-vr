@@ -84,6 +84,19 @@ int main() {
         const List all = list_of("near:PL-002:150,look:2.5,hurt,close:100");
         check(once(all, at(-10050, 30640)).find("NEAR PL-002") == 0, "the design's line at the desk: near the gun comes first");
     }
+    {   // b227: the look counts only from near (Tefa, b226: woken from 7 m, "not hiding", long before he was at the gun)
+        const List l = list_of("look:2.5:15:250");
+        Seen far = at(-9965, 30240); far.clear = true; look_at(far, -10055, 30815, 136);
+        Count c; std::string why;
+        check(!wake::wants_line(*l.find("PL-001"), far), "from 6 m the line to it is not even asked for");
+        for (int i = 0; i < 100 && why.empty(); ++i) why = wake::check(*l.find("PL-001"), l, far, 0.1, c);
+        check(why.empty() && c.look_s == 0.0, "looked at from 6 m for ten seconds: it stays hidden, nothing is counted");
+        Seen near = at(-10000, 30640); near.clear = true; look_at(near, -10055, 30815, 136);
+        check(wake::wants_line(*l.find("PL-001"), near), "from 2 m the line is asked for");
+        int looks = 0;
+        for (; looks < 100 && why.empty(); ++looks) why = wake::check(*l.find("PL-001"), l, near, 0.1, c);
+        check(why.find("LOOKED AT") == 0 && looks >= 25 && looks <= 26, "looked at from 2 m for 2.5 s: it wakes");
+    }
     std::printf("wakerule: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail != 0;
 }

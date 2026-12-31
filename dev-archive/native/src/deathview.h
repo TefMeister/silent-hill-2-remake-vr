@@ -19,9 +19,12 @@
 // NOT known until it has run: whether the eye bones follow the fall to the floor, and whether DEATH_BLACK_AT_S fits every death.
 #pragma once
 
+#include "common.h"
+
 namespace sh2vr::deathview {
 
 void tick(float delta);   // game thread, after firstperson::tick, BEFORE traversalview::tick
+API::UObject* health_part();   // the living or dying James's health part, or null until it is found (hurtfx.cpp)
 bool dying();             // this James's health is gone and he is still there
 void on_pre_view(int view_index, void* position, void* rotation, bool is_double);   // FIRST of the pre-view steps
 

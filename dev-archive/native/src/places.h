@@ -6,11 +6,16 @@
 //   id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand wake=near:PL-002:150,look:2.5,hurt,close:100 keep=killed map=<level> job=SH2-149
 //   id=PL-002 what=item  kind=handgun   where=-10050,30670,91  facing=0   pose=lying loaded=7 rounds=0 gone=owned:handgun map=<level> job=SH2-151
 //   id=PL-003 what=move  kind=medbox    was=-10038,30717,93 where=-10048,30750,93 facing=-100 map=<level> job=SH2-198
+//   id=PL-004 what=remove kind=medbox   was=-10038,30717,93 map=<level> job=SH2-198
+//   id=PL-005 what=item  kind=drink     where=-9612,30981.5,70 in=-9612.5,30989,71.4 pose=lying gone=taken map=<level> job=SH2-198
 //
-// was: only for what=move, a thing the GAME put there: the place it stands at in the game (places_move.cpp).
+// was: for what=move and what=remove, a thing the GAME put there: the place it stands at in the game (places_move.cpp, places_remove.cpp).
+// in: the thing lies in the game's own drawer that stands THERE (places_drawer.cpp); where = its place while that drawer is OPEN.
+// gone: owned:<item> = not there while James owns one (a gun) | taken = once taken it never lies there again, kept by the save (a drink).
 // id: its own series, PL-001 upward, never used twice. A line without an id, with a badly made one, or with one already used
 // is REFUSED BY NAME (a log line; tests/places_test.cpp), so nothing sits in the list unnamed (Tefa's rule of 2026-12-25).
-// wake: near:<id or me>[:<cm>] (the player near another placed thing, or near this one) | look[:<seconds>[:<degrees>]] | hurt |
+// wake: near:<id or me>[:<cm>] (the player near another placed thing, or near this one) | look[:<seconds>[:<degrees>[:<cm>]]] (cm: only
+// a look from this near counts; left out = from anywhere) | hurt |
 // close[:<cm>] (its own ATTACK RADIUS, Tefa 2026-12-29: inside it the enemy attacks, outside it stays hidden). A number left out
 // is the default of settings_places.h; the line's own number rules. The rule itself: wakerule.h.
 // Only in The Twisted Nightmare (gameprofile). This header is pure: no game, no UEVR. The live part is places.cpp.
@@ -31,12 +36,15 @@ struct Wake {
     std::string of;       // NEARBY (not NEAR: a word of windows.h): the id of the thing the player must come near, or "me"
     double value = 0.0;   // NEARBY / CLOSE: cm; LOOK: seconds
     double degrees = settings::PLACES_LOOK_DEG;   // LOOK: how far the middle of the view may be off its chest
+    double within = 0.0;  // LOOK: only from this near, cm; 0 = from anywhere (Tefa, b226: it woke from 7 m, long before he was at the gun)
 };
 
 struct Place {
     std::string id, what, kind, pose, map, job, keep, gone;
     double where[3] = {0, 0, 0};
-    double was[3] = {0, 0, 0};   // what=move: where the game has it
+    double was[3] = {0, 0, 0};   // what=move, remove: where the game has it
+    double in[3] = {0, 0, 0};    // the game's drawer it lies in
+    bool in_drawer = false;
     double facing = 0.0;
     int rounds = 0;   // into the bag with it
     int loaded = 0;   // in the gun itself
@@ -87,8 +95,8 @@ inline bool one_of(const std::string& s, std::initializer_list<const char*> word
 } // namespace detail
 
 // the words the code knows so far; a word not in these tables refuses the line (so a typing mistake cannot place nothing in silence)
-inline bool known_what(const std::string& s) { return detail::one_of(s, {"enemy", "item", "move"}); }
-inline bool known_kind(const std::string& what, const std::string& s) { return what == "enemy" ? detail::one_of(s, {"mannequin"}) : what == "move" ? detail::one_of(s, {"medbox"}) : detail::one_of(s, {"handgun"}); }
+inline bool known_what(const std::string& s) { return detail::one_of(s, {"enemy", "item", "move", "remove"}); }
+inline bool known_kind(const std::string& what, const std::string& s) { return what == "enemy" ? detail::one_of(s, {"mannequin"}) : what == "move" || what == "remove" ? detail::one_of(s, {"medbox"}) : detail::one_of(s, {"handgun", "drink"}); }
 inline bool known_pose(const std::string& s) { return detail::one_of(s, {"stand", "hide", "lying"}); }
 
 inline bool parse_wake(const std::string& text, std::vector<Wake>& out, std::string& why) {
@@ -97,10 +105,10 @@ inline bool parse_wake(const std::string& text, std::vector<Wake>& out, std::str
         Wake w;
         const auto num = [&part](size_t i, double fallback, double& v) { v = fallback; return part.size() <= i || (detail::number(part[i], v) && v > 0); };   // left out = the default
         if (part[0] == "hurt" && part.size() == 1) w.kind = Wake::HURT;
-        else if (part[0] == "look" && part.size() <= 3 && num(1, settings::PLACES_LOOK_S, w.value) && num(2, settings::PLACES_LOOK_DEG, w.degrees)) w.kind = Wake::LOOK;
+        else if (part[0] == "look" && part.size() <= 4 && num(1, settings::PLACES_LOOK_S, w.value) && num(2, settings::PLACES_LOOK_DEG, w.degrees) && num(3, 0.0, w.within)) w.kind = Wake::LOOK;
         else if (part[0] == "close" && part.size() <= 2 && num(1, settings::PLACES_CLOSE_CM, w.value)) w.kind = Wake::CLOSE;
         else if (part[0] == "near" && (part.size() == 2 || part.size() == 3) && (part[1] == "me" || detail::good_id(part[1])) && num(2, settings::PLACES_NEAR_CM, w.value)) { w.kind = Wake::NEARBY; w.of = part[1]; }
-        else { why = "its wake word '" + detail::trim(raw) + "' is not one of near:<id or me>[:<cm>], look[:<seconds>[:<degrees>]], hurt, close[:<cm>]"; return false; }
+        else { why = "its wake word '" + detail::trim(raw) + "' is not one of near:<id or me>[:<cm>], look[:<seconds>[:<degrees>[:<cm>]]], hurt, close[:<cm>]"; return false; }
         out.push_back(w);
     }
     return true;
@@ -142,6 +150,11 @@ inline List parse(const std::string& text) {
                 if (xyz.size() != 3 || !detail::number(xyz[0], p.was[0]) || !detail::number(xyz[1], p.was[1]) || !detail::number(xyz[2], p.was[2])) { why = "its was '" + value + "' is not three numbers x,y,z"; break; }
                 has_was = true;
             }
+            else if (key == "in") {
+                const auto xyz = detail::split(value, ',');
+                if (xyz.size() != 3 || !detail::number(xyz[0], p.in[0]) || !detail::number(xyz[1], p.in[1]) || !detail::number(xyz[2], p.in[2])) { why = "its in '" + value + "' is not three numbers x,y,z"; break; }
+                p.in_drawer = true;
+            }
             else if (key == "where") {
                 const auto xyz = detail::split(value, ',');
                 if (xyz.size() != 3 || !detail::number(xyz[0], p.where[0]) || !detail::number(xyz[1], p.where[1]) || !detail::number(xyz[2], p.where[2])) { why = "its where '" + value + "' is not three numbers x,y,z"; break; }
@@ -155,15 +168,18 @@ inline List parse(const std::string& text) {
             if (p.id.empty()) why = "it has no id (every placed thing needs its own, PL-001 upward)";
             else if (!detail::good_id(p.id)) why = "its id '" + p.id + "' is not PL- and a number";
             else if (list.find(p.id) != nullptr) why = "the id " + p.id + " is already used by line " + std::to_string(list.find(p.id)->line);
-            else if (!known_what(p.what)) why = "its what '" + p.what + "' is not enemy, item or move";
+            else if (!known_what(p.what)) why = "its what '" + p.what + "' is not enemy, item, move or remove";
             else if (!known_kind(p.what, p.kind)) why = "the kind '" + p.kind + "' is not known for " + p.what;
-            else if (!has_where) why = "it has no where=x,y,z";
-            else if ((p.what == "move") != has_was) why = has_was ? "only a move has a was=x,y,z" : "a move needs was=x,y,z, where the game has it";
+            else if (p.what == "remove" && has_where) why = "a remove has no where, only was=x,y,z";
+            else if (p.what != "remove" && !has_where) why = "it has no where=x,y,z";
+            else if ((p.what == "move" || p.what == "remove") != has_was) why = has_was ? "only a move or a remove has a was=x,y,z" : "a " + p.what + " needs was=x,y,z, where the game has it";
+            else if (p.in_drawer && p.what != "item") why = "only an item lies in a drawer";
             else if (!p.pose.empty() && !known_pose(p.pose)) why = "its pose '" + p.pose + "' is not stand, hide or lying";
             else if (!p.keep.empty() && p.keep != "killed") why = "its keep '" + p.keep + "' is not killed";
-            else if (!p.gone.empty() && p.gone.compare(0, 6, "owned:") != 0) why = "its gone '" + p.gone + "' is not owned:<item>";
+            else if (!p.gone.empty() && p.gone != "taken" && p.gone.compare(0, 6, "owned:") != 0) why = "its gone '" + p.gone + "' is not taken or owned:<item>";
         }
         if (!why.empty()) { list.refused.push_back(name + " refused: " + why); continue; }
+        if (p.what == "remove") for (int i = 0; i < 3; ++i) p.where[i] = p.was[i];   // for "how near is James"
         list.places.push_back(p);
     }
     // a wake that points at a thing the list does not have: that line is taken out too, by name (it could never wake)

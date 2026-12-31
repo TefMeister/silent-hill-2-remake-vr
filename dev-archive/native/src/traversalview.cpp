@@ -11,6 +11,7 @@
 #include <string>
 
 #include "common.h"
+#include "deathhide.h"
 #include "deathview.h"
 #include "deathwatch.h"
 #include "firstperson.h"
@@ -374,7 +375,7 @@ uint8_t g_tick_was = 255;
 void draw_body(bool draw, const char* why) {
     if (!ue::alive(g_body)) return;
     auto* opt = ue::prop<uint8_t>(g_body, L"VisibilityBasedAnimTickOption");
-    if (!draw && opt != nullptr) { g_tick_was = *opt; *opt = 0; }
+    if (!draw && opt != nullptr) { if (g_tick_was == 255) g_tick_was = *opt; *opt = 0; }   // b227: hidden twice (he dies in the middle of a move) keeps the first value
     const bool a = ue::call(g_body, L"SetVisibility", {draw, false});
     if (draw && opt != nullptr && g_tick_was != 255) { *opt = g_tick_was; g_tick_was = 255; }
     g_hidden = !draw; g_check = true;
@@ -427,6 +428,7 @@ void forget(const char* why) {
     if (say()) LOGI("%s traversalview: forgotten: %s (a %s was %s)", TAG, why, kind_name(g_kind), g_riding ? "ridden" : "playing");
     g_in = g_hidden = g_riding = g_returning = g_own = g_check = g_ride_proof = false;
     g_cam = g_body = g_arm = g_ride_pawn = g_spot = g_closed = g_probe_cam = nullptr;
+    deathhide::end();
     g_probe_left = 0; g_quiet = 0.0f; g_kind = 0; g_own_body_wait = 0.0f; g_tick_was = 255;
 }
 
@@ -434,7 +436,7 @@ bool in_traversal() { return g_in; }
 bool riding_death() { return g_riding && g_kind == DEATH; }
 bool own_body() { return g_in && g_own && g_mode != 0 && firstperson::on(); }
 bool body_drawn() { return !g_hidden; }
-bool arms_hidden() { return ((g_in && g_own) || ((g_in || g_returning) && g_hide_arms)) && g_mode != 0 && firstperson::on(); }   // b132: own-body moves give the VR arms back when the move is over
+bool arms_hidden() { return ((g_in && (g_own || g_kind == DEATH)) || ((g_in || g_returning) && g_hide_arms)) && g_mode != 0 && firstperson::on(); }   // b132: own-body moves give the VR arms back when the move is over
 
 // b099 (2026-12-18, row SH2-071, Tefa on b097: "i'm going through the left side of the wall again"): where the head stands
 // against the room's centre point when a move begins. In a move the view is the place between James's eyes PLUS this:
@@ -452,6 +454,7 @@ void tick(float delta) {
     g_frame = delta; g_frame_ms = delta * 1000.0f;
     if ((g_in || g_riding || g_returning) && g_whose.o != nullptr && (g_whose.get() == nullptr || g_whose.o != API::get()->get_local_pawn(0))) forget("another James, or none");
     ride_frame();
+    deathhide::tick(delta);
     probe();
     g_since += delta;
     if (g_since < settings::TRAVERSAL_VIEW_CHECK_S && !(deathview::dying() && !(g_in && g_kind == DEATH))) return;   // a death is taken up in the first tick
@@ -479,8 +482,9 @@ void tick(float delta) {
             if (g_mode != 0 && firstperson::on()) {
                 auto** b = ue::prop<API::UObject*>(pawn, L"Mesh");
                 g_body = b != nullptr && ue::alive(*b) ? *b : nullptr;
-                if (g_own && !(g_own_on && k >= 1 && k <= DEATH)) { g_own = false; james_arms(false, false); }   // a squeeze right after a vault's glide back
-                if (g_own_on && k >= 1 && k <= DEATH) own_begin(kind_name(k));   // b131 [ID SH2-088] vaults and climbs, b133 [ID SH2-093] squeezes and crawls too (Tefa: "can you do the same for squeeze and crawl as well?"): in James's own body
+                if (g_own && (k == DEATH || !(g_own_on && k >= 1 && k < DEATH))) { g_own = false; g_own_body_wait = 0.0f; james_arms(false, false); }   // a squeeze right after a vault's glide back
+                if (k == DEATH) { draw_body(false, kind_name(k)); deathhide::begin(pawn); }   // b227 [ID SH2-205] Tefa: no body, no arms, no hands, to the end
+                else if (g_own_on && k >= 1 && k < DEATH) own_begin(kind_name(k));   // b131 [ID SH2-088] vaults and climbs, b133 [ID SH2-093] squeezes and crawls too (Tefa: "can you do the same for squeeze and crawl as well?"): in James's own body
                 else if (g_hide_body) draw_body(false, kind_name(k));
                 g_kind = k; g_ride_pawn = pawn;
                 if (g_mode == 2) { if (g_riding) g_returning = false; else ride_begin(pawn); }
@@ -495,6 +499,7 @@ void tick(float delta) {
     g_probe_cam = g_cam; probe_start("after the move ended", settings::TRAVERSAL_VIEW_PROBE_FRAMES);
     if (g_riding && g_blend_s > 0.0f) { g_returning = true; g_return_wait = 0.0f; g_return_t = 0.0f; }
     else ride_end();
+    deathhide::end();
     if (g_hidden) draw_body(true, "the move is over");
     else if (say()) LOGI("%s traversalview: the move is over", TAG);
 }

@@ -198,3 +198,18 @@ y -64.2..5.1, z -7.9..7.9, its floor about -4.6..-4.3.
   setting, so it does not belong in the list of `screenfx.cpp`.
 - It also blurs the view outwards from 82 health down (`RadialBlurForce`): a second screen effect we did not know was on.
 - Where the material is blended in was not found: no post-process volume or camera holds it `[measured: 0 found]`.
+
+**Added after the scripts were read step by step** (`wiremesh script`, a new mode: a game script's functions in order, from the paks, no game) `[inferred-static]`:
+- The drawer: `SetupAttachedItems` collects the pickups attached to it, `RefreshAttachedItems` follows; only its `Mesh` part moves, by world place between `ClosedPivot` and `OpenedPivot`; `WasOpened` is its saved state.
+- The drink's row `HealthDrink` is confirmed from the levels: the kitchen drawer's own pickup `ItemBase_BP_C_1` names it `[measured, level files]`; the med box's `ItemBase_BP_C_4` names `Syringe`.
+
+## 17. b227 and b228 built, b228 installed `[compile-verified; 50 number test programs pass; NOT RUN in the game]`
+
+b227 was never worn: before anyone did, its hurt-colour part was found to take the first picture effect of James's health part, whichever that was; b228 picks `PostprocessingDamage_Heavy` by name and logs any other.
+- **SH2-206, the gun stays in the hand** (`heldover.h` the rule, `heldover.cpp`): once the pickup has left its place, is within 35 cm of a hand's bone and rides with it, a copy of its model hangs on the VR hand and the pickup's own is hidden, until the real gun is on show in the hand or 3 s have passed.
+  Broken off: the pickup shows itself again. The right hand is lent the pistol grip meanwhile (`fingers::lend_grip`). James's bag is looked at every picture while a gun is owed (0.2 s before). Log: `heldover:`.
+- **SH2-205, nothing of James at death** (`deathhide.cpp`, `traversalview.cpp`): his body and our arms are not drawn from the first picture; every other mesh on him or the controllers is switched off with its shadow, looked for again at 0.1, 0.3, 1, 2 and 3.5 s, each named in the log (`deathhide:`). Lights stay.
+- **SH2-198** (`places_remove.cpp`, `places_drawer.cpp`): the med box with its syringe hidden and out of reach (PL-004); a health drink in the other desk's drawer, taken once per save (PL-005). PL-003 is out of the list.
+  Open question for the game itself: the syringe is no longer to be had in this room; whether a later step needs it was not checked.
+- **SH2-036** (`hurtfx.cpp`): ten of the effect's numbers held at 0 right before each picture while he is hurt. Switch back: `sh2vr_hurtcolour_on.txt` in the profile. Log: `hurtfx:`, with what the game had put back and what was left.
+- **SH2-149**: looking wakes the mannequin only from within 2.5 m (PL-001 `look:2.5:15:250`). The hiding POSE is not built: it still stands upright.
