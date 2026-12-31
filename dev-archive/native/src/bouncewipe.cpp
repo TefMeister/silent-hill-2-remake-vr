@@ -36,6 +36,7 @@ alignas(16) const float NOUGHT_F[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 alignas(16) const uint32_t NOUGHT_W[4] = {0, 0, 0, 0};
 
 std::atomic<int> g_level{0};              // what the stand-in wipes (the render thread reads, the game thread sets)
+std::atomic<uint64_t> g_only{0};          // b225: not 0 = only the pictures whose bit is set (one bit a making call): the switch file named ONE picture
 std::atomic<unsigned> g_wiped{0};
 // one line a picture, said by the game thread: the render thread only notes what it saw the first time
 struct Seen { std::atomic<int> state{0}; int32_t w = 0, h = 0; uint8_t format = 0; kind::Kind kind = kind::Kind::LEAVE; };   // state: 0 not seen, 1 noted, 2 said
@@ -56,6 +57,8 @@ void* make_and_wipe(void* builder, uint64_t* description, const wchar_t* name, u
     if (picture == nullptr || description == nullptr || level <= 0) return picture;
     const int i = site_of(name);
     if (i < 0 || sites::SITES[i].level > level) return picture;
+    const uint64_t only = g_only.load(std::memory_order_relaxed);
+    if (only != 0 && (only & (1ull << i)) == 0) return picture;
     const uint8_t format = kind::format_of(description);
     const kind::Kind k = kind::kind_of(format);
     Seen& s = g_seen[i];
@@ -187,6 +190,23 @@ int asked() {
     return 0;
 }
 
+// b225 (2026-12-31, after the door test: level 3 is worse, which of its six pictures?): a picture's NAME in the switch file instead of a number
+// (as bouncewipe_sites.h spells it, e.g. TraceHit) = every call stood in, and only the picture(s) of that name wiped. Returns the bits, 0 = no name.
+uint64_t asked_only() {
+    const std::wstring file = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::BOUNCEWIPE_FILE;
+    HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    char buf[96] = {}; DWORD got = 0;
+    ReadFile(h, buf, sizeof buf - 1, &got, nullptr);
+    CloseHandle(h);
+    std::string name;
+    for (DWORD i = 0; i < got && static_cast<unsigned char>(buf[i]) > ' '; ++i) name += buf[i];
+    if (name.empty() || (name[0] >= '0' && name[0] <= '9')) return 0;
+    uint64_t bits = 0;
+    for (int i = 0; i < sites::COUNT; ++i) if (name == sites::SITES[i].name) bits |= 1ull << i;
+    return bits;
+}
+
 void say_seen() {
     for (int i = 0; i < sites::COUNT; ++i) {
         Seen& s = g_seen[i];
@@ -212,7 +232,13 @@ void tick(float delta) {
     g_since += delta;
     if (g_since < settings::BOUNCEWIPE_LOOK_S) return;
     g_since = 0.0f;
-    const int want = asked();
+    const uint64_t only = asked_only();
+    const int want = only != 0 ? 3 : asked();
+    if (only != g_only.load(std::memory_order_relaxed)) {
+        g_only.store(only, std::memory_order_relaxed);
+        if (only != 0) LOGI("%s bouncewipe: ONE picture by name: only the making call(s) with bits 0x%llX are wiped", TAG, static_cast<unsigned long long>(only));
+        else if (g_now > 0) LOGI("%s bouncewipe: no single picture named any more: back to levels", TAG);
+    }
     if (want == g_now) return;
     if (want > 0 && g_stub == nullptr) {
         if (!known()) { g_gave_up = true; LOGW("%s bouncewipe: the making calls or the engine's wipes are not the bytes this was found in (another game version): nothing touched", TAG); return; }

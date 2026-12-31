@@ -90,6 +90,7 @@ changed 9 s before each pass. Patches too BRIGHT by more than 6 %, in the 1st / 
 - The passes differ much by themselves (off: 0.1 to 5.5 % in the first picture), as note `2026-12-30` section 15 already said.
 - **Level 3 is worse than off in 5 of 6 pairs in the first picture (+4.6, +3.0, +2.2, -0.4, +0.2, +2.1) and settles more slowly: still 1.1 to 2.7 % too bright in the 24th
   picture in 4 of 6 passes, where off is at 0.0 to 0.3 in 5 of 6.** Levels 1 and 2 look like off (3 pairs each: too few to say more).
+- **`[disproved as stated 2026-12-31 evening, section 9]`: the reading below does not hold; in these rounds "off" always ran FIRST of its pair.**
 - Reading `[hypothesis]`: while James moves, something DOES read parts of the six ray-side pictures (`TraceRadiance`, `TraceHit`, the two aiming pictures, the ray list,
   the tile classes) that the frame's own passes did not fill. Left alone those parts hold what the same picture held a frame or two before, which is nearly right;
   wiped to nought they are plainly wrong, and the wall takes longer to come right. So the note of the morning was wrong to expect "no reader": there is one, in the
@@ -98,3 +99,35 @@ changed 9 s before each pass. Patches too BRIGHT by more than 6 %, in the 1st / 
 - Not done: which of the six pictures it is (the switch has no finer step yet: a file that names single pictures is the next small build); the walk to the garage gap
   (`walkburst.py`); the white dots; the pane for SH2-091.
 - The crash watch through this run of about 25 minutes on the real headset: nothing lost, nothing refused.
+
+## 9. The same test in shuffled order: wiped and unwiped passes cannot be told apart `[measured 2026-12-31 17:10 to 18:40, real headset on the desk, b225]`
+
+b225 = b224 + the switch file may name ONE picture (only that one is wiped). Tools: `doorbatch.py` (the states in a new order each round), `doorsum.py`; the passes:
+`dev-archive/recon/2026-12-31-b222-on-the-pretend-headset/door-by-name-first-round.txt` (4 rounds, off always first) and `door-batch-passes-rounds-1-to-6.txt` (6 rounds, shuffled).
+
+Patches too bright by more than 6 % in the first picture after the stop, mean of 6 shuffled rounds (median), and in the 24th picture:
+
+| state | picture 1 | picture 24 | worse / better than "off" of its round |
+| --- | --- | --- | --- |
+| off | 3.45 (2.25) | 0.60 | |
+| off, a second time in the round | 2.23 (1.60) | 0.33 | 3 / 3 |
+| level 3 (all six ray-side pictures) | 4.28 (4.10) | 0.95 | 4 / 2 |
+| `TraceRadiance` | 4.30 (4.80) | 0.80 | 3 / 3 |
+| `TraceHit` | 3.45 (4.00) | 0.85 | 4 / 2 |
+| `BRDFProbabilityDensityFunction` | 4.18 (3.45) | 0.88 | 3 / 3 |
+| `LightingProbabilityDensityFunction` | 3.07 (2.55) | 0.55 | 4 / 2 |
+| `RayInfosForTracing` | 4.65 (4.90) | 0.15 | 4 / 2 |
+| `TileClassificationModes` | 4.12 (4.10) | 0.52 | 4 / 2 |
+| `FastUpdateMode` (a full-size picture, the control) | 3.58 (3.25) | 0.58 | 4 / 2 |
+
+- **The two "off" states differ from each other by 1.2 points; no wiped state differs from "off" by more than that, and the control is "worse" as often as the rest.** With
+  the order shuffled, the door test cannot tell a wiped pass from an unwiped one. So section 8's "5 of 6" was the order of the passes (off always first) and chance, and
+  **there is no evidence that anything reads the bounce light's unfilled parts**: the reading of note `2026-12-31` section 4 stands as it was written.
+- What this test can see at all: a pass's own spread is about 2 points (off alone: 0.0 to 5.5 % over 16 passes of the day), so an effect below about 2 points would need
+  some thirty pairs. Not worth it: the wipe is no cure in any case (it could only have pointed).
+- The batch was meant to run 12 rounds. During round 7 Tefa moved the mouse by accident (he said so at once): the view after the stop turned from yaw 180 to 171 and pitch
+  -4, and every pass after it read a flat 0.0 %. Rounds 7 on are thrown away; **a mouse movement spoils this test**, which belongs in the tool: it should check the view's
+  turn after each stop and refuse the pass.
+- So SH2-082's wrong first light after a door and the lights while walking go back to the two suspects of note `2026-12-30` section 18: the strict rule for old light
+  (0.0015) and the memory of 64 frames, measured WHILE James moves. With this much spread per pass, that needs a steadier measure than one led run: first job there.
+- The crash watch through today's runs on the real headset (about 25 + 30 + 55 minutes): nothing lost, nothing refused.
