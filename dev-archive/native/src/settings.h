@@ -145,8 +145,19 @@ constexpr float PLACELOG_EVERY_S = 1.0f;                   // placelog: one line
 constexpr int PLACELOG_MAX_VOLUMES = 2000;                // placelog: post-process volumes looked at per line, at most
 constexpr unsigned PLACELOG_EXPOSURE_OFFSET = 0x558;      // placelog: the eye record's exposure of the frame before (the engine's "pre-exposure"): followed r.EyeAdaptation.PreExposureOverride 4 and 16 in both eyes [measured 2026-12-31, n=1 start; 0x2580 holds it too]. 0.00129 on the street, 0.03125 in the mannequin room: the two ends of the area's range
 constexpr float STEADYLIGHT_EVERY_S = 1.0f;                 // steadylight (SH2-160): the volumes are looked at this often
-constexpr int STEADYLIGHT_MODE = 0;                        // steadylight: with no switch file. 0 off, 1 log, 2 hold. 0 until Tefa has worn it
-constexpr float STEADYLIGHT_POINT = 0.5f;                  // steadylight: where between a volume's lowest and highest brightness the hold sits (0..1)
+constexpr int STEADYLIGHT_MODE = 3;                        // steadylight: with no switch file. 0 off, 1 log, 2 hold at one point, 3 by place. 3 since 2027-01-01 (Tefa: "yes, for the light to stay dark inside and the brightness outside to not change"); NOT worn yet
+constexpr float STEADYLIGHT_POINT = 0.5f;                  // steadylight, mode 2: where between a volume's lowest and highest brightness the hold sits (0..1)
+constexpr float STEADYLIGHT_OUTSIDE = 1.0f;                // steadylight, mode 3, under the sky: the area's highest = where the street rests by itself (exposure 0.00129 = step 7.6 of 3..7.6) [measured 2026-12-05, n=1 place]
+constexpr float STEADYLIGHT_INSIDE = 0.4f;                 // steadylight, mode 3, under a roof: the game rests at 0 there (the room drawn 24 times brighter than the street). 0.4 = 1.84 steps darker than that in the mannequin house. A FIRST GUESS: Tefa's eyes decide
+constexpr float STEADYLIGHT_ROOF_EVERY_S = 0.2f;           // steadylight: the roof is asked this often (5 lines each time)
+constexpr double STEADYLIGHT_ROOF_REACH_CM = 3000.0;       // steadyroof: how far up a line looks for a roof (30 m)
+constexpr double STEADYLIGHT_ROOF_LEAN = 0.5;              // steadyroof: the four leaning lines go this far sideways for each unit up (27 degrees)
+constexpr int STEADYLIGHT_ROOF_INSIDE_FROM = 4;            // steadylight: this many of the 5 lines met something = a roof
+constexpr int STEADYLIGHT_ROOF_OUTSIDE_TO = 1;             // steadylight: at most this many = the sky (one may meet a wall or a sign); between the two the place stays
+constexpr float STEADYLIGHT_PLACE_HOLD_S = 0.6f;           // steadylight: the looks must say the new place this long running before it counts
+constexpr float STEADYLIGHT_SLIDE_S = 1.5f;                // steadylight: the held point slides from 0 to 1 in this long (roof to sky at 0.4 and 1.0: 0.9 s), then the game's own adapting speed carries the picture there
+constexpr float STEADYLIGHT_HOLDS_WITHIN = 0.3f;           // steadylight: the picture's exposure within this many steps of the held value = it holds
+constexpr float STEADYLIGHT_PROOF_AFTER_S = 4.0f;          // steadylight: the exposure is read against the held value this long after the point last moved
 constexpr unsigned CVAR_SET_BY_CONSOLE = 0x0A000000;       // the engine's highest setter rank (Unreal 5.1); the game sets r.Streaming.PoolSize with it at exe + 0x12024B8 (devcvars, SH2-157)
 constexpr size_t PAUSEDIFF_VIEW_BYTES = 0xB100;            // pausediff: bytes of the view looked at (the flag byte the probe reads sits at 0xA490; from b112 past the kept pictures of the frame before: 0xAC18, 0xAC78, 0xAC98 with its rectangle at 0xACB0, 0xAE28)
 constexpr size_t PAUSEDIFF_FAMILY_BYTES = 0x800;           // pausediff: bytes of the view family looked at

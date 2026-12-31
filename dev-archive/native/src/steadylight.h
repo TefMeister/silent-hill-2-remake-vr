@@ -1,4 +1,4 @@
-// steadylight.h -- THE PICTURE'S BRIGHTNESS HELD STILL (2026-12-26, row SH2-160). BUILT, NEVER RUN: OFF unless asked.
+// steadylight.h -- THE PICTURE'S BRIGHTNESS HELD STILL (2026-12-26, row SH2-160). Mode 3 (by place) is the build's own since 2027-01-01; NOT worn yet.
 //
 // Tefa, 2026-12-26, b199, real headset: "adaptive brightness is clearly on where i am ... this is happening all over the
 // game"; asked slowed or still: "8 hold fully still".
@@ -18,12 +18,26 @@
 // loaded volume adapts for at most that long, and a value the game wrote over ours is taken as its new own value. It proves its own effect: each line says how many volumes it holds and their values
 // read back.
 //
-// sh2vr_steadylight.txt in the profile, "<mode> [<point>]", read every second, live both ways:
-//   no file or 0   nothing (everything of the game's put back)
+// BY PLACE (mode 3, 2027-01-01; Tefa: "adaptive lighting really has to go", and asked whether the brightness may change
+// only while James walks into another place: "yes, for the light to stay dark inside and the brightness outside to not
+// change"). One value per volume was the wrong tool: at the mannequin house ONE volume (steps 3 to 7.6) covers the street
+// and the rooms, the street rests at its highest and the room at its lowest (drawn 24 times brighter) [measured, n=1 place].
+// So the point depends on whether a roof is over the view (steadyroof.h): under the sky the area's highest (where the
+// street rests by itself, so outside does not change), under a roof a darker point than the game's own (STEADYLIGHT_INSIDE,
+// a first guess). The point slides between the two (STEADYLIGHT_SLIDE_S) and the game's own adapting speed carries the
+// picture there. Turning the head changes nothing: the lines go upwards from where the view STANDS.
+// Which step runs last: as above; between two looks only the volumes already held are written.
+// Proof of effect: the log says the place with its line count at every change, and, once the point has stood for
+// STEADYLIGHT_PROOF_AFTER_S, whether the picture's exposure (the eye record's) stands where the held value puts it.
+// NOT known: whether the sky's point fits areas other than the east city street (a dark place without a roof would be
+// held dark), and whether a cutscene filmed outdoors while James stands indoors looks right (the view decides, so it should).
+//
+// sh2vr_steadylight.txt in the profile, "<mode> [<point>] [<point under a roof>]", read every second, live both ways:
+//   no file        the build's own: STEADYLIGHT_MODE (3 since 2027-01-01)
+//   empty or 0     nothing (everything of the game's put back)
 //   1              log only: the brightness settings of every volume around the camera, when the set changes
-//   2 [0..1]       hold (and log); the point defaults to STEADYLIGHT_POINT
-// NOT known (the first live run answers it): whether this game's adapting comes from the volumes at all (a camera's
-// own settings would not be touched by this), and which point looks like the game at rest.
+//   2 [0..1]       hold at one point (and log); the point defaults to STEADYLIGHT_POINT
+//   3 [0..1] [0..1]  by place: the point under the sky (STEADYLIGHT_OUTSIDE) and under a roof (STEADYLIGHT_INSIDE)
 #pragma once
 
 namespace sh2vr::steadylight {

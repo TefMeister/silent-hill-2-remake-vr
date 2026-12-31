@@ -371,3 +371,28 @@ says which: an exposure that moves through those seconds, or a steady one with t
 **My own miss:** this is /ms, the game was Tefa's, and I switched the brightness log and the hold on in it and ran `viewstate.py find`, which sets the
 picture's exposure to 4 and 16 for two seconds each. Tefa had the game paused and quit it at 23:29:56 through its own menu (the exit code 0xC0000409 after
 that is the known one of the injector's clean-up, F-328). The switch file was mine and is gone again.
+
+## 23. b235: brightness by place (SH2-160), built 2027-01-01, not run in the game
+
+Tefa, 2027-01-01: "5 yes, for the light to stay dark inside and the brightness outside to not change", then "please build
+the adaptive light cancelling thing first, then i'll check".
+
+What was built (`steadylight.cpp` mode 3, the build's own now; `steadyroof.cpp` new; the rules in `steadylight_math.h`):
+
+- Five lines upwards from where the view stands (one straight up, four leaning 27 degrees, 30 m): 4 or 5 met something =
+  under a roof, 0 or 1 = under the sky, 2 or 3 = the place stays. A new place counts after 0.6 s of the same answer.
+- Every post-process volume that sets a brightness range is held at ONE value: under the sky its highest (point 1.0: the
+  street rests there by itself, exposure 0.00129 = step 7.6 `[measured 2026-12-05, n=1 place]`), under a roof point 0.4
+  (step 4.84 in the mannequin house's 3 to 7.6: 1.84 steps darker than the game's own room). 0.4 is a first guess `[hypothesis]`.
+- The point slides between the two in at most 1.5 s; cutscene volumes are left alone; the game's values go back when the
+  switch file says 0 (`sh2vr_steadylight.txt`: "3 <sky> <roof>" changes both points live).
+- Proof in the log: `steadylight: the view is now UNDER A ROOF (5 of 5 lines ...)` at every change, and 4 s after the point
+  last moved `the picture's exposure reads X steps ... IT HOLDS / it does NOT hold`.
+
+Checked: 54 checks in `steadylight_test` (place rule, the 0.6 s count, the slide, the switch file, the measured street
+against the hold), all 52 test programs pass, build exit 0, installed with the game closed `[compile-verified]`.
+
+Not known until Tefa wears it: whether holding the range holds the picture in this build at all (the hold was never seen
+working on the exposure number); whether the lines read the street as sky (an unseen ceiling over the level would make
+everything "roof"); whether point 0.4 is the right dark; other areas than the east city (a dark place without a roof
+would be held at its darkest).

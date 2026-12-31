@@ -26,16 +26,65 @@ inline float exposure_steps(float exposure) { return exposure > 0.0f ? -std::log
 // a volume's range already is one point (the game holds it still itself, or we did): nothing to do
 inline bool already_still(float lo, float hi) { return std::fabs(hi - lo) <= 1e-4f * (std::fabs(hi) > 1.0f ? std::fabs(hi) : 1.0f); }
 
-// the switch file's text: "<mode> [<point>]". mode 0 off, 1 log only, 2 hold. Anything unreadable = off.
-struct Wanted { int mode = 0; float point = 0.5f; };
-inline Wanted parse(const char* text, int default_mode, float default_point) {
-    Wanted w{default_mode, default_point};
-    if (text == nullptr) return w;
-    int m = 0; float p = 0.0f;
-    const int n = sscanf_s(text, "%d %f", &m, &p);
-    if (n < 1 || m < 0 || m > 2) { w.mode = 0; return w; }
+// ---- brightness by place (mode 3; Tefa's yes of 2027-01-01) ----
+// Where the view is: under a roof or under the sky. Asked with a handful of lines upwards from the view (steadyroof.cpp);
+// here only what the answers mean.
+enum class Place { UNKNOWN, INSIDE, OUTSIDE };
+
+// One look: `hits` of `rays` lines upwards met something. Nearly all = a roof; nearly none = the sky; in between (a porch,
+// a doorway, beside a wall) the look decides nothing and the place stays what it was. The very first look has to decide:
+// more than half = inside.
+inline Place read_place(int hits, int rays, Place before, int inside_from, int outside_to) {
+    if (rays <= 0) return before;
+    if (hits >= inside_from) return Place::INSIDE;
+    if (hits <= outside_to) return Place::OUTSIDE;
+    if (before == Place::UNKNOWN) return hits * 2 > rays ? Place::INSIDE : Place::OUTSIDE;
+    return before;
+}
+
+// The place changes only after the looks have said the same new thing for `hold_s` running: one look through a window
+// frame or under a sign changes nothing. The first place is taken at once. True when the place changed.
+struct PlaceState { Place now = Place::UNKNOWN; Place leaning = Place::UNKNOWN; float leaning_s = 0.0f; };
+inline bool place_step(PlaceState& s, Place reading, float dt, float hold_s) {
+    if (reading == Place::UNKNOWN) return false;
+    if (s.now == Place::UNKNOWN) { s.now = reading; s.leaning = reading; s.leaning_s = 0.0f; return true; }
+    if (reading == s.now) { s.leaning = s.now; s.leaning_s = 0.0f; return false; }
+    if (s.leaning != reading) { s.leaning = reading; s.leaning_s = 0.0f; }
+    s.leaning_s += dt;
+    if (s.leaning_s < hold_s) return false;
+    s.now = reading; s.leaning_s = 0.0f;
+    return true;
+}
+
+// the held point slides to the new place's point, the whole way from 0 to 1 in `full_s`; never past it
+inline float slide(float now, float want, float dt, float full_s) {
+    if (full_s <= 0.0f) return want;
+    const float step = dt / full_s;
+    if (now < want) return now + step > want ? want : now + step;
+    return now - step < want ? want : now - step;
+}
+
+// does the picture's exposure stand where our held value puts it? Both in steps; the area's bias moves the picture by
+// that many steps (a bias of -2 = 2 steps more halving: street 7.6 held, bias -2, exposure 9.6).
+inline float wanted_exposure_steps(float held_step, float bias) { return held_step - bias; }
+inline bool holds(float exposure_steps_read, float held_step, float bias, float within) {
+    return std::fabs(exposure_steps_read - wanted_exposure_steps(held_step, bias)) <= within;
+}
+
+// the switch file's text: "<mode> [<point>] [<inside point>]". mode 0 off, 1 log only, 2 hold at one point, 3 by place
+// (point = under the sky, inside point = under a roof). Anything unreadable = off.
+struct Wanted { int mode = 0; float point = 0.5f; float inside = 0.5f; };
+struct Defaults { int mode; float hold_point, outside, inside; };
+inline Wanted parse(const char* text, const Defaults& d, bool file_there) {
+    Wanted w{d.mode, d.mode == 3 ? d.outside : d.hold_point, d.inside};
+    if (!file_there || text == nullptr) return w;
+    int m = 0; float p = 0.0f, in = 0.0f;
+    const int n = sscanf_s(text, "%d %f %f", &m, &p, &in);
+    if (n < 1 || m < 0 || m > 3) { w.mode = 0; return w; }
     w.mode = m;
+    w.point = m == 3 ? d.outside : d.hold_point;
     if (n >= 2 && p >= 0.0f && p <= 1.0f) w.point = p;
+    if (n >= 3 && in >= 0.0f && in <= 1.0f) w.inside = in;
     return w;
 }
 

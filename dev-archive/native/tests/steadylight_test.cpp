@@ -28,18 +28,58 @@ int main() {
     check(near(exposure_steps(1.0f), 0.0f) && near(exposure_steps(0.0f), 0.0f) && near(exposure_steps(-3.0f), 0.0f), "1 is nought steps; nought or less is no reading, never a logarithm of it");
     check(std::fabs((exposure_steps(0.00129f) - exposure_steps(0.03125f)) - 4.6f) < 0.01f, "street against room: 4.6 steps, a picture 24 times brighter in the room");
 
-    Wanted w = parse("", 0, 0.5f);
-    check(w.mode == 0 && near(w.point, 0.5f), "no text: the build's own");
-    w = parse("2 0.3\n", 0, 0.5f);
+    const Defaults D{3, 0.5f, 1.0f, 0.4f};
+    Wanted w = parse("", D, false);
+    check(w.mode == 3 && near(w.point, 1.0f) && near(w.inside, 0.4f), "no file: the build's own: by place, the sky's point and the roof's point");
+    w = parse("", Defaults{2, 0.5f, 1.0f, 0.4f}, false);
+    check(w.mode == 2 && near(w.point, 0.5f), "no file, a build that holds at one point: that point");
+    w = parse("2 0.3\n", D, true);
     check(w.mode == 2 && near(w.point, 0.3f), "mode and point");
-    w = parse("1", 0, 0.5f);
+    w = parse("1", D, true);
     check(w.mode == 1 && near(w.point, 0.5f), "mode alone keeps the default point");
-    w = parse("2 7", 0, 0.5f);
+    w = parse("2 7", D, true);
     check(w.mode == 2 && near(w.point, 0.5f), "a point outside 0..1 is not taken");
-    w = parse("9", 2, 0.5f);
+    w = parse("9", D, true);
     check(w.mode == 0, "an unknown mode is off, never a guess");
-    w = parse("hold", 2, 0.5f);
+    w = parse("hold", D, true);
     check(w.mode == 0, "words are off");
+    w = parse("", D, true);
+    check(w.mode == 0, "an empty file is off: the way to switch a by-place build off");
+    w = parse("0", D, true);
+    check(w.mode == 0, "0 is off");
+    w = parse("3", D, true);
+    check(w.mode == 3 && near(w.point, 1.0f) && near(w.inside, 0.4f), "by place alone: both default points");
+    w = parse("3 0.9 0.25", D, true);
+    check(w.mode == 3 && near(w.point, 0.9f) && near(w.inside, 0.25f), "by place with both points");
+    w = parse("3 0.9 4", D, true);
+    check(w.mode == 3 && near(w.point, 0.9f) && near(w.inside, 0.4f), "an inside point outside 0..1 is not taken");
+
+    // under a roof or under the sky: 5 lines upwards, 4 or more = roof, 1 or fewer = sky
+    check(read_place(5, 5, Place::OUTSIDE, 4, 1) == Place::INSIDE && read_place(4, 5, Place::OUTSIDE, 4, 1) == Place::INSIDE, "nearly every line met something: a roof");
+    check(read_place(0, 5, Place::INSIDE, 4, 1) == Place::OUTSIDE && read_place(1, 5, Place::INSIDE, 4, 1) == Place::OUTSIDE, "nearly none: the sky (one line may meet a wall or a sign)");
+    check(read_place(2, 5, Place::INSIDE, 4, 1) == Place::INSIDE && read_place(3, 5, Place::OUTSIDE, 4, 1) == Place::OUTSIDE, "in between decides nothing: the place stays");
+    check(read_place(3, 5, Place::UNKNOWN, 4, 1) == Place::INSIDE && read_place(2, 5, Place::UNKNOWN, 4, 1) == Place::OUTSIDE, "the first look has to decide: more than half is inside");
+    check(read_place(0, 0, Place::INSIDE, 4, 1) == Place::INSIDE, "no lines sent: nothing decided");
+
+    PlaceState ps;
+    check(place_step(ps, Place::UNKNOWN, 0.2f, 0.6f) == false && ps.now == Place::UNKNOWN, "no reading: still unknown");
+    check(place_step(ps, Place::OUTSIDE, 0.2f, 0.6f) && ps.now == Place::OUTSIDE, "the first place is taken at once");
+    check(!place_step(ps, Place::INSIDE, 0.2f, 0.6f) && !place_step(ps, Place::INSIDE, 0.2f, 0.6f) && ps.now == Place::OUTSIDE, "two looks of roof: not yet");
+    check(place_step(ps, Place::INSIDE, 0.2f, 0.6f) && ps.now == Place::INSIDE, "the third in a row: inside");
+    check(!place_step(ps, Place::OUTSIDE, 0.2f, 0.6f) && !place_step(ps, Place::INSIDE, 0.2f, 0.6f) && !place_step(ps, Place::OUTSIDE, 0.2f, 0.6f) && !place_step(ps, Place::OUTSIDE, 0.2f, 0.6f) && ps.now == Place::INSIDE,
+          "a look back inside starts the count again");
+    check(place_step(ps, Place::OUTSIDE, 0.2f, 0.6f) && ps.now == Place::OUTSIDE, "and three in a row do it");
+
+    check(near(slide(0.4f, 1.0f, 0.1f, 1.5f), 0.4f + 0.1f / 1.5f), "the point slides up a little each step");
+    check(near(slide(1.0f, 0.4f, 0.1f, 1.5f), 1.0f - 0.1f / 1.5f), "and down");
+    check(near(slide(0.98f, 1.0f, 0.1f, 1.5f), 1.0f) && near(slide(0.41f, 0.4f, 0.1f, 1.5f), 0.4f), "never past where it is going");
+    check(near(slide(0.4f, 1.0f, 0.1f, 0.0f), 1.0f), "no sliding time: at once");
+    { float p = 0.4f; int n = 0; while (p < 1.0f && n < 100) { p = slide(p, 1.0f, 0.1f, 1.5f); ++n; } check(n == 9, "roof to sky (0.4 to 1): 0.9 s of a 1.5 s full slide"); }
+
+    check(near(wanted_exposure_steps(7.6f, -2.0f), 9.6f), "the street: held at step 7.6 with bias -2, the picture's exposure is 9.6 steps");
+    check(holds(exposure_steps(0.00129f), 7.6f, -2.0f, 0.3f), "the street as measured stands where a hold at the highest puts it: outside does not change");
+    check(!holds(exposure_steps(0.03125f), 4.84f, -2.0f, 0.3f), "the room as the game left it (5 steps) is NOT where the roof's point (6.84) puts it");
+    check(near(held_point(3.0f, 7.6f, 0.4f, true), 4.84f), "the roof's point 0.4 in the mannequin house's range 3 to 7.6: step 4.84, 1.84 steps darker than the game's 3");
 
     std::printf("steadylight_test: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
