@@ -64,6 +64,9 @@ constexpr const char* THUMBREST_RIGHT = "/actions/default/in/ThumbrestTouchRight
 constexpr bool TORCH_BETWEEN_EYES = false;    // torch.cpp: OFF: the per-eye shadow is parallax of a light at the eyes, not a lag (Tefa, warp off: same; 2026-11-13)
 constexpr bool ROOMSCALE_STEPS_ASIDE = true;   // roomscale.cpp: roomscale off while the game steers James (2026-11-13)
 constexpr float ROOMSCALE_CHECK_S = 0.1f;       // how often that is asked (a vault starts fast)
+constexpr const wchar_t* ROOMSCALE_OFF_FILE = L"sh2vr_noroomscale.txt";   // present = James never walks with the head (looked for once a second)
+constexpr float ROOMSCALE_FILE_S = 1.0f;
+constexpr double ROOMSCALE_STEP_MAX_CM = 50.0;   // James is the player's again: up to this he steps under the head, beyond it the room is centred
 constexpr uint8_t ROOMSCALE_CUSTOM_MOVEMENT_MODE = 6;   // EMovementMode MOVE_Custom: the game's traversals
 constexpr bool TORCH_SHADOWS_OFF = true;      // torch.cpp, b052: the flashlight's main light casts no shadows (Tefa 2026-12-03 in the headset: "fine", "i want these shadows kept off please"; 1.2 ms measured)
 constexpr float TORCH_SHARE = 0.20f;          // torch.cpp, b058: 20% (Tefa 2026-12-04 in the headset, with the lens pattern off: "20% brightness is what i'm after"; b052 was 25% with the pattern on); sh2vr_torch.txt: share, then 1/0 for shadows off

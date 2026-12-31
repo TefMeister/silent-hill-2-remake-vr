@@ -287,3 +287,24 @@ What to look for in the next log: no `stall:` lines on the half second; `places:
 world loaded"). Lead `[hypothesis]`: each emptying makes the picture dark until the bounced light is gathered again, and the stops made that slower. b232 shows how much is left without the stops. If it is still dark: a load with `lightfresh` off beside one with it on.
 
 Seen in the same log, not judged: 21:51:51.44 `Exception occurred in on_pre_engine_tick` twice, the last stop at 21:51:51.09; nothing lost after it. The save Tefa made is kept as `mannequin-killed-gun-and-drink-taken`.
+
+## 21. Roomscale back on (SH2-003, F-800, SH2-222); b233
+
+Tefa: "have to get roomscale working again, it is turned off for a reason right now, otherwise James slides around in 3rd person parts and vaults i think, we still gotta figure this out."
+
+**The reason was solved in November** (note `2026-11-13c` section 9): `roomscale.cpp` puts the injector's `VR_RoomscaleMovement` off while the game steers James and on again after; Tefa on b028, 2026-11-16: "roomscale steps aside, James stays put: yes".
+
+**Why it is off now.** Copies of the profile's `config.txt`: `true` in every one up to 2026-11-13 22:06, `false` in every one from 2026-11-22 14:04 on `[measured]`. Most likely our own switch-off was saved: UEVR writes its live values into the file
+(seen with `VR_GhostingFix` and `VR_RenderingMethod`, note `2026-11-22b`), and our part put back only what it had found, so an "off" once saved stayed for good `[inferred; none of the kept logs has one of its lines, they are younger]`.
+
+**How the injector does it** (praydog/UEVR master, `FFakeStereoRenderingHook.cpp`, read 2026-12-31; PureDark's fork not compared): at every right-eye view James is moved by the head's flat distance from the room's centre point (`set_actor_location`, swept when
+`VR_RoomscaleMovementSweep` is on), then the centre point is set under the head, whether or not he could move. It asks nothing about cutscenes, a pause or its own flat-screen mode.
+
+**b233** `[compile-verified; 52 of 52 test programs pass; INSTALLED, NOT RUN]`: the setting is decided at every look (0.1 s), whatever it holds. On only while James is the player's; off with no James, on the load screen, in a flat-screen cutscene, while he
+dies, while the game is paused, and for the older reasons (fly camera, movement input ignored, a cutscene, the game's camera, a traversal), and while he pushes something (the pack's own finding). When he is the player's again and the head stands more
+than 50 cm from the centre point, the centre goes to the head and James stays (`roomrule.h`, `ROOMSCALE_STEP_MAX_CM`). `sh2vr_noroomscale.txt` in the profile = off.
+
+In the log: `roomscale: on (...)` / `roomscale: off (<why>)`.
+
+**To watch** `[inferred from the source]`: a lean is a step too. Over a desk his body meets it, the centre point is moved all the same, and the view may be held back. If Tefa sees that: walk him ourselves, with a free lean of some 25 cm before the body follows and
+the centre point moved only as far as he really went. Not known: grabs and knock-downs by enemies (is one of the reasons true then?).
