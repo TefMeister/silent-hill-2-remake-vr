@@ -72,3 +72,29 @@ measurement (its line says how often), and the reader's answer decides the cure.
 - Anything about the lens: the real headset was not connected.
 - The wipe while walking and after a door; the white dots; the pane.
 - Whether the records' counts differ at the update itself.
+
+## 8. Later the same day, the REAL headset on the desk (Tefa: "headset connected"), b224: the wipe and the wall after the door `[measured 2026-12-31 16:40 to 17:05, n=6 pairs for level 3, n=3 for levels 1 and 2]`
+
+`shimrun.py` (James led through the door the way Tefa ran, then every patch held against its own settled light), one pass a state, the states in turn, the switch file
+changed 9 s before each pass. Patches too BRIGHT by more than 6 %, in the 1st / 6th / 24th picture after the stop:
+
+| round | wipe off | level 1 | level 2 | level 3 |
+| --- | --- | --- | --- | --- |
+| 1 | 0.1 / 0.0 / 0.0 | | | 4.7 / 3.4 / 1.1 |
+| 2 | 3.7 / 2.8 / 1.2 | | | 6.7 / 4.6 / 1.8 |
+| 3 | 1.3 / 0.5 / 0.1 | | | 3.5 / 1.8 / 0.1 |
+| 4 | 3.0 / 1.8 / 0.1 | 2.1 / 1.4 / 0.0 | 4.9 / 3.0 / 0.0 | 2.6 / 2.1 / 1.1 |
+| 5 | 2.3 / 1.4 / 0.1 | 1.6 / 0.6 / 0.0 | 1.7 / 1.4 / 0.0 | 2.5 / 1.2 / 0.0 |
+| 6 | 5.5 / 3.0 / 0.3 | 4.9 / 2.7 / 0.2 | 6.1 / 3.0 / 0.3 | 7.6 / 5.3 / 2.7 |
+
+- The passes differ much by themselves (off: 0.1 to 5.5 % in the first picture), as note `2026-12-30` section 15 already said.
+- **Level 3 is worse than off in 5 of 6 pairs in the first picture (+4.6, +3.0, +2.2, -0.4, +0.2, +2.1) and settles more slowly: still 1.1 to 2.7 % too bright in the 24th
+  picture in 4 of 6 passes, where off is at 0.0 to 0.3 in 5 of 6.** Levels 1 and 2 look like off (3 pairs each: too few to say more).
+- Reading `[hypothesis]`: while James moves, something DOES read parts of the six ray-side pictures (`TraceRadiance`, `TraceHit`, the two aiming pictures, the ray list,
+  the tile classes) that the frame's own passes did not fill. Left alone those parts hold what the same picture held a frame or two before, which is nearly right;
+  wiped to nought they are plainly wrong, and the wall takes longer to come right. So the note of the morning was wrong to expect "no reader": there is one, in the
+  ray-side group; and the wipe to nought is NOT the cure, it only shows where the reader is. It also means the wrong first light after a door is at least partly old
+  ray data for places the eye did not see before.
+- Not done: which of the six pictures it is (the switch has no finer step yet: a file that names single pictures is the next small build); the walk to the garage gap
+  (`walkburst.py`); the white dots; the pane for SH2-091.
+- The crash watch through this run of about 25 minutes on the real headset: nothing lost, nothing refused.
