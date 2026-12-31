@@ -145,6 +145,7 @@ bool write_all(int n, bool paint) {
     }
     const DWORD me = GetCurrentThreadId(), pid = GetCurrentProcessId();
     std::vector<HANDLE> stopped;
+    stopped.reserve(4096);   // 2026-12-31 (the reader): no memory may be asked for once a thread is stopped: it could hold the heap's lock, and we would wait for ever
     HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
     if (snap == INVALID_HANDLE_VALUE) return false;
     THREADENTRY32 te{}; te.dwSize = sizeof te;

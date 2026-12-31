@@ -34,7 +34,7 @@ uint8_t* exe() { return reinterpret_cast<uint8_t*>(GetModuleHandleW(nullptr)); }
 // what the render thread reads: the two records and how far the sharing reaches (0 = off: both stand-ins hand everything on)
 std::atomic<addr> g_left{0}, g_right{0};
 std::atomic<int> g_reach{0};
-std::atomic<unsigned> g_lists{0}, g_kept{0};
+std::atomic<unsigned> g_lists{0}, g_kept{0}, g_apart{0};
 
 using Update = void* (*)(void* builder, void* inputs, void* outputs, void* fourth, void* fifth, uint8_t sixth, uint8_t seventh);
 using Place = uint8_t (*)(void* builder, void* view, void* inputs, void* store);
@@ -45,18 +45,30 @@ core::Placed g_placed;   // the render thread's alone
 void* update(void* builder, void* inputs, void* outputs, void* fourth, void* fifth, uint8_t sixth, uint8_t seventh) {
     const int reach = g_reach.load(std::memory_order_relaxed);
     if (reach > 0) {
-        __try { if (core::swap_stores(outputs, g_left.load(std::memory_order_relaxed), g_right.load(std::memory_order_relaxed), reach) > 0) g_lists.fetch_add(1, std::memory_order_relaxed); }
-        __except (EXCEPTION_EXECUTE_HANDLER) {}
+        // 2026-12-31 (the reader, twice): asked again HERE, on the thread that uses it and in this very frame: both records are still eye records.
+        // An entry of the store is stamped with the ASKING eye's own frame count (record + 0x5E8, raised once for each view in each drawn frame,
+        // exe + 0x386A4D9), and the two counts get one apart for good by any frame that draws one eye alone (the flat menu; seen 2026-12-31: the left
+        // one always one ahead). Apart, each eye's entries look a frame old or a frame early to the other. So before a shared update the RIGHT
+        // record's count is set to the left one's: both have had this frame's raise already, so they then stay alike. Counted and said.
+        const addr left = g_left.load(std::memory_order_relaxed), right = g_right.load(std::memory_order_relaxed);
+        const addr table = reinterpret_cast<addr>(exe()) + settings::LIGHTSHARE_VIEWSTATE_VTABLE_RVA;
+        addr vl = 0, vr = 0; uint32_t fl = 0, fr = 0;
+        if (rd(left, vl) && rd(right, vr) && vl == table && vr == table && rd(left + settings::FARSHARE_FRAME_COUNT, fl) && rd(right + settings::FARSHARE_FRAME_COUNT, fr)) {
+            __try {
+                if (fl != fr) { *reinterpret_cast<volatile uint32_t*>(right + settings::FARSHARE_FRAME_COUNT) = fl; g_apart.fetch_add(1, std::memory_order_relaxed); }
+                if (core::swap_stores(outputs, left, right, reach) > 0) g_lists.fetch_add(1, std::memory_order_relaxed);
+            } __except (EXCEPTION_EXECUTE_HANDLER) {}
+        }
     }
     return g_update(builder, inputs, outputs, fourth, fifth, sixth, seventh);
 }
 
 uint8_t place(void* builder, void* view, void* inputs, void* store) {
     if (g_reach.load(std::memory_order_relaxed) > 0) {
-        addr record = 0; uint32_t frame = 0;
+        uint32_t frame = 0;
         const addr left = g_left.load(std::memory_order_relaxed), s = reinterpret_cast<addr>(store);
-        if ((s == left + core::STORE_MAIN || s == left + core::STORE_SECOND) && rd(reinterpret_cast<addr>(view) + settings::FARSHARE_VIEW_RECORD, record) && record != 0
-            && rd(record + settings::FARSHARE_FRAME_COUNT, frame) && g_placed.placed(s, frame)) {
+        (void)view;   // the frame is the LEFT record's count for both eyes (2026-12-31, the reader): the store is the left record's, whoever asks
+        if ((s == left + core::STORE_MAIN || s == left + core::STORE_SECOND) && rd(left + settings::FARSHARE_FRAME_COUNT, frame) && g_placed.placed(s, frame)) {
             g_kept.fetch_add(1, std::memory_order_relaxed);
             return 0;   // "nothing about the grids changed"
         }
@@ -152,7 +164,7 @@ void tick(float delta) {
             g_say_in = settings::FARSHARE_SAY_S;
             uint32_t fl = 0, fr = 0;
             rd(g_seen_left + settings::FARSHARE_FRAME_COUNT, fl); rd(g_seen_right + settings::FARSHARE_FRAME_COUNT, fr);
-            LOGI("%s farshare: on (%d): %u lists changed, %u grids kept so far; the records' frame counts: left %u, right %u", TAG, g_now, g_lists.load(), g_kept.load(), fl, fr);
+            LOGI("%s farshare: on (%d): %u lists changed, %u grids kept so far, %u time(s) the right record's frame count was set to the left one's; the records' frame counts: left %u, right %u", TAG, g_now, g_lists.load(), g_kept.load(), g_apart.load(), fl, fr);
         }
     }
     if (g_since < settings::LIGHTSHARE_CHECK_S) return;
@@ -167,11 +179,6 @@ void tick(float delta) {
     const bool have = find_eyes(l, r) && rd(l + settings::FARSHARE_FRAME_COUNT, fl) && rd(r + settings::FARSHARE_FRAME_COUNT, fr);
     if (!have) { g_agree = 0; return; }   // a load, the menu: decides nothing; the records live on in the player
     if (g_now > 0 && (l != g_seen_left || r != g_seen_right)) { stop("the eye records changed"); return; }
-    if (!core::counts_agree(fl, fr)) {
-        if (g_now > 0) stop("the two records no longer count frames alike");
-        else if (g_agree != -1) { g_agree = -1; LOGW("%s farshare: NOT sharing: the two eye records count frames differently (left %u, right %u); a store written by both needs the same count", TAG, fl, fr); }
-        return;
-    }
     if (l == g_seen_left && r == g_seen_right && g_agree >= 0) ++g_agree; else { g_seen_left = l; g_seen_right = r; g_agree = 1; }
     if (g_agree < settings::LIGHTSHARE_STABLE_LOOKS || want == g_now) return;
     g_left.store(l, std::memory_order_relaxed); g_right.store(r, std::memory_order_relaxed);

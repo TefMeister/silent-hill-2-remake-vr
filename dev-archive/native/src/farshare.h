@@ -14,7 +14,8 @@
 // What: (1) at the update's three calls the list is gone through first, and every store of the RIGHT eye's record becomes the same
 // store of the LEFT eye's record: both eyes mark what they need in one store, a far-light value is traced once and read by both.
 // (2) at the one call that places the grids: a store already placed in this frame keeps its grids (the engine's own habit for the
-// blocking map, lightshare.h). (3) Only while both eye records are there, are the kind this was written for, and count frames alike.
+// blocking map, lightshare.h). (3) Only while both eye records are there and are the kind this was written for; their frame counts, which a frame with one eye alone leaves
+// one apart for good, are brought together before each shared update (the right one is set to the left one's; b223 run, 2026-12-31).
 //
 // Which step runs last: the engine's update, on the store we name. With the far-light budget at 0 (our setting since b210) a value
 // is traced once and kept: both eyes then read the same number, which is the cure looked for (the corner pane 65 / 77).

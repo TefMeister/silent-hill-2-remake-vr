@@ -83,7 +83,8 @@ void install() {
     auto* actor = ue::find_class(L"Class /Script/Engine.Actor");
     auto* fn = actor != nullptr ? actor->find_function(L"K2_DestroyActor") : nullptr;
     g_hooked = fn != nullptr && fn->hook_ptr(on_destroy_pre, nullptr);
-    LOGI("%s modewatch: on: the hook on the scripted actor removal %s; our own removals go through one gate; the world's game mode is looked at every frame (SH2-145)", TAG, g_hooked ? "is set" : "FAILED");
+    LOGI("%s modewatch: on: the hook on the scripted actor removal %s; our own removals go through one gate; the world's game mode is looked at every frame; protected kinds found: game mode %s, game state %s, player controller %s (SH2-145)", TAG,
+         g_hooked ? "is set" : "FAILED", g_protected[0] ? "yes" : "NO", g_protected[1] ? "yes" : "NO", g_protected[2] ? "yes" : "NO");
 }
 } // namespace
 
@@ -121,7 +122,7 @@ void tick(float) {
     }
     if (mode != nullptr && !g_marked_said && (flags_of(mode) & settings::MODEWATCH_REMOVED_BITS) != 0) {
         g_marked_said = true;
-        LOGW("%s modewatch: THE GAME MODE %s IS MARKED FOR REMOVAL since the last frame (flags 0x%08X, frame %llu). In that frame: %u scripted removal(s), %u of ours; our last: %s. No REFUSED line above = it went by the game's own compiled code.",
+        LOGW("%s modewatch: THE GAME MODE %s IS MARKED FOR REMOVAL since the last frame (flags 0x%08X, frame %llu). In that frame: %u removal(s) through the scripted route (ours go through it too), %u of them ours; our last: %s. No REFUSED line above = it went by the game's own compiled code.",
              TAG, ue::name_of(mode).c_str(), flags_of(mode), g_frame, scripts, own, g_last_own.c_str());
     }
     if (mode == nullptr && world != nullptr && g_mode.o != nullptr && !g_gone_said) {

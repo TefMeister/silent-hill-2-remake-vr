@@ -9,7 +9,7 @@
 namespace sh2vr::tickguard_slots {
 
 // A tick as both guarded routines take it: the object in rcx, the frame's time in xmm1, two more values that are handed on untouched
-// (the character's own tick uses only the first two; a component's tick uses all four).
+// (both routines hand all four on to the engine's tick: read 2026-12-31).
 using Tick = void (*)(void* self, float delta, uintptr_t third, uintptr_t fourth);
 
 // `slot` holds `expect` -> it holds `to` afterwards (one 8-byte store; the table's page is made writable for it and put back). Anything
