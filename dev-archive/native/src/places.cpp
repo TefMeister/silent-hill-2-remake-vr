@@ -8,6 +8,7 @@
 
 #include <windows.h>
 
+#include <map>
 #include <cmath>
 #include <fstream>
 #include <iterator>
@@ -128,12 +129,14 @@ void run(const Command& c) {
 
 bool say() { return g_said < settings::PLACES_LOG_MAX && ++g_said; }
 
-// "Level <package>.<name>.PersistentLevel" is in memory while that part of the world is loaded
+// Asked every half second for every line of the list while James is near its place. Until b232 by a search through every object of the
+// game by name: 45 ms for each line whenever the answer was no: 180 ms, twice a second, outside the house (Tefa 2026-12-31, "a tick of stopping").
 bool level_loaded(const std::string& map) {
     if (map.empty()) return true;
-    const std::wstring pkg(map.begin(), map.end());
-    const size_t slash = pkg.rfind(L'/');
-    return API::get()->find_uobject<API::UObject>(L"Level " + pkg + L"." + (slash == std::wstring::npos ? pkg : pkg.substr(slash + 1)) + L".PersistentLevel") != nullptr;
+    static std::map<std::string, API::FName> names;   // a name of the game's is made once
+    auto it = names.find(map);
+    if (it == names.end()) it = names.emplace(map, ue::name(std::wstring(map.begin(), map.end()))).first;
+    return ue::level_in_world(it->second);
 }
 
 double cm_from(const ue::Vec3& at, const Place& p) { return std::sqrt((at.x - p.where[0]) * (at.x - p.where[0]) + (at.y - p.where[1]) * (at.y - p.where[1]) + (at.z - p.where[2]) * (at.z - p.where[2])); }

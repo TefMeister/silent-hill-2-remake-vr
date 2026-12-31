@@ -152,12 +152,14 @@ public:
         // 2026-11-13: Tefa's freeze every 4-5 s (the game drew no new picture for ~0.3 s): every long frame logged with its
         // time, to line up against the other log lines (tuning, roomscale, cutscreen, level loads)
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
+        { selfprof::Scope sp_(selfprof::GUARDS);
         volumeguard::tick(delta);   // 2026-12-25 (SH2-079): first of all: the guard in front of the game's missing check
         modeguard::tick(delta);     // 2026-12-29 (SH2-145): the same missing game mode, one question further on
         tickguard::tick(delta);     // 2026-12-31 (SH2-145): the guard one level higher: no game mode = James's tick and the parts tick are left out
         modewatch::tick(delta);     // 2026-12-31 (SH2-145): who takes the game mode away
         endwalk::tick(delta);       // 2026-12-29 (SH2-142): the New Game crash, in the engine's own loop
         flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
+        }
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
         { selfprof::Scope sp_(selfprof::FIRE); fire::tick(delta); }
         { selfprof::Scope sp_(selfprof::BUTTONS); buttons::tick(delta); padhold::tick(delta); behind::tick(delta); }   // 2026-12-20 (SH2-062): the box watch
@@ -165,7 +167,7 @@ public:
         { selfprof::Scope sp_(selfprof::HOLSTERS); holsters::tick(delta); }   // 2026-10-29: the weapons on the body (after the buttons, before the hands)
         { selfprof::Scope sp_(selfprof::HOLSTERS); ammocounter::tick(delta); }
         newgun::tick(delta);   // 2026-12-22 (SH2-107): the second-gun probe (dev only: no file, nothing)
-        places::tick(delta);   // 2026-12-29 (SH2-149, SH2-185): the list of placed things: the hidden mannequin (The Twisted Nightmare only)
+        { selfprof::Scope sp_(selfprof::PLACES); places::tick(delta); }   // 2026-12-29 (SH2-149, SH2-185): the list of placed things: the hidden mannequin (The Twisted Nightmare only)
         { selfprof::Scope sp_(selfprof::HOLSTERS); meleesound::tick(delta); }   // 2026-12-05: the melee swing's whoosh muted, the hits kept   // 2026-12-04: the ammo counter on the right side of the gun
         { selfprof::Scope sp_(selfprof::TWOHAND); twohand::tick(delta); }    // 2026-10-31: the long gun and the map in two hands (praydog's profile)
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)

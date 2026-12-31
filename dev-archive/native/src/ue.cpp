@@ -318,16 +318,35 @@ API::FName name(std::wstring_view s) { return API::FName(s); }
 std::wstring str(const API::FName& n) { return n.to_string(); }
 bool is_none(const API::FName& n) { return n.comparison_index == 0 || n.to_string() == L"None"; }
 
-// how many parts of the world are loaded (the world's Levels list), or -1
-int levels_now() {
-    struct Array { void* data; int32_t num; int32_t max; };   // a TArray's header: only `num` is read
+namespace {
+struct Levels { API::UObject** data; int32_t num; int32_t max; };   // a TArray's header
+const Levels* levels() {
     API::UObject* engine = reinterpret_cast<API::UObject*>(API::get()->get_engine());
     auto** vp = prop<API::UObject*>(engine, L"GameViewport");
-    if (vp == nullptr || *vp == nullptr) return -1;
+    if (vp == nullptr || *vp == nullptr) return nullptr;
     auto** world = prop<API::UObject*>(*vp, L"World");
-    if (world == nullptr || *world == nullptr) return -1;
-    Array* levels = prop<Array>(*world, L"Levels");
-    return levels != nullptr ? levels->num : -1;
+    if (world == nullptr || *world == nullptr) return nullptr;
+    return prop<Levels>(*world, L"Levels");
+}
+} // namespace
+
+// how many parts of the world are loaded (the world's Levels list), or -1
+int levels_now() {
+    const Levels* l = levels();
+    return l != nullptr ? l->num : -1;
+}
+
+// a level lies in its own world object, that one in the package, and the package's name is the map's path
+bool level_in_world(const API::FName& package) {
+    const Levels* l = levels();
+    if (l == nullptr || l->data == nullptr) return false;
+    for (int32_t i = 0; i < l->num; ++i) {
+        API::UObject* o = l->data[i];
+        if (!alive(o) || (o = o->get_outer()) == nullptr || (o = o->get_outer()) == nullptr) continue;
+        const API::FName* n = o->get_fname();
+        if (n->comparison_index == package.comparison_index && n->number == package.number) return true;
+    }
+    return false;
 }
 
 } // namespace sh2vr::ue

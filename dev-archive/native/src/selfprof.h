@@ -8,7 +8,7 @@
 namespace sh2vr::selfprof {
 
 enum Slot { FIRE, BUTTONS, HOLSTERS, TWOHAND, RHBOLT, CROSSHAIR, SCREENFX, RELOAD, RACK, IK, HANDS, FINGERS, FRONTGRIP,
-            GHOSTHAND, BRIDGE, VIEW, XINPUT, DECALS, SLOTS };
+            GHOSTHAND, BRIDGE, VIEW, XINPUT, DECALS, PLACES, GUARDS, SLOTS };
 
 struct Scope {
     explicit Scope(Slot s);
@@ -17,6 +17,6 @@ struct Scope {
     long long t0;
 };
 
-std::string report(unsigned frames);   // "ours 2.31 ms/frame: ik 1.40, fingers 0.42, ..." and reset
+std::string report(unsigned frames);   // "ours 2.31 ms/frame: ik 1.40, fingers 0.42, ...; longest at once: places 180.2 ms" and reset
 
 } // namespace sh2vr::selfprof

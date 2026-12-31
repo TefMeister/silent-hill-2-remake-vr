@@ -113,6 +113,7 @@ bool set_number_text(API::UObject* text_block, int32_t n);
 template <typename T>
 T* prop(API::UObject* o, std::wstring_view name) { return o != nullptr ? o->get_property_data<T>(name) : nullptr; }
 
+bool level_in_world(const API::FName& package);   // this part of the world ("/Game/.../Lv_Name") is among the world's loaded ones (b232: never by a search through every object)
 int levels_now();   // how many parts of the world are loaded (the world's Levels list), or -1 (2026-12-25, from lightfresh.cpp)
 
 } // namespace sh2vr::ue

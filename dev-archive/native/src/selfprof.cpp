@@ -14,15 +14,21 @@ namespace sh2vr::selfprof {
 
 namespace {
 const char* const NAMES[SLOTS] = {"fire", "buttons", "holsters", "twohand", "rhbolt", "crosshair", "screenfx", "reload",
-                                  "rack", "ik", "hands", "fingers", "frontgrip", "ghosthand", "bridge", "view", "xinput", "decals"};
+                                  "rack", "ik", "hands", "fingers", "frontgrip", "ghosthand", "bridge", "view", "xinput", "decals", "places", "guards"};
 long long g_ticks[SLOTS] = {};
+long long g_longest = 0;      // the longest single go since the last report: an average hides a job that runs twice a second (b232)
+int g_longest_slot = 0;
 double g_per_ms = 0.0;
 
 long long now() { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t.QuadPart; }
 }
 
 Scope::Scope(Slot s) : slot(s), t0(now()) {}
-Scope::~Scope() { g_ticks[slot] += now() - t0; }
+Scope::~Scope() {
+    const long long t = now() - t0;
+    g_ticks[slot] += t;
+    if (t > g_longest) { g_longest = t; g_longest_slot = slot; }
+}
 
 std::string report(unsigned frames) {
     if (g_per_ms == 0.0) { LARGE_INTEGER f; QueryPerformanceFrequency(&f); g_per_ms = (double)f.QuadPart / 1000.0; }
@@ -43,7 +49,9 @@ std::string report(unsigned frames) {
         std::snprintf(buf, sizeof buf, " %s %.2f%s", NAMES[v[k].second], v[k].first, k + 1 < settings::SELFPROF_TOP ? "," : "");
         out += buf;
     }
-    return out;
+    std::snprintf(buf, sizeof buf, "; longest at once: %s %.1f ms", NAMES[g_longest_slot], (double)g_longest / g_per_ms);
+    g_longest = 0;
+    return out + buf;
 }
 
 } // namespace sh2vr::selfprof

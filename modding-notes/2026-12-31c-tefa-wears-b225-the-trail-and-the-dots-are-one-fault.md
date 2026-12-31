@@ -264,3 +264,26 @@ own place, or its body number is one of the two; (d) our placed mannequin (PL-00
 NEXT, game running: one mannequin and one Lying Figure on the far side of a vault with a good link, James in view: do they come over; if not, which of a to d. Then the design: most likely the five links, and nothing else for these three.
 
 Tool: `wiremesh imp <paks> <usmap> NavFilter_...` (the `script` mode cuts these lists off after 1500 letters).
+
+## 20. Tefa wears b231; the stops after a load were ours; b232
+
+Tefa: gun at the press "1 yes perfect", fires and slide "2 yes", the drink "3 yes" (SH2-206 and SH2-198 closed). After killing the mannequin, saving and loading: "4 yes and the body gone, but the blood pool remains". The log: seven shots, 6 left after
+the first, 0 after the seventh.
+
+New: "when i loaded the save after killing the mannequin, game was nearly black and grey, then the colours started coming back and the game lagged, like a tick of stopping every second or beit less for maybe 20 seconds or so then started running
+well again".
+
+**The stops (F-798, SH2-212)** `[measured in Tefa's log]`: 24 stops of 163 to 184 ms, 0.51 s apart, from 21:51:39.9 to 21:51:51.1, starting in the same tenth of a second as `places: PL-001 waits: its part of the world is not loaded`.
+`places::level_loaded` asked `find_uobject("Level <map>...")` for each line of the list, every `PLACES_CHECK_S` 0.5 s. When the level is in memory the answer is kept; when it is not, every object of the game is gone through by name: about 45 ms.
+Four lines = 180 ms. The b226 run of the same evening, with a shorter list, shows 103 to 119 ms on the same clock from 20:06 to past 20:10, until the log's limit of 500 stops was reached. So it was there whenever James was
+within 80 m of the mannequin room (`PLACES_WITHIN_CM`) with the house not loaded: the street outside, not only after a load.
+Our own cost line never showed it (0.7 ms a frame): `places::tick` was not in it.
+
+**b232** `[compile-verified; 51 number test programs pass; INSTALLED, NOT RUN]`: the question goes to the world's own `Levels` list (level -> its world object -> package, compared by name number: `ue::level_in_world`), no search. The cost line now counts the
+placing and the guards and ends with `longest at once: <part> <ms>`, so a job on a timer cannot hide in an average again. All other searches by name in the plugin wait at least 3 s between tries (read through, not changed).
+What to look for in the next log: no `stall:` lines on the half second; `places: ... MADE / LIES / REMOVED` still come when the house loads (if the new question were answered wrongly, nothing of ours would be placed: the med box would be back).
+
+**Nearly black and grey at first (F-799, SH2-213)** `[reported; cause not known]`. In the same seconds our `lightfresh` emptied the light stores: 21:51:39.7 ("the load screen went away"), 21:51:47.7 ("the world settled"), 21:51:55.4 ("a part of the
+world loaded"). Lead `[hypothesis]`: each emptying makes the picture dark until the bounced light is gathered again, and the stops made that slower. b232 shows how much is left without the stops. If it is still dark: a load with `lightfresh` off beside one with it on.
+
+Seen in the same log, not judged: 21:51:51.44 `Exception occurred in on_pre_engine_tick` twice, the last stop at 21:51:51.09; nothing lost after it. The save Tefa made is kept as `mannequin-killed-gun-and-drink-taken`.
