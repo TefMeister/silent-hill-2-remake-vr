@@ -127,3 +127,45 @@ section 3) `[inferred-static]`. And any gun of the game's (Pistol, Shotgun, Rifl
 - The game's OWN guns still show the close look first, then come into the hand: a story step may wait for that look to end, so the switch is not put on them before that is known.
 
 The mannequin's hiding is not in b226: its poses exist by name (`MQ_Ambush_UnderDesk_01..04`, note `2026-12-29c` section b), but which one fits the desk and what the gap shows has to be looked at in the running game.
+
+## 14. b226 worn by Tefa, real headset, 19:46 to 20:04 (three clips read picture by picture, 60 a second, beside the log)
+
+**The gun (SH2-206): "sort of, see the video".** `[verified-live, n=1 clip, 580 pictures; the log agrees]`
+- Picture 3: the gun is in the hand (the game's own pickup, no close look: `ForceGrabOnly` works). Picture 50, 0.8 s later: it VANISHES, the same moment our log says "taken away (taken)". The hand is empty for one second; the game's own hint
+  ("Hold to aim / Press to shoot") and a white aim dot come up meanwhile. Picture 110: the real pistol appears, the hand still open for 17 pictures (0.3 s), then it closes. It fires.
+- Two causes, both ours: the pickup is destroyed the moment James owns the gun, and the draw waits until the game's pick-up is over (0.43 s the first time, 0.83 s the second).
+- The game's own round counter shows a red 0 until the first shot; ours shows 7. Seven shots fired (19:47:44 to :51), 0 in the bag: SH2-151 is right by the log.
+
+**The death (SH2-205): own eyes yes; "but when he dies, the body must dissapear completely with hands too"; the floating hands or flash: "yes in the video"; all black at the end: "yes this time, not sure if always, last time death animation ended in a black rectangle then you
+died screen after that".** `[verified-live, n=1, 348 pictures]`
+- The ride began in the tick he died in, the VR hands were gone, no picture from the game's own death camera. A red tint over the view for about 20 pictures (the game's damage colour: gameplay only in VR, so it has to go).
+- He falls on his back: his boots from picture 102, from 105 his own coat, collar, zip and hand fill the view to the end. That is what he wants gone: DECISION: at death no body, no arms, no hands, no weapon, to the end.
+- Our black at 4.1 s covered the whole view; "that James is gone" at 4.8 s; the load screen's black took over; the ride forgotten cleanly.
+
+**The brightness (SH2-207): "yes much better, once we get the actual shimmer sorted out this will look so atmospheric".** The game kept `GammaValue` 2.2 over its start `[measured]`. Closed on these words.
+
+**The med box (SH2-198): "no, we need to remove the medkit alltogether and replace it with a healt drink in the desk drawer in the same room"**, with a picture (20:01:18, James at -9676 30900): the OTHER desk of the room, a big carton and papers on it, a fan and a radiator
+behind, a chair in front, its drawers standing open: top right small, middle wide, two at the near end, the upper of those big and open.
+- The drink's model: `/Game/Game/Art/Items/HealthDrink/HealthDrink_01_B` `[measured in the running game]`. The desk's place was not read: the room was no longer loaded when I looked.
+
+**The mannequin (SH2-149):** again woken by LOOKED AT, 2.5 to 2.6 s, from about 7 m, before the gun, in all three goes `[verified-live, n=3]`.
+
+**Lines on the road (SH2-082; his third clip, 386 pictures).** "when i move my head quickly these sines form on the road too, but not always - when i look at the same spot and shake my head, it happens rarely and is very faint, if i run further away and shake my head i'm more
+likely to get a stronger result". What the pictures show `[measured, n=1 clip]`: after a quick turn left and back right the newly shown right part of the road comes in as a BRIGHTER patch with straight edges: one upright edge where the picture's edge had been, one level edge at a
+fixed distance on the road (the same height as the straight cut of the white puddle). A second turn adds a second strip. 4 to 10 % of the road's level (71 of 255), fading over about 2 s with a still head. At the first place he stood almost nothing.
+- So it is the fault of the radio cutscene's wall once more: what is new to the picture comes in with another brightness and settles slowly. A second steady test: the head turned away and back on the open road.
+- The level edge at a fixed distance is new: something on the road changes its rule at that distance `[hypothesis]`.
+
+## 15. New wish: every normal enemy crosses every vault, crawl and gap (SH2-208): the game has the moves already
+
+Tefa: "mannequins and lying figures and actually every normal enemy must be able to traverse every vault - lying figures can topple over things and crawl under crawl openings i think, nurses can come through the gaps in the wall, we have to make them all able to do these things."
+
+Read in the running game and from the game's list of file names, nothing changed `[measured 2026-12-31, n=1 place]`:
+- **Moves the game ships:** Mannequin `MQ_Vault` (with an attack out of the jump); Lying Figure `LF_Vault_ExtMovement` (four stages, so the toppling he remembers) and `LF_Crawl_ExtMovement`, `LF_CrawlUnder`; Nurse `Nurse_Vault`, `Nurse_Vault_Slow`, `Nurse_Vault_Attack`, `Nurse_Squeeze_Wall`. Each with
+  its own way to be hit and to die in the middle of it. Not in the names: a crawl for the Mannequin or the Nurse, a squeeze for the Mannequin or the Lying Figure.
+- **The ways across** are actors beside the obstacles: `/Game/Game/AI/Links/NavLink_Vault`, `NavLink_Crawl`, `NavLink_Squeeze`, all of the class `MaiNavLink`. James's own vault spot `Obstacle_Base_Vault_BP` carries one as a child part (`NavLink_ExtMovement`), 70 cm from its middle; the crawl spot too (75 cm).
+  Around the first street: 9 vault spots, 9 vault links (4 of them at 0 0 0: not placed yet, or templates). So most vaults are open to enemies already; the question is which are not, and who is refused.
+- **Who may cross what** is most likely the path filter of each enemy: `NavFilter_Mannequin`, `NavFilter_LyingFigure`, `NavFilter_LyingFigure_Crawling`, `NavFilter_MONSTER`, against the area kinds `NavArea_Vault`, `NavArea_CrawlLink`, `NavArea_Squeeze` `[hypothesis]`.
+- `NavLink_Vault_C` has `Locked`, `LockLink(lock)`; every link has `SetSmartLinkEnabled`, `IsSmartLinkEnabled`: a link can be switched off `[measured: the names; what the game does with them: not read]`.
+
+NEXT: (1) at each vault, crawl and gap James can use: is there a link, is it on, is it locked; (2) each filter's list of areas and costs; (3) one mannequin and one Lying Figure led to a vault each: do they come over. Only then a design; a creature with no move for a kind of gap needs one made or goes round.
