@@ -104,6 +104,11 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     // never in a save: a kept one comes back nameless, and in Vanilla it could be "taken" for nothing [verified-live 2026-12-29]. The
     // game's own switch for it, set before its birth is finished (on one a save already knew it changed nothing)
     it->set_bool_property(L"bSaveGame", false);
+    // b226 [ID SH2-206] (Tefa: "guns need to be just picked up and ready to fire straight away"): the game's own switch for "take it, no
+    // close look at it" [inferred-static 2026-12-29, reader-how-a-pickup-is-taken.md section 3]. Only ours: the game's own guns may have a
+    // story waiting for the look to end.
+    const bool grab_known = it->get_class()->find_property(L"ForceGrabOnly") != nullptr;
+    if (grab_known) it->set_bool_property(L"ForceGrabOnly", true);
     API::UObject* done = nullptr;
     ue::call_ret(gs, L"FinishSpawningActor", {it, t}, done);
     m.actor.set(it);
@@ -114,6 +119,7 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
     for (int i = 0; i < 3; ++i) m.where[i] = p.where[i];
     m.facing = p.facing;
     m.state = Laid::LIES;
+    LOGI("%s places: %s: taken without the close look: %s", TAG, p.id.c_str(), !grab_known ? "NOT set, the pickup has no such switch" : it->get_bool_property(L"ForceGrabOnly") ? "the pickup says yes" : "the pickup says NO");
     LOGI("%s places: %s LIES (%s): the game's own pickup %s%s, item %s x%d, %s at %.0f %.0f %.0f facing %.0f, its model: %s", TAG, p.id.c_str(), p.job.c_str(), ue::name_of(it).c_str(), kept > 0 ? " (the nameless one the save kept here is gone)" : "",
          narrow(ue::str(data->row)).c_str(), *quantity, placed ? "put" : "could NOT be put", p.where[0], p.where[1], p.where[2], p.facing, shape != nullptr && *shape != nullptr ? ue::name_of(*shape).c_str() : "NONE");
     return true;

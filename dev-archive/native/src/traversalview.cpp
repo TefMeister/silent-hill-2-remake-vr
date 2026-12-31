@@ -11,8 +11,11 @@
 #include <string>
 
 #include "common.h"
+#include "deathview.h"
+#include "deathwatch.h"
 #include "firstperson.h"
 #include "settings.h"
+#include "settings_play.h"
 #include "ue.h"
 #include "uevr/API.hpp"
 
@@ -60,7 +63,8 @@ API::UObject* g_arm = nullptr;
 bool say() { return g_said < settings::TRAVERSAL_VIEW_LOG_MAX && ++g_said > 0; }
 float g_frame_ms = 0.0f;   // the last tick's length, for the probe lines
 
-const char* kind_name(int k) { return k == 1 ? "crawl" : k == 2 ? "squeeze" : k == 3 ? "vault" : k == 4 ? "climb" : "a move of an unknown kind"; }
+constexpr int DEATH = 5;   // b226 [ID SH2-205]: not one of the game's moves: James's health is gone (deathview.cpp)
+const char* kind_name(int k) { return k == DEATH ? "death" : k == 1 ? "crawl" : k == 2 ? "squeeze" : k == 3 ? "vault" : k == 4 ? "climb" : "a move of an unknown kind"; }
 
 // b077: a spot just used is closed for a moment. From b073 on (the pack's turn-to-the-view snap off during a move) a
 // squeeze took James through and STRAIGHT BACK: 6 of 7 squeezes on b073 to b076 ended on the side they began, the
@@ -299,6 +303,11 @@ void ride_frame() {
     }
     const double lift = g_kind == 1 ? g_crawl_lift : g_kind == 2 ? g_sq_lift : 0.0;   // b088: a crawl's eye point a little higher (Tefa); b135: a squeeze's too
     if (lift != 0.0 && !g_returning) mid.z += lift;
+    if (g_kind == DEATH && !g_returning) {   // his eyes come down to the boards: never under them, wherever the player's own head is
+        ue::Vec3 feet{};
+        if (ue::call_ret(g_body, L"K2_GetComponentLocation", {}, feet))
+            mid.z = eyes_over_floor(mid.z, feet.z, (API::VR::get_pose(API::VR::get_hmd_index()).position.y - API::VR::get_standing_origin().y) * 100.0, settings::DEATH_ABOVE_FLOOR_CM);
+    }
     if (g_returning) {
         if (lift != 0.0) mid.z += lift * (1.0 - (double)(g_return_t < 1.0f ? g_return_t : 1.0f));
         ue::Vec3 end{};
@@ -410,7 +419,19 @@ void own_tick(float dt) {
 }
 } // namespace
 
+// b226: the James this move belongs to is gone (a death's end, a load in the middle of a move): nothing of his is touched again, the
+// next move starts clean. Without it g_riding stayed on over a death and the next vault would not have been ridden.
+ue::Held g_whose;
+void forget(const char* why) {
+    if (g_kind != DEATH && g_whose.get() != nullptr) { ride_end(); if (g_hidden) draw_body(true, why); }   // he is still there, only not the player: his camera goes back on its arm
+    if (say()) LOGI("%s traversalview: forgotten: %s (a %s was %s)", TAG, why, kind_name(g_kind), g_riding ? "ridden" : "playing");
+    g_in = g_hidden = g_riding = g_returning = g_own = g_check = g_ride_proof = false;
+    g_cam = g_body = g_arm = g_ride_pawn = g_spot = g_closed = g_probe_cam = nullptr;
+    g_probe_left = 0; g_quiet = 0.0f; g_kind = 0; g_own_body_wait = 0.0f; g_tick_was = 255;
+}
+
 bool in_traversal() { return g_in; }
+bool riding_death() { return g_riding && g_kind == DEATH; }
 bool own_body() { return g_in && g_own && g_mode != 0 && firstperson::on(); }
 bool body_drawn() { return !g_hidden; }
 bool arms_hidden() { return ((g_in && g_own) || ((g_in || g_returning) && g_hide_arms)) && g_mode != 0 && firstperson::on(); }   // b132: own-body moves give the VR arms back when the move is over
@@ -429,10 +450,11 @@ void say_head_offset(const char* kind) {
 void tick(float delta) {
     read_file(delta);
     g_frame = delta; g_frame_ms = delta * 1000.0f;
+    if ((g_in || g_riding || g_returning) && g_whose.o != nullptr && (g_whose.get() == nullptr || g_whose.o != API::get()->get_local_pawn(0))) forget("another James, or none");
     ride_frame();
     probe();
     g_since += delta;
-    if (g_since < settings::TRAVERSAL_VIEW_CHECK_S) return;
+    if (g_since < settings::TRAVERSAL_VIEW_CHECK_S && !(deathview::dying() && !(g_in && g_kind == DEATH))) return;   // a death is taken up in the first tick
     const float dt = g_since;
     g_since = 0.0f;
     API::UObject* pawn = API::get()->get_local_pawn(0);
@@ -444,21 +466,21 @@ void tick(float delta) {
         if (say()) LOGI("%s traversalview: read back: the body says visible %d (%s)", TAG, vis ? 1 : 0, !got ? "could NOT be read" : vis == !g_hidden ? "as set: it held" : "NOT as set");
     }
     quiet_spot_cameras(pawn, dt);
-    const int k = playing(pawn);
+    const int k = deathview::dying() ? DEATH : playing(pawn);
     reopen_spot(pawn, dt);
     own_tick(dt);
-    if (k == 0 && g_in && g_quiet == 0.0f) close_spot(pawn);   // the first look without the move
+    if (k == 0 && g_in && g_quiet == 0.0f && g_kind != DEATH) close_spot(pawn);   // the first look without the move
     if (k != 0) {
         g_quiet = 0.0f;
-        if (!g_in) {
-            g_in = true; g_move_t = 0.0; g_sq_dir = ue::Vec3{0.0, 0.0, 0.0};
+        if (!g_in || (k == DEATH && g_kind != DEATH)) {   // he may die in the middle of a move: the ride goes on as his death
+            g_in = true; g_whose.set(pawn); if (k == DEATH) g_kind = k; g_move_t = 0.0; g_sq_dir = ue::Vec3{0.0, 0.0, 0.0};
             if (say()) LOGI("%s traversalview: James began a %s", TAG, kind_name(k));
             say_head_offset(kind_name(k));
             if (g_mode != 0 && firstperson::on()) {
                 auto** b = ue::prop<API::UObject*>(pawn, L"Mesh");
                 g_body = b != nullptr && ue::alive(*b) ? *b : nullptr;
-                if (g_own && !(g_own_on && k >= 1 && k <= 4)) { g_own = false; james_arms(false, false); }   // a squeeze right after a vault's glide back
-                if (g_own_on && k >= 1 && k <= 4) own_begin(kind_name(k));   // b131 [ID SH2-088] vaults and climbs, b133 [ID SH2-093] squeezes and crawls too (Tefa: "can you do the same for squeeze and crawl as well?"): in James's own body
+                if (g_own && !(g_own_on && k >= 1 && k <= DEATH)) { g_own = false; james_arms(false, false); }   // a squeeze right after a vault's glide back
+                if (g_own_on && k >= 1 && k <= DEATH) own_begin(kind_name(k));   // b131 [ID SH2-088] vaults and climbs, b133 [ID SH2-093] squeezes and crawls too (Tefa: "can you do the same for squeeze and crawl as well?"): in James's own body
                 else if (g_hide_body) draw_body(false, kind_name(k));
                 g_kind = k; g_ride_pawn = pawn;
                 if (g_mode == 2) { if (g_riding) g_returning = false; else ride_begin(pawn); }

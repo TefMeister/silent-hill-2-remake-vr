@@ -55,15 +55,19 @@
 #include "dangerdraw.h"
 #include "emptywatch.h"
 #include "controllers.h"
+#include "cutscreen.h"
 #include "gun.h"
+#include "gungiven.h"
 #include "gunname.h"
 #include "holsterfile.h"
 #include "flyhold.h"
 #include "ammo.h"
 #include "buttons.h"
 #include "input.h"
+#include "loadscreen.h"
 #include "reload.h"
 #include "settings.h"
+#include "settings_play.h"
 #include "torch.h"
 #include "ue.h"
 
@@ -514,6 +518,48 @@ void draw_short(int spot, char* line, size_t size) {
     if (!ok && g_refusals_logged++ < 5) LOGI("%s holsters: the game refused the draw; its combat state: %s", TAG, fire::combat_state().c_str());
 }
 
+// ---- SH2-206 (b226; Tefa, worn b225: "guns need to be just picked up and ready to fire straight away") ----
+// A gun that was not in James's bag at the last look and is now has just been picked up: it is drawn at once, whatever the hand held.
+// The game's own pick-up (its take, or its close look at the thing) runs in the bag's ItemExecutive: the draw waits until that is empty.
+GunGiven g_given;
+float g_given_look = 0.0f, g_given_left = 0.0f;
+int g_given_gun = -1;
+bool pickup_running() {
+    auto** items = ue::prop<API::UObject*>(gun::pawn(), L"Items");
+    auto** exe = items != nullptr && ue::alive(*items) ? ue::prop<API::UObject*>(*items, L"ItemExecutive") : nullptr;
+    return exe != nullptr && *exe != nullptr && ue::alive(*exe);
+}
+void given_tick(float delta) {
+    if ((g_given_look += delta) < settings::GIVEN_GUN_LOOK_S) return;
+    const float dt = g_given_look;
+    g_given_look = 0.0f;
+    // a save fills the bag a moment after its James is there: what comes in that time was his already
+    if (g_play_s < settings::GIVEN_GUN_SETTLE_S || loadscreen::up() == 1) { g_given.new_player(); return; }
+    int now[GunGiven::GUNS];
+    for (int i = 0; i < GunGiven::GUNS; ++i) now[i] = item_count(ue::name(settings::GIVEN_GUN_ROWS[i]));
+    if (const int fresh = g_given.look(now); fresh >= 0) {
+        g_given_gun = fresh; g_given_left = settings::GIVEN_GUN_TRY_S;
+        LOGI("%s holsters: James has just been given the %s: into the hand with it%s", TAG, narrow(settings::GIVEN_GUN_ROWS[fresh]).c_str(), pickup_running() ? ", as soon as the game's pick-up is over" : "");
+    }
+    if (g_given_gun < 0 || pickup_running() || cutscreen::active() || input::asleep()) return;
+    const std::string want = narrow(settings::GIVEN_GUN_ROWS[g_given_gun]);
+    int at = -1;
+    for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) if (g_spots[i].def != nullptr && narrow(g_spots[i].def->row) == want) at = i;
+    std::string what = want;
+    const bool there = equipped_name(weapon_manager()) == want;
+    if (at >= 0 && (there || equip(*g_spots[at].def, what))) {
+        if (g_heal) g_heal = false;
+        g_heal_pending = false;
+        g_holding = true; g_holding_spot = at; g_retry.spot = -1;
+        gun::buzz(controllers::RIGHT, settings::BUZZ_DONE_AMP, settings::BUZZ_S);
+        LOGI("%s holsters: the %s just picked up is in the hand (%s); it goes to the %s", TAG, want.c_str(), there ? "the game drew it itself" : "drawn by us", narrow(g_spots[at].def->name).c_str());
+        g_given_gun = -1;
+    } else if ((g_given_left -= dt) <= 0.0f) {
+        LOGW("%s holsters: the %s just picked up would not come into the hand within %.0f s; the game's combat state: %s", TAG, want.c_str(), settings::GIVEN_GUN_TRY_S, fire::combat_state().c_str());
+        g_given_gun = -1;
+    }
+}
+
 } // namespace
 
 bool holding() { return g_holding; }
@@ -551,7 +597,7 @@ void tick(float delta) {
     if (!settings::HOLSTERS_ON) return;
     API::UObject* pawn = gun::pawn();
     if (pawn == nullptr) { g_started = false; g_pawn_seen = nullptr; g_press_spot = -1; g_holding = false; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; g_heal_mesh = nullptr; return; }
-    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_retry.spot = -1; g_started = false; g_press_spot = -1; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
+    if (pawn != g_pawn_seen) { g_pawn_seen = pawn; g_given.new_player(); g_given_gun = -1; g_retry.spot = -1; g_started = false; g_press_spot = -1; g_holding = false; g_holding_spot = -1; g_left = LeftItem::NONE; g_heal = false; g_heal_pending = false; g_heal_check_s = -1.0f; buttons::keep_left_grip(false); }
     left_tick(delta);
     holsterfile::tick(delta);   // 2026-12-22 (SH2-105): the spots' places and the reach from sh2vr_holsters.txt; no file = the table
     for (int i = 0; i < settings::HOLSTER_SPOT_COUNT; ++i) g_spots[i].def = &holsterfile::spot(i);
@@ -563,6 +609,7 @@ void tick(float delta) {
     if (input::asleep()) g_press_spot = -1;   // SH2-131: a press the menu cut short draws nothing
 
     retry_tick(delta, pressed);
+    given_tick(delta);
 
     // the hands begin empty: a weapon the game put in the hand with no grip held goes back once per pawn
     if (!g_started) {

@@ -65,5 +65,23 @@ constexpr const wchar_t* MOVEWEAPON_OFF_FILE = L"sh2vr_nomoveweapon.txt";   // p
 constexpr float MOVEWEAPON_BACK_S = 1.0f;        // after the move the pack has this long to hang it on the VR arms again (it looks every 0.2 s)
 constexpr int MOVEWEAPON_LOG_MAX = 200;
 
+// ---- James dies in first person, the view rides his fall (deathview.cpp, SH2-205, b226) ----
+constexpr bool DEATH_IN_FIRST_PERSON = true;
+constexpr const wchar_t* DEATH_OFF_FILE = L"sh2vr_nodeathview.txt";   // present = the game's own death (looked for with each new James)
+constexpr float DEATH_LOOK_S = 0.5f;             // how often a new James's health part is looked for until it is found
+constexpr float DEATH_BLACK_AT_S = 4.1f;         // our black begins this long after: the game's own began 4.7 s after in Tefa's clip of 2026-12-31 (n=1)
+constexpr float DEATH_BLACK_S = 0.5f;            // ... and takes this long
+constexpr double DEATH_ABOVE_FLOOR_CM = 14.0;    // the view never lower than this over the floor he falls on
+constexpr int DEATH_HOLD_VIEWS = 8;              // at most this many views (two a picture) drawn from his last own place before the ride begins
+constexpr float DEATH_LET_GO_LOOK_S = 0.1f;
+constexpr float DEATH_ALIVE_S = 0.5f;            // a living James this long without a load screen: our black goes
+constexpr float DEATH_FADE_IN_S = 1.0f;
+constexpr int DEATH_LOG_MAX = 80;
+
+// ---- a gun just picked up goes into the hand (holsters.cpp + gungiven.h, SH2-206, b226) ----
+constexpr const wchar_t* GIVEN_GUN_ROWS[] = {L"Pistol", L"Shotgun", L"Rifle"};   // the game's rows, as in HOLSTER_SPOTS
+constexpr float GIVEN_GUN_LOOK_S = 0.2f;         // how often James's bag is asked
+constexpr float GIVEN_GUN_SETTLE_S = 3.0f;      // a new James this long: what his save puts in the bag is no gift
+constexpr float GIVEN_GUN_TRY_S = 3.0f;          // the game may refuse the draw while the pick-up still runs: asked again this long, counted only while nothing of the game's is in the way
 
 } // namespace sh2vr::settings

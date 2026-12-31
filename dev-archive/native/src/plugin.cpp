@@ -28,6 +28,7 @@
 #include "bridge.h"
 #include "camshake.h"
 #include "buttons.h"
+#include "deathview.h"
 #include "common.h"
 #include "crosshair.h"
 #include "fadepanel.h"
@@ -169,7 +170,7 @@ public:
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); fadepanel::find(delta); }   // 2026-12-20 (SH2-083): the game's HUD fade panel collapsed (the dim box after a cutscene)
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); wirestandin::tick(delta); wirepaint::tick(delta); devturn::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); bouncewipe::tick(delta); placelog::tick(delta); steadylight::tick(delta); farstore::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); farshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::SCREENFX); cutscreen::frame_begin(delta); firstperson::tick(delta); traversalview::tick(delta); moveweapon::tick(delta); loadblack::tick(delta); hitchlog::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
+        { selfprof::Scope sp_(selfprof::SCREENFX); cutscreen::frame_begin(delta); firstperson::tick(delta); deathview::tick(delta); traversalview::tick(delta); moveweapon::tick(delta); loadblack::tick(delta); hitchlog::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR
         { selfprof::Scope sp_(selfprof::SCREENFX); shadows::tick(delta); }    // 2026-11-06: the weapon lit by the torch, the player's complete shadow (counted with the screen effects: both are once-a-second checks)
@@ -191,7 +192,7 @@ public:
     void on_post_engine_tick(API::UGameEngine*, float) override { crosshair::hide(); fadepanel::hide(); }
 
     // after UEVR has put the held things on the controllers for this view: two hands on the long gun and the map
-    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int view_index, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { cutscreen::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); if (is_double) realcam::on_pre_view((void*)device, (void*)position); devturn::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); }
+    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int view_index, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { deathview::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); cutscreen::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); if (is_double) realcam::on_pre_view((void*)device, (void*)position); devturn::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); }
     void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int view_index, float world_to_meters, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { selfprof::Scope sp_(selfprof::VIEW); realcam::on_post_view((void*)position); twohand::on_view(); rhbolt::on_view(); torch::on_post_view(view_index, (void*)position); drawnpose::on_view((void*)position, (void*)rotation, world_to_meters, is_double); decalhide::on_view((void*)position, (void*)rotation, is_double); devturn::on_post_view(view_index, (void*)position, (void*)rotation, is_double); places::wake::on_view((void*)position, (void*)rotation, is_double); }
 
 private:

@@ -111,3 +111,19 @@ What could do it, the surest first:
    Not it: our switched-off screen effects keep the film contrast (`r.Tonemapper.Quality` 1), only the vignette's dark edge is gone.
 
 How to settle it, at one gloomy room with one window: the game flat without our mod is the picture it is meant to give; then ours, then each of 2 to 4 alone, dark levels and colour strength read from the pictures.
+
+## 13. b226 built and installed: the death in first person, the gun straight into the hand `[compile-verified; the number tests pass; NOT RUN in the game]`
+
+**James's death (SH2-205; `deathview.cpp`, `deathwatch.h`, `traversalview.cpp` kind "death").** The way a vault is ridden since b071 is used for his death: at 0 health his camera part is put between his eyes and follows them every frame, his own
+body and arms are shown, the VR arms go in the same tick. Only the PLACE rides the fall; up, down and sideways stay the player's own head. The view is kept 14 cm over the floor, whatever height the player's head has.
+- The one wrong picture is the game's own death camera taking the view inside the tick he dies in, after our tick. That picture is now drawn from the last place he saw from (put in at the very start of the view step).
+- Our own black over the whole view from 4.1 s after, 0.5 s long: the game's began 4.7 s after in Tefa's clip (n=1) and left a lit strip at the left. The load screen's black takes over from it.
+- A fault found on the way: after a death or a load in the middle of a move, `g_riding` stayed on, so the next vault would not have been ridden `[inferred from the code]`. Such a move is now forgotten when its James is gone.
+- Off: `sh2vr_nodeathview.txt` in the profile.
+- Not known until it runs: do the eye bones go down with the body; does 4.1 s fit other deaths (another enemy, a fall).
+
+**The gun (SH2-206; `places_item.cpp`, `holsters.cpp`, `gungiven.h`).** Our handgun on the desk is laid with the game's own switch `ForceGrabOnly`, which by the exe takes a pickup without the close look (`engine-research/readers/2026-12-29-reader-how-a-pickup-is-taken.md`
+section 3) `[inferred-static]`. And any gun of the game's (Pistol, Shotgun, Rifle) that is new in James's bag is drawn at once, as soon as the game's pick-up is over; what a save brings in its first 3 s does not count.
+- The game's OWN guns still show the close look first, then come into the hand: a story step may wait for that look to end, so the switch is not put on them before that is known.
+
+The mannequin's hiding is not in b226: its poses exist by name (`MQ_Ambush_UnderDesk_01..04`, note `2026-12-29c` section b), but which one fits the desk and what the gap shows has to be looked at in the running game.
