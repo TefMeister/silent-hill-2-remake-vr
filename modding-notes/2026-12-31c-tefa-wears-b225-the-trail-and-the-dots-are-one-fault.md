@@ -45,3 +45,50 @@ Then the sets: the look into the eye's own picture on again (and its price, the 
 
 Tefa: "performance seems better than yesterday, but that might be because another session was working on 3d gen stuff". The log's own readings in play: median 14.9 ms today (85 readings, 18:12 to 18:44)
 against 20.8 ms last night (26 readings, 01:53 to 01:56), the same picture settings `[measured, n=1 run each]`. Not a clean comparison: the 3D jobs of last night and different spots. The build is not credited with it.
+
+## 6. The radio cutscene (SH2-092, SH2-197, SH2-083): closed on Tefa's words
+
+"cutscene start and end look really good now! thank you"; James looks at the enemy when he gets him back: yes; time to dodge: yes; the dim box gone: yes `[reported, Tefa, 2026-12-31, real headset, n=1]`.
+The log of the same go (18:54:54 to 18:55:31): the end's black 0.21 s after the switch, then 0.3 s of fade-in `[measured, n=1]`.
+
+## 7. The mannequin does not hide (SH2-149)
+
+Tefa: "mannequin standing straight not hiding". His clip, all 368 pictures read: it is in view from the first picture, through the gap, upright with its upper legs in the air in a V, at the desk's far end; it wakes and
+comes round the desk while James is still at the entrance side of the room `[measured from the clip, n=1]`. The log: made 18:56:16; woken 18:56:39 by LOOKED AT (2.5 s in all) from about 7.4 m; killed 18:57:03, its mark set
+`[measured, n=1]`. So two things: the list line says `pose=stand` (no hiding pose is built, note `2026-12-29c` section b), and the look counts from across the room, long before James is near the gun.
+Not answered: does it stay dead after a save and a load.
+
+## 8. The swimming light is in the cutscene too (SH2-082)
+
+Tefa: "left hand side of the wall has that same swimming light like big blocky pixels of it". His clip, all 178 pictures read: left of the window, at the left edge of the picture, square patches come up too BRIGHT and fade
+again while the camera moves `[measured from the clip, n=1]`. It is on the flat cutscene screen. The same family as the trail (a wall just come into view, no remembered light) `[hypothesis]`; there the uncovered
+floor starts too dark, here the wall starts too bright. The scene moves its camera the same way each time and can be played again: a steady place to measure set against set.
+
+## 9. James's death (new: SH2-205)
+
+Tefa: "James death has to be from first person perspective, right now he dies in a 3rd person perspective and vr hands still show"; "first person all the way so the camera rides james fall down". The clip, all 368 pictures, beside the log:
+
+| Clip picture | What is seen | The log |
+| --- | --- | --- |
+| 1 to 7 | first person, the blow | health 10 |
+| 8 | ONE picture of another place in the room (the window with the blinds, a bookcase) | 18:56:00.424 the game's camera animation takes the view, health 0; ours hands it back to James at once |
+| 9 | grey, blurred, already the later viewpoint | |
+| 10 to 19 | James's body from behind, headless and dark; our two hands float in front with open sleeves | 18:56:00.616 the arms hidden (0.19 s after) |
+| 20 to 36 | the body falls forward and out of view; the view does not move | camera about 1.45 m from James, still until 18:56:04.5 |
+| to 289 | the still room | |
+| 289 to 301 | fade to black, but a lit strip stays at the LEFT EDGE until about 326 | |
+| 355 | YOU DIED | 18:56:05.8 the empty map loads |
+
+The hand-back to James holds (`after the hand-back the view is held by ... James: it held`), and the view is still a third-person one: James is the holder, but the place of the view is not at his head any more `[measured, n=1]`.
+What puts it 1.45 m behind him was not looked at yet. The strip at the left edge: the game's fade panel is narrower than the headset's view `[hypothesis]`.
+
+## 10. Picking up the gun (new: SH2-206)
+
+Tefa: "guns need to be just picked up and ready to fire straight away". The clip, all 410 pictures: the gun lies on the papers for 12 pictures, then the examine screen (Zoom / Rotate / Back) until about picture 352, 5.7 s; then
+back in play with an EMPTY hand. The log: Quest X at 18:57:19.6 closes the screen, James owns the gun at 18:57:20.0, and nothing is equipped from there to the end of the run `[measured, n=1]`.
+So the gun was never drawn: "7 rounds in it, none in the bag" (SH2-151) is still not looked at by Tefa.
+The older idea of an examine that plays by itself was dropped by Tefa on 2026-11-22; this is the opposite wish and does not bring it back.
+
+## 11. The crash watch (SH2-145)
+
+The whole run, 18:12 to 19:15, with a cutscene, a death and loads: no lost game mode, no refused call, no caught error in the log `[measured, n=1 run]`. No proof that the fault is gone: it was rare.
