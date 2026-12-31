@@ -92,3 +92,22 @@ The older idea of an examine that plays by itself was dropped by Tefa on 2026-11
 ## 11. The crash watch (SH2-145)
 
 The whole run, 18:12 to 19:15, with a cutscene, a death and loads: no lost game mode, no refused call, no caught error in the log `[measured, n=1 run]`. No proof that the fault is gone: it was rare.
+
+## 12. Too bright and washed out (new: SH2-207)
+
+Tefa: "the game feels too bright, not everywhere, i think, but at times it looks too bright and washed out, like a room with one window and a gloomy atmosphere should look much darker and more vibrant" `[reported, Tefa, 2026-12-31, b225]`.
+
+His indoor clips of the same evening: the darkest hundredth of the picture stands at 5 to 13 of 255, the darkest tenth at 10 to 20, the middle at 21 to 44; colour strength 0.28 to 0.41: no real black in the room
+`[measured from the clips, n=2 clips: gun, mannequin; a recording, so a hint only]`.
+
+What could do it, the surest first:
+
+1. **The game's own brightness setting stood at `GammaValue` 2.35**, in every backup of its settings file since 2026-10-25, so from before our work `[measured]`. Unreal's usual value is 2.2, and the author of UEVR's gamma fix read 2.2 from this
+   game on their PC (`external-research/topics/2026-12-12-what-a-newer-uevr-would-bring.md`) `[reported]`. 2.35 lifts the dark parts most: level 13 shows as 15 (+21 %), 26 as 29 (+16 %), 102 as 108 (+6 %) `[computed]`.
+   **Set to 2.2 on 2026-12-31 with the game closed**, backup `GameUserSettings.ini.bak-2026-12-31-before-gamma-2.2` beside it. Whether the game keeps it at the next start: not seen yet.
+2. **The adapting exposure is on** (SH2-160): it lifts a dark room until it is a middling one, most when there is no window in view. The hold (`steadylight.cpp`) is built and has never run.
+3. **The local exposure** (`r.LocalExposure`, on): it lifts dark parts beside bright ones, which is a window in a gloomy room `[hypothesis]`.
+4. **Less shade in corners**: `r.DistanceFieldAO` 0 is ours, the game's own SSAO is off in its settings, and since b221 the bounce light no longer looks into the eye's picture `[hypothesis for this fault]`.
+   Not it: our switched-off screen effects keep the film contrast (`r.Tonemapper.Quality` 1), only the vignette's dark edge is gone.
+
+How to settle it, at one gloomy room with one window: the game flat without our mod is the picture it is meant to give; then ours, then each of 2 to 4 alone, dark levels and colour strength read from the pictures.
