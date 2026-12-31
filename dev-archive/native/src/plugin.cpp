@@ -141,6 +141,7 @@ public:
         input::on_state(*state);     // the REAL controller, for the hand modules (reload, rack, fingers)
         fingers::on_input(*state);   // the finger poses read the trigger as pulled, even when fire keeps it from the game
         buttons::on_input(*state);   // 2026-10-29: ONE layer decides what the game sees (Tefa's layout); from here on `state` is the game's
+        if (user_index == 0 && places::keep_a_press((state->Gamepad.wButtons & XINPUT_GAMEPAD_A) != 0)) state->Gamepad.wButtons &= (WORD)~XINPUT_GAMEPAD_A;   // b230 (SH2-206): a placed gun is taken by us
         fire::on_input(*state);
         padhold::press_out(user_index, state);   // last: pad A for the "controller disconnected" box, only while it is up
     }

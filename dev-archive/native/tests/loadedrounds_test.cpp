@@ -49,6 +49,22 @@ int main() {
         o.owe(&g_pass, 10); o.comes_with(&g_pass, 7); check(o.owed == 10, "rounds loaded by hand rule over the seven");
         frames(&pistol, &g_pass, 200); o.forget(); in_gun = 0; frames(&pistol, &g_pass); o.comes_with(&g_pass, 7); frames(&pistol, &g_pass, 3); check(given == 3 && in_gun == 7, "already in the hand when it is said: given at once");
     }
+    // b229 (Tefa, b228: "reappears with the slide pulled back"): while its seven are on their way it is not an empty gun
+    {
+        sh2vr::OwedRounds o; int in_gun = 0; const float dt = 1 / 90.0f;
+        o.tick(nullptr, nullptr, -1, false, dt);
+        check(!o.filling(nullptr, nullptr, -1), "no gun in the hand: nothing on its way");
+        o.comes_with(&g_pass, 7);
+        int waited = 0;
+        for (int i = 0; i < 60 && in_gun == 0; ++i) { if (const int b = o.tick(&pistol, &g_pass, in_gun, false, dt); b > 0) in_gun = b; else if (o.filling(&pistol, &g_pass, in_gun)) ++waited; else check(false, "every picture until the seven are in says: on their way"); }
+        check(in_gun == 7 && waited > 20, "from its first picture in the hand to the seven");
+        check(!o.filling(&pistol, &g_pass, in_gun), "seven in it: over");
+        check(!o.filling(&pistol, &g_pass, 0), "shot empty later: that IS an empty gun, its slide stays back");
+        sh2vr::OwedRounds none; none.tick(&pistol, &g_pass, 0, false, dt);
+        check(!none.filling(&pistol, &g_pass, 0), "an empty gun nobody owes anything is empty");
+        o.comes_with(&g_pass, 7); o.tick(&shotgun, &g_fail, 0, false, dt);
+        check(!o.filling(&shotgun, &g_fail, 0), "another gun in the hand is not the one");
+    }
     std::printf("loadedrounds: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

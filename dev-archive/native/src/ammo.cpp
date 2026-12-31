@@ -14,6 +14,7 @@ namespace sh2vr::ammo {
 
 namespace {
 int g_checks = 0, g_disagree = 0;
+bool g_filling = false;        // the gun in the hand gets its own rounds in a moment
 int g_pistol_comes_with = 0;   // waits for the pistol to be in the hand: its class is only known then
 } // namespace
 
@@ -129,6 +130,8 @@ RoundsEntry* listed_gun() {
 }
 } // namespace
 
+bool filling() { return g_filling; }
+
 void pistol_comes_with(int n) { g_pistol_comes_with = n > settings::ROUNDS_LIST_COUNT_MAX ? settings::ROUNDS_LIST_COUNT_MAX : n; }
 
 void tick(float delta) {
@@ -150,6 +153,8 @@ void tick(float delta) {
         fill(w, back);
         LOGI("%s ammo: a never-fired gun was empty in the hand: its %d round(s) are in it (F-779, SH2-151)", TAG, back);
     }
+    g_filling = owed.filling(n < 0 ? nullptr : w, kind, n);
+    if (g_filling) out_of_ammo_visual(w, false);   // the game shows a gun with 0 rounds with its slide locked back
     if (write < 0) return;
     RoundsEntry* e = listed_gun();
     if (e == nullptr || e->count < 0 || e->count > settings::ROUNDS_LIST_COUNT_MAX || write > settings::ROUNDS_LIST_COUNT_MAX) {

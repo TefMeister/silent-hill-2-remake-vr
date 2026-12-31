@@ -85,6 +85,7 @@ constexpr float GIVEN_GUN_LOOK_S = 0.05f;        // how often James's bag is ask
 constexpr double HELDOVER_MOVED_CM = 1.0;        // it has left its place
 constexpr double HELDOVER_HAND_CM = 35.0;        // ... and is this near a hand's bone
 constexpr double HELDOVER_STEADY_CM = 1.0;       // ... and rides with it: it moved less than this against the hand in one picture
+constexpr int HELDOVER_LOOKS_LOGGED = 400;
 constexpr float HELDOVER_MAX_S = 3.0f;           // no real gun by then: the copy goes, the hand opens
 constexpr const wchar_t* HELDOVER_BONE_L = L"hand_l_bn";
 constexpr const wchar_t* HELDOVER_BONE_R = L"hand_r_bn";

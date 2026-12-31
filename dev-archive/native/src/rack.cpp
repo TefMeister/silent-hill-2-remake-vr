@@ -117,7 +117,7 @@ void tick(float delta) {
     if (!g_armed) g_axis = axis;
 
     const int rounds = ammo::rounds(w);
-    if (!g_parked && rounds == 0 && !reload::mag_out()) { g_parked = true; LOGI("%s rack: the pistol is empty: its slide can be racked", TAG); }
+    if (!g_parked && rounds == 0 && !reload::mag_out() && !ammo::filling()) { g_parked = true; LOGI("%s rack: the pistol is empty: its slide can be racked", TAG); }
     const bool lg = input::grip(false), lt = input::left_trigger();
     const bool may_rack = g_parked || g_owed.owed;
 

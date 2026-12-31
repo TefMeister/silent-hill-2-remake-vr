@@ -37,6 +37,9 @@ struct OwedRounds {
     float held_s = 0.0f;
     bool looked = true;           // this draw was already judged
 
+    // b229 (SH2-206): this gun's own rounds are on their way: it is not an empty gun, its slide stays home meanwhile
+    bool filling(const void* now, const void* now_kind, int rounds) const { return now != nullptr && now == gun && !looked && owed > 0 && now_kind == kind && rounds == 0; }
+
     void forget() { kind = nullptr; owed = 0; }
     void owe(const void* k, int rounds) { kind = k; owed = rounds; looked = true; }   // it is in the hand now: judged at the next draw
     void comes_with(const void* k, int rounds) { if (owed <= 0) { kind = k; owed = rounds; looked = false; } }   // rounds loaded by hand rule over it

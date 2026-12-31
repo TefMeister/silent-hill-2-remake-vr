@@ -6,6 +6,9 @@ namespace sh2vr::settings {
 constexpr const wchar_t* PLACES_LIST_FILE = L"sh2vr_places.txt";      // in the profile (wins, for trying out) or in its data folder (shipped)
 constexpr const wchar_t* PLACES_CMD_FILE = L"sh2vr_placecmd.txt";     // one dev command per write: here | hand | status | reset | wake <id> | hit <id> <points>
 constexpr float PLACES_FILE_CHECK_S = 1.0f;      // how often the two files are looked at
+constexpr float PLACES_LEAVE_MAX_S = 1.0f;         // a gun taken by us lies on at most this long when the real one does not come
+constexpr double PLACES_GUN_NEAR_CM = 300.0;      // a gun of ours this near James: the A press may be for it (quicktake.h)
+constexpr unsigned char PLACES_ICON_LOOKED_AT = 2;  // the game's own mark on a pickup: near and looked at [verified-live 2026-12-29]
 constexpr float PLACES_CHECK_S = 0.5f;           // how often the placing looks whether something is due
 constexpr float PLACES_SETTLE_S = 3.0f;          // James in play this long, no load screen, no cutscene, before anything is made (the SH2-142 lesson: never in a camera cut's tick)
 constexpr double PLACES_WITHIN_CM = 8000.0;      // a thing is made once James is this near its place (80 m: far out of sight indoors)

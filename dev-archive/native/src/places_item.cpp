@@ -13,6 +13,7 @@
 // hides, is destroyed only when the game's pick-up is over.
 #include <windows.h>
 
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -26,6 +27,7 @@
 #include "heldover_live.h"
 #include "loadscreen.h"
 #include "places_internal.h"
+#include "quicktake.h"
 #include "settings_places.h"
 #include "ue.h"
 
@@ -51,8 +53,13 @@ struct Laid {
 std::vector<Laid> g_laid;
 API::UObject* g_pawn = nullptr;
 float g_settle = 0.0f, g_check = 0.0f;
+KeptPress g_press;                         // the pad's thread
+std::atomic<bool> g_offered{false}, g_take{false};
+bool g_near_gun = false;                   // a gun of ours lies within reach: looked at every picture, the press may come at any
 std::vector<ue::Held> g_leaving;   // collected pickups, hidden by the game: destroyed when its pick-up is over
 bool g_was_taking = false;
+bool g_leave_late = false;                 // taken without the game's reach: it lies there until the real gun is in the hand (0.2 s), so it is never nowhere
+float g_leave_s = 0.0f;
 
 Laid& slot(const std::string& id) {
     for (auto& m : g_laid) if (m.id == id) return m;
@@ -78,6 +85,17 @@ bool taking(API::UObject* pawn) {   // the game's own pick-up runs (its grab or 
     return x != nullptr && *x != nullptr && ue::alive(*x);
 }
 bool once(const Place& p) { return p.gone == "taken"; }
+
+// the game offers this pickup now: near, looked at, nothing else being taken and the interact button not blocked
+bool offered(API::UObject* pickup, API::UObject* pawn, bool now_taking) {
+    auto** icon = ue::prop<API::UObject*>(pickup, L"InteractionIcon");
+    const uint8_t* state = icon != nullptr && ue::alive(*icon) ? ue::prop<uint8_t>(*icon, L"State") : nullptr;
+    if (now_taking || state == nullptr || *state != settings::PLACES_ICON_LOOKED_AT) return false;
+    auto** ray = ue::prop<API::UObject*>(pawn, L"RaycastDetector");
+    bool blocked = false;
+    if (ray != nullptr && ue::alive(*ray)) ue::call_ret(*ray, L"IsInteractBlocked", {}, blocked);
+    return !blocked;
+}
 
 void take_away(Laid& m, const char* why) {
     if (API::UObject* o = m.actor.get()) {
@@ -146,15 +164,20 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
 }
 
 // James has it now: the rounds that belong to it, once, if it was ours he took
-void taken(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
+void taken(Laid& m, const Place& p, const Kind& k, API::UObject* pawn, bool quick = false) {
     const int before = k.ammo_row != nullptr ? count(pawn, k.ammo_row) : 0;
     bool given = false;
     if (p.rounds > 0 && k.ammo_row != nullptr) if (API::UObject* b = bag(pawn)) given = ue::call(b, L"CollectItem", {ue::name(k.ammo_row), (int32_t)p.rounds});
     LOGI("%s places: %s TAKEN: James owns %s; its %d round(s) for the bag: %s (carried %d -> %d); %d in the gun at its first draw", TAG, p.id.c_str(), narrow(k.row).c_str(), p.rounds, p.rounds <= 0 ? "none on its line" : given ? "given" : "could NOT be given", before, k.ammo_row != nullptr ? count(pawn, k.ammo_row) : 0, p.loaded);
     if (p.loaded > 0) ammo::pistol_comes_with(p.loaded);   // the only placed gun so far is the pistol
-    if (k.grip != nullptr) heldover::taken(k.grip);
+    if (k.grip != nullptr) heldover::taken(k.grip, quick);
     if (once(p)) { m.taken_before = mark::set(p.id); LOGI("%s places: %s: its mark %s: it never lies there again in a save made from now on", TAG, p.id.c_str(), m.taken_before ? "is set" : "could NOT be set"); m.taken_before = true; }
     g_leaving.push_back(m.actor);
+    if (quick) {   // no second press on it meanwhile
+        g_leave_late = true; g_leave_s = 0.0f;
+        auto** im = ue::prop<API::UObject*>(m.actor.get(), L"InteractionManager");
+        if (im != nullptr && ue::alive(*im)) ue::call(*im, L"SetDetectionEnabled", {false, m.actor.get()});
+    }
     m.actor.set(nullptr);
     m.state = Laid::OWNED;
 }
@@ -168,17 +191,23 @@ void tick(float delta, const List& list) {
         g_pawn = pawn; g_settle = 0.0f;
     } else if (pawn != nullptr) g_settle += delta;
     heldover::tick(delta);
+    const bool take = g_take.exchange(false);
+    bool any_offered = false;
+    if (take || g_near_gun) g_check = settings::PLACES_CHECK_S;
     const bool now_taking = pawn != nullptr && taking(pawn);
     if (now_taking || g_was_taking) g_check = settings::PLACES_CHECK_S;   // every picture while the game picks something up, and once after
     g_was_taking = now_taking;
-    if (!now_taking && !g_leaving.empty()) {
+    if (g_leave_late && (heldover::real_gun() || (g_leave_s += delta) >= settings::PLACES_LEAVE_MAX_S)) g_leave_late = false;
+    if (!now_taking && !g_leave_late && !g_leaving.empty()) {
         for (auto& h : g_leaving) if (API::UObject* o = h.get()) if (ue::valid(o)) ue::destroy_actor(o, "places_item.cpp");
         if (say()) LOGI("%s places: %d collected pickup(s) cleared away, the game's pick-up is over", TAG, (int)g_leaving.size());
         g_leaving.clear();
     }
     if ((g_check += delta) < settings::PLACES_CHECK_S) return;
     g_check = 0.0f;
-    if (pawn == nullptr) return;
+    g_near_gun = false;
+    if (pawn == nullptr) { g_offered.store(false); return; }
+    struct Say { bool& any; ~Say() { g_offered.store(any); } } say_offered{any_offered};   // whichever way this look ends
     ue::Vec3 at{};
     bool at_known = false;
     for (const Place& p : list.places) {
@@ -210,7 +239,20 @@ void tick(float delta, const List& list) {
             API::UObject* o = m.actor.get();
             API::UObject* on = nullptr;
             if (o != nullptr && ue::valid(o) && p.in_drawer && !now_taking && ue::call_ret(o, L"GetAttachParentActor", {}, on) && on == nullptr) { take_away(m, "its drawer went with its part of the world: laid anew"); continue; }
-            if (o != nullptr && ue::valid(o)) { if (k->grip != nullptr) heldover::watch(o, m.where, now_taking); continue; }
+            if (o != nullptr && ue::valid(o)) {
+                if (k->grip == nullptr) continue;
+                g_near_gun = g_near_gun || cm_from(at, p) <= settings::PLACES_GUN_NEAR_CM;
+                heldover::watch(o, m.where, now_taking);
+                if (!offered(o, pawn, now_taking)) continue;
+                any_offered = true;
+                if (!take) continue;
+                API::UObject* b = bag(pawn);
+                if (b != nullptr) ue::call(b, L"CollectItem", {ue::name(k->row), (int32_t)1, true});
+                const bool his = count(pawn, k->row) >= 1;
+                LOGI("%s places: %s: A at it: into the bag without the game's reach: %s", TAG, p.id.c_str(), his ? "he owns it" : "the bag did NOT take it");
+                if (his) { any_offered = g_near_gun = false; taken(m, p, *k, pawn, true); }
+                continue;
+            }
             if (say()) LOGW("%s places: %s: its pickup is gone and James does not own it: laid again", TAG, p.id.c_str());
             m.actor.set(nullptr); m.state = Laid::NONE;
         }
@@ -249,3 +291,12 @@ std::string status(const Place& p) {
 }
 
 } // namespace sh2vr::places::item
+
+namespace sh2vr::places {
+bool keep_a_press(bool a_down) {
+    bool fresh = false;
+    const bool ours = item::g_press.poll(a_down, item::g_offered.load(), fresh);
+    if (fresh) item::g_take.store(true);
+    return ours;
+}
+} // namespace sh2vr::places

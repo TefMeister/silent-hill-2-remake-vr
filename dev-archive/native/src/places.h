@@ -31,6 +31,8 @@
 
 namespace sh2vr::places {
 
+bool keep_a_press(bool a_down);   // places_item.cpp, from the pad's poll (any thread): true = this A press takes a gun of ours, the game must not see it
+
 struct Wake {
     enum Kind { NEARBY, LOOK, HURT, CLOSE } kind = HURT;
     std::string of;       // NEARBY (not NEAR: a word of windows.h): the id of the thing the player must come near, or "me"

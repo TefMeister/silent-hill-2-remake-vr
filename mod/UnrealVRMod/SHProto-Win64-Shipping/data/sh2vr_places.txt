@@ -17,4 +17,4 @@ id=PL-001 what=enemy kind=mannequin where=-10055,30815,106 facing=-90 pose=stand
 id=PL-002 what=item  kind=handgun   where=-10045,30692,92  facing=20  pose=lying loaded=7 rounds=0 gone=owned:handgun               map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-151
 # PL-003 removed 2026-12-31: the med box is not moved any more, it goes altogether (PL-004), Tefa on b226
 id=PL-004 what=remove kind=medbox   was=-10038,30717,93 map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198
-id=PL-005 what=item  kind=drink     where=-9612,30981.5,70 in=-9612.5,30989,71.4 facing=0 pose=lying gone=taken map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198
+id=PL-005 what=item  kind=drink     where=-9605,30981.5,70 in=-9612.5,30989,71.4 facing=0 pose=lying gone=taken map=/Game/Game/Maps/EastCity/Interiors/Lv_MartinStreetEncounter_Logic job=SH2-198

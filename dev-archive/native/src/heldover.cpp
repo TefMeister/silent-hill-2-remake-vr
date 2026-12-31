@@ -19,6 +19,7 @@ namespace {
 HeldOver g_rule{settings::HELDOVER_MOVED_CM, settings::HELDOVER_HAND_CM, settings::HELDOVER_STEADY_CM, settings::HELDOVER_MAX_S};
 ue::Held g_copy, g_model, g_asset;   // our copy; the pickup's own model part; its shape
 ue::Transform g_rel;                 // the pickup seen from the hand's bone, at the last look
+const void* g_before = nullptr;      // what the hand held when the gun went into the bag: only compared, never read
 int g_hand = 1;                      // 0 left, 1 right
 const wchar_t* const BONES[2] = {settings::HELDOVER_BONE_L, settings::HELDOVER_BONE_R};
 
@@ -54,11 +55,13 @@ void copy_away() {
     if (API::UObject* c = g_copy.get()) ue::call(c, L"K2_DestroyComponent", {c});
     g_copy.set(nullptr);
 }
-bool real_gun() {   // the game's gun hangs on the VR arms and is on show
+} // namespace
+
+bool real_gun() {   // the game's NEW gun hangs on the VR arms and is on show (b229, live: the plank still in the other hand was taken for it)
+    if (gun::equipped() == nullptr || gun::held() == g_before) return false;
     API::UObject* m = gun::mesh(gun::held());
     return m != nullptr && ue::alive(m) && ik::holds(m) && m->get_bool_property(L"bVisible");
 }
-} // namespace
 
 bool on() { return g_rule.on; }
 
@@ -69,7 +72,7 @@ void watch(API::UObject* pickup, const double lay[3], bool taking) {
         API::UObject* model = part(pickup, L"Mesh");
         API::UObject* body = part(gun::pawn(), L"Mesh");
         ue::Transform m{};
-        if (model == nullptr || body == nullptr || !ue::call_ret(model, L"K2_GetComponentToWorld", {}, m)) return;
+        if (model == nullptr || body == nullptr || !ue::call_ret(model, L"K2_GetComponentToWorld", {}, m)) { static int said = 0; if (said++ < 5) LOGW("%s heldover: the pickup cannot be followed: model %d, James's body %d", TAG, model != nullptr ? 1 : 0, body != nullptr ? 1 : 0); return; }
         for (int h = 0; h < 2; ++h) {
             ue::Transform b{};
             if (!gun::socket_xform(body, BONES[h], b)) continue;
@@ -83,6 +86,10 @@ void watch(API::UObject* pickup, const double lay[3], bool taking) {
         g_model.set(model);
         g_asset.set(part(model, L"StaticMesh"));
     }
+    if (taking && !g_rule.on) {   // the whole take, look by look: what the game does with the pickup before it is in the bag
+        static int said = 0;
+        if (said++ < settings::HELDOVER_LOOKS_LOGGED) LOGI("%s heldover: look: %.1f cm from its place, %.1f cm from the %s hand's bone, model %s, shown %d", TAG, moved, from_hand, g_hand == 1 ? "right" : "left", g_asset.get() != nullptr ? "known" : "NONE", g_model.get() != nullptr && g_model.get()->get_bool_property(L"bVisible") ? 1 : 0);
+    }
     switch (g_rule.look(taking, moved, from_hand, at)) {
     case HeldOver::Do::SWAP: if (!swap()) g_rule.reset(); return;
     case HeldOver::Do::GIVE_BACK:
@@ -94,7 +101,9 @@ void watch(API::UObject* pickup, const double lay[3], bool taking) {
     }
 }
 
-void taken(const char* grip) {
+void taken(const char* grip, bool quick) {
+    if (quick) { drop("taken without the game's reach"); g_before = gun::held(); fingers::lend_grip(fingers::RIGHT, grip, settings::HELDOVER_MAX_S); return; }   // the real gun is drawn at the next picture
+    g_before = gun::held();
     const bool late = g_rule.taken() == HeldOver::Do::SWAP;
     if (late && !swap()) g_rule.reset();
     fingers::lend_grip(fingers::RIGHT, grip, settings::HELDOVER_MAX_S);

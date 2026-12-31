@@ -213,3 +213,34 @@ b227 was never worn: before anyone did, its hurt-colour part was found to take t
   Open question for the game itself: the syringe is no longer to be had in this room; whether a later step needs it was not checked.
 - **SH2-036** (`hurtfx.cpp`): ten of the effect's numbers held at 0 right before each picture while he is hurt. Switch back: `sh2vr_hurtcolour_on.txt` in the profile. Log: `hurtfx:`, with what the game had put back and what was left.
 - **SH2-149**: looking wakes the mannequin only from within 2.5 m (PL-001 `look:2.5:15:250`). The hiding POSE is not built: it still stands upright.
+
+## 18. b229 to b231: the gun is taken at the press, the slide is home, the drink lies further in `[measured, pretend headset; b231 INSTALLED; Tefa has not worn it]`
+
+**Why the gun vanished** `[measured, n=2 takes on b229: empty hand, plank in the hand]`. The game takes everything with James's LEFT hand: a reach of about 0.35 s, the pickup jumps into that hand (5.4 cm from its bone), it is in the
+bag about 0.5 s later, the move is over about 0.7 s after that, and only then the real gun is drawn, in the right hand. On the pretend headset b228's copy did come and was dropped after 0.01 s: the weapon held before was taken for the new gun.
+In Tefa's own run the log said `NO copy was at a hand` both times; why is not known: that log was written over by my next start before I had copied it away. Logs are copied before every start since.
+
+**Why the slide stood open** `[measured]`. The pistol arrives with 0 rounds, `rack:` took it for empty and held the slide back, its seven came 0.3 s later. `ammo::filling()` now says "its own rounds are on their way" and the slide stays home (b229).
+
+**What b230 and b231 do** (`quicktake.h`, `places_item.cpp`, `places::keep_a_press` in the pad hook). When a gun of our list is offered (icon state 2, nothing else being taken, not blocked) the A press is kept from the game; the gun goes into
+the bag by the game's own `CollectItem`, and the holsters draw it one picture later. No reach, no look at it close up. b231: the pickup stays on the desk until the real gun shows (at most `PLACES_LEAVE_MAX_S` 1 s) and offers nothing meanwhile.
+Any other way to take it (a keyboard's E) still goes the game's way with the copy of b228.
+
+| `[measured, pretend headset, VR Bench's own A press]` | b230, n=3 | b231, n=1 |
+| --- | --- | --- |
+| A pressed to "he owns it" | 0.006 to 0.008 s | 0.007 s |
+| A pressed to the gun drawn | 0.06 to 0.07 s | 0.05 s |
+| gun seen in the hand, film of the game window (about 30 pictures a second) | +0.26 s, hand closed and empty from +0.05 s | +0.10 s, one picture (+0.06 s) with the hand closed and empty |
+| ever gone again within 1 s | no | no |
+| `rack: the pistol is empty` | never | never |
+
+First pull of the trigger, b230: fired, 6 left (n=1). Not tried: the plank in the hand on b231 (b230: fine), the grip held at the hip while taking, a real headset.
+
+**The drink** (PL-005, x -9612 -> -9605) `[measured]`: about 5 cm to the drawer's front board, 2 cm to the desk's face; seen in the open drawer, clear of the handle side. A opens the drawer (21 cm of travel), A takes the drink. The FIRST health drink
+opens the game's own look at a thing (Zoom, Rotate, Back): it is in the bag only after Back (Quest X). n=2 takes, one drink each. Once taken it does not lie there again in that save (`its mark is set`).
+
+**The syringe is medicine, not a story thing** `[verified-live 2026-12-31, n=1]`: the game's own health settings (`ChPlay_HealthSettings_DA`) name `TapHealingItem = HealthDrink`, `HoldHealingItem = Syringe`. Taking the med box out of this room blocks nothing.
+
+Seen on the way, not judged: on the pretend headset the white dot of a thing low down is drawn well above the thing (on the desk top, for the drink in the drawer). Tefa has not spoken of it.
+
+Tools: `recon/2026-12-31c-tefa-wears-b225/` `takefilm.py` (the take with the hand held in view, a film of it), `takelook.py`, `drinkview.py`, `drinkagain.py`. VR Bench must be switched on (`vrbench.py start <the game's exe>`) BEFORE the game starts, else its A does nothing.
