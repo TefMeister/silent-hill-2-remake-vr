@@ -8,6 +8,8 @@
 // maps <paks dir>                      : every level file of the game (.umap)
 // places <paks dir> <usmap> <out file> [level name part] : where every wire of the cable system hangs in the world: one line per
 //                                            component of a level that shows a mesh out of a CableSystem folder (2026-12-28, SH2-065)
+//                                            6th word: another part of the mesh path, or * for every mesh of the level (2026-12-31)
+// things <paks dir> <usmap> <out file> <level name part> <class word,...> : every actor or part of those classes, its place and its set values
 // NEVER ONLINE (2026-12-25): the reader fetches a native unpacking library from the internet by itself when it has none; every download
 // goes through the checks (safe_get.py) or not at all, so all web access is shut off below and its own C# unpacker does the work.
 using CUE4Parse.Compression;
@@ -22,7 +24,7 @@ System.Net.Http.HttpClient.DefaultProxy = new System.Net.WebProxy("http://127.0.
 var mode = args.Length > 0 ? args[0] : "";
 if (args.Length < 2) { Console.WriteLine("wiremesh list <paks dir> | dump <paks dir> <usmap> <out dir> [name filter]"); return 1; }
 var provider = new DefaultFileProvider(args[1], SearchOption.TopDirectoryOnly, true, new VersionContainer(EGame.GAME_SilentHill2Remake));
-if (mode == "dump" || mode == "mats" || mode == "imp" || mode == "places") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
+if (mode == "dump" || mode == "mats" || mode == "imp" || mode == "places" || mode == "things") provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[2]);
 provider.Initialize();
 provider.Mount();
 var cables = provider.Files.Keys.Where(k => k.Contains("Cable", StringComparison.OrdinalIgnoreCase) && k.EndsWith(".uasset", StringComparison.OrdinalIgnoreCase)).OrderBy(k => k).ToList();
@@ -36,6 +38,7 @@ if (mode == "maps") {
     return 0;
 }
 if (mode == "places") return Places.Run(provider, args);
+if (mode == "things") return Places.Things(provider, args);
 if (mode == "imp") {
     foreach (var name in args.Skip(3)) {
         var file = provider.Files.Keys.FirstOrDefault(k => k.EndsWith(name + ".uasset", StringComparison.OrdinalIgnoreCase));
@@ -81,7 +84,11 @@ var outDir = args[3];
 Directory.CreateDirectory(outDir);
 var filter = args.Length > 4 ? args[4] : "SM_MERGED_CableConnect";
 int ok = 0, bad = 0;
-foreach (var c in cables.Where(k => k.Contains(filter, StringComparison.OrdinalIgnoreCase))) {
+// a 6th word "any" (2026-12-31, SH2-198): the names (comma between) are looked for in every model of the game, not only the cables; whole names
+var pick = args.Length > 5 && args[5] == "any"
+    ? provider.Files.Keys.Where(k => filter.Split(',').Any(n => k.EndsWith("/" + n + ".uasset", StringComparison.OrdinalIgnoreCase))).ToList()
+    : cables.Where(k => k.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
+foreach (var c in pick) {
     try {
         var pkg = c[..^".uasset".Length];
         var mesh = provider.LoadPackageObject<UStaticMesh>(pkg + "." + Path.GetFileName(pkg));

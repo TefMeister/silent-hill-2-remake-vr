@@ -169,3 +169,32 @@ Read in the running game and from the game's list of file names, nothing changed
 - `NavLink_Vault_C` has `Locked`, `LockLink(lock)`; every link has `SetSmartLinkEnabled`, `IsSmartLinkEnabled`: a link can be switched off `[measured: the names; what the game does with them: not read]`.
 
 NEXT: (1) at each vault, crawl and gap James can use: is there a link, is it on, is it locked; (2) each filter's list of areas and costs; (3) one mannequin and one Lying Figure led to a vault each: do they come over. Only then a design; a creature with no move for a kind of gap needs one made or goes round.
+
+**Every way across in East City, read from the level files, no game needed** `[measured 2026-12-31: 36 crossing spots, 43 links]`:
+- All 16 vault spots, the one narrow gap, the 6 squeezes and the 2 crawls carry their own link, except two vaults whose link is the `NavLink_Disabled_C` kind (EastCityOW_05 at -9339 41537, EastCity_16 at -5264 42033). The three music shop windows have vault links.
+- Three `CustomObstacle_Vault_Shared_BP_C` have only a sound link (EastCityOW_01 at -13668 50652 and -12629 50368, EastCityOW_05 at -9897 41743). The two climbs and three jump ends have none.
+- So with few exceptions the ways are there, and who is refused is most likely each enemy's own filter `[hypothesis]`: read those first.
+
+## 16. For b227: the desk of the picture, the drawer, the drink, and the hurt colour (read from the level files and the running game)
+
+**The desk (SH2-198)** `[measured, level files]`: `OfficeDeskDouble_02_A_` at -9552.5 31037.6 9.9, yaw 90, top at 90 cm. The big drawer standing open at its near end is one of the game's own movable drawers:
+`InteractiveOfficeDeskDoubleDrawer_01_A_BP_C_0` in `Lv_MartinStreetEncounter_Logic`, at -9612.5 30989.0 71.4, yaw -89.2. Its `Mesh` part (yaw -180 to the actor) runs from `ClosedPivot` (0,19,0) to `OpenedPivot` (0,-2.17,0). The drawer in its own space: x -16.7..16.7,
+y -64.2..5.1, z -7.9..7.9, its floor about -4.6..-4.3.
+- **How the game ties an item to a drawer** `[inferred-static: the names in the drawer's own script]`: it only places the pickup inside; at its start the drawer looks for pickups there (`SetupAttachedItems`), `GetAttachedActors` and `RefreshAttachedItems` follow it. The kitchen drawer of the same house has such a
+  pickup (`ItemBase_BP_C_1`, not among its set values which drawer it belongs to; its looked-at box is turned and smaller than ours).
+- The drink: row `HealthDrink` of `Items_DT` `[measured, the table's name list; the row itself not opened]`, model `HealthDrink_01_B`, 14.9 cm high, 5.8 across, its zero at the bottom.
+- The med box of the other desk holds the syringe as its own pickup `ItemBase_BP_C_4` at -10038 30717 91: both have to go.
+
+**The hurt colour (SH2-036)** `[measured in the running game 2026-12-31, health set by hand for 3 s each, put back to 82]`: the material `PostprocessingDamage_Heavy` on James's `Health` part, 13 numbers driven by his health:
+
+| health | OveralIntensity | MaskIntensity | SecondMask | RedCrossIntensity | TintIntensity | Desaturation | RadialBlurForce |
+|---|---|---|---|---|---|---|---|
+| 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 82 | 1 | 0 | 0 | 0 | 0.04 | 0.04 | 6.4 |
+| 55 | 1 | 1 | 0 | 0 | 0.175 | 0.10 | 28 |
+| 25 | 1 | 1 | 0.75 | 1 | 0.325 | 0.167 | 40 |
+
+- `OveralIntensity` 0 is what the game itself uses for a healthy James. Set to 0 from outside it climbs back in about 1.5 s (0.07 after 0.05 s, 0.58 after 0.5 s): the game writes it every picture, so it must be held every tick, after the game's own write or a hair before the picture. Not a console
+  setting, so it does not belong in the list of `screenfx.cpp`.
+- It also blurs the view outwards from 82 health down (`RadialBlurForce`): a second screen effect we did not know was on.
+- Where the material is blended in was not found: no post-process volume or camera holds it `[measured: 0 found]`.
