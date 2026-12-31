@@ -244,3 +244,23 @@ opens the game's own look at a thing (Zoom, Rotate, Back): it is in the bag only
 Seen on the way, not judged: on the pretend headset the white dot of a thing low down is drawn well above the thing (on the desk top, for the drink in the drawer). Tefa has not spoken of it.
 
 Tools: `recon/2026-12-31c-tefa-wears-b225/` `takefilm.py` (the take with the hand held in view, a film of it), `takelook.py`, `drinkview.py`, `drinkagain.py`. VR Bench must be switched on (`vrbench.py start <the game's exe>`) BEFORE the game starts, else its A does nothing.
+
+## 19. SH2-208: who may cross what, read from the game's own path filters `[measured from the files 2026-12-31; nothing seen in play]`
+
+| the enemy's filter | vault | crawl opening | narrow gap |
+| --- | --- | --- | --- |
+| `NavFilter_Mannequin` | yes | refused | refused |
+| `NavFilter_LyingFigure` (and `_Crawling`, which also walks the low crawl ground) | yes | yes | refused |
+| `NavFilter_Nurse` | yes | refused | yes |
+| `NavFilter_Creeper` | refused | yes | yes |
+| `NavFilter_NPC` (`NavFilter_MONSTER` adds nothing to it) | refused | refused | refused |
+
+So section 15's guess is answered: the filters refuse only what the enemy has no move for. Mannequin, Lying Figure and Nurse may all take every vault that has a working link. Nothing has to be switched on in the filters.
+The links themselves: vault, crawl and squeeze links name `NavArea_Vault`, `NavArea_CrawlLink`, `NavArea_Squeeze`; each is for a set of body kinds (`SupportedAgents`: vault 0x7ffffff9, crawl and squeeze 0x7ffffffd): bodies number 1 and 2 have no vault
+link, body number 1 no crawl or squeeze link. Which enemy is which number: not read.
+
+What is left as a reason why one stays behind a vault `[hypothesis]`: (a) the five vaults in East City whose link is off or only for sound (section 15); (b) the link is locked while the enemy is asked; (c) the enemy is not allowed to leave its
+own place, or its body number is one of the two; (d) our placed mannequin (PL-001) stands where no path reaches it.
+NEXT, game running: one mannequin and one Lying Figure on the far side of a vault with a good link, James in view: do they come over; if not, which of a to d. Then the design: most likely the five links, and nothing else for these three.
+
+Tool: `wiremesh imp <paks> <usmap> NavFilter_...` (the `script` mode cuts these lists off after 1500 letters).
