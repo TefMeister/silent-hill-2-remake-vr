@@ -151,7 +151,7 @@ void destroy_rig(Rig* rig) {
     if (rig == nullptr) return;
     fingers::remove(rig->mesh);
     if (ue::alive(rig->mesh)) ue::call(rig->mesh, L"K2_DestroyComponent", {rig->mesh});
-    if (ue::alive(rig->actor)) ue::call(rig->actor, L"K2_DestroyActor", {});
+    if (ue::alive(rig->actor)) ue::destroy_actor(rig->actor, "ik.cpp");
     delete rig;
 }
 

@@ -1,5 +1,6 @@
 // ue.cpp -- see ue.h
 #include "ue.h"
+#include "modewatch.h"
 
 #include <windows.h>
 
@@ -297,6 +298,11 @@ bool alive(API::UObject* o) { return o != nullptr && API::UObjectHook::exists(o)
 bool valid(API::UObject* o) {
     bool yes = true;
     return alive(o) && (!call_ret(cdo(L"Class /Script/Engine.KismetSystemLibrary"), L"IsValid", {o}, yes) || yes);
+}
+bool destroy_actor(API::UObject* o, const char* who) {
+    if (!alive(o) || !modewatch::may_remove(o, who)) return false;
+    call(o, L"K2_DestroyActor", {});
+    return true;
 }
 void Held::set(API::UObject* x) {
     o = x; name = 0; number = 0;

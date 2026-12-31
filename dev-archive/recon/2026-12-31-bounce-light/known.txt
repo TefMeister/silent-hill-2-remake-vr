@@ -1,0 +1,13 @@
+# address  name (how sure is said in the note)
+140fb1320 write-access handle for a picture (CreateUAV, texture)
+140f73280 write-access handle for a buffer (CreateUAV, buffer)
+141106f00 MAKE BUFFER (CreateBuffer)
+144029f70 WIPE through a write handle, float (AddClearUAVPass)
+144029f90 WIPE through a write handle, uint (AddClearUAVPass)
+144029cf0 WIPE a buffer (AddClearUAVPass, buffer)
+140e171d0 pass name (text)
+14359acc0 INTEGRATE (fills the three final pictures)
+1435a8d00 TIME BLEND (the history step)
+14354b2b0 FILTER PROBES
+1435a7f10 TRACE PROBES
+14350e0a0 FAR-LIGHT STORE UPDATE

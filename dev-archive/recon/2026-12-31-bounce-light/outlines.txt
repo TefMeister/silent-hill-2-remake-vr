@@ -1,0 +1,140 @@
+=== function 14359ec40
+14359ece3 [146992770] L"LumenScreenProbeGather"
+14359ed40 [146992570] L"Lumen.ScreenProbeGather.RoughSpecularIndirect"
+14359edce MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359ee22 WIPE through a write handle, float (AddClearUAVPass)
+14359f18a [1469927a0] L"Lumen.ScreenProbeGather.ScreenProbeSceneDepth"
+14359f209 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359f214 [146992800] L"Lumen.ScreenProbeGather.ScreenProbeWorldNormal"
+14359f2a1 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359f2ac [146992860] L"Lumen.ScreenProbeGather.ScreenProbeWorldSpeed"
+14359f339 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359f362 [1469928c0] L"Lumen.ScreenProbeGather.ScreenProbeTranslatedWorldPosition"
+14359f3d1 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359f7cd [146992940] L"UniformPlacement DownsampleFactor=%u"
+14359f915 [146992990] L"Lumen.ScreenProbeGather.NumAdaptiveScreenProbes"
+14359f93f MAKE BUFFER (CreateBuffer)
+14359f94b [1469929f0] L"Lumen.ScreenProbeGather.daptiveScreenProbeData"
+14359f995 MAKE BUFFER (CreateBuffer)
+14359fab7 [146992a50] L"Lumen.ScreenProbeGather.ScreenTileAdaptiveProbeHeader"
+14359fb16 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359fb25 [146992ac0] L"Lumen.ScreenProbeGather.ScreenTileAdaptiveProbeIndices"
+14359fb36 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359fba5 WIPE through a write handle, uint (AddClearUAVPass)
+14359fbf4 WIPE a buffer (AddClearUAVPass, buffer)
+1435a06b3 [146992b30] L"AdaptivePlacement DownsampleFactor=%u"
+1435a0860 WIPE a buffer (AddClearUAVPass, buffer)
+1435a08b5 WIPE through a write handle, uint (AddClearUAVPass)
+1435a08c7 [146992b80] L"Lumen.ScreenProbeGather.ScreenProbeIndirectArgs"
+1435a08f4 MAKE BUFFER (CreateBuffer)
+1435a09d1 [146992be0] L"SetupAdaptiveProbeIndirectArgs"
+1435a0ef4 FAR-LIGHT STORE UPDATE
+1435a0ffb [146992c20] L"Lumen.ScreenProbeGather.LightSampleDirection"
+1435a1090 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a109b [146992c80] L"Lumen.ScreenProbeGather.LightSampleFlags"
+1435a111d MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a1128 [146992ce0] L"Lumen.ScreenProbeGather.LightSampleRadiance"
+1435a11aa MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a13be [146992d38] L"GenerateLightSamples"
+1435a14fe [146992d70] L"Lumen.ScreenProbeGather.LightSampleTraceHit"
+1435a157d MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a15d2 [146992dd0] L"Lumen.ScreenProbeGather.TraceRadiance"
+1435a1667 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a16b1 [146992e20] L"Lumen.ScreenProbeGather.TraceHit"
+1435a1733 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a17fe TRACE PROBES
+1435a1844 FILTER PROBES
+1435a18c4 [146993d00] L"Lumen.ScreenProbeGather.ScreenBentNormal"
+1435a1940 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a1a29 [1469924c0] L"Lumen.ScreenProbeGather.DiffuseIndirect"
+1435a1aae MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a1ae7 [146992510] L"Lumen.ScreenProbeGather.BackfaceDiffuseIndirect"
+1435a1b6c MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a1b7c [146992570] L"Lumen.ScreenProbeGather.RoughSpecularIndirect"
+1435a1bf8 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a1eb0 INTEGRATE (fills the three final pictures)
+1435a1f52 TIME BLEND (the history step)
+=== function 1435928a0
+1435928d9 [1469935a0] L"Lumen.ScreenProbeGather.BRDFProbabilityDensityFunction"
+143592969 MAKE PICTURE (FRDGBuilder::CreateTexture)
+143592971 [146993610] L"Lumen.ScreenProbeGather.BRDFProbabilityDensityFunctionSH"
+1435929a5 MAKE BUFFER (CreateBuffer)
+143592bcb [146993688] L"ComputeBRDF_PDF"
+=== function 143592d50
+143592e39 [1469936b0] L"Lumen.ScreenProbeGather.LightingProbabilityDensityFunction"
+143592e59 MAKE PICTURE (FRDGBuilder::CreateTexture)
+143593288 [146993728] L"ComputeLightingPDF"
+143593469 [146993750] L"Lumen.ScreenProbeGather.RayInfosForTracing"
+143593489 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359369a [1469937a8] L"GenerateRays %ux%u"
+=== function 1435a7f10
+1435a8021 [146993b90] L"ClearTraces %ux%u"
+1435a8266 [146993bb8] L"ClearLightSampleTraces %ux%u"
+=== function 1435897d0
+143589821 [1469938c0] L"Lumen.ScreenProbeGather.CompactedTraceTexelAllocator"
+14358982c MAKE BUFFER (CreateBuffer)
+143589887 WIPE a buffer (AddClearUAVPass, buffer)
+143589890 [146993930] L"Lumen.ScreenProbeGather.CompactedTraceTexelData"
+1435898d9 MAKE BUFFER (CreateBuffer)
+143589924 [146993990] L"Lumen.ScreenProbeGather.CompactedLightSampleTraceTexelData"
+143589932 MAKE BUFFER (CreateBuffer)
+143589a64 [146982990] L"CompactTraces"
+143589bd7 [146993a08] L"CompactLightSampleTraces"
+143589c20 [146993a40] L"Lumen.ScreenProbeGather.CompactTracingIndirectArgs"
+143589c63 MAKE BUFFER (CreateBuffer)
+143589d8f [146982a80] L"SetupCompactedTracesIndirectArgs"
+=== function 14354b2b0
+14354b326 [146985d60] L"Lumen.ScreenProbeGather.ScreenProbeRadiance"
+14354b3b1 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354b3bc [146985dc0] L"Lumen.ScreenProbeGather.ScreenProbeHitDistance"
+14354b43c MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354b449 [146985e20] L"Lumen.ScreenProbeGather.ScreenProbeTraceMoving"
+14354b45a MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354b677 [146985e80] L"CompositeTraces"
+14354b7d4 [146985ea0] L"Lumen.ScreenProbeGather.ScreenProbeMoving"
+14354b85d MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354b9f8 [146985ef8] L"CalculateMoving"
+14354bb8f [146985f20] L"Lumen.ScreenProbeGather.ScreenProbeTemporallyFilteredRadiance"
+14354bb9d MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354bea2 [146985fa0] L"TemporallyAccumulateRadiance"
+14354c168 [146985fe0] L"Lumen.ScreenProbeGather.ScreenProbeFilteredRadiance"
+14354c3c2 [146986048] L"FilterRadianceWithGather"
+14354c6cc [146986080] L"Lumen.ScreenProbeGather.ScreenProbeRadianceWithLightsInjected"
+14354c6da MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354c837 [146986100] L"InjectLightSamples"
+14354c8e1 [146986130] L"Lumen.ScreenProbeGather.ScreenProbeRadianceSHAmbient"
+14354c95d MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354c966 [1469861a0] L"Lumen.ScreenProbeGather.ScreenProbeRadianceSHDirectional"
+14354c9f5 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354ca08 [146986220] L"Lumen.ScreenProbeGather.ScreenProbeIrradianceWithBorder"
+14354ca8a MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354ccf0 [146986290] L"ScreenProbeConvertToIrradiance Format:%d"
+14354ce1e [1469862f0] L"Lumen.ScreenProbeGather.ScreenProbeFilteredRadianceWithBorder"
+14354ced0 MAKE PICTURE (FRDGBuilder::CreateTexture)
+14354cfe5 [146986370] L"FixupBorders"
+14354d4c0 [146986390] L"GenerateMip"
+=== function 14359acc0
+14359ad6c [146978c60] L"Integrate"
+14359ad9c [146992330] L"Lumen.ScreenProbeGather.IntegrateIndirectArgs"
+14359adde MAKE BUFFER (CreateBuffer)
+14359ae1f WIPE a buffer (AddClearUAVPass, buffer)
+14359ae70 [146992390] L"Lumen.ScreenProbeGather.TileClassificationModes"
+14359af1a MAKE PICTURE (FRDGBuilder::CreateTexture)
+14359b0b1 [1469923f0] L"Lumen.ScreenProbeGather.IntegrateTileData"
+14359b0f3 MAKE BUFFER (CreateBuffer)
+14359b736 [146978c60] L"Integrate"
+=== function 1435a8d00
+1435a8ef4 [1469924c0] L"Lumen.ScreenProbeGather.DiffuseIndirect"
+1435a8f46 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a8f5c [146992510] L"Lumen.ScreenProbeGather.BackfaceDiffuseIndirect"
+1435a8f6b MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a8faf [146992570] L"Lumen.ScreenProbeGather.RoughSpecularIndirect"
+1435a8fbe MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a8fc8 [1469925d0] L"Lumen.ScreenProbeGather.NumHistoryFramesAccumulated"
+1435a9034 MAKE PICTURE (FRDGBuilder::CreateTexture)
+1435a9041 [146992640] L"Lumen.ScreenProbeGather.FastUpdateMode"
+1435a9050 MAKE PICTURE (FRDGBuilder::CreateTexture)
+=== function 143586180
+143586799 [146992448] L"TemporalReprojection(Overflow)"
+143586905 [146992488] L"TemporalReprojection(%ux%u)"
+=== function 14350dd20

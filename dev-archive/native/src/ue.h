@@ -92,6 +92,7 @@ API::UClass* load_class(std::wstring_view asset_path);
 API::UObject* cdo(std::wstring_view class_path);    // a class's default object: where static functions are called
 bool alive(API::UObject* o);                        // still a live object UEVR knows about (ANY object at that address: see Held)
 bool valid(API::UObject* o);                        // alive, and the engine has not destroyed it (KismetSystemLibrary.IsValid, asked from outside)
+bool destroy_actor(API::UObject* o, const char* who);   // 2026-12-31 (SH2-145): the ONE way our code removes an actor: alive, not a game mode / game state / player controller (modewatch.h refuses and says), then the game's own removal. `who` = the module, for the log
 // An object kept over a death or a level change: its address alone is no proof, the game loads its things again and another object may
 // have moved in there (F-599, 2026-12-25: the ammo counter's class). Kept with its name, a name of the engine's table never used twice
 struct Held {

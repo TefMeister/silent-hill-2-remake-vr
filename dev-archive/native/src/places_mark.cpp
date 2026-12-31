@@ -51,7 +51,7 @@ bool set(const std::string& id) {
 }
 
 void clear(const std::string& id) {
-    if (API::UObject* o = find(id)) ue::call(o, L"K2_DestroyActor", {});
+    if (API::UObject* o = find(id)) ue::destroy_actor(o, "places_mark.cpp");
 }
 
 } // namespace sh2vr::places::mark

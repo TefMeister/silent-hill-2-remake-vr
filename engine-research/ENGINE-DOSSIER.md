@@ -2083,3 +2083,27 @@ All `[verified-live 2026-12-22, n=1 session, pretend headset]` on b173:
   `[inferred-static]`; live: A takes, X backs out of the close-up, in a fight there is no close-up.
 - **Filed with it, in `readers/`:** every frame cost measured until 2026-12-26 in one table (`2026-12-26-reader-earlier-cost-measurements.md`), and why the exe's own
   per-step card timers are of no use, compiled out (`2026-12-26-reader-gpu-timing-in-the-exe.md`; our own timer is section 46).
+
+## 50. The bounce light's pictures, the far-light store inside an eye's record, and the two ticks above the clean-up crash (2026-12-31 /pd, the exe on disk only)
+
+Full account: `modding-notes/2026-12-31-the-bounce-lights-pictures-the-far-light-store-and-who-takes-the-game-mode-read-with-no-game-b222-built-not-run.md`; tools
+`dev-archive/recon/2026-12-31-bounce-light/` (`names.py` = every picture name with the function that uses it; `fn.py` = a whole function with its texts and calls;
+`sites.py` = the table of making calls). Nothing run. `[inferred-static 2026-12-31]` throughout unless said.
+
+- **The bounce light** (Lumen's screen probe gather): main function 0x14359EC40 (once an eye); probe filtering 0x14354B2B0; traces 0x1435A7F10; the tile step
+  0x14359ACC0 ("Integrate"); the time blend 0x1435A8D00 with its pass set-up 0x143586180. About thirty pictures an eye and frame, none wiped at its making except the
+  adaptive probes' header. Each is sized for the two-eye picture; one eye fills its own rectangle (full-size ones) or the first columns (probe sheets).
+- Inside the eye's rectangle nothing is left out (the time blend is one pass over the whole rectangle); both looks into the past are clamped to the past rectangle.
+  What the shaders do at the seam and with unplaced adaptive probes cannot be read from the exe (the shaders are in the shader archive).
+- **The engine's wipes:** whole picture 0x1440290C0 (reflections); through a write handle: float 0x144029F70 ("ClearTextureFloat"), whole numbers 0x144029F90, a list
+  0x144029CF0. Write handle for a picture 0x140FB1320 (request: one byte from picture + 0x67, noughts, the picture at + 8), for a list 0x140F73280. Make a list 0x141106F00.
+- **A picture description:** flags + 0x00, size + 0x20 (two 32-bit numbers), the number format in the byte at + 0x2E.
+- **An eye's record, new offsets:** the bounce light's kept state + 0x1230 (past rectangle + 0x00, pictures + 0x20 .. + 0x40, the settings it was made with + 0xA0 .. + 0xB0);
+  the probe history's rectangle + 0x1290, pictures + 0x12B0 / + 0x12B8 / + 0x12C8; **the far-light store + 0x1348 and the see-through things' store + 0x13C8, 0x80 bytes
+  each, inside the record**; the record's own frame count + 0x5E8. View: its rectangle + 0x2478 .. + 0x2484, its position + 0xA68 (three doubles), "the view was cut" + 0x199C.
+- **The far-light store's update:** 0x14350E0A0 ("UpdateRadianceCaches"; callers 0x1435A0EF4, 0x14358A1F5, 0x1434CB6FF), handed a list of stores; gives its new pictures
+  back to the store at once (0x143514E80 on); places the grids in 0x14350DD20 from the eye's position; stamps entries with the record's own frame count.
+- **The two ticks above the clean-up crash (SH2-145):** James's own tick 0x142AB63B0 (function table entry exe + 0x66A2E30) and the parts tick 0x142AFCD80 (eleven
+  entries). The third crash place asks 0x1429E0FD0 for the game mode, another question than the two guarded before.
+- **b222 (built, not installed, never run):** `bouncewipe` (SH2-082, off), `farshare` (SH2-091, off), `modewatch` and `tickguard` (SH2-145, on), `ue::destroy_actor`.
+- Dead end to keep: a second eye that only READS the first eye's far-light store lacks every entry for what only it sees; both eyes must mark into the one store.

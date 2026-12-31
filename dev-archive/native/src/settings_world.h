@@ -34,6 +34,43 @@ constexpr size_t MODEGUARD_GETWORLD_SLOT = 0x188;                             //
 constexpr size_t MODEGUARD_WORLD_MODE = 0x150;                                // the world's game mode (exe + 0x29E0F13 reads it)
 constexpr int MODEGUARD_NAMES = 12;                                           // this many askers are named in the log, no more
 
+// ---- the bounce light's pictures wiped at their making, a test switch (bouncewipe.cpp, SH2-082; note 2026-12-31) ----
+constexpr const wchar_t* BOUNCEWIPE_FILE = L"sh2vr_bouncewipe.txt";         // 1, 2 or 3 in it = on, that level; 0 or no file = off (read live)
+constexpr unsigned BOUNCEWIPE_HANDLE_RVA = 0xFB1320;                        // the engine's "write handle for a picture" (builder, request, flags); the picture is read from request + 8
+constexpr unsigned BOUNCEWIPE_WIPE_FLOAT_RVA = 0x4029F70;                   // the engine's wipe through a write handle, float (builder, handle, four floats, pass kind); used by it at exe + 0x359EE22
+constexpr unsigned BOUNCEWIPE_WIPE_WHOLE_RVA = 0x4029F90;                   // the same for whole-number pictures (four 32-bit numbers); used by it at exe + 0x359FBA5 on the adaptive probes' header
+constexpr uint8_t BOUNCEWIPE_PASS_KIND = 2;                                 // what the engine hands its own wipes at exe + 0x359EE1C (a compute pass)
+constexpr uint8_t BOUNCEWIPE_KNOWN_HANDLE[] = {0x48, 0x89, 0x5C, 0x24, 0x08, 0x48, 0x89, 0x6C, 0x24, 0x10, 0x48, 0x89, 0x74, 0x24, 0x18, 0x57};   // the three functions' first bytes, read from the exe 2026-12-31
+constexpr uint8_t BOUNCEWIPE_KNOWN_FLOAT[] = {0x48, 0x83, 0xEC, 0x38, 0x41, 0x0F, 0x10, 0x00, 0x4C, 0x8D, 0x44, 0x24, 0x20, 0x0F, 0x29, 0x44};
+constexpr uint8_t BOUNCEWIPE_KNOWN_WHOLE[] = {0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57};
+constexpr float BOUNCEWIPE_LOOK_S = 0.5f;                                   // how often the switch file is looked for
+constexpr float BOUNCEWIPE_SAY_S = 30.0f;                                   // a count line at most this often while on
+
+// ---- who takes the game mode away (modewatch.cpp, SH2-145; note 2026-12-31) ----
+constexpr bool MODEWATCH_ON = true;
+constexpr const wchar_t* MODEWATCH_OFF_FILE = L"sh2vr_nomodewatch.txt";       // present at the start = not installed
+constexpr size_t MODEWATCH_FLAGS_OFFSET = 8;                                 // an object's flag word, right behind its function table (the engine's public layout)
+constexpr uint32_t MODEWATCH_REMOVED_BITS = 0x60000000;                      // the two flag bits the engine mirrors "being removed" into (its public headers, taken from memory: the log prints the whole word)
+constexpr int MODEWATCH_STACK = 12;                                          // this many steps of "where the call came from"
+
+// ---- the guard one level higher: no game mode = the tick is left out (tickguard.cpp, SH2-145; note 2026-12-31) ----
+constexpr bool TICKGUARD_ON = true;
+constexpr const wchar_t* TICKGUARD_OFF_FILE = L"sh2vr_notickguard.txt";       // present at the start = not installed
+constexpr unsigned TICKGUARD_JAMES_RVA = 0x2AB63B0;                          // James's own tick: the engine's tick, then fifteen parts by their own tick (the third crash's chain passes exe + 0x2AB6412)
+constexpr unsigned TICKGUARD_JAMES_SLOT_RVA = 0x66A2E30;                     // the one function-table entry that holds it
+constexpr unsigned TICKGUARD_PARTS_RVA = 0x2AFCD80;                          // the tick of a part that ticks its own sub-parts (the first two crashes)
+constexpr unsigned TICKGUARD_PARTS_SLOTS_RVA[11] = {0x669AD30, 0x66F2548, 0x66F2A10, 0x66F2ED8, 0x66F33A0, 0x66F3868, 0x66F3D30, 0x66F41F8, 0x6724E80, 0x679B1C0, 0x679B688};   // the eleven entries that hold it
+
+// ---- one far-light store for both eyes, a test switch (farshare.cpp, SH2-091; note 2026-12-31) ----
+constexpr const wchar_t* FARSHARE_FILE = L"sh2vr_farshare.txt";             // 1 = the main store, 2 = also the see-through things' store; 0 or no file = off (read live)
+constexpr unsigned FARSHARE_UPDATE_RVA = 0x350E0A0;                          // the far-light store's update ("UpdateRadianceCaches"): builder, inputs, the list of stores, four more values
+constexpr unsigned FARSHARE_UPDATE_CALLS_RVA[3] = {0x35A0EF4, 0x358A1F5, 0x34CB6FF};   // its three calls: the bounce light, the see-through lighting, the other bounce-light method
+constexpr unsigned FARSHARE_PLACE_RVA = 0x350DD20;                           // the routine that places a store's grids around the eye (the eye's position: view + 0xA68)
+constexpr unsigned FARSHARE_PLACE_CALL_RVA = 0x350E293;                      // its one call, inside the update
+constexpr size_t FARSHARE_VIEW_RECORD = 0x2488;                              // view -> its eye record
+constexpr size_t FARSHARE_FRAME_COUNT = 0x5E8;                               // the eye record's own frame count (what the update stamps a store's entries with, exe + 0x350F810)
+constexpr float FARSHARE_SAY_S = 10.0f;                                      // a count line this often while on
+
 // The New Game crash (SH2-142): the engine's end-of-frame loop steps past the end of a list that grew under its walk (endwalk.h).
 constexpr bool ENDWALK_ON = true;
 constexpr const wchar_t* ENDWALK_OFF_FILE = L"sh2vr_noendwalk.txt";           // present at the start = not installed

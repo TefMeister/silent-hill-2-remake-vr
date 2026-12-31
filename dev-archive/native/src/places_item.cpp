@@ -65,7 +65,7 @@ int count(API::UObject* pawn, const wchar_t* row) {   // -1 = could not be asked
 
 void take_away(Laid& m, const char* why) {
     if (API::UObject* o = m.actor.get()) {
-        if (ue::valid(o)) ue::call(o, L"K2_DestroyActor", {});
+        if (ue::valid(o)) ue::destroy_actor(o, "places_item.cpp");
         if (say()) LOGI("%s places: %s: taken away (%s)", TAG, m.id.c_str(), why);
     }
     m.actor.set(nullptr);
@@ -92,7 +92,7 @@ bool make(Laid& m, const Place& p, const Kind& k, API::UObject* pawn) {
         const std::wstring row = had != nullptr ? ue::str(had->row) : L"";
         if (row != L"None" && row != k.row) continue;
         ++kept;
-        ue::call(o, L"K2_DestroyActor", {});
+        ue::destroy_actor(o, "places_item.cpp");
     }
     ue::Transform t{};
     t.pos = {p.where[0], p.where[1], p.where[2]};

@@ -92,7 +92,7 @@ void destroy(Made& m, const char* why) {
     API::UObject* fig = m.figure.get();
     if (fig != nullptr || m.spawner.get() != nullptr) { if (say()) LOGI("%s places: %s: taken away (%s)", TAG, m.id.c_str(), why); }
     for (ue::Held* h : {&m.controller, &m.figure, &m.spawner})
-        if (API::UObject* o = h->get()) { if (ue::valid(o)) ue::call(o, L"K2_DestroyActor", {}); h->set(nullptr); }
+        if (API::UObject* o = h->get()) { if (ue::valid(o)) ue::destroy_actor(o, "places_enemy.cpp"); h->set(nullptr); }
     m.state = Made::NONE; m.asleep_s = 0.0f; m.worst_cm = 0.0;
 }
 
@@ -116,10 +116,10 @@ bool make(Made& m, const Place& p, API::UObject* pawn) {
         if (!ue::alive(o) || !ue::valid(o) || !ue::call_ret(o, L"K2_GetActorLocation", {}, at) || cm_from(at, p) > SAME_SPAWNER_CM) continue;
         API::UObject *body = nullptr, *its_ctl = nullptr;
         if (ue::call_ret(o, L"GetSpawnedActor", {}, body) && ue::alive(body) && ue::valid(body)) {
-            if (ue::call_ret(body, L"GetController", {}, its_ctl) && ue::alive(its_ctl) && ue::valid(its_ctl)) ue::call(its_ctl, L"K2_DestroyActor", {});
-            ue::call(body, L"K2_DestroyActor", {});
+            if (ue::call_ret(body, L"GetController", {}, its_ctl) && ue::alive(its_ctl) && ue::valid(its_ctl)) ue::destroy_actor(its_ctl, "places_enemy.cpp");
+            ue::destroy_actor(body, "places_enemy.cpp");
         }
-        ue::call(o, L"K2_DestroyActor", {});
+        ue::destroy_actor(o, "places_enemy.cpp");
         ++old;
     }
     if (mark::there(p.id)) {

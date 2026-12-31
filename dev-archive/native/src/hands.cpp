@@ -182,7 +182,7 @@ void destroy() {   // destroyHands
         if (ue::alive(h.component)) ue::call(h.component, L"K2_DestroyComponent", {h.component});
         h.component = h.controller = nullptr;
     }
-    if (ue::alive(g_actor)) ue::call(g_actor, L"K2_DestroyActor", {});
+    if (ue::alive(g_actor)) ue::destroy_actor(g_actor, "hands.cpp");
     g_actor = nullptr;
     g_pawn = nullptr;
 }

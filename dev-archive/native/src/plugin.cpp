@@ -66,17 +66,21 @@
 #include "reflprobe.h"
 #include "rdglist.h"
 #include "reflwipe.h"
+#include "bouncewipe.h"
 #include "cmdcount.h"
 #include "hitchlog.h"
 #include "loadblack.h"
 #include "moveweapon.h"
 #include "endwalk.h"
 #include "modeguard.h"
+#include "modewatch.h"
+#include "tickguard.h"
 #include "volumeguard.h"
 #include "decalhide.h"
 #include "bounce.h"
 #include "lightfresh.h"
 #include "lightshare.h"
+#include "farshare.h"
 #include "dlssprobe.h"
 #include "roomscale.h"
 #include "rumblelog.h"
@@ -147,6 +151,8 @@ public:
         if (delta * 1000.0f > settings::STALL_LOG_MS && m_stalls < 500) { ++m_stalls; LOGI("%s stall: %.0f ms frame", TAG, delta * 1000.0f); }
         volumeguard::tick(delta);   // 2026-12-25 (SH2-079): first of all: the guard in front of the game's missing check
         modeguard::tick(delta);     // 2026-12-29 (SH2-145): the same missing game mode, one question further on
+        tickguard::tick(delta);     // 2026-12-31 (SH2-145): the guard one level higher: no game mode = James's tick and the parts tick are left out
+        modewatch::tick(delta);     // 2026-12-31 (SH2-145): who takes the game mode away
         endwalk::tick(delta);       // 2026-12-29 (SH2-142): the New Game crash, in the engine's own loop
         flyhold::tick(delta);   // 2026-12-22 (SH2-105): first: whether the app's camera flies, and the head kept for everything below
         if (API::get()->get_local_pawn(0) != nullptr) fire::install();   // the weapon class is loaded by then
@@ -162,7 +168,7 @@ public:
         { selfprof::Scope sp_(selfprof::RHBOLT); rhbolt::tick(delta); }     // 2026-11-01: LT locks the rifle in the left hand, RG works its bolt (RE8's right-hand bolt)
         { selfprof::Scope sp_(selfprof::CROSSHAIR); crosshair::find(delta); fadepanel::find(delta); }   // 2026-12-20 (SH2-083): the game's HUD fade panel collapsed (the dim box after a cutscene)
         { selfprof::Scope sp_(selfprof::SCREENFX); cornermask::tick(delta); wiretest::tick(delta); wirestandin::tick(delta); wirepaint::tick(delta); devturn::tick(delta); }   // 2026-11-10: the eye-corner job's pieces on the headset (dev only: no file, nothing)
-        { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); placelog::tick(delta); steadylight::tick(delta); farstore::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
+        { selfprof::Scope sp_(selfprof::SCREENFX); devcvars::tick(delta); warp::tick(delta); ghostfix::tick(delta); warpscale::tick(delta); deband::tick(delta); drawnpose::tick(delta); tuning::tick(delta); torch::tick(delta); shadowlamps::tick(delta); rdgworkers::tick(delta); reflprobe::tick(delta); rdglist::tick(delta); reflwipe::tick(delta); bouncewipe::tick(delta); placelog::tick(delta); steadylight::tick(delta); farstore::tick(delta); bounce::tick(delta); lightfresh::tick(delta); lightshare::tick(delta); farshare::tick(delta); roomscale::tick(delta); dlssprobe::tick(delta); }   // 2026-11-10: the optimiser's settings file (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::SCREENFX); cutscreen::frame_begin(delta); firstperson::tick(delta); traversalview::tick(delta); moveweapon::tick(delta); loadblack::tick(delta); hitchlog::tick(delta); cutscreen::tick(delta); realcam::tick(delta); }   // 2026-11-12: cutscenes on a flat screen; 2026-12-05: firstperson first, it tells cutscreen whether a real cutscene camera holds the view
         { selfprof::Scope sp_(selfprof::SCREENFX); grabsoff::tick(delta); }   // 2026-12-09 (SH2-043): enemy grabs off for the ordinary enemies
         { selfprof::Scope sp_(selfprof::SCREENFX); screenfx::tick(delta); camshake::tick(delta); }   // 2026-11-05: every blur and screen effect off in VR

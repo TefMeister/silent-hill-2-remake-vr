@@ -382,7 +382,7 @@ void swap(Gun& g, bool in, bool show_theirs = true) {
 }
 
 void destroy_ours(Gun& g) {
-    if (ue::alive(g.actor)) ue::call(g.actor, L"K2_DestroyActor", {});
+    if (ue::alive(g.actor)) ue::destroy_actor(g.actor, "newgun.cpp");
     g.actor = nullptr;
     g.look = gunparts::Built{};
     g.look_text.clear();
@@ -478,7 +478,7 @@ void watch(Gun& g) {
     g.was_in_hand = false;
     g_give_back.game_took(g);
     save_state();
-    if (ue::alive(theirs) && (slot == nullptr || *slot != theirs)) ue::call(theirs, L"K2_DestroyActor", {});   // the hidden one nobody holds any more
+    if (ue::alive(theirs) && (slot == nullptr || *slot != theirs)) ue::destroy_actor(theirs, "newgun.cpp");   // the hidden one nobody holds any more
     LOGI("%s newgun: the game took the slot back by itself: %s cleared away, %d round(s) kept%s", TAG, g.def->label, g.rounds, died ? "; the game destroyed it: a new one is made" : "");
 }
 
