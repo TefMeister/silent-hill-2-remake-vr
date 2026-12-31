@@ -241,3 +241,26 @@ Both eyes at the same moment (`shimeyes.py`), the camera put where Tefa's headse
 - `r.Lumen.Reflections.TraceMeshSDFs 0` keeps the puddles and wires as approved: without it the second setting would have switched the reflections to the fine trace too.
 - A trap: a set that changes how bright the room is needs 8 s before measuring with 64 frames of memory (after 2.5 s it read as 8 to 12 % shimmer). `SETTLE=8`.
 - SH2-060 (the shadow on the gun on another side for each eye) had these picture traces among its suspects: may be better in b221 `[hypothesis, not looked at]`.
+
+## 18. b221 worn: calm when he stands, not while he walks; and the link to the old colour mess `[reported, Tefa, 2026-12-31 01:54 to 01:56 worn, said about 02:00, real headset]`
+
+- "the lights settle down after i don't move, but walking to the garage gap in the wall, during the walk these lights are all over the garage floor and walls."
+- "when i burst through a door, the double eye little strip ont he wall still appears, then fades away over a few seconds."
+- On the mess of 2026-12-18/19 (SH2-045): "this must be related to that other thing where the picture was a green and purple mess right?" and: "the same fade away was seen in there when the green or purple colours appeared
+  and when they dissapeared, they dissapeared gradually, fading out, and that is the similar part. also the garage spot itself, the violent colourful mess was happening also there".
+- NOT answered yet: 10 (the wall right of the hole, same shade in both eyes, standing), the white dots, 12 (is that wall too dark), 13 (SH2-060, the gun's shadow): "12 and 13 i still have to test".
+
+**What my tests missed:** every one stands still, or starts after the stop. Nothing measured the light WHILE James walks, and nothing compared both eyes in the first seconds after a door.
+
+**His ways, from the log (kept: local work folder, `sh2-082-now/logs/2026-12-31-0153-tefa-b221.txt`):** walk to the gap 01:54:54 to 01:54:58: x -8555 -> -8071, y 30835 -> 30835, camera yaw 0 to 12, some 120 a second. Door:
+01:55:09 to 01:55:15: (-8248 30730), (-8227 30551), (-8250 30269), (-8259 30174), (-8367 29967), (-8602 29969), (-8653 29986); some 235 a second.
+
+**Two suspects for the walk `[hypothesis]`:**
+1. b220's strict rule for old light (`Temporal.DistanceThreshold` 0.0015). It was tuned standing still. On a floor seen at a flat angle, while walking, it may throw away good old light all the time, so the floor always starts
+   anew: lights all over floor and walls. With the picture traces off (b221) the door may no longer need it. First sets: threshold 0.0015, 0.003, 0.005.
+2. The memory of 64 itself: the strip by the door is wall that one eye saw earlier than the other; each eye then settles on its own, over 64 frames. Set: memory 10 while moving, 64 standing.
+
+**The colour mess and this:** on 2026-12-18 he said it "comes instantly but ... fades out ... with a dimmer not a switch", and note 2026-12-18f read that as one bad frame written into something that blends with its own past. The mess itself was
+the reflections' pictures that the engine never wipes; `reflwipe` wipes them and was on in this run (32192 pictures). So it is not the same picture `[measured: the wipe ran]`, but it may be the same MEMORY OF OLD LIGHT that kept the colours,
+and **the bounce light may have pictures of its own that are never wiped, only filled in part: wall just come into view would then start from leftovers `[hypothesis]`.** That would fit the wrong first light, the white dots and the
+garage spot at once. PD work: go through the bounce light's functions as notes 2026-12-19g and 19h did for the reflections (every picture made, wiped or not, filled whole or by tiles), then a wipe at the making as a switch file.
