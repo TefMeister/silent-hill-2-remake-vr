@@ -21,5 +21,6 @@ namespace sh2vr::lightshare {
 
 void tick(float delta);   // the game thread, every frame
 bool shared();            // both eyes read one blocking map right now (lightfresh then refreshes the store only)
+bool eye_floats(unsigned offset, float& left, float& right);   // one number from each eye's scene record, read only (placelog's exposure); false when there are not two records
 
 } // namespace sh2vr::lightshare

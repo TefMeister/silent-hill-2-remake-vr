@@ -18,6 +18,11 @@ inline float held_point(float lo, float hi, float point, bool exposure_steps) {
     return lo * std::pow(hi / lo, point);
 }
 
+// The exposure a picture was drawn with, as steps: how many times the light was halved. It is the area's brightness step
+// minus its bias: 0.00129 on the street = 9.6 = 7.6 + 2, 0.03125 in the mannequin room = 5.0 = 3 + 2, the two ends of
+// that area's range of 3 to 7.6 with bias -2 [measured 2026-12-05 and 2026-12-31]. Nought or less = not a reading.
+inline float exposure_steps(float exposure) { return exposure > 0.0f ? -std::log2(exposure) : 0.0f; }
+
 // a volume's range already is one point (the game holds it still itself, or we did): nothing to do
 inline bool already_still(float lo, float hi) { return std::fabs(hi - lo) <= 1e-4f * (std::fabs(hi) > 1.0f ? std::fabs(hi) : 1.0f); }
 

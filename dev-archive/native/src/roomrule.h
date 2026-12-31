@@ -1,6 +1,7 @@
 // roomrule.h -- the two decisions of roomscale.cpp that need no game (tests/roomrule_test.cpp; SH2-003, 2026-12-31).
 #pragma once
 
+#include <cmath>
 #include <string>
 
 namespace sh2vr::roomrule {
@@ -16,5 +17,13 @@ inline bool centre_first(double across_m, double along_m, double max_cm) {
     const double cm2 = (across_m * across_m + along_m * along_m) * 10000.0;
     return cm2 > max_cm * max_cm;
 }
+
+// The head's distance from the room's centre point on the floor, in cm (the injector's room is in metres).
+inline double flat_cm(double across_m, double along_m) { return std::sqrt(across_m * across_m + along_m * along_m) * 100.0; }
+
+// Roomscale is on, yet the head stands this far from the room's centre point. While the injector walks James it puts
+// that point under the head at every picture (0 cm at a vault after 98 s on, against 15 cm with it off: Tefa's b233
+// run, 2026-12-31), so a distance that stays is the proof that it is NOT walking him. roomscale.cpp says so in the log.
+inline bool not_following(double head_cm, double max_cm) { return head_cm > max_cm; }
 
 } // namespace sh2vr::roomrule

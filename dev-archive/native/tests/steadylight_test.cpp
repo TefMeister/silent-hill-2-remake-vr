@@ -23,6 +23,11 @@ int main() {
     }
     check(already_still(1.0f, 1.0f) && already_still(1200.0f, 1200.05f) && !already_still(1.0f, 1.01f), "one value already");
 
+    check(near(exposure_steps(0.03125f), 5.0f), "the mannequin room: 5 steps = the lowest brightness step 3, less the bias -2");
+    check(std::fabs(exposure_steps(0.00129f) - 9.6f) < 0.01f, "the street: 9.6 steps = the highest brightness step 7.6, less the bias -2");
+    check(near(exposure_steps(1.0f), 0.0f) && near(exposure_steps(0.0f), 0.0f) && near(exposure_steps(-3.0f), 0.0f), "1 is nought steps; nought or less is no reading, never a logarithm of it");
+    check(std::fabs((exposure_steps(0.00129f) - exposure_steps(0.03125f)) - 4.6f) < 0.01f, "street against room: 4.6 steps, a picture 24 times brighter in the room");
+
     Wanted w = parse("", 0, 0.5f);
     check(w.mode == 0 && near(w.point, 0.5f), "no text: the build's own");
     w = parse("2 0.3\n", 0, 0.5f);

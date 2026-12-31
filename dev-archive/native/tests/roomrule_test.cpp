@@ -18,6 +18,13 @@ int main() {
     check(!centre_first(0.3, 0.3, 50.0), "42 cm: James steps under the head");
     check(centre_first(0.4, 0.4, 50.0), "57 cm: the room is centred, James stays");
     check(centre_first(-2.0, 0.0, 50.0), "two metres the other way: the same");
+    check(flat_cm(0.0, 0.0) == 0.0, "under the head: nought");
+    check(flat_cm(0.03, 0.04) > 4.999 && flat_cm(0.03, 0.04) < 5.001, "3 across and 4 along is 5 cm");
+    check(flat_cm(-1.2, 0.0) > 119.9 && flat_cm(-1.2, 0.0) < 120.1, "the way it points does not matter: 120 cm (Tefa at the desk, b233, roomscale off)");
+    check(!not_following(0.0, 15.0), "0 cm while on: the injector walks James (the vault of b233's run)");
+    check(!not_following(3.0, 15.0), "a fast head between two looks: a few cm, still following");
+    check(not_following(15.5, 15.0), "past the limit: it is not walking him");
+    check(not_following(120.0, 15.0), "1.2 m from the centre with it on would be the plain proof");
     std::printf("roomrule: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail != 0;
 }

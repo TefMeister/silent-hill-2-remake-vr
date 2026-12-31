@@ -7,7 +7,9 @@
 #include <vector>
 
 #include "common.h"
+#include "lightshare.h"
 #include "settings.h"
+#include "steadylight_math.h"
 #include "ue.h"
 
 namespace sh2vr::placelog {
@@ -77,10 +79,18 @@ void line() {
     std::string vols;
     for (const auto& s : in) { if (!vols.empty()) vols += ", "; vols += s; }
 
-    LOGI("%s place: James at %.0f %.0f %.0f; camera at %.0f %.0f %.0f, yaw %.0f pitch %.0f; reflections: Allow %d, DownsampleFactor %d, MaxRoughnessToTrace %s%.2f, Temporal %d, ScreenTraces %d, r.ScreenPercentage %d; post-process volumes around the camera: %d of %d",
+    // 2026-12-31 (SH2-160): what the adapting brightness really does, second by second: the exposure each eye's picture was
+    // drawn with, and the same as steps (halvings). With the camera's yaw and pitch on the same line it shows whether the
+    // brightness follows where the player LOOKS, and where it rests on a street and in a room.
+    float el = 0.0f, er = 0.0f;
+    char expo[96] = "exposure not read";
+    if (lightshare::eye_floats(settings::PLACELOG_EXPOSURE_OFFSET, el, er))
+        std::snprintf(expo, sizeof expo, "exposure left %.5g right %.5g (%.2f steps)", el, er, steadylight::exposure_steps(el));
+
+    LOGI("%s place: James at %.0f %.0f %.0f; camera at %.0f %.0f %.0f, yaw %.0f pitch %.0f; reflections: Allow %d, DownsampleFactor %d, MaxRoughnessToTrace %s%.2f, Temporal %d, ScreenTraces %d, r.ScreenPercentage %d; post-process volumes around the camera: %d of %d; %s",
          TAG, j.x, j.y, j.z, c.x, c.y, c.z, r.yaw, r.pitch,
          cvar_i(cm, L"r.Lumen.Reflections.Allow"), cvar_i(cm, L"r.Lumen.Reflections.DownsampleFactor"), f1 ? "" : "(none) ", rough,
-         cvar_i(cm, L"r.Lumen.Reflections.Temporal"), cvar_i(cm, L"r.Lumen.Reflections.ScreenTraces"), cvar_i(cm, L"r.ScreenPercentage"), (int)in.size(), looked);
+         cvar_i(cm, L"r.Lumen.Reflections.Temporal"), cvar_i(cm, L"r.Lumen.Reflections.ScreenTraces"), cvar_i(cm, L"r.ScreenPercentage"), (int)in.size(), looked, expo);
     if (vols != g_last_volumes) {
         g_last_volumes = vols;
         LOGI("%s place: the post-process volumes around the camera are now: %s; James is %s", TAG, vols.empty() ? "none" : vols.c_str(),

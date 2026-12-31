@@ -308,3 +308,66 @@ In the log: `roomscale: on (...)` / `roomscale: off (<why>)`.
 
 **To watch** `[inferred from the source]`: a lean is a step too. Over a desk his body meets it, the centre point is moved all the same, and the view may be held back. If Tefa sees that: walk him ourselves, with a free lean of some 25 cm before the body follows and
 the centre point moved only as far as he really went. Not known: grabs and knock-downs by enemies (is one of the reasons true then?).
+
+## 22. Tefa wears b233: roomscale went off at the first vault and stayed off; the brightness range measured; b234
+
+**Tefa, 2026-12-31 23:14 to 23:29, b233, the save of 21:50, word for word:** "1 yes, then fades into the correct picture over like 3-4 seconds 2 not this time
+3 no, the body stays still and it onlt rotates with the headset when i look left and right - that tells me we need a body like we are doing with re8 - right
+now James rotates under me, doesn't take small steps like ethan does or stay still until a certain degree of looking left or right has been reached, then the
+body turns. 4 yes because roomscale doesn't work 5 can lean in again the roomscale. 6 yes please 7 drink by hand or select it from a quick menu we still have
+to do. the lean 25cm until body follows is a great idea, when we get roomscale working". Then: "adaptive lighting really has to go" and "can adaptive lighting
+be the cause of this shimmer, so that something is leaking through somehow?"
+
+**Roomscale, the cause** `[measured from the run's log and live, n=1 run]`:
+- `roomscale: on` at 23:16:34 (the load screen gone), `roomscale: off (the camera is the game's)` at 23:18:12.241, the first vault, and no `on` in the 11
+  minutes after it. The step aside and the desk came after the vault.
+- That reason was `!pawn->bIsLocalViewTarget`. Read live at 23:27, James standing in play: the flag is false, while `firstperson:` says "the view is held by
+  ... SHCharacterPlay_BP_C ... (James: it held)". At the vault the game's camera animation takes the view (the flag goes false), our hand-back
+  (`SetViewTargetWithBlend`, firstperson.cpp, since 2026-12-05) gives the view to James again, and the flag stays false. Why the engine leaves it so was not
+  read. So since 2026-12-05 our own switch has said "off" from the first camera animation of every run; with the saved "off" of section 21 that is the whole
+  of "off since November".
+- While it WAS on, the injector did walk James: at the vault the head stood 0 cm from the room's centre point (0 across, 0 along) after 98 s on; at the two
+  squeezes later, off, 15 cm; at the desk James and the camera were 1.2 m apart. `[measured, n=1 vault]` Whether Tefa would have felt it in those 98 s is not
+  known: the step aside was tried after the vault.
+
+**b234** `[compile-verified; 52 of 52 test programs pass; INSTALLED 23:42; NOT RUN]` (F-801, SH2-226): the question is asked of who holds the view
+(`firstperson::view_is_player()`, the controller's view target, read 20 times a second), no longer of James's flag. Its own proof in the log: at each `off`
+the line says how long it was on and how far the head got from the room's centre point ("the injector kept James under the head" / "did NOT keep"), and while
+on, a head further than 15 cm from that point writes "ON ..., yet the head stands N cm ...: the injector is NOT walking James" at most every 5 s
+(`roomrule.h`: `flat_cm`, `not_following`; `ROOMSCALE_FOLLOW_*`). Not judged in the first second after it comes on.
+
+**What Tefa wants beyond it** (ideas, not built): the body like Village's, standing until the head has turned a set angle, then turning with small steps
+(SH2-223); now the pack snaps James to the view's direction at every tick (`applyFaceAwayFromCamera`, main.lua), which is the "rotates under me". The free
+lean of about 25 cm (SH2-224, section 21's "to watch"): "a great idea, when we get roomscale working".
+
+**The stops** (SH2-212, F-798): "not this time". The cost lines of the walk show no repeating stop: one of 131 ms at 23:17:45 (`places`, the room's part of
+the world loading), nothing else over 14 ms. Closed on Tefa's word. Still there and now a row of its own (F-802, SH2-227): about 6 ms in one go every second
+from one of the once-a-second jobs in the `screenfx` group (which one is not known; the place line and the brightness log walk the same volumes, the log
+added about 2 ms), the 131 ms above, 53 ms right after the load.
+
+**The dark start** (SH2-213): "yes, then fades into the correct picture over like 3-4 seconds" (about 20 s on b231). The light refresh ran 2 s after the
+load screen went (23:16:36.8). A second lead now: the exposure adapting after the load (below). b234's place line carries the exposure, so the next load
+says which: an exposure that moves through those seconds, or a steady one with the light stores filling.
+
+**The adapting brightness** (SH2-160), measured with the log-only switch (`sh2vr_steadylight.txt` = 1) at the mannequin house, 23:28 `[measured, n=1 place]`:
+- 13 post-process volumes, all around the camera: 6 of the radio cutscene (their range already one value, 6.3 to 6.95) and 7 of `Lv_EastCity_Light`, of
+  which ONE is switched on: `SHPostprocessVolume_0`, priority 2, brightness steps 3 to 7.6 (the numbers are exposure steps, EV100), bias -2, histogram,
+  speed up 6 and down 3.
+- The exposure read from the two eye records (the float at +0x558, found again today with `viewstate.py find`: it followed
+  `r.EyeAdaptation.PreExposureOverride` 4 and 16 in both eyes; +0x2580 holds it too) was 0.03125 in the mannequin room, both eyes. On the street it was
+  0.00129 (2026-12-05, dossier 26). As steps, -log2: 5.0 and 9.6 = the volume's two ends less its bias (3 + 2, 7.6 + 2), exactly. So the picture sits at
+  the darkest setting on the street and at the brightest in the room: the room is drawn 2^4.6 = 24 times brighter than the street would be.
+  `[measured; the room's reading was taken with the game paused or nearly so, n=1]`
+- What follows `[inferred]`: Tefa's "a room with one window and a gloomy atmosphere should look much darker" and the adapting are one thing, this range. The
+  hold built on 2026-12-26 (one value between a volume's two ends) cannot serve this area: at the street's value the room is 24 times darker than now, at
+  the room's value the street is white, halfway both are wrong by 5 times. Its mechanics do work: mode 2 held 7 volumes (read back) and put back 7 of 7.
+  Whether the picture stood still with it was not seen: the game was closed before the reading.
+- The shimmer (SH2-082), Tefa's question: nothing leaks, but an exposure at its brightest end magnifies the grain of the bounce light on a dark room's
+  walls `[hypothesis]`. The test is the same wall with the room held darker.
+- Next: a design for Tefa's yes: brightness by place, not by look (the volume's speeds set to nought while James stands, the game's own while he walks into
+  another place, and the range's lowest end raised so rooms are darker), measured on the place line's exposure. NOT known: whether a speed of nought holds
+  the exposure in this build; how dark a room may be for Tefa.
+
+**My own miss:** this is /ms, the game was Tefa's, and I switched the brightness log and the hold on in it and ran `viewstate.py find`, which sets the
+picture's exposure to 4 and 16 for two seconds each. Tefa had the game paused and quit it at 23:29:56 through its own menu (the exit code 0xC0000409 after
+that is the known one of the injector's clean-up, F-328). The switch file was mine and is gone again.

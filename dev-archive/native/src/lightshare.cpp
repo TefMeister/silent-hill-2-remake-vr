@@ -196,6 +196,12 @@ void part() {
 
 bool shared() { return g_state == State::SHARED; }
 
+// 2026-12-31 (SH2-160): one number out of each eye's scene record, for the place line's exposure. Read only.
+bool eye_floats(unsigned offset, float& left, float& right) {
+    Eyes e;
+    return find_eyes(e) && rd(e.left + offset, left) && rd(e.right + offset, right);
+}
+
 void tick(float delta) {
     rebuild_tick();
     g_since_look += delta;

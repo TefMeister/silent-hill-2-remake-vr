@@ -67,6 +67,10 @@ constexpr float ROOMSCALE_CHECK_S = 0.1f;       // how often that is asked (a va
 constexpr const wchar_t* ROOMSCALE_OFF_FILE = L"sh2vr_noroomscale.txt";   // present = James never walks with the head (looked for once a second)
 constexpr float ROOMSCALE_FILE_S = 1.0f;
 constexpr double ROOMSCALE_STEP_MAX_CM = 50.0;   // James is the player's again: up to this he steps under the head, beyond it the room is centred
+constexpr double ROOMSCALE_FOLLOW_MAX_CM = 15.0;   // on, and the head further than this from the room's centre point: the injector is not walking James (b234's own proof)
+constexpr float ROOMSCALE_FOLLOW_GRACE_S = 1.0f;   // not judged in the first second after it comes on (the write is on its way, James may still step under the head)
+constexpr float ROOMSCALE_FOLLOW_SAY_S = 5.0f;     // the "not walking James" line at most this often
+constexpr int ROOMSCALE_FOLLOW_SAY_MOST = 40;      // and at most this many in one run
 constexpr uint8_t ROOMSCALE_CUSTOM_MOVEMENT_MODE = 6;   // EMovementMode MOVE_Custom: the game's traversals
 constexpr bool TORCH_SHADOWS_OFF = true;      // torch.cpp, b052: the flashlight's main light casts no shadows (Tefa 2026-12-03 in the headset: "fine", "i want these shadows kept off please"; 1.2 ms measured)
 constexpr float TORCH_SHARE = 0.20f;          // torch.cpp, b058: 20% (Tefa 2026-12-04 in the headset, with the lens pattern off: "20% brightness is what i'm after"; b052 was 25% with the pattern on); sh2vr_torch.txt: share, then 1/0 for shadows off
@@ -139,6 +143,7 @@ constexpr unsigned REFLPROBE_VIEW_CAMERA_CUT = 0x199C;    // the view: camera cu
 constexpr unsigned REFLPROBE_VIEW_FLAGS = 0xA490;         // the view: a byte of flags
 constexpr float PLACELOG_EVERY_S = 1.0f;                   // placelog: one line a second (Tefa's headset screenshots carry the second in their name)
 constexpr int PLACELOG_MAX_VOLUMES = 2000;                // placelog: post-process volumes looked at per line, at most
+constexpr unsigned PLACELOG_EXPOSURE_OFFSET = 0x558;      // placelog: the eye record's exposure of the frame before (the engine's "pre-exposure"): followed r.EyeAdaptation.PreExposureOverride 4 and 16 in both eyes [measured 2026-12-31, n=1 start; 0x2580 holds it too]. 0.00129 on the street, 0.03125 in the mannequin room: the two ends of the area's range
 constexpr float STEADYLIGHT_EVERY_S = 1.0f;                 // steadylight (SH2-160): the volumes are looked at this often
 constexpr int STEADYLIGHT_MODE = 0;                        // steadylight: with no switch file. 0 off, 1 log, 2 hold. 0 until Tefa has worn it
 constexpr float STEADYLIGHT_POINT = 0.5f;                  // steadylight: where between a volume's lowest and highest brightness the hold sits (0..1)
