@@ -47,6 +47,7 @@ bool g_store_only = false;   // b064: this refresh skipped the map (both eyes sh
 bool g_screen_held = false;   // the load screen is up
 float g_screen_s = 0.0f;      // seconds it has been up (counted at the 1 s looks)
 bool g_class_said = false;    // "class not known" said once
+bool g_load_waiting = false;  // b240: the refresh asked for when the load screen went has not finished
 
 int read_mode() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lightfresh.txt";
@@ -84,7 +85,7 @@ void ask(float delay, const char* why) {
 void stand_down() {   // both switches off, nothing waiting
     put(MAP_CVAR, 0.0f); put(STORE_CVAR, 0.0f);
     g_phase = Phase::IDLE; g_again = false; g_second_in = -1.0f;
-    g_screen_held = false; g_screen_s = 0.0f;
+    g_screen_held = false; g_screen_s = 0.0f; g_load_waiting = false;
 }
 
 // b065: a look at the load screen. Up: anything waiting is held (a refresh behind it does nothing). Gone after being up:
@@ -122,6 +123,7 @@ void screen_look(float since_last) {
          g_screen_s, settings::LIGHTFRESH_AFTER_LOAD_S, settings::LIGHTFRESH_SECOND_S);
     if (g_phase == Phase::WAIT) g_phase = Phase::IDLE;   // whatever was held: the fresh timing below replaces it
     ask(settings::LIGHTFRESH_AFTER_LOAD_S, "the load screen went away");
+    g_load_waiting = true;
     g_second_in = settings::LIGHTFRESH_SECOND_S; g_second_why = "the world settled after the load screen";
 }
 
@@ -157,6 +159,7 @@ void run(float delta) {
         if (--g_left_frames > 0) break;
         put(STORE_CVAR, 0.0f);
         g_phase = Phase::IDLE;
+        g_load_waiting = false;
         ++g_done;
         if (g_done <= 400) LOGI("%s lightfresh: both eyes' light stores refreshed (%s)%s, %d this run", TAG, g_why, g_store_only ? ", the store only (one shared map)" : "", g_done);
         if (g_again) { g_again = false; ask(g_again_delay, g_again_why); }
@@ -164,6 +167,8 @@ void run(float delta) {
     }
 }
 } // namespace
+
+bool after_load_waiting() { return g_mode != 0 && (g_screen_held || (g_load_waiting && g_phase != Phase::IDLE)); }
 
 void request(float delay, const char* why) { if (g_mode != 0) ask(delay, why); }
 

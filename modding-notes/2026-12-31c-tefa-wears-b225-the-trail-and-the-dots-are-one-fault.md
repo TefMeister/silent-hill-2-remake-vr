@@ -476,3 +476,22 @@ Tefa's picture at 02:26:40 is still dark. Left: our own fade-in after the load b
 ## 28. Tefa wore b239 (2027-01-01 02:40): SH2-160 closed
 
 Tefa: "123 all good! so much better to play its a huge difference! 4 still same". One brightness everywhere (the street's highest step, held) with the dark parts lifted (shadow contrast 0.6) is the answer `[verified-live 2027-01-01, n=1]`. The eye glitch (SH2-082) is the same as on b238.
+
+## 29. The dark start is the stale far light before our own refresh; b240 (SH2-213)
+
+From b238's log and Tefa's picture: the load screen went at 02:26:36.3, our fade-in (1.5 s) was over at 37.8, the light
+refresh ran at 02:26:39.1, the picture of 02:26:40 is still dark with only the save square's own red glow. Note
+`2026-12-09c` already says what an eye looks like after a load before the refresh: "play began with both eyes dark". So
+Tefa watched 3 s of stale far light and then the refresh gathering `[inferred-static; the exposure ruled out, measured]`.
+
+b240: `loadblack.cpp` keeps its black after the load screen went while `lightfresh::after_load_waiting()` (the load's first
+refresh not run yet), then 0.5 s more, 5 s at most, then fades in over 1 s (`AfterHold` in `loadwatch.h`, 17 checks in
+`loadwatch_test`). The refresh itself is unchanged (2 s after the screen: earlier ones did nothing, note `2026-12-09c`).
+Not run. Not known: whether the light gathers under the black (the world is drawn behind a camera fade, so it should).
+
+The eye glitch (SH2-082), a lead from the same log: lightfresh mode 2 refreshed the far-light store four times in three
+minutes of walking ("a part of the world loaded"). Each refresh starts every probe again, which fits "popping up and then
+fading slowly" `[hypothesis]`. Test without a build: `sh2vr_lightfresh.txt` = 1.
+
+The lean (SH2-224): planned on the board row; the injector's own step is what holds the view; it needs our own walk and
+live work.

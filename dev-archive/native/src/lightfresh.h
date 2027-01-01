@@ -21,6 +21,7 @@
 namespace sh2vr::lightfresh {
 
 void tick(float delta);   // the game thread, every frame
+bool after_load_waiting();   // b240 (SH2-213): a load's first refresh has not run yet (the load screen is still taken as up, or the refresh is waiting or running); loadblack.cpp keeps its black that long
 void request(float delay, const char* why);   // another part asks for one refresh in `delay` seconds (nothing in mode 0); `why` must be a literal
 
 } // namespace sh2vr::lightfresh

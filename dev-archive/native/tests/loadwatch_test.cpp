@@ -28,6 +28,23 @@ int main() {
     { Run r; r.go(3, 1); r.go(0.1f, 0); r.go(3, 1); r.go(1, 0); check(r.came == 1 && r.went == 1, "one look without it is not the end"); }
     { Run r; r.go(2, 1); r.go(1, 0); r.go(2, 1); r.go(1, 0); check(r.came == 2 && r.went == 2, "two loads are two"); }
     { Run r; r.go(400, 1); check(r.late == 1 && !r.w.black(), "up for ever: let go by time, once"); check(r.black > 299 * 60 && r.black < 302 * 60, "after 300 s"); r.go(1, 0); check(r.went == 0, "its going is then nothing"); r.go(2, 1); check(r.came == 2 && r.w.black(), "and the next load is black again"); }
+    {   // b240: the black stays until the light refresh has run
+        sh2vr::AfterHold h{0.5f, 5.0f};
+        check(!h.step(0.1f, true), "not started: nothing");
+        h.start();
+        int n = 0; bool out = false;
+        for (; n < 1000 && !out; ++n) out = h.step(1 / 60.0f, n < 150);   // the refresh waits for 2.5 s
+        check(out && n > 179 && n < 184 && !h.timed_out(), "the refresh ran after 2.5 s: the fade starts 0.5 s later");
+        check(!h.step(1 / 60.0f, false), "and only once");
+        h.start(); n = 0; out = false;
+        for (; n < 1000 && !out; ++n) out = h.step(1 / 60.0f, true);
+        check(out && n > 298 && n < 303 && h.timed_out(), "a refresh that never comes: let go after 5 s, never black for good");
+        h.start(); n = 0; out = false;
+        for (; n < 1000 && !out; ++n) out = h.step(1 / 60.0f, false);
+        check(out && n > 28 && n < 33, "nothing waiting (the bounce light off here): only the settling time");
+        h.start(); h.drop();
+        check(!h.step(1.0f, false), "dropped (a new load screen, a cutscene's own black): no fade of ours");
+    }
     std::printf("loadwatch: %d passed, %d failed\n", g_pass, g_fail);
     return g_fail != 0;
 }

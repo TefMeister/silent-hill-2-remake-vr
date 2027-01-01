@@ -84,7 +84,9 @@ constexpr bool LOADBLACK_ON = true;
 constexpr const wchar_t* LOADBLACK_OFF_FILE = L"sh2vr_noloadblack.txt";   // present = off (looked at when a load screen comes)
 constexpr float LOADBLACK_LOOK_S = 0.1f;                 // how often the load screen is looked for
 constexpr int LOADBLACK_GONE_LOOKS = 2;                  // it has to be gone this many looks running: a one-frame gap is not the end
-constexpr float LOADBLACK_FADE_IN_S = 1.5f;              // then the world comes up over this long
+constexpr float LOADBLACK_FADE_IN_S = 1.0f;              // then the world comes up over this long (1.5 until b239; the black now stays longer before it)
+constexpr float LOADBLACK_AFTER_REFRESH_S = 0.5f;        // b240 (SH2-213): the black stays until the load's light refresh has run, and this long after, for the light to gather
+constexpr float LOADBLACK_REFRESH_MAX_S = 5.0f;          // b240: but never longer than this after the load screen went
 constexpr float LOADBLACK_MAX_S = 300.0f;                // up longer than this: let go by time, said in the log (never black for good)
 constexpr int LOADBLACK_LOG_MAX = 60;
 constexpr int LOADSCREEN_LISTS_MAX = 10;                 // widget lists written per run (loadscreen.cpp)
