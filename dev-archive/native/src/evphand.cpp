@@ -11,6 +11,7 @@
 #include "ik.h"
 #include "ikmath.h"
 #include "settings_evp.h"
+#include "settings_play.h"
 
 namespace sh2vr::evpgame {
 
@@ -27,8 +28,6 @@ constexpr int JOINTS = 15;
 struct Held {
     bool on = false;
     std::string row;
-    bool have_rel = false;
-    Quat rel;               // the hand's turn in the gun's own frame when the hold began: kept against the gun while held
     Vec3 target;            // where this tick's hold wants the hand, world
 };
 Held g_hold[2];
@@ -48,10 +47,24 @@ bool g_said_right = false, g_refused = false;
 
 controllers::Side side_of(int side) { return side == evph::Right ? controllers::RIGHT : controllers::LEFT; }
 
-// turns about the gun's own x (left), y (up), z (forward), degrees, as one turn in the world
+// turns about the gun's own x (left), then y (up), then z (forward), degrees, as one turn in the world. The shared half's
+// sense is the right-hand rule in the gun's axes (+x: the top tips forward; +y: the front swings to the gun's left; +z: the
+// top rolls to the right). The engine's world is left-handed, so each angle goes in with the other sign
+// (measured b262: with the plain signs all three went the other way).
 Quat turn_ws(const double deg[3]) {
     const GunNow& g = gun();
-    return qunit(qmul(qaxis(g.fwd, deg[2]), qmul(qaxis(g.up, deg[1]), qaxis(g.left, deg[0]))));
+    return qunit(qmul(qaxis(g.fwd, -deg[2]), qmul(qaxis(g.up, -deg[1]), qaxis(g.left, -deg[0]))));
+}
+
+// A held hand's turn in the world (b262; until then it kept whatever turn the controller had when the hold began, so a
+// pose tuned on it meant nothing the next time): the controller's frame laid on the gun's axes (its forward along the
+// barrel, its up the gun's up), then the row's built-in turn, then the app's (zones.json tx ty tz plus a move's key),
+// each about the gun's own x y z. The same gun, row and numbers give the same hand every time.
+Quat held_turn_ws(const evph::Hold* hold, double own[3]) {
+    const GunNow& g = gun();
+    const Quat laid = qunit(qfrom_axes(g.fwd, mul(g.left, -1.0), g.up));
+    gun_row_turn(hold->row, own);
+    return qunit(qmul(turn_ws(hold->turnDeg), qmul(turn_ws(own), laid)));
 }
 
 void make_bones() {
@@ -107,15 +120,17 @@ void hand_hold(int side, const evph::Hold* hold) {
         h = Held{};
         h.on = true;
         h.row = hold->row;
-        Vec3 p; Quat q;
-        if (hand_natural(side, p, q)) { h.rel = qunit(qmul(qconj(g.rot), q)); h.have_rel = true; }
-        LOGI("%s evp: the %s hand is HELD on the row %s (%s): %.1f left / %.1f up / %.1f forward cm in the gun's axes; its turn against the gun %.3f %.3f %.3f %.3f%s", TAG,
+        double own[3];
+        const Quat q0 = held_turn_ws(hold, own);
+        const Vec3 fx = qrot(q0, Vec3{1, 0, 0});
+        LOGI("%s evp: the %s hand is HELD on the row %s (%s): %.1f left / %.1f up / %.1f forward cm in the gun's axes; its turn: the row's own %.0f %.0f %.0f, the app's %.0f %.0f %.0f degrees (its forward now %.2f left / %.2f up / %.2f along the barrel)", TAG,
              side == evph::Left ? "left" : "right", h.row.c_str(), hold->spot.c_str(), hold->inGun.x * 100, hold->inGun.y * 100, hold->inGun.z * 100,
-             h.rel.x, h.rel.y, h.rel.z, h.rel.w, h.have_rel ? "" : " (the arm was not solved: the controller's own turn stays)");
+             own[0], own[1], own[2], hold->turnDeg[0], hold->turnDeg[1], hold->turnDeg[2], dot(fx, g.left), dot(fx, g.up), dot(fx, g.fwd));
     }
-    const Quat q = h.have_rel ? qunit(qmul(turn_ws(hold->turnDeg), qmul(g.rot, h.rel))) : Quat{};
+    double own[3];
+    const Quat q = held_turn_ws(hold, own);
     h.target = gun_to_world(hold->inGun);
-    ik::override_evp(side_of(side), true, h.target, h.have_rel, q);
+    ik::override_evp(side_of(side), true, h.target, true, q);
 }
 
 void hand_nudge(int side, const evph::Hold* shift) {
@@ -123,6 +138,32 @@ void hand_nudge(int side, const evph::Hold* shift) {
     if (shift == nullptr || !g.placed) { ik::nudge_evp(side_of(side), false, Vec3{}, Quat{}); return; }
     const Vec3 s = add(add(mul(g.left, shift->inGun.x * g.cm), mul(g.up, shift->inGun.y * g.cm)), mul(g.fwd, shift->inGun.z * g.cm));
     ik::nudge_evp(side_of(side), true, s, turn_ws(shift->turnDeg));
+}
+
+// The drawn hand in the gun's own axes (+x left, y up, z forward; a right-handed set): where its fingers point (wrist to the
+// middle finger's root) and where its palm faces (fingers x thumb side for the left hand, the other way for the right),
+// from the bones as drawn. Only when the state is written: four questions to the game a hand.
+bool hand_axes(int side, double out[6]) {
+    API::UObject* mesh = ik::mesh();
+    const GunNow& g = gun();
+    if (!ue::alive(mesh) || !g.placed) return false;
+    make_bones();
+    static API::FName wrist[2];
+    static bool made = false;
+    if (!made) { made = true; wrist[evph::Left] = ue::name(settings::HELDOVER_BONE_L); wrist[evph::Right] = ue::name(settings::HELDOVER_BONE_R); }
+    const Vec3 w = anim::bone_transform(mesh, wrist[side]).pos;
+    const Vec3 f_ws = sub(anim::bone_transform(mesh, g_bones[side][3]).pos, w);
+    const Vec3 t_ws = sub(anim::bone_transform(mesh, g_bones[side][0]).pos, anim::bone_transform(mesh, g_bones[side][9]).pos);
+    double f[3] = {dot(f_ws, g.left), dot(f_ws, g.up), dot(f_ws, g.fwd)}, t[3] = {dot(t_ws, g.left), dot(t_ws, g.up), dot(t_ws, g.fwd)};
+    const double fl = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
+    if (fl < 1e-6) return false;
+    for (double& v : f) v /= fl;
+    double p[3] = {f[1] * t[2] - f[2] * t[1], f[2] * t[0] - f[0] * t[2], f[0] * t[1] - f[1] * t[0]};
+    const double pl = std::sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]);
+    if (pl < 1e-6) return false;
+    const double sign = side == evph::Left ? 1.0 : -1.0;
+    for (int i = 0; i < 3; ++i) { out[i] = f[i]; out[3 + i] = sign * p[i] / pl; }
+    return true;
 }
 
 // the joints as drawn: each bone's turn in its parent's frame, as pitch / yaw / roll (hands_parameters.json's own form).

@@ -37,6 +37,14 @@ inline ue::Quat qaxis(const ue::Vec3& unit_axis, double degrees) {
     const double h = degrees * 3.14159265358979323846 / 360.0, s = std::sin(h);
     return ue::Quat{unit_axis.x * s, unit_axis.y * s, unit_axis.z * s, std::cos(h)};
 }
+inline ue::Quat qfrom_axes(const ue::Vec3& x, const ue::Vec3& y, const ue::Vec3& z) {   // the turn whose own X, Y, Z are these world axes (twohand.cpp's from_axes)
+    const double m00 = x.x, m11 = y.y, m22 = z.z, tr = m00 + m11 + m22;
+    if (tr > 0) { const double s = std::sqrt(tr + 1.0) * 2; return ue::Quat{(y.z - z.y) / s, (z.x - x.z) / s, (x.y - y.x) / s, 0.25 * s}; }
+    if (m00 > m11 && m00 > m22) { const double s = std::sqrt(1.0 + m00 - m11 - m22) * 2; return ue::Quat{0.25 * s, (y.x + x.y) / s, (z.x + x.z) / s, (y.z - z.y) / s}; }
+    if (m11 > m22) { const double s = std::sqrt(1.0 + m11 - m00 - m22) * 2; return ue::Quat{(y.x + x.y) / s, 0.25 * s, (z.y + y.z) / s, (z.x - x.z) / s}; }
+    const double s = std::sqrt(1.0 + m22 - m00 - m11) * 2;
+    return ue::Quat{(z.x + x.z) / s, (z.y + y.z) / s, 0.25 * s, (x.y - y.x) / s};
+}
 inline ue::Quat qunit(ue::Quat q) {
     const double n = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
     if (n < 1e-12) return ue::Quat{};
@@ -64,11 +72,13 @@ bool gun_docked(int side, std::string* row);             // the game's own hand-
 void gun_pull(const std::string& part, bool on, double pulled);
 ue::Vec3 gun_to_world(const evph::Vec3& in_gun);         // a place in the gun's axes (metres) out into the world (cm)
 evph::Vec3 world_to_gun(const ue::Vec3& world);
+void gun_row_turn(const std::string& row, double deg[3]);   // the row's built-in turn of a held hand (settings::EVP_ROWS); zeros when it has none
 
 // ---- the hands (evphand.cpp) ----------------------------------------------------------------------------------------
 bool hand_natural(int side, ue::Vec3& pos_ws, ue::Quat& rot_ws);   // from the controller alone (ik.cpp's last solve)
 void hand_hold(int side, const evph::Hold* hold);                  // null = back to its controller
 void hand_nudge(int side, const evph::Hold* shift);
+bool hand_axes(int side, double out[6]);                           // the DRAWN hand in the gun's axes: where its fingers point, where its palm faces (unit, from the bones)
 bool fingers_read(int side, double out[45]);
 void fingers_set(int side, const double* a45, const bool* has15);
 void hands_late();                                                 // after the game's own finger poses: ours are written last

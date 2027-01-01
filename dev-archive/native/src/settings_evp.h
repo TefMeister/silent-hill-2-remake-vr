@@ -26,26 +26,34 @@ constexpr EvpGun EVP_GUNS[] = {
 // The rows of each gun (the app's Grip zones tab): the row's key, the hand's spot word there (the pose files' names),
 // its name in the window, the part it RIDES ("" = the gun itself; a socket or bone of the game's gun mesh; "np:<name>" = a
 // named part of a gun of ours), its middle from there in the gun's own axes (metres: +x the gun's left, y up, z forward),
-// its size, its move and the move's title, and the hand (0 left, 1 right). First numbers: the app's zones.json lays
+// its size, its move and the move's title, the hand (0 left, 1 right), and the HELD hand's own turn on it (degrees about the
+// gun's x y z over "the hand's forward along the barrel, its up the gun's up"; the app's zones.json tx ty tz are added). First numbers: the app's zones.json lays
 // Tefa's over them. A part the gun does not have = the row sits at the gun's own origin (said once in the log).
-struct EvpRow { int gun; const char* row; const char* spot; const char* label; const char* part; double x, y, z, r; const char* move; const char* title; int side; };
+struct EvpRow { int gun; const char* row; const char* spot; const char* label; const char* part; double x, y, z, r; const char* move; const char* title; int side; double tx = 0, ty = 0, tz = 0; };
+// The held hand's turn per row (b262, measured on the pretend headset with tools/live_turn.py of Enhanced VR Presence: with 0 0 0
+// the fingers point forward and 36 degrees to the gun's right, the palm faces the gun's right and a little back, as a
+// support hand cupping the gun from the left). Four first kinds, for Tefa's sliders to start from:
+//   over the top, fingers across, palm down (a slide, a bolt, a top port, a lever)      -90, 0, 55
+//   under, palm up, fingers to the right and forward (a pump, a fore-end, a bottom port)  40, 25, -65
+//   under, palm up, fingers to the right (the pistol's magazine)                          70, 10, -55
+//   a fist from the left, fingers forward, palm to the right (an upright grip or magazine) -10, 35, 0
 constexpr EvpRow EVP_ROWS[] = {
     {1, "grip", "support grip", "Support grip", "Holder_L", 0.0, 0.0, 0.0, 0.08, "", "", 0},   // Holder_L: the game's own left-hand spot on the pistol (9.8 cm left, 8.9 under, read 2027-01-01)
-    {1, "slide", "slide", "Slide", "slide_joint", 0.0, 0.0, 0.0, 0.06, "slide-rack", "Slide rack", 0},
-    {1, "mag", "magazine", "Magazine", "magazine_joint", 0.0, 0.0, 0.0, 0.06, "mag-pull", "Magazine pull", 0},
-    {2, "front", "pump", "Pump", "Holder_L", 0.0, 0.0, 0.0, 0.09, "pump-rack", "Pump rack", 0},
-    {2, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0},
-    {3, "front", "front grip", "Front grip", "Holder_L", 0.0, 0.0, 0.0, 0.09, "", "", 0},
+    {1, "slide", "slide", "Slide", "slide_joint", 0.0, 0.0, 0.0, 0.06, "slide-rack", "Slide rack", 0, -90, 0, 55},
+    {1, "mag", "magazine", "Magazine", "magazine_joint", 0.0, 0.0, 0.0, 0.06, "mag-pull", "Magazine pull", 0, 70, 10, -55},
+    {2, "front", "pump", "Pump", "Holder_L", 0.0, 0.0, 0.0, 0.09, "pump-rack", "Pump rack", 0, 40, 25, -65},
+    {2, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0, 40, 25, -65},
+    {3, "front", "front grip", "Front grip", "Holder_L", 0.0, 0.0, 0.0, 0.09, "", "", 0, 40, 25, -65},
     {3, "bolt", "bolt", "Bolt", "bone_lock", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 1},
-    {3, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0},
+    {3, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0, -90, 0, 55},
     {4, "grip", "support grip", "Support grip", "Holder_L", 0.0, 0.0, 0.0, 0.08, "", "", 0},
     {4, "drum", "cylinder", "Cylinder", "np:drum", 0.0, 0.0, 0.0, 0.06, "drum-swing", "Cylinder swing", 0},
-    {5, "front", "fore-end", "Fore-end", "np:foreend", 0.0, 0.0, 0.0, 0.09, "", "", 0},
-    {5, "lever", "lever", "Lever", "np:lever", 0.0, 0.0, 0.0, 0.07, "lever-rack", "Lever", 0},
-    {5, "port", "loading gate", "Loading gate", "np:gate", 0.0, 0.0, 0.0, 0.06, "", "", 0},
-    {6, "front", "foregrip", "Foregrip", "np:foregrip", 0.0, 0.0, 0.0, 0.08, "", "", 0},
-    {6, "bolt", "bolt", "Bolt", "np:bolt", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 0},
-    {6, "mag", "magazine", "Magazine", "np:mag", 0.0, 0.0, 0.0, 0.07, "mag-pull", "Magazine pull", 0},
+    {5, "front", "fore-end", "Fore-end", "np:foreend", 0.0, 0.0, 0.0, 0.09, "", "", 0, 40, 25, -65},
+    {5, "lever", "lever", "Lever", "np:lever", 0.0, 0.0, 0.0, 0.07, "lever-rack", "Lever", 0, -90, 0, 55},
+    {5, "port", "loading gate", "Loading gate", "np:gate", 0.0, 0.0, 0.0, 0.06, "", "", 0, -10, 35, 0},
+    {6, "front", "foregrip", "Foregrip", "np:foregrip", 0.0, 0.0, 0.0, 0.08, "", "", 0, -10, 35, 0},
+    {6, "bolt", "bolt", "Bolt", "np:bolt", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 0, -90, 0, 55},
+    {6, "mag", "magazine", "Magazine", "np:mag", 0.0, 0.0, 0.0, 0.07, "mag-pull", "Magazine pull", 0, -10, 35, 0},
 };
 // the rows the game's OWN hand code docks a hand on (rack.cpp, reload.cpp, twohand.cpp + frontgrip.cpp, rhbolt.cpp)
 constexpr const char* EVP_ROW_SLIDE = "slide";

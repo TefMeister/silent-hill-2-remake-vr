@@ -95,6 +95,12 @@ void table() {
 
 const GunNow& gun() { return g_gun; }
 
+void gun_row_turn(const std::string& row, double deg[3]) {
+    deg[0] = deg[1] = deg[2] = 0;
+    for (const auto& r : settings::EVP_ROWS)
+        if ((unsigned)r.gun == g_gun.number && row == r.row) { deg[0] = r.tx; deg[1] = r.ty; deg[2] = r.tz; return; }
+}
+
 Vec3 gun_to_world(const evph::Vec3& v) {
     return add(g_gun.at, add(add(mul(g_gun.left, v.x * g_gun.cm), mul(g_gun.up, v.y * g_gun.cm)), mul(g_gun.fwd, v.z * g_gun.cm)));
 }

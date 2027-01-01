@@ -260,7 +260,7 @@ namespace evph
 		std::string StateJson()
 		{
 			std::string out = "{\"game\":\"" + Escaped(g_.Id()) + "\",\"engine\":\"" + Escaped(g_.Engine()) + "\",\"half\":2,\"tabs\":[" + Tabs() + "],";
-			char s[500];
+			char s[640];
 			const HandNow& app = now_[appSide_];
 			const bool held = app.kind == kHandApp || app.kind == kHandAppNear;
 			std::snprintf(s, sizeof(s), "\"gun\":%u,\"gunname\":\"%s\",\"puppet\":%s,\"fly\":%s,\"hands\":true,\"lg\":%s,\"mag\":0,\"dock\":%d,\"zone\":\"%s\",",
@@ -317,8 +317,9 @@ namespace evph
 			for (const auto& z : zones_)
 			{
 				const Vec3 w = gunRoom_.ok ? Out(gunRoom_, Middle(z)) : Vec3{ 0, 0, 0 };
-				std::snprintf(s, sizeof(s), "%s{\"id\":\"%s\",\"label\":\"%s\",\"w\":[%.4f,%.4f,%.4f],\"r\":%.4f,\"fitted\":true,\"tuned\":%s,\"nodes\":%d,\"anim\":%s}", first ? "" : ",", Escaped(z.def.row).c_str(),
-					Escaped(z.def.label.empty() ? z.def.spot : z.def.label).c_str(), w.x, w.y, w.z, z.r, z.tuned ? "true" : "false", (int)z.shape.nodes.size(), z.hasAnim ? "true" : "false");
+				std::snprintf(s, sizeof(s), "%s{\"id\":\"%s\",\"label\":\"%s\",\"w\":[%.4f,%.4f,%.4f],\"r\":%.4f,\"fitted\":true,\"tuned\":%s,\"nodes\":%d,\"anim\":%s,\"turn\":[%.1f,%.1f,%.1f]}", first ? "" : ",", Escaped(z.def.row).c_str(),
+					Escaped(z.def.label.empty() ? z.def.spot : z.def.label).c_str(), w.x, w.y, w.z, z.r, z.tuned ? "true" : "false", (int)z.shape.nodes.size(), z.hasAnim ? "true" : "false",
+					z.turn[0], z.turn[1], z.turn[2]);
 				out += s;
 				first = false;
 			}

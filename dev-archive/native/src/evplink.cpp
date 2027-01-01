@@ -159,7 +159,16 @@ public:
     std::string MoreState() override {
         char s[120];
         std::snprintf(s, sizeof s, "\"play\":%s,\"held_off_cm\":[%.2f,%.2f],\"right_not_placed\":%s,", gun::pawn() != nullptr ? "true" : "false", g_off[0], g_off[1], evpgame::right_hold_refused() ? "true" : "false");
-        return s;
+        std::string out = s;
+        // b262: the drawn left hand in the gun's axes, from its bones: where the fingers point, where the palm faces (the
+        // proof of a row's hand turn, by numbers: tools/live_test.py)
+        double a[6];
+        if (evpgame::hand_axes(evph::Left, a)) {
+            char t[140];
+            std::snprintf(t, sizeof t, "\"lhand_fingers\":[%.3f,%.3f,%.3f],\"lhand_palm\":[%.3f,%.3f,%.3f],", a[0], a[1], a[2], a[3], a[4], a[5]);
+            out += t;
+        }
+        return out;
     }
     void Log(const std::string& line) override { LOGI("%s evp: %s", TAG, line.c_str()); }
 };
