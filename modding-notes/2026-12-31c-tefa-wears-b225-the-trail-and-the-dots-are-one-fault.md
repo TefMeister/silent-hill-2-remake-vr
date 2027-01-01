@@ -472,3 +472,7 @@ parts of the picture (the room's exposure before, the lift now) magnifies what d
 The dark start (SH2-213): the exposure is ruled out `[measured, n=1 load]`. The place line shows it running 10.2, 8.9,
 7.8, 6.8, 5.3 steps during the load screen and standing at 9.60 (held) from 02:26:34; the load screen went at 02:26:36;
 Tefa's picture at 02:26:40 is still dark. Left: our own fade-in after the load black, and the light refresh at 02:26:39.
+
+## 28. Tefa wore b239 (2027-01-01 02:40): SH2-160 closed
+
+Tefa: "123 all good! so much better to play its a huge difference! 4 still same". One brightness everywhere (the street's highest step, held) with the dark parts lifted (shadow contrast 0.6) is the answer `[verified-live 2027-01-01, n=1]`. The eye glitch (SH2-082) is the same as on b238.
