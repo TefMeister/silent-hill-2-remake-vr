@@ -68,3 +68,26 @@ SkyBoxSettings, SkyLightSettings, Wind), `CachedAtmospheresDatatable` (the DataT
 `_InteriorFW`, `_InteriorOW`, `_RoadToSilentHill`, `Default`.
 Two ways left, neither run yet: (a) change the mood table's own rows in memory (the controller then sets our numbers itself); (b) hide the
 game's fog component and stand a fog of our own in the world (the renderer uses the first one it has).
+
+## 6. THE SOURCE IS FOUND AND THE HAZE WORKS (third run, 15:57 on, real headset, the town start) `[measured 2027-01-01, n=1 spot]`
+
+- The mood table (`SilentHillAtmospherePresets`) holds ONE row, the neutral one (density 0.0216, fog-box thickness 0.288): not the town's.
+- **The town's numbers sit in the level's weather volumes**: class `AtmosphereCtrlVolume` (actors named `SHPostprocessVolume_N` in the
+  `..._Light` levels), each with a whole `SHPostprocessExpFog` block at +6268 (asked from the game, not fixed): Visible +0, FogDensity +4,
+  FogHeightFalloff +24, FogMaxOpacity +28, StartDistance +32, FogCutoffDistance +36, SecondFogDensity +40, bEnableVolumetricFog +76,
+  VolumetricFogExtinctionScale +104, VolumetricFogDistance +108, FogDistanceScale +168, FogIntensityMultiplier +184 (full list: the
+  connector's `explorer/type` of `/Script/PostProcessVolumeEx.SHPostprocessExpFog`). 11 volumes were loaded at the town start (7 of
+  EastCity, 4 of the road to town); three EastCity ones carry the town's 0.015 / 0.2 / 2.3176 / 7000.
+- **A number written into the volume reaches the fog component within 3 s and stays** (FogDensity 0.3 written, 0.3 read on the component;
+  `bEnableVolumetricFog` 0 written, the component reads false). This is the lever: the controller's own input, so nothing fights it.
+  Also there: `PostProcessChildVolume` (6 loaded) with `SHPostprocessExpFogOverride` blocks and per-part override bits: not touched yet.
+- New tool `dev-archive/tools/sim/haze.py` (show / set k=v ... / back; outdoor volumes = fog-box thickness over 0.9 when first seen).
+- Pictures (`D:/SH2 builds/sh2-170-pictures/`), all with the fog box OFF, falloff 0.02, second fog 0:
+  `sh2-240-haze-b-density03` (a faint haze, everything readable), `-c-density10` (the far side of the street greys out),
+  `-d-density30-start8m` (buildings are silhouettes, the sky still clear above them), **`-e-density30-start8m-sky` (the same with
+  FogCutoffDistance 0, so the sky is hazed too: reads as the town's own fog, smooth instead of rolling)**.
+- Frame time, the engine's own card counter, there and back: haze d 15.7 ms, the game's own fog 17.7, haze d again 15.4: **about 2.1 ms saved**.
+- NOT looked at: walking and pop-in, the torch's beam and light shafts (they were drawn by the fog box), indoors (left alone: only outdoor
+  volumes are changed), other towns' volumes, cutscenes, the child volumes, what the otherworld's volumes hold.
+- For the build: the plugin writes our numbers into every outdoor `AtmosphereCtrlVolume` as its level comes in (and puts the game's own back
+  on the off switch), numbers from a file in the profile so Tefa's pick is a text change.
