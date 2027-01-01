@@ -6,6 +6,9 @@
 #pragma once
 
 #include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -206,20 +209,150 @@ namespace evph
 		return !ec;
 	}
 
+	// The state file written from a thread of its own (Half::UseFileThread): a write through a side file can take
+	// milliseconds (the disk, a virus scanner), too long inside a game's frame (Silent Hill 2, 2027-01-01: 2.5 ms, four
+	// times a second). Only the newest text waits; the thread sleeps until one is handed over. It lives as long as the
+	// program: what it needs is shared, so a Half may go first.
+	class LateWriter
+	{
+	public:
+		void Hand(const fs::path& file, std::string text)
+		{
+			if (!box_) { box_ = std::make_shared<Box>(); std::thread(Run, box_).detach(); }
+			{ std::lock_guard<std::mutex> g(box_->lock); box_->file = file; box_->text = std::move(text); box_->full = true; }
+			box_->wake.notify_one();
+		}
+
+	private:
+		struct Box { std::mutex lock; std::condition_variable wake; fs::path file; std::string text; bool full = false; };
+		std::shared_ptr<Box> box_;
+		static void Run(std::shared_ptr<Box> box)
+		{
+			for (;;)
+			{
+				fs::path file; std::string text;
+				{
+					std::unique_lock<std::mutex> g(box->lock);
+					box->wake.wait(g, [&] { return box->full; });
+					file = box->file; text = std::move(box->text); box->full = false;
+				}
+				WriteWhole(file, text);
+			}
+		}
+	};
+
+	// ---- the files, as the half sees them --------------------------------------------------------------------------------
+	// Direct (the default): every question goes to the disk, from the caller's thread. With UseThread(true) a thread of
+	// the half's own looks at every file the half has asked about, twenty times a second, and the half's questions are
+	// answered from what that thread last saw: the game's frame never waits for the disk. (Silent Hill 2, 2027-01-01,
+	// the half's own meter: reading the app's evp.json inside the frame took up to 1.5 ms, while the app was writing it.)
+	// A file asked about for the first time is "not there" until the thread has looked (a twentieth of a second).
+	class Files
+	{
+	public:
+		void UseThread(bool on) { threaded_ = on; }
+		bool Threaded() const { return threaded_; }
+		double Age(const fs::path& file)			// < 0 = not there
+		{
+			if (!threaded_) return AgeSec(file);
+			Entry e;
+			if (!Peek(file, &e, false) || e.age < 0) return -1;
+			return e.age + (NowSec() - e.at);
+		}
+		long long StampOf(const fs::path& file)
+		{
+			if (!threaded_) return Stamp(file);
+			Entry e;
+			return Peek(file, &e, false) ? e.stamp : 0;
+		}
+		bool Read(const fs::path& file, std::string* out)
+		{
+			if (!threaded_) return ReadAll(file, out);
+			Entry e;
+			if (!Peek(file, &e, true) || !e.hasText) return false;
+			*out = std::move(e.text);
+			return true;
+		}
+		// the text just read did not parse (caught half-written): read it again at the next look, whatever its write time
+		void Again(const fs::path& file)
+		{
+			if (!threaded_ || !box_) return;
+			std::lock_guard<std::mutex> g(box_->lock);
+			auto it = box_->files.find(file.native());
+			if (it != box_->files.end()) it->second.again = true;
+		}
+
+	private:
+		struct Entry { long long stamp = 0; double age = -1, at = 0, asked = 0; std::string text; bool hasText = false, seen = false, again = false; };
+		struct Box { std::mutex lock; std::map<fs::path::string_type, Entry> files; };
+		bool threaded_ = false;
+		std::shared_ptr<Box> box_;
+		static double NowSec() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+		bool Peek(const fs::path& file, Entry* out, bool withText)
+		{
+			if (!box_) { box_ = std::make_shared<Box>(); std::thread(Run, box_).detach(); }
+			std::lock_guard<std::mutex> g(box_->lock);
+			Entry& e = box_->files[file.native()];
+			e.asked = NowSec();
+			if (!e.seen) return false;
+			out->stamp = e.stamp; out->age = e.age; out->at = e.at; out->hasText = e.hasText;
+			if (withText) out->text = e.text;
+			return true;
+		}
+		static void Run(std::shared_ptr<Box> box)
+		{
+			const double kForgetSec = 30.0;		// a file nobody asked about for this long is no longer looked at
+			struct Job { fs::path::string_type name; long long known; bool again; };
+			for (;;)
+			{
+				std::vector<Job> jobs;
+				{
+					std::lock_guard<std::mutex> g(box->lock);
+					const double now = NowSec();
+					for (auto it = box->files.begin(); it != box->files.end();)
+					{
+						if (now - it->second.asked > kForgetSec) { it = box->files.erase(it); continue; }
+						jobs.push_back({ it->first, it->second.seen ? it->second.stamp : -1, it->second.again });
+						++it;
+					}
+				}
+				for (const Job& j : jobs)
+				{
+					const fs::path file(j.name);
+					const long long st = Stamp(file);
+					const double age = AgeSec(file), at = NowSec();
+					std::string text;
+					bool read = false, tried = false;
+					if (st != 0 && (st != j.known || j.again)) { tried = true; read = ReadAll(file, &text); }
+					std::lock_guard<std::mutex> g(box->lock);
+					auto it = box->files.find(j.name);
+					if (it == box->files.end()) continue;
+					Entry& e = it->second;
+					e.age = age; e.at = at; e.seen = true;
+					if (st == 0) { e.stamp = 0; e.hasText = false; e.text.clear(); e.again = false; }
+					else if (tried && read) { e.stamp = st; e.text = std::move(text); e.hasText = true; e.again = false; }
+					// tried and not read: held this instant; the old stamp stays, so the next look tries again
+				}
+				std::this_thread::sleep_for(std::chrono::milliseconds(50));
+			}
+		}
+	};
+
 	// A file read again only when its write time changes; a half-written read keeps what was read before.
 	class Watched
 	{
 	public:
 		// true = a new whole text was taken (root() changed)
-		bool Look(const fs::path& file)
+		bool Look(const fs::path& file) { Files direct; return Look(direct, file); }
+		bool Look(Files& files, const fs::path& file)
 		{
-			const long long st = Stamp(file);
+			const long long st = files.StampOf(file);
 			if (st == stamp_) return false;
 			if (st == 0) { stamp_ = 0; const bool had = root_ != nullptr; root_.reset(); return had; }
 			std::string text;
-			if (!ReadAll(file, &text)) return false;		// held this instant: looked at again at the next poll
+			if (!files.Read(file, &text)) return false;		// held this instant: looked at again at the next poll
 			auto n = Parse(text);
-			if (!n) return false;							// half-written: not yet
+			if (!n) { files.Again(file); return false; }		// half-written: not yet
 			stamp_ = st;
 			root_ = std::move(n);
 			reads_++;

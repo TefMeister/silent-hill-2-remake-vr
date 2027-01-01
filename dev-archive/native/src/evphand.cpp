@@ -37,6 +37,8 @@ double g_fing[2][JOINTS * 3] = {};
 bool g_fing_has[2][JOINTS] = {};
 API::FName g_bones[2][JOINTS];
 bool g_bones_made = false;
+API::FName g_roots[2][5];          // the bone each finger hangs on
+bool g_roots_made[2][5] = {};
 int g_written = 0;
 bool g_said_right = false, g_refused = false;
 
@@ -102,16 +104,31 @@ void hand_nudge(int side, const evph::Hold* shift) {
     ik::nudge_evp(side_of(side), true, s, turn_ws(shift->turnDeg));
 }
 
-// the joints as drawn: each bone's turn in its parent's frame, as pitch / yaw / roll (hands_parameters.json's own form)
+// the engine's own turn-to-angles (FQuat::Rotator), here in C++: one call to the game less per joint
+static Rot rot_of_quat(const Quat& q) {
+    constexpr double RAD = 180.0 / 3.14159265358979323846, EDGE = 0.4999995;
+    const double test = q.z * q.x - q.w * q.y, yaw_y = 2.0 * (q.w * q.z + q.x * q.y), yaw_x = 1.0 - 2.0 * (q.y * q.y + q.z * q.z);
+    Rot r;
+    r.yaw = std::atan2(yaw_y, yaw_x) * RAD;
+    if (test < -EDGE) { r.pitch = -90.0; r.roll = normalize_deg180(-r.yaw - 2.0 * std::atan2(q.x, q.w) * RAD); }
+    else if (test > EDGE) { r.pitch = 90.0; r.roll = normalize_deg180(r.yaw - 2.0 * std::atan2(q.x, q.w) * RAD); }
+    else { r.pitch = std::asin(2.0 * test) * RAD; r.roll = std::atan2(-2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y)) * RAD; }
+    return r;
+}
+
+// the joints as drawn: each bone's turn in its parent's frame, as pitch / yaw / roll (hands_parameters.json's own form).
+// Always READ from the bones (never answered from what a pose file wrote: the live test's proof is this read). 20 questions
+// to the game a hand (each bone's place in the world, and the five bones the fingers hang on), only when the state is written.
 bool fingers_read(int side, double out[45]) {
     API::UObject* mesh = ik::mesh();
     if (!ue::alive(mesh)) return false;
     make_bones();
-    API::UObject* kml = ue::cdo(L"Class /Script/Engine.KismetMathLibrary");
+    Quat world[JOINTS];
+    for (int k = 0; k < JOINTS; ++k) world[k] = anim::bone_transform(mesh, g_bones[side][k]).rot;
     for (int k = 0; k < JOINTS; ++k) {
-        const Transform local = anim::local_transform(mesh, g_bones[side][k]);
-        Rot r;
-        if (!ue::call_ret(kml, L"TransformRotation", {local, Rot{}}, r)) return false;
+        if (k % 3 == 0 && !g_roots_made[side][k / 3]) { g_roots[side][k / 3] = anim::parent_bone(mesh, g_bones[side][k]); g_roots_made[side][k / 3] = true; }
+        const Quat parent = k % 3 == 0 ? anim::bone_transform(mesh, g_roots[side][k / 3]).rot : world[k - 1];
+        const Rot r = rot_of_quat(qunit(qmul(qconj(parent), world[k])));
         out[k * 3] = r.pitch; out[k * 3 + 1] = r.yaw; out[k * 3 + 2] = r.roll;
     }
     return true;

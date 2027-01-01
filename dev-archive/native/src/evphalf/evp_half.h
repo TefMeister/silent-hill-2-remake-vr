@@ -196,6 +196,9 @@ namespace evph
 		// leaves; the kick comes back through Game::KickNow every frame of it. whole = PLAY SLOW slows the whole game.
 		void UseShotClock(bool on, bool wholeGameSlowed = false) { useClock_ = on; clockWhole_ = wholeGameSlowed; }
 		void Shot(double now) { if (useClock_) clock_.Shot(now, gun_); }
+		// Every file read and the state file written from threads of the half's own, never inside the game's frame (a game
+		// whose frame is tight). Call once, before the first Tick.
+		void UseFileThread(bool on) { lateWrites_ = on; files_.UseThread(on); }
 		void SetSlideFrames(float frames) { slideFrames_ = frames; }		// the gun in hand's own slide is home after this many frames
 
 		bool AppHere() const { return here_; }
@@ -212,30 +215,46 @@ namespace evph
 		void Tick(double now)
 		{
 			if (dir_.empty()) return;
-			const bool look = now - lastPoll_ >= (here_ ? kPollSec : kAwayPollSec);
+			const bool look = now - lastPoll_ >= (here_ || files_.Threaded() ? kPollSec : kAwayPollSec);		// on its own thread a look costs the frame nothing
+			Mark(-1);
 			if (look)
 			{
 				lastPoll_ = now;
 				ReadSay(now);
 			}
+			Mark(0);
 			ReadGun();
+			Mark(1);
 			if (look)
 			{
-				const bool zonesNew = zonesFile_.Look(dir_ / "zones.json");
+				const bool zonesNew = zonesFile_.Look(files_, dir_ / "zones.json");
 				if (zonesNew || gunChanged_) { MergeZones(); ReadAim(); }
-				if (tracksFile_.Look(dir_ / "tracks.json") || gunChanged_) keysBy_.clear();
-				if (kickFile_.Look(dir_ / "kick.json")) { kickGuns_.clear(); if (kickFile_.root()) KickFrom(*kickFile_.root(), &kickGuns_); }
+				if (tracksFile_.Look(files_, dir_ / "tracks.json") || gunChanged_) keysBy_.clear();
+				if (kickFile_.Look(files_, dir_ / "kick.json")) { kickGuns_.clear(); if (kickFile_.root()) KickFrom(*kickFile_.root(), &kickGuns_); }
 				if (gunChanged_) poses_.clear(); else RefreshPoses();
 				ReadOpen();
 			}
 			else if (gunChanged_) { MergeZones(); ReadAim(); keysBy_.clear(); poses_.clear(); }
+			Mark(2);
 			StepShot(now);
 			PlaceHands();
+			Mark(3);
 			PickPoses(now);
 			EaseFingers(now);
+			Mark(4);
 			gunChanged_ = false;
-			if (look && here_ && now - lastState_ >= kStateSec) { lastState_ = now; if (WriteWhole(dir_ / "evp_state.json", StateJson())) writes_++; }
+			if (look && here_ && now - lastState_ >= kStateSec)
+			{
+				lastState_ = now;
+				if (lateWrites_) { writer_.Hand(dir_ / "evp_state.json", StateJson()); writes_++; }
+				else if (WriteWhole(dir_ / "evp_state.json", StateJson())) writes_++;
+			}
+			Mark(5);
 		}
+		// The half's own cost meter: the longest each part of a Tick took since the last call, milliseconds, then forgotten:
+		// the app's words, the game's places, the files, the hands, the fingers, the state file. Off (all zero) until first asked.
+		static const char* CostName(int i) { static const char* const n[6] = { "words", "places", "files", "hands", "fingers", "state" }; return n[i]; }
+		void CostMax(double out[6]) { meter_ = true; for (int i = 0; i < 6; ++i) { out[i] = costMax_[i] * 1000.0; costMax_[i] = 0; } }
 
 		// The whole state file's text (public for the tests).
 		std::string StateJson()
@@ -328,11 +347,22 @@ namespace evph
 
 	private:
 		Game& g_;
+		bool meter_ = false;
+		double costMax_[6] = {}, markAt_ = 0;
+		void Mark(int part)
+		{
+			if (!meter_) return;
+			const double t = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+			if (part >= 0 && t - markAt_ > costMax_[part]) costMax_[part] = t - markAt_;
+			markAt_ = t;
+		}
 		fs::path dir_;
 		std::map<std::string, std::string> fileKeys_;
 		double lastPoll_ = -1e9, lastState_ = -1e9;
 		int writes_ = 0;
-		bool useDock_ = false, useClock_ = false, clockWhole_ = false;
+		bool useDock_ = false, useClock_ = false, clockWhole_ = false, lateWrites_ = false;
+		LateWriter writer_;
+		Files files_;
 		float slideFrames_ = 0;
 		// what the app says
 		bool here_ = false, fly_ = false, puppet_ = false, lg_ = false;
@@ -395,14 +425,14 @@ namespace evph
 		void ReadSay(double now)
 		{
 			const fs::path file = dir_ / "evp.json";
-			const double age = AgeSec(file);
+			const double age = files_.Age(file);
 			const bool here = age >= 0 && age <= kStaleSec;
 			std::unique_ptr<Node> n;
 			if (here)
 			{
 				std::string text;
-				if (ReadAll(file, &text)) n = Parse(text);
-				if (!n) { if (!here_) here_ = true; return; }		// not yet: keep what was said
+				if (files_.Read(file, &text)) n = Parse(text);
+				if (!n) { files_.Again(file); if (!here_) here_ = true; return; }		// not yet: keep what was said
 			}
 			const bool flyWas = fly_, hereWas = here_;
 			here_ = here;
@@ -504,11 +534,11 @@ namespace evph
 		{
 			int open = -1;
 			const fs::path file = dir_ / "zones_open.json";
-			const double age = AgeSec(file);
+			const double age = files_.Age(file);
 			if (here_ && age >= 0 && age <= kOpenStaleSec)
 			{
 				std::string text;
-				if (ReadAll(file, &text)) { auto n = Parse(text); if (n) open = RowIndex(n->Text("key")); else open = openRow_; }
+				if (files_.Read(file, &text)) { auto n = Parse(text); if (n) open = RowIndex(n->Text("key")); else { open = openRow_; files_.Again(file); } }
 			}
 			if (open == openRow_ && !gunChanged_) return;
 			openRow_ = open;
@@ -713,16 +743,17 @@ namespace evph
 		void LoadPose(const std::string& name, PoseFileNow* p)
 		{
 			const fs::path file = PoseFile(name);
-			const long long st = Stamp(file);
+			const long long st = files_.StampOf(file);
 			std::string text;
 			if (st == 0) { *p = PoseFileNow(); return; }
-			if (!ReadAll(file, &text) || !Parse(text)) return;			// half-written: what was read before stays
+			if (!files_.Read(file, &text)) return;
+			if (!Parse(text)) { files_.Again(file); return; }			// half-written: what was read before stays
 			p->stamp = st;
 			for (int side = 0; side < 2; ++side) p->has[side] = ReadFingers(text, side, &p->f[side]);
 		}
 		void RefreshPoses()
 		{
-			for (auto& kv : poses_) if (Stamp(PoseFile(kv.first)) != kv.second.stamp) LoadPose(kv.first, &kv.second);
+			for (auto& kv : poses_) if (files_.StampOf(PoseFile(kv.first)) != kv.second.stamp) LoadPose(kv.first, &kv.second);
 		}
 
 		// Which fingers each hand takes this frame.

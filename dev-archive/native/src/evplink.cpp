@@ -38,6 +38,7 @@ int32_t g_var_on = 0, g_var_app = 0, g_var_fly = 0, g_var_gun = 0, g_var_states 
 float g_var_depth = 0.0f;
 char g_text[160] = "not started", g_hands[200] = "";
 bool g_app_was = false;
+float g_cost_in = 10.0f;
 unsigned g_gun_logged = ~0u;
 std::string g_spot_logged[2];
 double g_off[2] = {-1.0, -1.0};   // each held hand's distance from its hold after the last solve (the state file's held_off_cm)
@@ -200,6 +201,7 @@ void start() {
     bridge_var_str("evp.hands", g_hands, sizeof g_hands, 0, "each hand's spot on the gun and the pose file it took");
     g_half.SetFolder(folder_utf8());
     const bool told = g_half.Announce(settings::EVP_GAME_NAME, settings::EVP_GAME_PROGRAM, (long)GetCurrentProcessId());
+    g_half.UseFileThread(true);   // every file of the link is read and written off the game's thread (b257 to b259, measured: up to 2.5 ms at once inside the frame)
     g_half.UseDock(true);   // a hand inside a row with its grip held is ON the row, where the game's own hand code has no say
     LOGI("%s evp: the link is started on the SHARED half: the folder `evp` beside the game's program; the app %s told this game runs; its own dock is on (LG in a row holds the hand there)",
          TAG, told ? "is" : "could NOT be");
@@ -212,6 +214,14 @@ void tick(float delta) {
     g_half.Tick(seconds_now());
 
     const bool app = g_half.AppHere();
+    g_cost_in -= delta;
+    if (g_cost_in <= 0.0f) {   // the half's own cost meter, one line every ten seconds while the app is there
+        g_cost_in = 10.0f;
+        double c[6];
+        g_half.CostMax(c);
+        if (app) LOGI("%s evp: the longest each part of the link took in the last ten seconds, ms: %s %.2f, %s %.2f, %s %.2f, %s %.2f, %s %.2f, %s %.2f", TAG, evph::Half::CostName(0), c[0],
+                      evph::Half::CostName(1), c[1], evph::Half::CostName(2), c[2], evph::Half::CostName(3), c[3], evph::Half::CostName(4), c[4], evph::Half::CostName(5), c[5]);
+    }
     g_var_app = app ? 1 : 0; g_var_fly = g_half.Fly() ? 1 : 0; g_var_states = g_half.StateWrites();
     g_var_gun = (int32_t)g.number; g_var_rows = (int32_t)g_half.Zones().size();
     g_var_depth = (float)g_half.Hand(evph::Left).depth;
