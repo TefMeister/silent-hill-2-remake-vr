@@ -249,3 +249,44 @@ the source is back at b264's; the change is kept as `dev-archive/recon/2027-01-0
 Ideas not tried: a memory between 10 and 64 together with a rule between 0.0005 and 0.001; why ground under OUR arms keeps its old
 light at all when the arm is a metre nearer than the ground (do the arms write the depth the rule compares?); the same test with
 James's own body on the real headset (the pretend one showed none, but it shows none for the arms either).
+
+## 13. WHAT THE GLOW REALLY IS: THE LONG MEMORY SETTLES DARKER THAN A RAW PICTURE (18:11 to 18:45, real headset, the town start, b264)
+
+Tefa, asked "glow or shimmer?": "none unless completely exhausted every try, and even then would try other things ... there might be
+wisdom hiding in the early work and also our own faults and mistakes". So the early shimmer notes were read again (2026-12-30 sections
+10 to 17, tuning.cpp's own comments on b210 to b221) and the first light of fresh ground was measured by itself.
+The headset was lying on Tefa's PC case this evening, whose fans shake it a little (his word): the view trembles slightly, unlike the
+pretend headset's.
+
+`rawlevel.py` (scratch tool; the mean brightness of the lower half of each eye's own picture, 4 pictures, arms in view, nothing hidden):
+the settled picture, then the same with `r.Lumen.ScreenProbeGather.Temporal.ClearHistoryEveryFrame 1` (every picture raw, no memory).
+`[measured 2027-01-01, real headset, n=1 each; the first row n=3]`
+
+| set (held) | settled, left / right | raw, left / right | settled is darker by |
+| --- | --- | --- | --- |
+| as the build is (memory 64) | 57.9 / 56.2 | 60.5 / 58.5 | **2.5 of 255 (4 %)** |
+| light grid 16 | 58.2 / 56.6 | 60.3 / 58.4 | 2.0 |
+| close-range shading off | 58.2 / 56.5 | 60.7 / 58.8 | 2.4 |
+| probes' smoothing off | 58.3 / 56.6 | 60.9 / 58.9 | 2.4 |
+| rays 16 | 58.6 / 57.0 | 61.1 / 59.1 | 2.3 |
+| ray ceiling 4 | 58.1 / 56.4 | 60.4 / 58.4 | 2.2 |
+| **memory 10** | 60.4 / 58.6 | 60.5 / 58.6 | **0.1** |
+| memory 16 | 59.9 / 58.0 | 60.5 / 58.6 | 0.6 |
+| memory 24 | 59.4 / 57.6 | 60.2 / 58.2 | 0.7 |
+| memory 32 | 58.9 / 57.1 | 60.4 / 58.4 | 1.4 |
+| memory 48 | 58.4 / 56.7 | 60.6 / 58.7 | 2.1 |
+
+- **The settled picture is darker than a raw one, and by more the longer the memory.** Only the memory length moves the gap.
+- So the uncover glow is fresh ground at the RAW (right) level beside ground the long memory has pulled down; its size (2 to 3 of 255)
+  is this gap and its fade is the memory filling. Section 10's "starts too bright" had it the wrong way round.
+- WHY a long memory settles darker is `[hypothesis]`: with 64 pictures each new one counts 1/64, and the store's numbers are coarse
+  (a small float format), so steps that small are rounded away, downwards. Not proven; no setting for the store's format exists in this
+  engine (`r.Lumen.LightingDataFormat`: not found).
+- The uncover test with a lower ray ceiling (`MaxRayIntensity` 4): the glow stays (+2.7 / +2.7); with 10 the reading was wild (-13 / -8,
+  one run, not trusted).
+- **NEW, never tried before: the probes have a memory of their own**, `r.Lumen.ScreenProbeGather.TemporalFilterProbes` (1) with
+  `...TemporalFilterProbes.HistoryWeight` (0.5) and `...HistoryDistanceThreshold` (30). Idea: the picture's memory back to the game's
+  10 (no gap, no glow) and the probes' memory stronger instead, to calm the shimmer at its source (the shimmer is a probe hitting a
+  small bright gap by luck, note 2026-12-30 section 10).
+  Measured so far: memory 10 + probes 0.9: the glow +0.14 / +0.44, the gap 0.1; memory 10 + probes 0.95: the glow +0.14 / +0.20.
+  NOT measured yet: the shimmer with it (next, `shimplace.py 2` at the garage gap, each set held by a helper against tuning.cpp's table).
