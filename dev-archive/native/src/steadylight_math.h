@@ -67,6 +67,22 @@ inline float slide(float now, float want, float dt, float full_s) {
     return now - step < want ? want : now - step;
 }
 
+// b237 (Tefa on b236: "street is way too bright looking out from inside"): the room's exposure is right for the room, so the
+// street through the window is drawn about 3 steps too bright. The engine's local exposure pulls only the BRIGHT parts of
+// the picture down (its highlight contrast: 1 = untouched, 0.5 = a bright part half as many steps over). It works on the
+// picture, place by place, not on where the head points. Under a roof it goes to `target`, under the sky back to the
+// volume's own; in between along the same slide as the held point.
+inline float inside_fraction(float point, float sky, float roof) {   // 0 under the sky .. 1 under a roof
+    if (std::fabs(sky - roof) < 1e-6f) return 0.0f;
+    const float f = (sky - point) / (sky - roof);
+    return f < 0.0f ? 0.0f : f > 1.0f ? 1.0f : f;
+}
+inline float window_scale(float own, float target, float fraction) {
+    if (fraction <= 0.0f) return own;
+    if (fraction >= 1.0f) return target;
+    return own + (target - own) * fraction;
+}
+
 // does the picture's exposure stand where our held value puts it? Both in steps; the area's bias moves the picture by
 // that many steps (a bias of -2 = 2 steps more halving: street 7.6 held, bias -2, exposure 9.6).
 inline float wanted_exposure_steps(float held_step, float bias) { return held_step - bias; }

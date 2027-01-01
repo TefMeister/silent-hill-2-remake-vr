@@ -417,3 +417,22 @@ The run's log `[measured, n=1 run]`:
 b236: a room needs a roof AND walls (4 level lines at head height, 12 m; 3 must meet something; a roof with open sides
 leaves the place as it was). The point under a roof 0.4 -> 0.2 (0.92 steps darker than the game's own room). 56 checks in
 `steadylight_test`, all 52 test programs pass `[compile-verified]`; not run.
+
+## 25. Tefa wore b236 (2027-01-01 02:05 to 02:18); b237
+
+Tefa: "1 street is way too bright looking out from inside when brigtness is set to inside one, then when out it dims down
+and looks ok. 2 room is right again 3 yes 4 yes 5 yeah when i try to look over the desk, like lean forward my whole vision
+gets stopped from going forwards, very uncofortable feeling. what can we do about this adaptive brightness, it is pretty
+bad in VR"
+
+- Brightness: the room's point 0.2 is right, the picture stands still while looking around, the street is fine once
+  outside. What is left is the street SEEN FROM the room: the room is drawn at 6.7 steps, the street needs 9.6, so it is
+  about 2.9 steps over through the window `[verified-numerically]`. No single exposure can serve both at once.
+- b237: under a roof every held volume gets the engine's local exposure, highlight contrast 0.5 (the bright parts of the
+  picture half as many steps over; dark parts untouched), the volume's own value back under the sky, on the same slide.
+  Not known: whether it is strong enough, whether the two eyes agree on it (it is worked out per eye's picture), its cost.
+- The log of b236: 6 proofs "IT HOLDS", none failed. One false room left on the street at 02:15:01 (4 of 5 lines up,
+  3 of 4 level, for 3 s): a narrow spot; not cured in b237.
+- Roomscale (SH2-003): Tefa "4 yes": James follows the steps after a vault. The desk: the view is stopped when leaning
+  forward. Cause `[inferred-static]`: the injector keeps the view on James and James's body cannot enter the desk. Cure:
+  SH2-224, the head free of the body when the body cannot follow.

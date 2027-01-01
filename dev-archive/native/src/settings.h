@@ -151,6 +151,7 @@ constexpr float STEADYLIGHT_OUTSIDE = 1.0f;                // steadylight, mode 
 constexpr float STEADYLIGHT_INSIDE = 0.2f;                 // steadylight, mode 3, under a roof: the game rests at 0 there (the room drawn 24 times brighter than the street). 0.4 on b235: Tefa "inside it was too dark now". 0.2 = 0.92 steps darker than the game's own in the mannequin house. Tefa's eyes decide
 constexpr double STEADYLIGHT_WALL_REACH_CM = 1200.0;       // steadyroof (b236): a level line looks this far for a wall (12 m: less than a street is wide)
 constexpr int STEADYLIGHT_WALLS_FROM = 3;                  // steadylight (b236): a roof is a room only with this many of the 4 level lines meeting a wall; on b235 a shop's awning read as a room twice in 20 s on the street
+constexpr float STEADYLIGHT_WINDOW = 0.5f;                 // steadylight (b237), under a roof: the bright parts of the picture drawn with this much of their contrast (the engine's local exposure; 1 = untouched). Tefa on b236: "street is way too bright looking out from inside" (about 2.9 steps over: 9.6 against 6.7). A first guess
 constexpr float STEADYLIGHT_ROOF_EVERY_S = 0.2f;           // steadylight: the roof is asked this often (5 lines each time)
 constexpr double STEADYLIGHT_ROOF_REACH_CM = 3000.0;       // steadyroof: how far up a line looks for a roof (30 m)
 constexpr double STEADYLIGHT_ROOF_LEAN = 0.5;              // steadyroof: the four leaning lines go this far sideways for each unit up (27 degrees)

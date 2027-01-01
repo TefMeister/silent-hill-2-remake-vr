@@ -78,6 +78,11 @@ int main() {
     check(near(slide(0.4f, 1.0f, 0.1f, 0.0f), 1.0f), "no sliding time: at once");
     { float p = 0.4f; int n = 0; while (p < 1.0f && n < 100) { p = slide(p, 1.0f, 0.1f, 1.5f); ++n; } check(n == 9, "roof to sky (0.4 to 1): 0.9 s of a 1.5 s full slide"); }
 
+    check(near(inside_fraction(1.0f, 1.0f, 0.2f), 0.0f) && near(inside_fraction(0.2f, 1.0f, 0.2f), 1.0f) && near(inside_fraction(0.6f, 1.0f, 0.2f), 0.5f), "how far under the roof the slide is: 0 sky, 1 roof, halfway in between");
+    check(near(inside_fraction(0.1f, 1.0f, 0.2f), 1.0f) && near(inside_fraction(1.2f, 1.0f, 0.2f), 0.0f) && near(inside_fraction(0.5f, 0.5f, 0.5f), 0.0f), "never outside 0..1; the same point for both places = nothing to do");
+    check(near(window_scale(1.0f, 0.5f, 0.0f), 1.0f) && near(window_scale(1.0f, 0.5f, 1.0f), 0.5f) && near(window_scale(1.0f, 0.5f, 0.5f), 0.75f), "the bright parts: the volume's own under the sky, the target under a roof, a straight line between");
+    check(near(window_scale(0.8f, 0.5f, 0.0f), 0.8f), "a volume with its own value keeps it under the sky");
+
     check(near(wanted_exposure_steps(7.6f, -2.0f), 9.6f), "the street: held at step 7.6 with bias -2, the picture's exposure is 9.6 steps");
     check(holds(exposure_steps(0.00129f), 7.6f, -2.0f, 0.3f), "the street as measured stands where a hold at the highest puts it: outside does not change");
     check(!holds(exposure_steps(0.03125f), 4.84f, -2.0f, 0.3f), "the room as the game left it (5 steps) is NOT where the roof's point (6.84) puts it");

@@ -22,6 +22,7 @@ struct Layout {
     int lo = 0, hi = 0, up = 0, down = 0, bias = 0, method = 0;   // byte offsets from the volume
     int f_lo = 0, f_hi = 0, f_method = 0;                         // the "this volume sets it" flags: their bytes
     uint8_t m_lo = 0, m_hi = 0, m_method = 0;                     // and their bits
+    bool le = false; int le_at = 0, f_le = 0; uint8_t m_le = 0;   // b237: the local exposure's highlight contrast and its flag (not in every engine version)
 };
 Layout g_lay;
 
@@ -56,6 +57,9 @@ bool layout() {
                flag_of(st, L"bOverride_AutoExposureMinBrightness", base, &g_lay.f_lo, &g_lay.m_lo) &&
                flag_of(st, L"bOverride_AutoExposureMaxBrightness", base, &g_lay.f_hi, &g_lay.m_hi) &&
                flag_of(st, L"bOverride_AutoExposureMethod", base, &g_lay.f_method, &g_lay.m_method);
+    g_lay.le = g_lay.ok && field_of(st, L"LocalExposureHighlightContrastScale", base, &g_lay.le_at) &&
+               flag_of(st, L"bOverride_LocalExposureHighlightContrastScale", base, &g_lay.f_le, &g_lay.m_le);
+    if (g_lay.ok) LOGI("%s steadylight: the bright parts' own setting (local exposure, highlight contrast) %s", TAG, g_lay.le ? "found" : "is NOT in this build's volume: the window stays as bright as it is");
     if (!g_lay.ok) LOGW("%s steadylight: a brightness setting is missing from this build's volume: nothing done", TAG);
     else LOGI("%s steadylight: the volume's brightness settings found (lowest at +0x%X, highest at +0x%X)", TAG, g_lay.lo, g_lay.hi);
     return g_lay.ok;
@@ -71,7 +75,7 @@ std::string short_name(API::UObject* o) {
 }
 
 // a volume we changed: its own two values (to put back), and what we wrote (to see the game writing over it)
-struct Kept { ue::Held v; float lo = 0, hi = 0, ours = 0; };
+struct Kept { ue::Held v; float lo = 0, hi = 0, ours = 0; bool le_in = false, le_flag = false; float le_own = 1.0f, le_ours = 1.0f; };
 std::vector<Kept> g_kept;
 
 Kept* kept_of(API::UObject* v) {
@@ -86,6 +90,10 @@ void put_back() {
         if (v == nullptr) continue;
         // only where our value still stands: a value the game wrote since is its own
         if (at<float>(v, g_lay.lo) == k.ours && at<float>(v, g_lay.hi) == k.ours) { at<float>(v, g_lay.lo) = k.lo; at<float>(v, g_lay.hi) = k.hi; ++n; }
+        if (g_lay.le && k.le_in && at<float>(v, g_lay.le_at) == k.le_ours) {
+            at<float>(v, g_lay.le_at) = k.le_own;
+            if (k.le_flag) at<uint8_t>(v, g_lay.f_le) |= g_lay.m_le; else at<uint8_t>(v, g_lay.f_le) &= (uint8_t)~g_lay.m_le;
+        }
     }
     if (!g_kept.empty()) LOGI("%s steadylight: the game's own values put back in %d of %d volumes", TAG, n, (int)g_kept.size());
     g_kept.clear();
@@ -133,9 +141,25 @@ bool hold_one(Kept& k, API::UObject* v, float point) {
     return at<float>(v, g_lay.lo) == k.ours && at<float>(v, g_lay.hi) == k.ours;
 }
 
+// b237: the bright parts (the street through a window) pulled down while under a roof; the volume's own back under the sky
+void window_one(Kept& k, API::UObject* v, float fraction) {
+    if (!g_lay.le) return;
+    const float cur = at<float>(v, g_lay.le_at);
+    if (!k.le_in || cur != k.le_ours) { k.le_own = cur; k.le_flag = flag(v, g_lay.f_le, g_lay.m_le); k.le_in = true; }   // the first time, or the game wrote over ours
+    if (fraction <= 0.0f) {
+        k.le_ours = k.le_own; at<float>(v, g_lay.le_at) = k.le_own;
+        if (!k.le_flag) at<uint8_t>(v, g_lay.f_le) &= (uint8_t)~g_lay.m_le;
+        return;
+    }
+    k.le_ours = window_scale(k.le_flag ? k.le_own : 1.0f, settings::STEADYLIGHT_WINDOW, fraction);
+    at<float>(v, g_lay.le_at) = k.le_ours;
+    at<uint8_t>(v, g_lay.f_le) |= g_lay.m_le;
+}
+float fraction_now(const Wanted& w) { return w.mode == 3 && g_point >= 0.0f ? inside_fraction(g_point, w.point, w.inside) : 0.0f; }
+
 // between two looks: the volumes we already hold follow the sliding point (no search through the world here)
-void write_kept(float point) {
-    for (auto& k : g_kept) if (API::UObject* v = k.v.get()) hold_one(k, v, point);
+void write_kept(float point, float fraction) {
+    for (auto& k : g_kept) if (API::UObject* v = k.v.get()) { hold_one(k, v, point); window_one(k, v, fraction); }
 }
 
 bool camera_at(ue::Vec3& c) {
@@ -172,6 +196,7 @@ void look(const Wanted& w) {
             if (k == nullptr && !already_still(lo, hi)) { g_kept.push_back({}); k = &g_kept.back(); k->v.set(v); k->lo = lo; k->hi = hi; k->ours = lo - 1.0f; }
             if (k != nullptr) {
                 if (hold_one(*k, v, point)) ++held;   // read back
+                window_one(*k, v, fraction_now(w));
                 lo = k->lo; hi = k->hi;
             }
         }
@@ -194,12 +219,13 @@ void look(const Wanted& w) {
             expect = true; g_expect_step = kk->ours; g_expect_bias = at<float>(v, g_lay.bias);
         }
         char line[512];
-        std::snprintf(line, sizeof line, "\n    %s: priority %.1f weight %.2f blend radius %.0f%s%s; brightness %s lowest %.4g highest %.4g%s; method %s %d; speed up %.2f down %.2f; bias %.2f",
+        std::snprintf(line, sizeof line, "\n    %s: priority %.1f weight %.2f blend radius %.0f%s%s; brightness %s lowest %.4g highest %.4g%s; method %s %d; speed up %.2f down %.2f; bias %.2f; bright parts x%.2f%s",
                       name.c_str(), pri != nullptr ? *pri : 0.0f, wt != nullptr ? *wt : 0.0f, rad != nullptr ? *rad : 0.0f,
                       v->get_bool_property(L"bEnabled") ? "" : " (switched off)", cutscene ? " (cutscene: left alone)" : "",
                       sets ? "SET," : "not set,", lo, hi, kk != nullptr ? " (HELD at one value by us)" : "",
                       flag(v, g_lay.f_method, g_lay.m_method) ? "set," : "not set,", (int)at<uint8_t>(v, g_lay.method),
-                      at<float>(v, g_lay.up), at<float>(v, g_lay.down), at<float>(v, g_lay.bias));
+                      at<float>(v, g_lay.up), at<float>(v, g_lay.down), at<float>(v, g_lay.bias),
+                      g_lay.le ? std::round(at<float>(v, g_lay.le_at) * 20.0f) / 20.0f : 1.0f, g_lay.le && flag(v, g_lay.f_le, g_lay.m_le) ? " (set)" : "");
         text += line;
     }
     g_have_expect = expect;
@@ -230,7 +256,7 @@ void by_place(const Wanted& w, float delta) {
     if (next == g_point) return;
     g_point = next;
     g_since_moved = 0.0f; g_proof = -1;
-    if (g_lay.ok) write_kept(g_point);
+    if (g_lay.ok) write_kept(g_point, fraction_now(w));
 }
 
 // the proof of effect: once the point has stood a while, does the picture's exposure stand where the held value puts it?
