@@ -51,3 +51,20 @@ Pictures (the finished left eye, `outshot.py`; `D:/SH2 builds/sh2-170-pictures/`
 
 Tefa's screenshot of 15:26:42 was the "reflections off" row of the table (`r.Lumen.Reflections.Allow 0`): flat grey puddles. It saves 0.2 ms
 here, so there is no speed reason for it. His words: "i kinda like that look, but it might make the game look broken". No decision, no row.
+
+## 5. Tefa's word, and a second short run (15:45 to 15:49, real headset, the town start)
+
+Tefa, 2027-01-01: "once the EVP session allows it, please do the far away haze". So SH2-240 is the light haze of our own in the distance.
+
+The controller's own override does not reach the fog as called `[measured, n=2]`: `OverrideGlobalSettins(Data, DoOverride=true,
+DisableSubVolumesDuringOverride=false, then true)` on `AtmospheresCtrl_C_1` through the connector, with `Data.ExponentialFogSettings`
+FogDensity 1.0 and FogHeightFalloff 0.02 (everything else left at zero): the controller's `OverrideData` field then reads 1.0 and 0.02, so the
+call and its numbers arrived, but the fog component kept 0.015 / 0.2 / 2.3176 for 8 s and 6 s. Switched off again with DoOverride=false.
+(Picture with the override on: `sh2-240-town-override-zero.png`.)
+The controller's fields that matter (150 fields read): `ExpHeightFog`, `OverrideData` (AtmosphericFogSettings, DirectionalLightSettings,
+ExponentialFogSettings with FogDensity, FogHeightFalloff, FogDistanceScale, FogIntensityMultiplier, FogMaxOpacity, SecondFogDensity ...,
+SkyBoxSettings, SkyLightSettings, Wind), `CachedAtmospheresDatatable` (the DataTable `SilentHillAtmospherePresets`),
+`CachedPresetsOverridesDatatable` (`SilentHillPostprocessOverrides`), the moods `Location_CityFW`, `_CityNight`, `_CityOW`, `_HeavensNight`,
+`_InteriorFW`, `_InteriorOW`, `_RoadToSilentHill`, `Default`.
+Two ways left, neither run yet: (a) change the mood table's own rows in memory (the controller then sets our numbers itself); (b) hide the
+game's fog component and stand a fog of our own in the world (the renderer uses the first one it has).
