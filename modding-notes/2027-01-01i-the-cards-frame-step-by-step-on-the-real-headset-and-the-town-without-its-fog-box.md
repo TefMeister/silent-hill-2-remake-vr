@@ -290,3 +290,35 @@ the settled picture, then the same with `r.Lumen.ScreenProbeGather.Temporal.Clea
   small bright gap by luck, note 2026-12-30 section 10).
   Measured so far: memory 10 + probes 0.9: the glow +0.14 / +0.44, the gap 0.1; memory 10 + probes 0.95: the glow +0.14 / +0.20.
   NOT measured yet: the shimmer with it (next, `shimplace.py 2` at the garage gap, each set held by a helper against tuning.cpp's table).
+
+## 14. THE PROBES' MEMORY DOES NOT CALM THE SHIMMER; BLUE DARKENS TWICE AS MUCH AS RED AND GREEN (18:23 to 18:40, real headset, `room-after-garage`)
+
+`shimplace.py <out> 2`, one set a run, each held against tuning.cpp's table by `recon/2027-01-01-uncover-glow/holder.py`, SETTLE=12,
+2 rounds; patches wandering by more than 1 %, SLOW mean, jumps. The camera again not as on 2026-12-30 (6 to 7 % usable): compare the
+sets with each other only. `[measured 2027-01-01, n=2 rounds each, the base n=4]`
+
+| set | over 1 % | SLOW | jumps |
+| --- | --- | --- | --- |
+| the build (memory 64), first | 0.7 / 3.4 % | 0.158 / 0.182 | 0 / 0 |
+| memory 10 | 7.5 / 6.7 % | 0.290 / 0.315 | 0 / 27.5 |
+| memory 10 + probes' memory 0.9 | 6.6 / 6.2 % | 0.254 / 0.292 | 7.2 / 0 |
+| memory 10 + probes' memory 0.95 | 6.7 / 5.9 % | 0.321 / 0.260 | 13.9 / 0 |
+| memory 16 + probes' memory 0.95 | 5.2 / 8.0 % | 0.259 / 0.293 | 0 / 0 |
+| the build again, last | 4.7 / 0.7 % | 0.205 / 0.154 | 0 / 0 |
+
+- **The probes' own memory (`TemporalFilterProbes.HistoryWeight`) hardly calms the shimmer**: 6 to 7 % against memory 10's 7 %, the build 0.7
+  to 4.7 %. `[disproved as a replacement for the long memory]` The "over 1 %" figure swings a lot run to run here (the build: 0.7 to 4.7);
+  SLOW is steadier and says the same (0.15 to 0.2 against 0.25 to 0.32).
+- **The colour test of section 13's hypothesis** (left eye's own picture, 6 pictures each, gain 4, a dark room): settled R 12.93 G 11.96
+  B 10.37; raw R 13.10 G 12.13 B 10.61. **The settled picture is darker by R 1.3 %, G 1.4 %, B 2.4 %.** Blue loses nearly twice what red
+  and green lose. The small float format the engine keeps this light in (11 bits red, 11 green, 10 blue) has blue one bit coarser,
+  which is exactly a factor of two. `[measured, n=1 place; supports the hypothesis, does not prove it]`
+- So the picture so far: the long memory is right for the shimmer and wrong only because the store it lives in is too coarse for
+  steps of 1/64; rounding pulls the settled light down (and slightly towards yellow), fresh ground stands at the true level beside it
+  = the uncover glow. Also: with memory 64 the bounce light of the whole game is a few percent darker than the game meant.
+- **The cure that would keep both: a finer store for that memory** (16-bit floats instead of the 11/11/10 format), or the same rounding
+  done to the nearest value. No setting for it in this engine. It is a change in the exe's Lumen code made by our plugin at start: find
+  where the screen probe gather makes its diffuse-indirect history pictures and which format number it passes (`recon/2026-12-31-bounce-light/names.txt`
+  already holds the names of this code in the exe), change that number, then prove it: the gap of section 13 gone at memory 64, the
+  glow gone (uncover.py), the shimmer as calm as the build (shimplace.py), the frame time and the card's memory no worse.
+  Not started. Other things not tried: whether a middle memory (24 to 32) is a fair stop-gap for Tefa's eyes (gap 0.7 to 1.4 of 2.5).
