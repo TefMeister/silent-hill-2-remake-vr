@@ -140,3 +140,30 @@ frames 0 to 255 of the first and 0 to 63 and 256 to 319 of the second looked at 
   picture where a moving thing has no movement told to it: the smear of SH2-170, not the bounce light's memory.
   `[inferred from the picture]` To prove: the hand's own movement marks (does our arm mesh write velocity?), and the same wave with
   the sharpening step's memory reset.
+
+## 6. CORRECTION TO SECTION 5 (21:40, the whole first clip now seen by eye, and measured): THE LINES ARE THE UNCOVER GLOW AFTER ALL, AND THE CLIP WAS MOST LIKELY TAKEN WITH THE CURE OFF
+
+Section 5 called the lines "hard-edged rectangles standing in the world (fog sheets)". `[disproved]` All 682 frames of "choppy picture
+and lines sh2" were then looked at, and the step across three lines measured in the recording (mean brightness of a band of ground,
+of 255) `[measured from the clip, n=3 places]`:
+- frames 364 / 384 / 399 (a slow pan after the black bar stood on the LEFT in frames 352 to 359): ground left of the line 87 / 84 / 82,
+  right of it 76 / 75 / 75. The side the head turn had just uncovered is the brighter, hazier one, by 11, 9 and 7: it FADES, slowly.
+- frames 64 to 149 (head still 1.4 s): a darker upright band (76) between lighter ground (97 to 100) on both sides: the band is the
+  ground that stayed in view through two turns (old, settled), the lighter ground each side was uncovered by a turn. Step 21, then 19.
+- frames 576 to 681 (head still 1.7 s, fog ahead): no line to see.
+So every line is the edge between ground that kept its memory and ground that a head turn brought into the picture: **the uncover
+glow, Tefa's second case, exactly as he described it first.** Its size here, 7 to 21 of 255 on the wet street in the recording, is
+several times the 2.5 the arms test gave on dry ground at the town start: the wet ground's shine is the part the coarse store ate
+most. That is also why the cure changes the street's look so much and indoors hardly at all.
+**Cure on or off in that clip?** Tefa took it as on. The clip shows a new game picture only every 5 to 8 recorded frames, which is
+the overloaded PC; the overload began 20:49:14 and the cure had been switched off at 20:48:15. So the clip was most likely taken
+with the cure OFF `[inferred from the two clocks; not proven: the clip carries no time]`. With the cure on the measured glow was nil.
+The slow fade fits too: at 8 to 12 pictures a second 64 pictures take 5 to 8 seconds.
+F-826 is changed to say this. What stands from section 5: the flat, bright street with the cure on (his eyes), the rough look-around
+from the PC's load, the trailing clip (its 12-frame hole may be only 2 or 3 game pictures at that frame rate: to be looked at again
+on a healthy run before calling it the smear).
+Still owed by eye: the second clip's sheets of frames 64 to 255 and 320 to 793.
+**What this means for the cure's design:** the old street look Tefa prefers IS the coarse store's loss (10 to 20 of 255 less shine on
+wet ground). Keeping the look and losing the glow = the finer store plus a deliberate, even trim of the rough-surface shine outdoors
+to about the level the coarse store settled at. The size of that trim can be read off directly: rawlevel.py per picture at the wet
+street, cure off against on.
