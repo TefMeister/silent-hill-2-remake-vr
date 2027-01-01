@@ -1,3 +1,4 @@
 dev-archive/native/build/
 dev-archive/launcher/build/
 __pycache__/
+dev-archive/blueprint/dist/
