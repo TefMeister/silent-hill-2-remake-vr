@@ -167,3 +167,17 @@ Still owed by eye: the second clip's sheets of frames 64 to 255 and 320 to 793.
 wet ground). Keeping the look and losing the glow = the finer store plus a deliberate, even trim of the rough-surface shine outdoors
 to about the level the coarse store settled at. The size of that trim can be read off directly: rawlevel.py per picture at the wet
 street, cure off against on.
+
+## 7. TEFA'S ANSWER ON THE CLIPS (21:55)
+
+Asked whether each clip was filmed before or after the cure was switched off: "10 trail clip before 9 after, but it also had the
+lines appear before". `[reported, Tefa]` So:
+- the lines clip was filmed with the cure OFF (section 6's reading stands);
+- the trailing clip was filmed with the cure ON;
+- **he saw the lines with the cure ON as well.** That is the observation; my "no glow with the cure on" was measured only with the
+  arms hidden over dry ground at the town start, never at the picture's edge after a head turn on the wet street. So with the finer
+  store something still leaves a line there. Not known what: how strong against cure-off is not known either (no clip of it).
+  Candidates, none tested: the reflections' own memory (wet ground is where they count; their store was not looked at), the main
+  bounce picture in half floats still sinking a little, the fog's memory at the picture's edge, the sharpening step's memory.
+  NEXT: make it on purpose on the real headset at a wet street spot, cure on: ground brought in from outside the picture (James
+  turned by the connector, since a script cannot turn the headset), measured like uncover.py does for the arms.
