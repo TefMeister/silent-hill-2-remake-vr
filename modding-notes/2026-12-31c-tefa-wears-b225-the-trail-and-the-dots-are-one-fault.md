@@ -495,3 +495,13 @@ fading slowly" `[hypothesis]`. Test without a build: `sh2vr_lightfresh.txt` = 1.
 
 The lean (SH2-224): planned on the board row; the injector's own step is what holds the view; it needs our own walk and
 live work.
+
+## 30. Tefa wore b240: the dark start is gone (SH2-213 closed); four new items
+
+Tefa: "black is acceptable and picture arrives as it has to look." So the dark start WAS the stale far light before our
+refresh `[verified-live 2027-01-01, n=1]`.
+
+New, word for word: "vaulting over a window sill, there is a little jerk just a few frames where the picture pulls back
+and forth, if possible gotta smooth that out" (SH2-231, F-803; roomscale goes off for the traversal and on again after,
+the place to look first). Melee silent until it hits (SH2-232). A weapon pushes a door open (SH2-233). Melee with the
+gun's stock or butt (SH2-234).
