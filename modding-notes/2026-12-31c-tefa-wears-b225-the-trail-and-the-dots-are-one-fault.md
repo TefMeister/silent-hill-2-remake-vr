@@ -447,3 +447,28 @@ It is the same gap from both sides: 2.9 steps between the room's exposure and th
 b237: under the sky the dark parts of the picture are lifted (local exposure, shadow contrast 0.6), the volume's own value
 back under a roof. b237's setting was found in this build's volume (the log says so). All 52 test programs pass; not run.
 If the two settings are not enough, the next lever is to bring the two held points closer together.
+
+## 27. Tefa wore b238 (2027-01-01 02:25 to 02:31); b239: one brightness everywhere
+
+Tefa, with five headset pictures: "1 it's better, both looking in and out, but still" (two pictures: the room seen from
+the street, dim, and the room from inside, brighter and reddish; two more: the street seen from the room, bright, and the
+street from outside, dimmer). "the darkness inside is ok the brighter onei would actually prefer the dimmer version, so
+when i jump in it doesn't get brighter at all than what it is right now looking in from outside. 3 just the usual eye
+difference thing, but now it really does show up when i move and look around, just like a glitch in the vision, popping up
+and then fading slowly. i have never seen this in my life in any other game and i do belive they have to be connected
+somehow, because they all come like these colourful lights came, smoothly pop up and then slowly fade out." And a picture
+of the load: "this is the black how my game loads in, red is the save game square glowing".
+
+What it says: both pictures Tefa prefers are the ones drawn at the STREET's exposure (the room seen from the street with
+its dark parts lifted; the street as it is outside). So no second brightness is wanted at all.
+
+b239: the point under a roof = the point under the sky (1.0); with both the same the bright parts stay the game's own and
+the dark parts are lifted everywhere (shadow contrast 0.6). The roof is still asked and logged, it changes nothing now.
+All 52 test programs pass; not run. Not known: whether rooms without a window are bright enough to play.
+
+The eye difference (SH2-082): more visible on b238 while moving. Lead `[hypothesis]`: every step that brightens the dark
+parts of the picture (the room's exposure before, the lift now) magnifies what differs between the eyes there.
+
+The dark start (SH2-213): the exposure is ruled out `[measured, n=1 load]`. The place line shows it running 10.2, 8.9,
+7.8, 6.8, 5.3 steps during the load screen and standing at 9.60 (held) from 02:26:34; the load screen went at 02:26:36;
+Tefa's picture at 02:26:40 is still dark. Left: our own fade-in after the load black, and the light refresh at 02:26:39.
