@@ -22,6 +22,7 @@ struct Layout {
     int lo = 0, hi = 0, up = 0, down = 0, bias = 0, method = 0;   // byte offsets from the volume
     int f_lo = 0, f_hi = 0, f_method = 0;                         // the "this volume sets it" flags: their bytes
     uint8_t m_lo = 0, m_hi = 0, m_method = 0;                     // and their bits
+    int sh_at = 0, f_sh = 0; uint8_t m_sh = 0;                    // b238: the same for the dark parts (shadow contrast)
     bool le = false; int le_at = 0, f_le = 0; uint8_t m_le = 0;   // b237: the local exposure's highlight contrast and its flag (not in every engine version)
 };
 Layout g_lay;
@@ -58,7 +59,9 @@ bool layout() {
                flag_of(st, L"bOverride_AutoExposureMaxBrightness", base, &g_lay.f_hi, &g_lay.m_hi) &&
                flag_of(st, L"bOverride_AutoExposureMethod", base, &g_lay.f_method, &g_lay.m_method);
     g_lay.le = g_lay.ok && field_of(st, L"LocalExposureHighlightContrastScale", base, &g_lay.le_at) &&
-               flag_of(st, L"bOverride_LocalExposureHighlightContrastScale", base, &g_lay.f_le, &g_lay.m_le);
+               flag_of(st, L"bOverride_LocalExposureHighlightContrastScale", base, &g_lay.f_le, &g_lay.m_le) &&
+               field_of(st, L"LocalExposureShadowContrastScale", base, &g_lay.sh_at) &&
+               flag_of(st, L"bOverride_LocalExposureShadowContrastScale", base, &g_lay.f_sh, &g_lay.m_sh);
     if (g_lay.ok) LOGI("%s steadylight: the bright parts' own setting (local exposure, highlight contrast) %s", TAG, g_lay.le ? "found" : "is NOT in this build's volume: the window stays as bright as it is");
     if (!g_lay.ok) LOGW("%s steadylight: a brightness setting is missing from this build's volume: nothing done", TAG);
     else LOGI("%s steadylight: the volume's brightness settings found (lowest at +0x%X, highest at +0x%X)", TAG, g_lay.lo, g_lay.hi);
@@ -75,7 +78,7 @@ std::string short_name(API::UObject* o) {
 }
 
 // a volume we changed: its own two values (to put back), and what we wrote (to see the game writing over it)
-struct Kept { ue::Held v; float lo = 0, hi = 0, ours = 0; bool le_in = false, le_flag = false; float le_own = 1.0f, le_ours = 1.0f; };
+struct Kept { ue::Held v; float lo = 0, hi = 0, ours = 0; bool le_in = false, le_flag = false; float le_own = 1.0f, le_ours = 1.0f; bool sh_in = false, sh_flag = false; float sh_own = 1.0f, sh_ours = 1.0f; };
 std::vector<Kept> g_kept;
 
 Kept* kept_of(API::UObject* v) {
@@ -93,6 +96,10 @@ void put_back() {
         if (g_lay.le && k.le_in && at<float>(v, g_lay.le_at) == k.le_ours) {
             at<float>(v, g_lay.le_at) = k.le_own;
             if (k.le_flag) at<uint8_t>(v, g_lay.f_le) |= g_lay.m_le; else at<uint8_t>(v, g_lay.f_le) &= (uint8_t)~g_lay.m_le;
+        }
+        if (g_lay.le && k.sh_in && at<float>(v, g_lay.sh_at) == k.sh_ours) {
+            at<float>(v, g_lay.sh_at) = k.sh_own;
+            if (k.sh_flag) at<uint8_t>(v, g_lay.f_sh) |= g_lay.m_sh; else at<uint8_t>(v, g_lay.f_sh) &= (uint8_t)~g_lay.m_sh;
         }
     }
     if (!g_kept.empty()) LOGI("%s steadylight: the game's own values put back in %d of %d volumes", TAG, n, (int)g_kept.size());
@@ -142,20 +149,27 @@ bool hold_one(Kept& k, API::UObject* v, float point) {
 }
 
 // b237: the bright parts (the street through a window) pulled down while under a roof; the volume's own back under the sky
-void window_one(Kept& k, API::UObject* v, float fraction) {
-    if (!g_lay.le) return;
-    const float cur = at<float>(v, g_lay.le_at);
-    if (!k.le_in || cur != k.le_ours) { k.le_own = cur; k.le_flag = flag(v, g_lay.f_le, g_lay.m_le); k.le_in = true; }   // the first time, or the game wrote over ours
+void local_one(API::UObject* v, int where, int fbyte, uint8_t mask, bool& in, bool& own_flag, float& own, float& ours, float target, float fraction) {
+    const float cur = at<float>(v, where);
+    if (!in || cur != ours) { own = cur; own_flag = flag(v, fbyte, mask); in = true; }   // the first time, or the game wrote over ours
     if (fraction <= 0.0f) {
-        k.le_ours = k.le_own; at<float>(v, g_lay.le_at) = k.le_own;
-        if (!k.le_flag) at<uint8_t>(v, g_lay.f_le) &= (uint8_t)~g_lay.m_le;
+        ours = own; at<float>(v, where) = own;
+        if (!own_flag) at<uint8_t>(v, fbyte) &= (uint8_t)~mask;
         return;
     }
-    k.le_ours = window_scale(k.le_flag ? k.le_own : 1.0f, settings::STEADYLIGHT_WINDOW, fraction);
-    at<float>(v, g_lay.le_at) = k.le_ours;
-    at<uint8_t>(v, g_lay.f_le) |= g_lay.m_le;
+    ours = window_scale(own_flag ? own : 1.0f, target, fraction);
+    at<float>(v, where) = ours;
+    at<uint8_t>(v, fbyte) |= mask;
 }
-float fraction_now(const Wanted& w) { return w.mode == 3 && g_point >= 0.0f ? inside_fraction(g_point, w.point, w.inside) : 0.0f; }
+// `fraction` 0 under the sky .. 1 under a roof; below nought = no place known, both the volume's own.
+// b238 (Tefa on b236, with two pictures: "way too much difference"): under the sky the DARK parts are lifted the same way,
+// so a room seen from the street is not a black hole.
+void window_one(Kept& k, API::UObject* v, float fraction) {
+    if (!g_lay.le) return;
+    local_one(v, g_lay.le_at, g_lay.f_le, g_lay.m_le, k.le_in, k.le_flag, k.le_own, k.le_ours, settings::STEADYLIGHT_WINDOW, fraction);
+    local_one(v, g_lay.sh_at, g_lay.f_sh, g_lay.m_sh, k.sh_in, k.sh_flag, k.sh_own, k.sh_ours, settings::STEADYLIGHT_DOORWAY, fraction < 0.0f ? 0.0f : 1.0f - fraction);
+}
+float fraction_now(const Wanted& w) { return w.mode == 3 && g_point >= 0.0f ? inside_fraction(g_point, w.point, w.inside) : -1.0f; }
 
 // between two looks: the volumes we already hold follow the sliding point (no search through the world here)
 void write_kept(float point, float fraction) {
@@ -219,13 +233,14 @@ void look(const Wanted& w) {
             expect = true; g_expect_step = kk->ours; g_expect_bias = at<float>(v, g_lay.bias);
         }
         char line[512];
-        std::snprintf(line, sizeof line, "\n    %s: priority %.1f weight %.2f blend radius %.0f%s%s; brightness %s lowest %.4g highest %.4g%s; method %s %d; speed up %.2f down %.2f; bias %.2f; bright parts x%.2f%s",
+        std::snprintf(line, sizeof line, "\n    %s: priority %.1f weight %.2f blend radius %.0f%s%s; brightness %s lowest %.4g highest %.4g%s; method %s %d; speed up %.2f down %.2f; bias %.2f; bright parts x%.2f%s, dark parts x%.2f",
                       name.c_str(), pri != nullptr ? *pri : 0.0f, wt != nullptr ? *wt : 0.0f, rad != nullptr ? *rad : 0.0f,
                       v->get_bool_property(L"bEnabled") ? "" : " (switched off)", cutscene ? " (cutscene: left alone)" : "",
                       sets ? "SET," : "not set,", lo, hi, kk != nullptr ? " (HELD at one value by us)" : "",
                       flag(v, g_lay.f_method, g_lay.m_method) ? "set," : "not set,", (int)at<uint8_t>(v, g_lay.method),
                       at<float>(v, g_lay.up), at<float>(v, g_lay.down), at<float>(v, g_lay.bias),
-                      g_lay.le ? std::round(at<float>(v, g_lay.le_at) * 20.0f) / 20.0f : 1.0f, g_lay.le && flag(v, g_lay.f_le, g_lay.m_le) ? " (set)" : "");
+                      g_lay.le ? std::round(at<float>(v, g_lay.le_at) * 20.0f) / 20.0f : 1.0f, g_lay.le && flag(v, g_lay.f_le, g_lay.m_le) ? " (set)" : "",
+                      g_lay.le ? std::round(at<float>(v, g_lay.sh_at) * 20.0f) / 20.0f : 1.0f);
         text += line;
     }
     g_have_expect = expect;

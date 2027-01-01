@@ -436,3 +436,14 @@ bad in VR"
 - Roomscale (SH2-003): Tefa "4 yes": James follows the steps after a vault. The desk: the view is stopped when leaning
   forward. Cause `[inferred-static]`: the injector keeps the view on James and James's body cannot enter the desk. Cure:
   SH2-224, the head free of the body when the body cannot follow.
+
+## 26. Two pictures of b236 and b238
+
+Tefa sent two headset pictures taken on b236 (02:08:28 and 02:08:35): from the room the street is white, fog and fence
+washed out; from the street the room behind the window is black. "this is how bright the street looks from inside", "this
+is how the inside looks from outside", "way too much difference".
+
+It is the same gap from both sides: 2.9 steps between the room's exposure and the street's. b238 adds the other half to
+b237: under the sky the dark parts of the picture are lifted (local exposure, shadow contrast 0.6), the volume's own value
+back under a roof. b237's setting was found in this build's volume (the log says so). All 52 test programs pass; not run.
+If the two settings are not enough, the next lever is to bring the two held points closer together.
