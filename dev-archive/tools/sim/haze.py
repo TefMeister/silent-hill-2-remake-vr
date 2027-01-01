@@ -7,7 +7,9 @@ settings. A number written into the volume reaches the fog within a second; a nu
     haze.py show                     every loaded volume with its fog numbers
     haze.py set k=v ...              write into every OUTDOOR volume (its own fog-box thickness over 0.9 when first seen)
                                      keys: box (0/1 the rolling fog box), density, falloff, start, second, maxop,
-                                           cutoff, scale (FogDistanceScale), intens (FogIntensityMultiplier)
+                                           cutoff, scale (FogDistanceScale), intens (FogIntensityMultiplier),
+                                           sfalloff / soffset (the second fog's falloff and height), camrel, origin,
+                                           darken (0/1 the game's own far darkening), dexp, ddepth, dfade, noise, speed
     haze.py set --all k=v ...        the same into every volume, indoor ones too
     haze.py back                     every changed number back to what it was when first seen (kept in haze-first.json
                                      in the temp folder; the file is only good for the game run it was made in)
@@ -18,7 +20,8 @@ B = "http://127.0.0.1:8899/api/"
 FOG_AT = 6268          # AtmosphereCtrlVolume.ExponentialFogSettings (asked from the game at start, this is the fallback)
 KEYS = {               # name: (offset in SHPostprocessExpFog, kind)
     "box": (76, "b"), "density": (4, "f"), "falloff": (24, "f"), "maxop": (28, "f"), "start": (32, "f"), "cutoff": (36, "f"),
-    "second": (40, "f"), "ext": (104, "f"), "voldist": (108, "f"), "scale": (168, "f"), "intens": (184, "f"),
+    "second": (40, "f"), "sfalloff": (44, "f"), "soffset": (48, "f"), "camrel": (117, "b"), "origin": (120, "f"),
+    "darken": (124, "b"), "dexp": (144, "f"), "ddepth": (148, "f"), "dfade": (152, "f"), "noise": (176, "f"), "speed": (180, "f"), "ext": (104, "f"), "voldist": (108, "f"), "scale": (168, "f"), "intens": (184, "f"),
 }
 OUTDOOR_OVER = 0.9     # the same line bounce.cpp draws: thicker than this = under open sky
 FIRST = os.path.join(tempfile.gettempdir(), "haze-first.json")

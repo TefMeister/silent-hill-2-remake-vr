@@ -91,3 +91,19 @@ game's fog component and stand a fog of our own in the world (the renderer uses 
   volumes are changed), other towns' volumes, cutscenes, the child volumes, what the otherworld's volumes hold.
 - For the build: the plugin writes our numbers into every outdoor `AtmosphereCtrlVolume` as its level comes in (and puts the game's own back
   on the off switch), numbers from a file in the profile so Tefa's pick is a text change.
+
+## 7. Tefa picks B "but only if you can make it foggy", and picture I (the same run)
+
+Tefa on the five pictures: "b, but only if you can make it foggy somehow, otherwise i wanna try the no haze at all option" (whole quote:
+mod-ideas inbox `2027-01-01h`; the rain he names there is `SH2-241`).
+Tried with the plain haze's own numbers, no new cost (`haze.py`, keys added: sfalloff, soffset, camrel, origin, darken ...):
+- F, G (`sh2-240-haze-f...`, `-g...`): a second, thick layer while the fog's height still rides with the camera (`camrel 1`): a white wall at
+  arm's length. Useless.
+- **H, I: the fog's height pinned to the ground** (`camrel 0`, `origin 107` = James's feet here), faint haze everywhere (density 0.3,
+  falloff 0.02, start 0, cutoff 0 so the sky is hazed) plus a second layer that thins quickly with height:
+  H second 1.5 / sfalloff 1.0 (thick, the shop is a shadow), **I second 0.6 / sfalloff 3.0: the street and the signs stay readable as in
+  B, the air and the sky are grey, the far end closes** (`sh2-240-haze-i-ground-layer-thin.png`).
+- What the plain haze cannot do by numbers: drift, clumps, wisps. It is smooth by nature. That would need soft fog sheets of our own
+  drifting round the player (a build, cost not measured).
+- `origin` is a world height: a fixed number is only right on this street. The build has to follow James's feet (or keep `camrel 1` and
+  do without the ground layer).
