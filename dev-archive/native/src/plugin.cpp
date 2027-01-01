@@ -84,6 +84,7 @@
 #include "farshare.h"
 #include "dlssprobe.h"
 #include "roomscale.h"
+#include "headwalk.h"
 #include "rumblelog.h"
 #include "cutscreen.h"
 #include "firstperson.h"
@@ -196,8 +197,8 @@ public:
     void on_post_engine_tick(API::UGameEngine*, float) override { crosshair::hide(); fadepanel::hide(); }
 
     // after UEVR has put the held things on the controllers for this view: two hands on the long gun and the map
-    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int view_index, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { deathview::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); hurtfx::on_pre_view(); cutscreen::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); if (is_double) realcam::on_pre_view((void*)device, (void*)position); devturn::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); }
-    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int view_index, float world_to_meters, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { selfprof::Scope sp_(selfprof::VIEW); realcam::on_post_view((void*)position); twohand::on_view(); rhbolt::on_view(); torch::on_post_view(view_index, (void*)position); drawnpose::on_view((void*)position, (void*)rotation, world_to_meters, is_double); decalhide::on_view((void*)position, (void*)rotation, is_double); devturn::on_post_view(view_index, (void*)position, (void*)rotation, is_double); places::wake::on_view((void*)position, (void*)rotation, is_double); }
+    void on_pre_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle device, int view_index, float, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { deathview::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); hurtfx::on_pre_view(); cutscreen::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); if (is_double) realcam::on_pre_view((void*)device, (void*)position); devturn::on_pre_view(view_index, (void*)position, (void*)rotation, is_double); headwalk::on_pre_view(view_index, (void*)position, is_double); }
+    void on_post_calculate_stereo_view_offset(UEVR_StereoRenderingDeviceHandle, int view_index, float world_to_meters, UEVR_Vector3f* position, UEVR_Rotatorf* rotation, bool is_double) override { selfprof::Scope sp_(selfprof::VIEW); headwalk::on_post_view(view_index, (void*)position, is_double); realcam::on_post_view((void*)position); twohand::on_view(); rhbolt::on_view(); torch::on_post_view(view_index, (void*)position); drawnpose::on_view((void*)position, (void*)rotation, world_to_meters, is_double); decalhide::on_view((void*)position, (void*)rotation, is_double); devturn::on_post_view(view_index, (void*)position, (void*)rotation, is_double); places::wake::on_view((void*)position, (void*)rotation, is_double); }
 
 private:
     // one line every few seconds so a run can prove the plugin is alive and what it sees

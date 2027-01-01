@@ -8,6 +8,7 @@
 #include "cutscreen.h"
 
 #include "flyhold.h"
+#include "headwalk.h"
 
 #include <atomic>
 #include <string>
@@ -87,12 +88,13 @@ void write(const std::string& value) {
 // pause was the "before" of every later start, and roomscale stayed off (config copies: on 2026-11-13, off 2026-11-22).
 void tick(float delta) {
     if (!settings::ROOMSCALE_STEPS_ASIDE) return;
+    headwalk::tick(delta, !g_was_off);   // every frame: our own walk, while the last look said James is the player's
     g_since += delta;
     g_file += delta;
     if (g_since < settings::ROOMSCALE_CHECK_S) return;
     const float dt = g_since;
     g_since = 0.0f;
-    if (g_file >= settings::ROOMSCALE_FILE_S) { g_file = 0.0f; g_off_file = keyfile::exists(settings::ROOMSCALE_OFF_FILE); }
+    if (g_file >= settings::ROOMSCALE_FILE_S) { g_file = 0.0f; g_off_file = keyfile::exists(settings::ROOMSCALE_OFF_FILE); headwalk::look_for_file(); }
     if (g_busy.load()) return;
     const char* why = g_off_file ? "sh2vr_noroomscale.txt" : game_steers();
     const bool want = why == nullptr;
@@ -103,14 +105,17 @@ void tick(float delta) {
         const bool centre = roomrule::centre_first(dx, dz, settings::ROOMSCALE_STEP_MAX_CM);
         if (centre) { auto n = o; n.x = h.x; n.z = h.z; API::VR::set_standing_origin(n); }
         g_on_s = 0.0f; g_far_cm = 0.0; g_say_in = 0.0f;
-        if (g_said < 200) { ++g_said; LOGI("%s roomscale: on (James is the player's; the head stands %.0f cm from the room's centre point%s)", TAG, cm, centre ? ": centred, James stays" : ""); }
+        headwalk::reset();
+        if (g_said < 200) { ++g_said; LOGI("%s roomscale: on (James is the player's; the head stands %.0f cm from the room's centre point%s; %s)", TAG, cm, centre ? ": centred, James stays" : "", headwalk::ours() ? "our own walk, the first 25 cm a free lean" : "the injector's walk"); }
+    } else if (!want && !g_was_off && headwalk::ours()) {
+        headwalk::say_off(why);
     } else if (!want && !g_was_off) {
         if (g_said < 200) {
             ++g_said;
             LOGI("%s roomscale: off (%s) after %.0f s on; the head stood at most %.0f cm from the room's centre point (%s)", TAG, why, g_on_s, g_far_cm,
                  g_on_s <= settings::ROOMSCALE_FOLLOW_GRACE_S ? "too short to tell" : roomrule::not_following(g_far_cm, settings::ROOMSCALE_FOLLOW_MAX_CM) ? "the injector did NOT keep James under the head" : "the injector kept James under the head");
         }
-    } else if (want) {
+    } else if (want && !headwalk::ours()) {
         g_on_s += dt;
         if (g_on_s > settings::ROOMSCALE_FOLLOW_GRACE_S) {   // the first second: the write is on its way, and James may still step under the head
             if (cm > g_far_cm) g_far_cm = cm;
@@ -124,7 +129,9 @@ void tick(float delta) {
     }
     g_was_off = !want;
     const std::string live = API::VR::get_mod_value<std::string>(KEY);
-    if (roomrule::must_write(want, live)) write(want ? "true" : "false");
+    // 2027-01-01 (SH2-224): with our own walk the injector's stays off for good; it held the view back at a desk
+    const bool injector = want && !headwalk::ours();
+    if (roomrule::must_write(injector, live)) write(injector ? "true" : "false");
 }
 
 } // namespace sh2vr::roomscale

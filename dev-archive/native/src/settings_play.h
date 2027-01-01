@@ -1,6 +1,7 @@
 // settings_play.h -- the named numbers of padhold.cpp, camshake.cpp and doorpush.cpp (b126/b127, 2026-12-20); part of
 // sh2vr::settings, split off settings.h when it reached 800 lines (included at its end).
 #pragma once
+#include "leanrule.h"
 
 namespace sh2vr::settings {
 
@@ -102,5 +103,13 @@ constexpr float HURTFX_SAY_S = 20.0f;
 constexpr int HURTFX_LOG_MAX = 30;
 constexpr float GIVEN_GUN_SETTLE_S = 3.0f;      // a new James this long: what his save puts in the bag is no gift
 constexpr float GIVEN_GUN_TRY_S = 3.0f;          // the game may refuse the draw while the pick-up still runs: asked again this long, counted only while nothing of the game's is in the way
+
+// headwalk.cpp (SH2-224, 2027-01-01): our own roomscale walk, with Tefa's free lean
+constexpr bool HEADWALK_OURS = true;                                        // false = the injector's own walk, as up to b240
+constexpr const wchar_t* HEADWALK_INJECTOR_FILE = L"sh2vr_injectorwalk.txt";   // present = the injector's walk for this run (to compare)
+constexpr leanrule::Numbers HEADWALK_NUMBERS{25.0, 5.0, 8.0, 0.5, 120.0, 1.5};   // free cm, rest cm, rest cm/s, rest s, catch-up cm/s, times the head's speed
+constexpr int HEADWALK_SAY_MOST = 300;                                      // log lines in one run
+constexpr float HEADWALK_SAY_S = 2.0f;                                      // the "stopped by something" line at most this often
+constexpr int HEADWALK_DISAGREE_SAY = 200;                                  // the "offsets disagree" line once in this many
 
 } // namespace sh2vr::settings
