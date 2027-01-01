@@ -20,6 +20,8 @@
 #include "settings.h"
 #include "ue.h"
 #include "uevr/API.hpp"
+#include "viewease.h"
+#include "viewtrace.h"
 
 namespace sh2vr::headwalk {
 
@@ -54,7 +56,7 @@ void read_scale(float delta) {   // the injector's world scale, once a second (a
 } // namespace
 
 bool ours() { return settings::HEADWALK_OURS && !g_file; }
-void look_for_file() { g_file = keyfile::exists(settings::HEADWALK_INJECTOR_FILE); }
+void look_for_file() { g_file = keyfile::exists(settings::HEADWALK_INJECTOR_FILE); viewtrace::look_for_file(); viewease::look_for_file(); }
 
 void on_pre_view(int view_index, const void* position, bool is_double) {
     if (position == nullptr || view_index < 0 || view_index > 1) return;
@@ -72,6 +74,9 @@ void on_post_view(int view_index, const void* position, bool is_double) {
     const auto h = API::VR::get_pose(API::VR::get_hmd_index()).position;
     g_r[0] = h.x - o.x; g_r[1] = h.z - o.z;
     g_have = true;
+    const double eye[3] = {(g_pre[0][0] + g_pre[1][0]) * 0.5, (g_pre[0][1] + g_pre[1][1]) * 0.5, (g_pre[0][2] + g_pre[1][2]) * 0.5};
+    const double mid[3] = {(g_post[0][0] + g_post[1][0]) * 0.5, (g_post[0][1] + g_post[1][1]) * 0.5, (g_post[0][2] + g_post[1][2]) * 0.5};
+    viewtrace::on_view(eye, mid, g_r);
 }
 
 void reset() { g_state = leanrule::State{}; g_have = false; g_have_head = false; g_went_cm = g_blocked_cm = g_far_cm = 0.0; g_on_s = 0.0; g_moves = 0; }

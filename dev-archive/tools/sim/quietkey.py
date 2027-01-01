@@ -32,7 +32,9 @@ def window():
 def tap(name, held=0.06):
     h = window()
     if not h: return False
-    vk = VK[name]; scan = u.MapVirtualKeyW(vk, 0); lp = 1 | scan << 16 | (1 << 24 if name in EXTENDED else 0)
+    vk = VK[name] if name in VK else ord(name.upper()) if len(name) == 1 and name.isalnum() else None   # 2027-01-01: letters and digits too (e = interact)
+    if vk is None: raise KeyError(name)
+    scan = u.MapVirtualKeyW(vk, 0); lp = 1 | scan << 16 | (1 << 24 if name in EXTENDED else 0)
     u.PostMessageW(h, 0x100, vk, lp); time.sleep(held); u.PostMessageW(h, 0x101, vk, W.LPARAM(lp | 0xC0000000))
     return True
 

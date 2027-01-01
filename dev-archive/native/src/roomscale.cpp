@@ -9,6 +9,7 @@
 
 #include "flyhold.h"
 #include "headwalk.h"
+#include "viewease.h"
 
 #include <atomic>
 #include <string>
@@ -88,7 +89,8 @@ void write(const std::string& value) {
 // pause was the "before" of every later start, and roomscale stayed off (config copies: on 2026-11-13, off 2026-11-22).
 void tick(float delta) {
     if (!settings::ROOMSCALE_STEPS_ASIDE) return;
-    headwalk::tick(delta, !g_was_off);   // every frame: our own walk, while the last look said James is the player's
+    headwalk::tick(delta, !g_was_off);
+    viewease::tick(delta);   // every frame: our own walk, while the last look said James is the player's
     g_since += delta;
     g_file += delta;
     if (g_since < settings::ROOMSCALE_CHECK_S) return;

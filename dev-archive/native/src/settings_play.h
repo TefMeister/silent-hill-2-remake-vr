@@ -1,6 +1,7 @@
 // settings_play.h -- the named numbers of padhold.cpp, camshake.cpp and doorpush.cpp (b126/b127, 2026-12-20); part of
 // sh2vr::settings, split off settings.h when it reached 800 lines (included at its end).
 #pragma once
+#include "easerule.h"
 #include "leanrule.h"
 
 namespace sh2vr::settings {
@@ -110,6 +111,15 @@ constexpr const wchar_t* HEADWALK_INJECTOR_FILE = L"sh2vr_injectorwalk.txt";   /
 constexpr leanrule::Numbers HEADWALK_NUMBERS{25.0, 5.0, 8.0, 0.5, 120.0, 1.5};   // free cm, rest cm, rest cm/s, rest s, catch-up cm/s, times the head's speed
 constexpr int HEADWALK_SAY_MOST = 300;                                      // log lines in one run
 constexpr float HEADWALK_SAY_S = 2.0f;                                      // the "stopped by something" line at most this often
+// viewease.cpp (SH2-231, F-803, 2027-01-01): the view never jumps around a vault, squeeze, crawl or climb
+constexpr bool VIEWEASE = true;
+constexpr const wchar_t* VIEWEASE_OFF_FILE = L"sh2vr_noviewease.txt";       // present = off (to compare)
+constexpr easerule::Numbers VIEWEASE_NUMBERS{4.0, 0.40, 0.12};              // a jump is over this many cm out of line; the glide's seconds; how soft it starts
+constexpr float VIEWEASE_AFTER_S = 1.5f;                                    // watched this long after a move's end (the pack hands the view back up to 0.3 s late)
+constexpr double VIEWEASE_GAP_S = 0.25;                                     // a frame this long after the last: no glide across it (a load, a stall)
+constexpr int VIEWEASE_SAY_MOST = 200;
+constexpr const wchar_t* VIEWTRACE_FILE = L"sh2vr_viewtrace.txt";          // viewtrace.cpp (a probe, SH2-231): present = every frame's view in the log
+constexpr int VIEWTRACE_LINES = 3000;                                       // at most this many frames each time the file is put there
 constexpr int HEADWALK_DISAGREE_SAY = 200;                                  // the "offsets disagree" line once in this many
 
 } // namespace sh2vr::settings

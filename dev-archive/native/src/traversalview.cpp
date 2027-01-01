@@ -433,6 +433,8 @@ void forget(const char* why) {
 }
 
 bool in_traversal() { return g_in; }
+float g_after = 99.0f;   // seconds since the last move ended (SH2-231: viewease.cpp watches the view this long after it)
+bool near_move() { return g_kind != DEATH && !deathview::dying() && g_mode != 0 && (g_in || g_after < settings::VIEWEASE_AFTER_S); }
 bool riding_death() { return g_riding && g_kind == DEATH; }
 bool own_body() { return g_in && g_own && g_mode != 0 && firstperson::on(); }
 bool body_drawn() { return !g_hidden; }
@@ -452,6 +454,7 @@ void say_head_offset(const char* kind) {
 void tick(float delta) {
     read_file(delta);
     g_frame = delta; g_frame_ms = delta * 1000.0f;
+    if (!g_in && g_after < 99.0f) g_after += delta;
     if ((g_in || g_riding || g_returning) && g_whose.o != nullptr && (g_whose.get() == nullptr || g_whose.o != API::get()->get_local_pawn(0))) forget("another James, or none");
     ride_frame();
     deathhide::tick(delta);
@@ -495,7 +498,7 @@ void tick(float delta) {
     if (!g_in) return;
     g_quiet += dt;
     if (g_quiet < settings::TRAVERSAL_VIEW_END_S) return;
-    g_in = false;
+    g_in = false; g_after = 0.0f;
     g_probe_cam = g_cam; probe_start("after the move ended", settings::TRAVERSAL_VIEW_PROBE_FRAMES);
     if (g_riding && g_blend_s > 0.0f) { g_returning = true; g_return_wait = 0.0f; g_return_t = 0.0f; }
     else ride_end();

@@ -20,4 +20,6 @@ bool own_body();       // ... and James's own body and arms are shown for it (mo
 bool riding_death();   // b226 [ID SH2-205]: James is dying and the view rides his head already (deathview.cpp)
 bool body_drawn();     // his body is not hidden by us now
 
+bool near_move();   // 2027-01-01 (SH2-231): a vault, squeeze, crawl or climb plays, or ended less than VIEWEASE_AFTER_S ago (never a death)
+
 } // namespace sh2vr::traversalview
