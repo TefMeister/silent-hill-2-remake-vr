@@ -118,3 +118,27 @@ All numbers put back in the running game (`haze.py back` put 35 back; three it m
 run, were put back by hand: sfalloff 0.2, camrel 1, origin 0). Read back: every one of the 11 volumes as first seen, the fog component
 0.015 / 0.2 / 2.3176, the fog box on; picture `sh2-240-game-fog-back.png`. A tool lesson: keys added to haze.py in the middle of a game
 run are not in that run's first-seen file.
+
+## 9. A CLUE FOR SH2-082, SEEN BY TEFA AND FOUND ON THE RECORDING: the mark a vanished sleeve leaves
+
+Tefa, 2027-01-01, right after the run (b264, real headset, worn; the game's own fog on): "right now James hand that was visible in the
+headset picture dissapeared, maybe i woke the controller up by accident, but the clue, that left the same eye difference slowly fading
+mark on the screen in the shape of his hand, slightly brighter than the picture behind it and then slowly it blended into the rest of
+the picture over a few seconds". `[reported, Tefa]`
+
+On the run's recording of the headset view (one eye, 60 a second; kept, with the cut-outs, in `D:/SH2 builds/sh2-082-hand-mark-clue/`),
+gone through frame by frame over the moment `[measured, n=1 event]`:
+- At 2092.30 s of the recording James's sleeve (the green shape at the lower right, still for the minutes before) is there in one frame
+  and gone in the next: it vanishes in ONE frame (`vanish-every-frame-crop.png`, frame 19 of the sheet).
+- In that very frame the ground where it stood is BRIGHTER than the ground round it and GRAINY, in exactly the sleeve's outline.
+- Over the next 10 to 15 frames the grain smooths; the brighter patch keeps the sleeve's outline and fades over seconds
+  (`fade-3fps-crop.png`: clear for 1 s, weaker through 3 to 4 s, hard to tell from the ground after that).
+What that says `[inferred-static from the picture, not proven]`: the ground behind the sleeve had no earlier frames of lighting to lean
+on, so it starts from a raw, unsmoothed and brighter value (no close-range shading yet) and is blended in slowly. It is the same
+"pops up brighter, then fades slowly" as SH2-082, here with a known cause of the pop: something that covered the ground went away at
+once. So the fade is the bounce light's blend over time catching up on freshly uncovered ground, and the far-light refresh
+(disproved as the cause on 2027-01-01, note `2027-01-01` section 5) is not needed to explain it. Whether the two eyes differ at that
+moment cannot be read from a one-eye recording; Tefa says it was the same eye difference.
+Next, cheap and with no build: the same event made on purpose on the pretend headset (hide and show the arms, `tools/sim/eyepop.py`
+on both eyes), then with `r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated` lower and with the close-range shading step off:
+which of the two shortens or removes the mark.
