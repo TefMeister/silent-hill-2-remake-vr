@@ -217,3 +217,35 @@ b109 for that and it was switched back on later: settings.h `BENTNORMAL_OFF = fa
 To wear it the build needs its own switch: the settings file is only applied when it changes and the game writes its own value back
 at loads; tuning.cpp already has the once-a-second keeper for this very setting (`apply_bent_normal`), tied to a constant. NEXT
 (a build, b265): a file in the profile that switches the keeper on, off by default, so Tefa can wear it both ways.
+
+## 12. CORRECTION (18:00 to 18:25): THE CLOSE-RANGE SHADING IS NOT THE CURE; b265 BUILT, DISPROVED, TAKEN OUT
+
+Section 10's row "the close-range shading step off: NONE" and the sentence "what is too bright at first is the close-range shading" are
+`[disproved]`. That run was taken while `...ScreenProbeGather.Temporal` still stood at 0 from the run before it (the tool's put-back
+fault, section 10's last point), so it measured the blend off, not the shading off. The "settled ground 61.6 against 59.4" was the
+same mistake. Section 11's shimmer numbers for "close-range shading off" stand as measured, but they answer a question that no longer
+matters.
+
+b265 (= b264 + `sh2vr_closeshade_off.txt` holding `...ScreenSpaceBentNormal` at 0, tuning.cpp) was built, installed and run on the real
+headset at the town start `[measured 2027-01-01, real headset]`:
+- the switch itself works: no file = 1; file there = 0 within 3 s and 0 again 2.5 s after something wrote 1; file gone = 1;
+- **the glow is still there with it**: +3.24 / +2.53 of 255 with the file, +2.51 / +1.86 without (n=1 each).
+Then each cure again, alone and held, every other setting read back as the mod's own before and after `[measured, n=1 each; n=2 with section 10 where both stand]`:
+
+| what was changed | glow 0.6 s after the hide, left / right | |
+| --- | --- | --- |
+| the close-range shading off | +2.55 / +2.73 | NOT a cure |
+| the reuse rule 0.0005 | -0.75 / -0.80 | no glow (n=2) |
+| the reuse rule 0.001 | +2.39 / +2.11 | the glow stays |
+| the blend over time off | -0.65 / -0.36 | no glow (no option: the picture is raw) |
+| (section 10, clean) memory 10 | -0.2 / -0.0 | no glow |
+
+So what stands: **the uncover glow is the price of the 64-picture memory (b219). It goes with memory 10 or with the reuse rule at 0.0005
+(not at 0.001), and both bring the shimmer back** (0.0005: 7.3 % and 39 jumps in one of two rounds, section 11; 0.001: 3.4 to 3.9 %,
+note 2026-12-30 section 15). No setting found that removes the glow and keeps the shimmer cure. What the too-bright first light IS,
+is not known.
+b265 came out of the game folder the same session (`builds.py restore ... 264`; b265 is kept in the build register with its result);
+the source is back at b264's; the change is kept as `dev-archive/recon/2027-01-01-uncover-glow/b265-closeshade-switch-not-a-cure.patch`.
+Ideas not tried: a memory between 10 and 64 together with a rule between 0.0005 and 0.001; why ground under OUR arms keeps its old
+light at all when the arm is a metre nearer than the ground (do the arms write the depth the rule compares?); the same test with
+James's own body on the real headset (the pretend one showed none, but it shows none for the arms either).

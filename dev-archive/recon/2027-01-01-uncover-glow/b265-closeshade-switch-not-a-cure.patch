@@ -1,0 +1,44 @@
+diff --git a/dev-archive/native/src/tuning.cpp b/dev-archive/native/src/tuning.cpp
+index 4657b4e..287ebd5 100644
+--- a/dev-archive/native/src/tuning.cpp
++++ b/dev-archive/native/src/tuning.cpp
+@@ -181,23 +181,35 @@ bool g_lumen_said = false;
+ // So the step is off from the first frame, main menu included (ROWS wait for the player's character), looked at
+ // every BENTNORMAL_CHECK_S because the game writes its own values back at loads.
+ // sh2vr_bentnormal.txt in the profile = the game's own 1 (to compare, and to bring the mess back for a test).
++// b265 (2027-01-01, row SH2-082, THE UNCOVER GLOW): sh2vr_closeshade_off.txt in the profile = the step is held OFF, for Tefa to wear
++// both ways. Found the same day on the real headset (note 2027-01-01i sections 9 to 11, tools/sim/uncover.py): ground that something
++// near uncovered at once (an arm that vanishes, the picture's edge after a quick turn) comes up about 2 of 255 too bright and is half
++// way back only after 1.6 s, because this step's shading is let in slowly by the 64-picture memory above (b219). With the step off the
++// glow is not there, the shimmer is no worse (2.4 / 3.6 % against 3.0 / 4.2 %), the wall after a door no worse, 0.2 ms saved.
++// Which step runs last: the game writes its own 1 back at loads; this is looked at every BENTNORMAL_CHECK_S and is the only writer of
++// ours. Taking the file away puts the game's 1 back at the next look (once; after that the setting is left alone again).
+ float g_bent_since = 1000.0f;
+ int g_bent_said = 0;
++bool g_bent_ours = false;   // we hold it off now: so the game's own is put back once when the switch goes
+ void apply_bent_normal(float delta) {
+-    if (!settings::BENTNORMAL_OFF) return;
+     g_bent_since += delta;
+     if (g_bent_since < settings::BENTNORMAL_CHECK_S) return;
+     g_bent_since = 0.0f;
++    const std::wstring dir = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\";
++    const bool asked_off = GetFileAttributesW((dir + L"sh2vr_closeshade_off.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
++    const bool games_own = GetFileAttributesW((dir + L"sh2vr_bentnormal.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
++    const bool off = asked_off || (settings::BENTNORMAL_OFF && !games_own);
++    if (!off && !g_bent_ours && !settings::BENTNORMAL_OFF) return;   // nothing of ours to hold and nothing of ours to undo
+     auto* cm = API::get()->get_console_manager();
+     if (cm == nullptr) return;
+     auto* v = find_kept(cm, L"r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal");
+     if (v == nullptr) return;
+-    const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_bentnormal.txt";
+-    const float want = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES ? 1.0f : 0.0f;
++    const float want = off ? 0.0f : 1.0f;
++    g_bent_ours = off;
+     const float before = v->get_float();
+     if (std::fabs(before - want) < 0.001f) return;
+     v->set(want);
+-    if (g_bent_said < settings::BENTNORMAL_MAX_SAID) { ++g_bent_said; LOGI("%s tuning: the bent-normal step %g -> %g (%s)", TAG, before, v->get_float(), want == 0.0f ? "off: the paused right eye stays clean" : "sh2vr_bentnormal.txt says the game's own"); }
++    if (g_bent_said < settings::BENTNORMAL_MAX_SAID) { ++g_bent_said; LOGI("%s tuning: the bent-normal step %g -> %g (%s)", TAG, before, v->get_float(), want == 0.0f ? (asked_off ? "sh2vr_closeshade_off.txt: the close-range shading held off" : "off: the paused right eye stays clean") : "the game's own again"); }
+ }
+ 
+ // b153 (2026-12-22, row SH2-091): THE ONE-EYE GHOST ON GLASS. A see-through surface takes its mirror light from a store of
