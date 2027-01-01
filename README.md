@@ -47,7 +47,7 @@ Where it stands
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2027-01-01):** The picture's brightness no longer follows where you look: one brightness everywhere, and no dark start after a load (both worn, approved). Measured on the pretend headset, waiting to be worn: leaning over a desk no longer stops the view, the jerk at a window vault is smoothed, melee swings are silent until they hit. The power lines show in the puddles across the whole game, at a steady 72 frames a second, with OFXR-Bridge by tig3rmast3r drawing the in-between frames. Cutscenes hand the game back after half a second of black (not worn yet). Three new guns work by hand as stand-ins. Open still: a rare crash two minutes in, a glass shine that differs between the eyes, a smear on moving things.
+**Newest (2027-01-01):** One brightness everywhere and no dark start after a load (both worn, approved). Proven on the pretend headset, waiting to be worn: leaning over a desk no longer stops the view, the jerk at a window vault is smoothed, melee swings are silent until they hit, the picture goes dark where your head passes through a wall, a held gun or plank pushes doors open, and Enhanced VR Presence runs in the game: grip zones on all six guns and a saved hand pose per gun and zone. A steady 72 frames a second with OFXR-Bridge by tig3rmast3r drawing the in-between frames. Open still: a rare crash two minutes in, a glass shine that differs between the eyes, a smear on moving things.
 <!-- /where it stands -->
 
 Played in a real headset since October 2026, and still being built. The line above is always the newest state.
