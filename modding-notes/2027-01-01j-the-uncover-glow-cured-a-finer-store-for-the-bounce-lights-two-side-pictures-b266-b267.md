@@ -101,3 +101,42 @@ against a raw 59.99 / 57.98 with the switch on; every reading after it was level
 - Not done: the colour test again (blue against red and green with the switch on); a long play with it on; a cutscene.
 - A thing to know when comparing old pictures: from b267 the bounce-lit parts are about 4 % brighter than in b219 to b264, which is
   the level the game's own memory of 10 always had.
+
+## 5. TEFA WORE b267 (20:37 to 20:58, real headset, the street and indoors) AND SENT TWO CLIPS
+
+Tefa `[reported, 2027-01-01]`: "is a certain lighting layer turned off, like occlusion or something, as things look - flat, and too
+bright. like almost correct but not fully"; where: "the street, indoors is fine". After the cure was switched off live at 20:48:15
+(a file holding 0): "game did look better with it off though". And: "the choppy picture with lines those lines we still showing with
+cure on, and the trailing is with cure on, so we gotta keep digging"; "for some reason looking around was super rough i gould see
+black sides wherever i looked".
+
+What was checked in the running game, nothing changed `[measured, 20:45]`: every bounce-light setting read the mod's own
+(ScreenSpaceBentNormal 1, memory 64, the reuse rule 0.0015, Temporal 1); no layer was off. So the flatter, brighter street IS the
+finer store: the full rough-surface shine back on wet ground under a bright foggy sky. It measures level with the game's own fresh
+picture, and Tefa likes the darker b219 to b264 look better. HIS EYES DECIDE: the finer store must stay (no glow) and the old depth
+must be given back on purpose. Not built. Ideas: each side picture alone (the switch needs a third number), a trim of the
+rough-surface shine only, a little more close-range shading outdoors.
+LEFT FOR HIM: `sh2vr_finestore.txt` holding 0 is in the profile, so b267 starts with the OLD look (and the uncover glow).
+
+**The rough look-around was not the mod** `[measured, the collector's run card 2027-01-01_20-59-09]`: at 750 s into the run
+(20:49:14) the whole PC's processor load went from about 30 % to 90 % and stayed there to the end, the processor at its 100 degree
+limit, the card's use falling from 97 % to 75 to 90 %. The Lanes fix-round window confirmed its release test run started 20:49:10
+(fault F-824). My flip at 20:48:15 is a minute earlier and is a file of one character. My own mistake: I had told Tefa that playing
+during the fix round was fine.
+
+**The clips** (`D:/Capcut export/`, one eye, 60 a second; every frame measured for its black bar by a script, the sheets of
+frames 0 to 255 of the first and 0 to 63 and 256 to 319 of the second looked at by eye, the rest NOT yet: owed).
+- "choppy picture and lines sh2" (682 frames): black bars up to 40 % of the picture's width on every head turn, a new game picture
+  only every 5 to 8 recorded frames: the overloaded PC above. **The lines are the hard straight edges of upright hazy rectangles that
+  stand at fixed places in the street** (left of the white puddle in frames 16 to 149, the same world spot from three head
+  directions; several more in frames 216 to 250). They stay for the 1.4 s the head is still (frames 64 to 149) without fading. So
+  they are things in the world with hard edges (the game's own fog sheets, by their look), NOT ground uncovered by the head turn,
+  and the finer store has nothing to do with them. `[inferred from the picture; what they are is not proven]` Fault F-826.
+  CORRECTION to section 4 and the board row: Tefa's "straight lines left by the edge of the headset" may be THESE, not a second case
+  of the uncover glow.
+- "trailing with cure on" (794 frames, a dark room, James's hand in front of a lit patch of floor; frames 262 to 285 cut large): the
+  hand moves off the bright patch and a hand-shaped dark hole stays in the patch for about 12 frames, with speckled edges; behind the
+  moving fingers a dark smear with the same speckle. That is the look of the picture's sharpening step (DLSS) holding on to the old
+  picture where a moving thing has no movement told to it: the smear of SH2-170, not the bounce light's memory.
+  `[inferred from the picture]` To prove: the hand's own movement marks (does our arm mesh write velocity?), and the same wave with
+  the sharpening step's memory reset.
