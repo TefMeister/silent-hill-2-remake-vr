@@ -15,6 +15,7 @@ extern "C" {
 
 #include "common.h"
 #include "evpgame.h"
+#include "fire.h"
 #include "flyhold.h"
 #include "gun.h"
 #include "ik.h"
@@ -31,7 +32,8 @@ using ue::Vec3;
 
 namespace {
 
-unsigned g_caps = evph::CapFreeze | evph::CapZones | evph::CapPoses;   // Hand Freeze is an OpenXR layer: it needs nothing from the game
+int g_shots_seen = 0;
+unsigned g_caps = evph::CapFreeze | evph::CapZones | evph::CapPoses | evph::CapTimings;   // Hand Freeze is an OpenXR layer: it needs nothing from the game
 bool g_on = false;
 // what the bridge shows (the pipe thread reads them in place)
 int32_t g_var_on = 0, g_var_app = 0, g_var_fly = 0, g_var_gun = 0, g_var_states = 0, g_var_rows = 0, g_var_fingers = 0;
@@ -153,6 +155,7 @@ public:
 
     void HoldHand(int side, const evph::Hold* hold) override { evpgame::hand_hold(side, hold); }
     void NudgeHand(int side, const evph::Hold* shift) override { evpgame::hand_nudge(side, shift); }
+    void KickNow(const evph::ShotNow& now) override { evpgame::gun_kick(now); }   // b263: the half's own shot clock (the Timings tab)
     void PullPart(const std::string& part, bool on, double pulled) override { evpgame::gun_pull(part, on, pulled); }
     bool Fingers(int side, double out[45]) override { return evpgame::fingers_read(side, out); }
     void SetFingers(int side, const double* a45, const bool* has15) override { evpgame::fingers_set(side, a45, has15); }
@@ -166,6 +169,11 @@ public:
         if (evpgame::hand_axes(evph::Left, a)) {
             char t[140];
             std::snprintf(t, sizeof t, "\"lhand_fingers\":[%.3f,%.3f,%.3f],\"lhand_palm\":[%.3f,%.3f,%.3f],", a[0], a[1], a[2], a[3], a[4], a[5]);
+            out += t;
+        }
+        if (evpgame::hand_off_cm(evph::Right, a)) {   // b263: the gun hand from where its controller has it (a shot's kick, by numbers)
+            char t[100];
+            std::snprintf(t, sizeof t, "\"rhand_off_cm\":[%.2f,%.2f,%.2f],", a[0], a[1], a[2]);
             out += t;
         }
         return out;
@@ -211,6 +219,7 @@ void start() {
     g_half.SetFolder(folder_utf8());
     const bool told = g_half.Announce(settings::EVP_GAME_NAME, settings::EVP_GAME_PROGRAM, (long)GetCurrentProcessId());
     g_half.UseFileThread(true);   // every file of the link is read and written off the game's thread (b257 to b259, measured: up to 2.5 ms at once inside the frame)
+    g_half.UseShotClock(true);   // b263: no firing clip of the game's is drawn (the gun hangs on our arm): the half's clock and kick.json's keys
     g_half.UseDock(true);   // a hand inside a row with its grip held is ON the row, where the game's own hand code has no say
     LOGI("%s evp: the link is started on the SHARED half: the folder `evp` beside the game's program; the app %s told this game runs; its own dock is on (LG in a row holds the hand there)",
          TAG, told ? "is" : "could NOT be");
@@ -220,6 +229,7 @@ void tick(float delta) {
     if (!g_on) return;
     const GunNow& g = evpgame::gun_tick(delta);
     map_tick(g.cm);
+    if (const int shots = fire::shots_performed(); shots != g_shots_seen) { g_shots_seen = shots; g_half.Shot(seconds_now()); }   // fire.cpp's "a shot was performed"
     g_half.Tick(seconds_now());
 
     const bool app = g_half.AppHere();

@@ -150,6 +150,7 @@ struct EvpHold { bool on = false, has_turn = false; Vec3 pos; Quat rot; };
 EvpHold g_evp[2];                  // evplink.cpp: the shared half holds the hand on a row of the gun
 struct EvpNudge { bool on = false; Vec3 shift; Quat turn; };
 EvpNudge g_evp_nudge[2];           // ... or shifts it on its way onto one
+EvpNudge g_evp_kick;               // ... or lays a shot's kick on the gun hand (after the smoothing: a kick must not be smoothed away)
 bool g_logged_wait = false;
 
 Transform identity() { return Transform{}; }
@@ -513,6 +514,11 @@ void solve_two_bone(Rig& rig, Solver& s) {
         ctrl_rot_ws = make_rot_from_xz(rotate_quat(Vec3{1, 0, 0}, q), rotate_quat(Vec3{0, 0, 1}, q));
     }
     if (s.hand == controllers::RIGHT && !g_ovf_on && !evp.on) smooth::apply(s.controller, effector_ws, ctrl_rot_ws);
+    if (s.hand == controllers::RIGHT && g_evp_kick.on) {
+        effector_ws = add(effector_ws, g_evp_kick.shift);
+        const Quat q = quat_mul(g_evp_kick.turn, quat_from_euler(ctrl_rot_ws));
+        ctrl_rot_ws = make_rot_from_xz(rotate_quat(Vec3{1, 0, 0}, q), rotate_quat(Vec3{0, 0, 1}, q));
+    }
     const Rot ctrl_rot_cs = inverse_transform_rotation(c2w, ctrl_rot_ws);
     if (s.smoothing > 0) {
         const Vec3 off_cs = inverse_transform_direction(c2w, sub(effector_ws, shoulder_ws));
@@ -841,6 +847,7 @@ void override_right(bool on, const Vec3& effector_ws, const Quat& rot_ws) { g_ov
 void override_left_bone(bool on, const Vec3& bone_ws, const Quat& rot_ws) { g_ovb_on = on; g_ovb_pos = bone_ws; g_ovb_q = rot_ws; }
 
 void override_evp(controllers::Side side, bool on, const Vec3& effector_ws, bool has_turn, const Quat& rot_ws) { g_evp[side == controllers::RIGHT ? 1 : 0] = {on, has_turn, effector_ws, rot_ws}; }
+void kick_evp(bool on, const Vec3& shift_ws, const Quat& turn_ws) { g_evp_kick = {on, shift_ws, turn_ws}; }
 void nudge_evp(controllers::Side side, bool on, const Vec3& shift_ws, const Quat& turn_ws) { g_evp_nudge[side == controllers::RIGHT ? 1 : 0] = {on, shift_ws, turn_ws}; }
 bool natural(controllers::Side side, Vec3& pos_ws, Quat& rot_ws) {
     const Drawn& d = g_natural[side == controllers::RIGHT ? 1 : 0];

@@ -78,6 +78,8 @@ void gun_row_turn(const std::string& row, double deg[3]);   // the row's built-i
 bool hand_natural(int side, ue::Vec3& pos_ws, ue::Quat& rot_ws);   // from the controller alone (ik.cpp's last solve)
 void hand_hold(int side, const evph::Hold* hold);                  // null = back to its controller
 void hand_nudge(int side, const evph::Hold* shift);
+void gun_kick(const evph::ShotNow& now);                           // a shot's kick this frame, laid on the gun hand (the gun hangs on it)
+bool hand_off_cm(int side, double out[3]);                         // the drawn hand from where its controller alone has it: left / up / forward cm in the gun's axes
 bool hand_axes(int side, double out[6]);                           // the DRAWN hand in the gun's axes: where its fingers point, where its palm faces (unit, from the bones)
 bool fingers_read(int side, double out[45]);
 void fingers_set(int side, const double* a45, const bool* has15);

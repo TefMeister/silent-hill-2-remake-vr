@@ -81,6 +81,10 @@ void on_is_fire_ready_post(API::UFunction*, API::UObject*, void* params, void*) 
     if (g_force_ready && params != nullptr) *static_cast<uint8_t*>(params) = 1;
 }
 
+} // namespace
+int shots_performed() { return g_shots_performed; }
+namespace {
+
 // <weapon class>::OnFirePerformed(FVector ShootEndWorldLoc): the game calls it for every real shot
 bool on_fire_performed_pre(API::UFunction*, API::UObject* weapon, void* params, void*) {
     ++g_shots_performed;

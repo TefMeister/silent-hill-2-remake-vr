@@ -17,6 +17,7 @@ void install();                                  // hooks the weapon's "a shot w
 void on_message(UINT msg, WPARAM wparam);        // the probe keys
 void on_input(XINPUT_STATE& state);              // the right trigger, before the game sees it (plugin on_xinput_get_state)
 void tick(float delta);                          // the after-shot report
+int shots_performed();                           // every real shot so far, counted at the game's own "a shot was performed" (evplink.cpp: the shot clock)
 std::string combat_state();                      // one line: the combat part's mode / pose / aim, the gun's rounds (game thread)
 
 } // namespace sh2vr::fire

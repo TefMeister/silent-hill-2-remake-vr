@@ -140,6 +140,25 @@ void hand_nudge(int side, const evph::Hold* shift) {
     ik::nudge_evp(side_of(side), true, s, turn_ws(shift->turnDeg));
 }
 
+// A shot's kick (the shared half's shot clock, kick.json's keys or the built-in): the gun hand goes back and up and the
+// muzzle rises, and the gun with it (it hangs on that hand's bone). The hand's smoothing is done by then (ik.cpp).
+void gun_kick(const evph::ShotNow& now) {
+    const GunNow& g = gun();
+    if (!now.in_shot || !g.placed) { ik::kick_evp(false, Vec3{}, Quat{}); return; }
+    const double cm = g.cm / 100.0;   // world units to one centimetre of the room
+    const double up_deg[3] = {-(double)now.kick.pitch, 0, 0};   // +x tips the top forward: the muzzle up is the other way
+    ik::kick_evp(true, add(mul(g.fwd, -(double)now.kick.back * cm), mul(g.up, (double)now.kick.up * cm)), turn_ws(up_deg));
+}
+
+bool hand_off_cm(int side, double out[3]) {
+    const GunNow& g = gun();
+    Vec3 pn, pd; Quat qn, qd;
+    if (!g.placed || !ik::natural(side_of(side), pn, qn) || !ik::drawn(side_of(side), pd, qd)) return false;
+    const Vec3 d = mul(sub(pd, pn), 100.0 / g.cm);
+    out[0] = dot(d, g.left); out[1] = dot(d, g.up); out[2] = dot(d, g.fwd);
+    return true;
+}
+
 // The drawn hand in the gun's own axes (+x left, y up, z forward; a right-handed set): where its fingers point (wrist to the
 // middle finger's root) and where its palm faces (fingers x thumb side for the left hand, the other way for the right),
 // from the bones as drawn. Only when the state is written: four questions to the game a hand.

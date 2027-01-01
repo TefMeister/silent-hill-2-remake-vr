@@ -30,6 +30,8 @@ bool hand_world(controllers::Side side, ue::Vec3& out);                         
 void override_evp(controllers::Side side, bool on, const ue::Vec3& effector_ws, bool has_turn, const ue::Quat& rot_ws);
 // the same hand SHIFTED and turned from where the controller has it (a hand coming onto a row); not while it is held
 void nudge_evp(controllers::Side side, bool on, const ue::Vec3& shift_ws, const ue::Quat& turn_ws);
+// evphand.cpp: a shot's kick on the gun hand (so on the gun, which hangs on it), laid on AFTER the hand's smoothing
+void kick_evp(bool on, const ue::Vec3& shift_ws, const ue::Quat& turn_ws);
 // where the LAST solve would have put the hand from the controller alone (no override, no smoothing): false = not solved
 bool natural(controllers::Side side, ue::Vec3& pos_ws, ue::Quat& rot_ws);
 
