@@ -28,7 +28,7 @@ int main() {
     check(near(exposure_steps(1.0f), 0.0f) && near(exposure_steps(0.0f), 0.0f) && near(exposure_steps(-3.0f), 0.0f), "1 is nought steps; nought or less is no reading, never a logarithm of it");
     check(std::fabs((exposure_steps(0.00129f) - exposure_steps(0.03125f)) - 4.6f) < 0.01f, "street against room: 4.6 steps, a picture 24 times brighter in the room");
 
-    const Defaults D{3, 0.5f, 1.0f, 0.4f};
+    const Defaults D{3, 0.5f, 1.0f, 0.4f};   // the test's own numbers, not the build's
     Wanted w = parse("", D, false);
     check(w.mode == 3 && near(w.point, 1.0f) && near(w.inside, 0.4f), "no file: the build's own: by place, the sky's point and the roof's point");
     w = parse("", Defaults{2, 0.5f, 1.0f, 0.4f}, false);
@@ -55,11 +55,13 @@ int main() {
     check(w.mode == 3 && near(w.point, 0.9f) && near(w.inside, 0.4f), "an inside point outside 0..1 is not taken");
 
     // under a roof or under the sky: 5 lines upwards, 4 or more = roof, 1 or fewer = sky
-    check(read_place(5, 5, Place::OUTSIDE, 4, 1) == Place::INSIDE && read_place(4, 5, Place::OUTSIDE, 4, 1) == Place::INSIDE, "nearly every line met something: a roof");
-    check(read_place(0, 5, Place::INSIDE, 4, 1) == Place::OUTSIDE && read_place(1, 5, Place::INSIDE, 4, 1) == Place::OUTSIDE, "nearly none: the sky (one line may meet a wall or a sign)");
-    check(read_place(2, 5, Place::INSIDE, 4, 1) == Place::INSIDE && read_place(3, 5, Place::OUTSIDE, 4, 1) == Place::OUTSIDE, "in between decides nothing: the place stays");
-    check(read_place(3, 5, Place::UNKNOWN, 4, 1) == Place::INSIDE && read_place(2, 5, Place::UNKNOWN, 4, 1) == Place::OUTSIDE, "the first look has to decide: more than half is inside");
-    check(read_place(0, 0, Place::INSIDE, 4, 1) == Place::INSIDE, "no lines sent: nothing decided");
+    check(read_place(5, 5, 4, Place::OUTSIDE, 4, 1, 3) == Place::INSIDE && read_place(4, 5, 3, Place::OUTSIDE, 4, 1, 3) == Place::INSIDE, "a roof and walls around: a room");
+    check(read_place(0, 5, 4, Place::INSIDE, 4, 1, 3) == Place::OUTSIDE && read_place(1, 5, 0, Place::INSIDE, 4, 1, 3) == Place::OUTSIDE, "nearly no line upwards met anything: the sky (one may meet a wall or a sign)");
+    check(read_place(2, 5, 4, Place::INSIDE, 4, 1, 3) == Place::INSIDE && read_place(3, 5, 4, Place::OUTSIDE, 4, 1, 3) == Place::OUTSIDE, "in between decides nothing: the place stays");
+    check(read_place(4, 5, 1, Place::OUTSIDE, 4, 1, 3) == Place::OUTSIDE && read_place(5, 5, 2, Place::OUTSIDE, 4, 1, 3) == Place::OUTSIDE, "b236: an awning on the street (a roof, open sides) is NOT a room: the street stays the street");
+    check(read_place(5, 5, 2, Place::INSIDE, 4, 1, 3) == Place::INSIDE, "a wide hall (a roof, the walls far off) stays inside when James came in from inside");
+    check(read_place(3, 5, 4, Place::UNKNOWN, 4, 1, 3) == Place::INSIDE && read_place(2, 5, 4, Place::UNKNOWN, 4, 1, 3) == Place::OUTSIDE && read_place(5, 5, 1, Place::UNKNOWN, 4, 1, 3) == Place::OUTSIDE, "the first look has to decide: a roof over more than half AND walls is inside");
+    check(read_place(0, 0, 4, Place::INSIDE, 4, 1, 3) == Place::INSIDE, "no lines sent: nothing decided");
 
     PlaceState ps;
     check(place_step(ps, Place::UNKNOWN, 0.2f, 0.6f) == false && ps.now == Place::UNKNOWN, "no reading: still unknown");

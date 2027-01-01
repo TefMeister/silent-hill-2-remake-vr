@@ -34,11 +34,14 @@ enum class Place { UNKNOWN, INSIDE, OUTSIDE };
 // One look: `hits` of `rays` lines upwards met something. Nearly all = a roof; nearly none = the sky; in between (a porch,
 // a doorway, beside a wall) the look decides nothing and the place stays what it was. The very first look has to decide:
 // more than half = inside.
-inline Place read_place(int hits, int rays, Place before, int inside_from, int outside_to) {
+// b236 (Tefa on b235: "it actually changes even outside sometimes, when under a rooftop or something"): a roof alone is
+// not a room: a shop's awning or a porch has one too. A room also has WALLS: `walls` of the level lines sent out at head
+// height met something close by. A roof with open sides decides nothing (the place stays; the very first look: outside).
+inline Place read_place(int hits, int rays, int walls, Place before, int inside_from, int outside_to, int walls_from) {
     if (rays <= 0) return before;
-    if (hits >= inside_from) return Place::INSIDE;
     if (hits <= outside_to) return Place::OUTSIDE;
-    if (before == Place::UNKNOWN) return hits * 2 > rays ? Place::INSIDE : Place::OUTSIDE;
+    if (hits >= inside_from && walls >= walls_from) return Place::INSIDE;
+    if (before == Place::UNKNOWN) return hits * 2 > rays && walls >= walls_from ? Place::INSIDE : Place::OUTSIDE;
     return before;
 }
 

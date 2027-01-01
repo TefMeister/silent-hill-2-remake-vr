@@ -54,8 +54,8 @@ bool meets(API::UObject* pawn, const double a[3], const double b[3]) {
 
 } // namespace
 
-bool look(API::UObject* pawn, const ue::Vec3& from, int& hits) {
-    hits = 0;
+bool look(API::UObject* pawn, const ue::Vec3& from, int& hits, int& walls) {
+    hits = 0; walls = 0;
     if (pawn == nullptr || !ue::alive(pawn) || !find_fns()) return false;
     const double up = settings::STEADYLIGHT_ROOF_REACH_CM, out = up * settings::STEADYLIGHT_ROOF_LEAN;
     const double a[3] = {from.x, from.y, from.z};
@@ -63,6 +63,12 @@ bool look(API::UObject* pawn, const ue::Vec3& from, int& hits) {
     for (const auto& s : side) {
         const double b[3] = {from.x + s[0], from.y + s[1], from.z + up};
         if (meets(pawn, a, b)) ++hits;
+    }
+    const double w = settings::STEADYLIGHT_WALL_REACH_CM;
+    const double level[WALLS][2] = {{w, 0}, {-w, 0}, {0, w}, {0, -w}};
+    for (const auto& s : level) {
+        const double b[3] = {from.x + s[0], from.y + s[1], from.z};
+        if (meets(pawn, a, b)) ++walls;
     }
     return true;
 }

@@ -112,7 +112,6 @@ int g_last_held = -1;
 PlaceState g_place;
 float g_point = -1.0f;
 float g_roof_in = 0.0f;
-int g_hits = -1;
 bool g_steps = false;          // the volumes' numbers are exposure steps (asked at every look)
 // the proof: the strongest held volume around the view, and whether the picture's exposure stands where it puts it
 bool g_have_expect = false;
@@ -217,13 +216,12 @@ void by_place(const Wanted& w, float delta) {
     if (g_roof_in <= 0.0f) {
         g_roof_in = settings::STEADYLIGHT_ROOF_EVERY_S;
         ue::Vec3 c{};
-        int hits = 0;
-        if (camera_at(c) && steadyroof::look(API::get()->get_local_pawn(0), c, hits)) {
-            g_hits = hits;
-            const Place reading = read_place(hits, steadyroof::RAYS, g_place.now, settings::STEADYLIGHT_ROOF_INSIDE_FROM, settings::STEADYLIGHT_ROOF_OUTSIDE_TO);
+        int hits = 0, walls = 0;
+        if (camera_at(c) && steadyroof::look(API::get()->get_local_pawn(0), c, hits, walls)) {
+            const Place reading = read_place(hits, steadyroof::RAYS, walls, g_place.now, settings::STEADYLIGHT_ROOF_INSIDE_FROM, settings::STEADYLIGHT_ROOF_OUTSIDE_TO, settings::STEADYLIGHT_WALLS_FROM);
             if (place_step(g_place, reading, settings::STEADYLIGHT_ROOF_EVERY_S, settings::STEADYLIGHT_PLACE_HOLD_S))
-                LOGI("%s steadylight: the view is now %s (%d of %d lines upwards met something); the held point goes to %.2f", TAG, place_word(g_place.now), hits,
-                     steadyroof::RAYS, g_place.now == Place::INSIDE ? w.inside : w.point);
+                LOGI("%s steadylight: the view is now %s (%d of %d lines upwards met something, %d of %d level ones); the held point goes to %.2f", TAG, place_word(g_place.now), hits,
+                     steadyroof::RAYS, walls, steadyroof::WALLS, g_place.now == Place::INSIDE ? w.inside : w.point);
         }
     }
     if (g_place.now == Place::UNKNOWN) return;

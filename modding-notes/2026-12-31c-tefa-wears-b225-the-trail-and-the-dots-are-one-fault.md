@@ -396,3 +396,24 @@ Not known until Tefa wears it: whether holding the range holds the picture in th
 working on the exposure number); whether the lines read the street as sky (an unseen ceiling over the level would make
 everything "roof"); whether point 0.4 is the right dark; other areas than the east city (a dark place without a roof
 would be held at its darkest).
+
+## 24. Tefa wore b235 (2027-01-01 01:53 to 01:58); b236
+
+Tefa: "it actually changes even outside sometimes, when under a rooftop or something. but inside it was too dark now. can
+you tune the inside lighting separately?"
+
+The run's log `[measured, n=1 run]`:
+
+- The hold reaches the picture: under the sky the exposure read 9.60 steps (held step 7.60, bias -2), under a roof 6.84
+  (held 4.84): "IT HOLDS" at every one of the four proofs. Holding a volume's range at one value does fix the exposure here.
+- The street read as sky (0 or 1 of 5 lines), the house as roof (5 of 5): no unseen ceiling over the level.
+- The fault Tefa saw: on the street the place went to "under a roof" twice (4 of 5 lines, 01:58:06 and 01:58:21) for 1 to
+  2 s each: an awning.
+- Roomscale (b234's fix, SH2-003): on again 2.1 s and 1.3 s after each of two traversals, the head at most 0 cm from the
+  room's centre point while on. Tefa's own word on it is still owed.
+- First start of the evening had no VR: the injector's log said XR_ERROR_FORM_FACTOR_UNAVAILABLE (no headset reachable at
+  that second). A restart through the launcher brought the session up.
+
+b236: a room needs a roof AND walls (4 level lines at head height, 12 m; 3 must meet something; a roof with open sides
+leaves the place as it was). The point under a roof 0.4 -> 0.2 (0.92 steps darker than the game's own room). 56 checks in
+`steadylight_test`, all 52 test programs pass `[compile-verified]`; not run.

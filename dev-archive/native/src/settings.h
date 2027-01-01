@@ -148,7 +148,9 @@ constexpr float STEADYLIGHT_EVERY_S = 1.0f;                 // steadylight (SH2-
 constexpr int STEADYLIGHT_MODE = 3;                        // steadylight: with no switch file. 0 off, 1 log, 2 hold at one point, 3 by place. 3 since 2027-01-01 (Tefa: "yes, for the light to stay dark inside and the brightness outside to not change"); NOT worn yet
 constexpr float STEADYLIGHT_POINT = 0.5f;                  // steadylight, mode 2: where between a volume's lowest and highest brightness the hold sits (0..1)
 constexpr float STEADYLIGHT_OUTSIDE = 1.0f;                // steadylight, mode 3, under the sky: the area's highest = where the street rests by itself (exposure 0.00129 = step 7.6 of 3..7.6) [measured 2026-12-05, n=1 place]
-constexpr float STEADYLIGHT_INSIDE = 0.4f;                 // steadylight, mode 3, under a roof: the game rests at 0 there (the room drawn 24 times brighter than the street). 0.4 = 1.84 steps darker than that in the mannequin house. A FIRST GUESS: Tefa's eyes decide
+constexpr float STEADYLIGHT_INSIDE = 0.2f;                 // steadylight, mode 3, under a roof: the game rests at 0 there (the room drawn 24 times brighter than the street). 0.4 on b235: Tefa "inside it was too dark now". 0.2 = 0.92 steps darker than the game's own in the mannequin house. Tefa's eyes decide
+constexpr double STEADYLIGHT_WALL_REACH_CM = 1200.0;       // steadyroof (b236): a level line looks this far for a wall (12 m: less than a street is wide)
+constexpr int STEADYLIGHT_WALLS_FROM = 3;                  // steadylight (b236): a roof is a room only with this many of the 4 level lines meeting a wall; on b235 a shop's awning read as a room twice in 20 s on the street
 constexpr float STEADYLIGHT_ROOF_EVERY_S = 0.2f;           // steadylight: the roof is asked this often (5 lines each time)
 constexpr double STEADYLIGHT_ROOF_REACH_CM = 3000.0;       // steadyroof: how far up a line looks for a roof (30 m)
 constexpr double STEADYLIGHT_ROOF_LEAN = 0.5;              // steadyroof: the four leaning lines go this far sideways for each unit up (27 degrees)
