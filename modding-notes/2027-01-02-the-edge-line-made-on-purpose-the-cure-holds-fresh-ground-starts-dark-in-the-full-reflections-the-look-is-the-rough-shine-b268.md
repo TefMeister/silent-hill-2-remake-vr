@@ -146,3 +146,16 @@ than a second sometimes 4 looks ok. off".
 - The street's brightness with the cure on "looks ok": THE TRIM IS NOT WANTED NOW (section 5's build job is parked, not dropped by him in
   so many words: ask again only if he brings the brightness up).
 - Then "off": the file holds 0 again (the old look) at his word.
+
+## 10. TEFA FLIPPED THE CURE LIVE FIVE TIMES (01:47 to 01:51) AND SEES NO DIFFERENCE
+
+Flips by the log: off 01:47:07, on 01:47:52, off 01:49:55, on 01:50:31, off 01:50:59. `[reported, Tefa, 2027-01-02]`: on a wall "i saw no
+change at all in the wall i was looking at"; after the flips on the street: "i can't tell the difference".
+- So to his eyes the line after a head turn is the same with the cure on and off, and the street's look is the same too (on 2027-01-01 he
+  called the cure-on street "flat, and too bright"; tonight "looks ok" and no difference: the 4 % is at the edge of what he sees).
+- My step-turn numbers say the slow bright line goes with the cure on. His eyes say the line he minds does not change. Both stand: THE LINE
+  HE MINDS IS NOT THE ONE THE FINER STORE CURES. It is the darker, fading one (section 9), there in both states (section 4: the dark
+  start is under the glow with the cure off too).
+- Where he stood at the last flip: James at -9077 47935 92; camera at -8971 47892 82, yaw 160 pitch 37. Measure THERE next, with a turn that moves
+  (sh2vr_turn.txt's sway) and for several seconds, not one step and half a second.
+- The file holds 0 (the old look) as he left it.
