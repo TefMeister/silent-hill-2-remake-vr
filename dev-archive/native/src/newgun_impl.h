@@ -86,8 +86,8 @@ constexpr int GUN_COUNT = (int)(sizeof(DEFS) / sizeof(DEFS[0]));
 struct Box { ue::Vec3 at; double yaw = 0; int count = 0; int index = 0; API::UObject* root = nullptr; gunparts::Built look; };
 struct Gun {
     const Def* def = nullptr;
-    API::UObject* actor = nullptr;      // ours (in hand, or kept hidden while away)
-    API::UObject* theirs = nullptr;     // the game's own gun ours stands in for (hidden meanwhile)
+    ue::Kept actor;                     // ours (in hand, or kept hidden while away); by its name, never a bare address (SH2-204)
+    ue::Kept theirs;                    // the game's own gun ours stands in for (hidden meanwhile)
     gunparts::Built look;               // the look's components (they die with the actor)
     std::string look_text;              // the parts text the look was built from
     int rounds = 0;                     // its rounds while it is away

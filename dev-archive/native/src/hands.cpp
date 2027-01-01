@@ -1,6 +1,8 @@
 // hands.cpp -- see hands.h. Function names of jbusfield's hands.lua / uevr_utils.lua kept in the comments.
 #include "hands.h"
 
+#include <type_traits>
+
 #include "animation.h"
 #include "fingers.h"
 #include "params.h"
@@ -11,7 +13,8 @@ namespace sh2vr::hands {
 
 namespace {
 Hand g_hands[2] = {Hand{LEFT}, Hand{RIGHT}};
-API::UObject* g_actor = nullptr;   // the actor our hand components live on (uevr_utils.spawn_actor)
+
+ue::Kept g_actor;   // the actor our hand components live on (uevr_utils.spawn_actor); by its name, never a bare address (SH2-204)
 API::UObject* g_pawn = nullptr;    // the pawn the hands were made for
 float g_since_try = settings::HANDS_RETRY_S;
 bool g_logged_wait = false;
@@ -182,6 +185,7 @@ void destroy() {   // destroyHands
         if (ue::alive(h.component)) ue::call(h.component, L"K2_DestroyComponent", {h.component});
         h.component = h.controller = nullptr;
     }
+    static_assert(std::is_same_v<decltype(g_actor), ue::Kept>);   // SH2-204: removed by its name, never by a bare address
     if (ue::alive(g_actor)) ue::destroy_actor(g_actor, "hands.cpp");
     g_actor = nullptr;
     g_pawn = nullptr;

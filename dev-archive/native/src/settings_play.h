@@ -61,6 +61,7 @@ constexpr const wchar_t* DOORPUSH_TUNE_FILE = L"sh2vr_doorpush.txt";   // "min p
 constexpr double DOORPUSH_MIN_CM_S = 15.0;       // slower = a resting hand: no push
 constexpr double DOORPUSH_JUMP_CM_S = 800.0;     // faster = a jump of the controller (recentre, teleport): ignored
 constexpr int DOORPUSH_LOG_MAX = 200;
+constexpr bool DOORPUSH_WEAPON = true;           // SH2-233: the held weapon pushes doors too (weaponline.h has its numbers)
 
 // ---- the weapon in James's own hand through a vault, squeeze, crawl or climb (moveweapon.cpp, SH2-097) ----
 constexpr bool MOVEWEAPON_ON = true;

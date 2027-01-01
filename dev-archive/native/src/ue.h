@@ -101,6 +101,16 @@ struct Held {
     void set(API::UObject* x);
     API::UObject* get() const;                      // null once it is gone or another one stands there
 };
+// 2027-01-01 (SH2-204, F-796): a Held that reads and writes like the plain address it replaces, so a module's kept actor
+// can never again be a stranger who moved into that address after a load: it reads as null once the object is gone OR
+// another one stands there. was_set() = something was put in and never taken out (whether or not it still lives).
+struct Kept {
+    Held h;
+    Kept& operator=(API::UObject* x) { h.set(alive(x) ? x : nullptr); return *this; }   // never the name of a dead one read
+    operator API::UObject*() const { return h.get(); }
+    API::UObject* get() const { return h.get(); }
+    bool was_set() const { return h.o != nullptr; }
+};
 API::FName name(std::wstring_view s);               // an FName from text
 std::wstring str(const API::FName& n);              // and back
 bool is_none(const API::FName& n);                  // the "None" name GetParentBone returns past the root

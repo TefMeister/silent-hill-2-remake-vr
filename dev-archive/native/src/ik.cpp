@@ -115,7 +115,7 @@ struct Solver {
 
 struct Rig {
     API::UObject* mesh = nullptr;      // meshList[1]
-    API::UObject* actor = nullptr;     // the actor of our own the mesh lives on
+    ue::Kept actor;                    // the actor of our own the mesh lives on; by its name, never a bare address (SH2-204)
     API::UObject* pawn = nullptr;
     API::UObject* animation_mesh = nullptr;
     Vec3 mesh_loc_off; Rot mesh_rot_off;
@@ -151,6 +151,7 @@ void destroy_rig(Rig* rig) {
     if (rig == nullptr) return;
     fingers::remove(rig->mesh);
     if (ue::alive(rig->mesh)) ue::call(rig->mesh, L"K2_DestroyComponent", {rig->mesh});
+    static_assert(std::is_same_v<decltype(rig->actor), ue::Kept>);   // SH2-204: removed by its name, never by a bare address
     if (ue::alive(rig->actor)) ue::destroy_actor(rig->actor, "ik.cpp");
     delete rig;
 }

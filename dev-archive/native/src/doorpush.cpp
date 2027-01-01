@@ -11,8 +11,10 @@
 
 #include "common.h"
 #include "controllers.h"
+#include "gun.h"
 #include "settings.h"
 #include "ue.h"
+#include "weaponline.h"
 
 namespace sh2vr::doorpush {
 
@@ -28,8 +30,13 @@ std::vector<Leaf> g_near;
 std::map<API::UObject*, std::pair<ue::Vec3, ue::Vec3>> g_bounds;   // per mesh, read once
 std::set<API::UObject*> g_no_bounds;                               // meshes without GetLocalBounds (said once each)
 std::map<std::pair<API::UObject*, int>, Contact> g_contact;        // (movement, hand) -> the touch in progress
-ue::Vec3 g_last[2];
-bool g_have_last[2] = {false, false};
+// 2027-01-01 (SH2-233): the pushing points: the two hands, then the held weapon's middle, tip and butt (weaponline.h)
+constexpr int HANDS = 2, POINTS = HANDS + weaponline::MOST;
+const char* const POINT_NAME[POINTS] = {"left hand", "right hand", "the weapon's middle", "the weapon's tip", "the weapon's butt"};
+ue::Vec3 g_last[POINTS];
+bool g_have_last[POINTS] = {};
+ue::Kept g_weapon;            // the weapon whose reach was last said
+int g_weapon_pushes = 0, g_swings_left = 0;
 float g_since_list = settings::DOORPUSH_LIST_S, g_since_file = settings::DOORPUSH_FILE_S;
 bool g_off = false;
 double g_min = settings::DOORPUSH_FORCE_MIN, g_per = settings::DOORPUSH_FORCE_PER_CM_S, g_max = settings::DOORPUSH_FORCE_MAX;
@@ -140,7 +147,7 @@ void touch(const Leaf& l, int hand, const ue::Vec3& p, const ue::Vec3& vel) {
     Contact& c = g_contact[{l.move, hand}];
     if (!inside) {
         if (c.in && say())
-            LOGI("%s doorpush: %s hand left %s after %d tick(s): door angle %.1f -> %.1f, force sum %.1f", TAG, hand == 0 ? "left" : "right",
+            LOGI("%s doorpush: %s left %s after %d tick(s): door angle %.1f -> %.1f, force sum %.1f", TAG, POINT_NAME[hand],
                  ue::name_of(l.mesh).c_str(), c.ticks, c.angle_in, angle_of(l.move), c.force_sum);
         c = Contact{};
         return;
@@ -149,7 +156,7 @@ void touch(const Leaf& l, int hand, const ue::Vec3& p, const ue::Vec3& vel) {
         c.in = true; c.angle_in = angle_of(l.move);
         bool frozen = false;
         ue::call_ret(l.move, L"IsDoorFrozen", {}, frozen);
-        if (say()) LOGI("%s doorpush: %s hand on %s (moved by %s), door angle %.1f%s", TAG, hand == 0 ? "left" : "right", ue::name_of(l.mesh).c_str(),
+        if (say()) LOGI("%s doorpush: %s on %s (moved by %s), door angle %.1f%s", TAG, POINT_NAME[hand], ue::name_of(l.mesh).c_str(),
                         ue::name_of(l.move).c_str(), c.angle_in, frozen ? ", FROZEN by the game (locked?): no push" : "");
     }
     bool frozen = false;
@@ -163,7 +170,48 @@ void touch(const Leaf& l, int hand, const ue::Vec3& p, const ue::Vec3& vel) {
     if (std::fabs(along) < settings::DOORPUSH_MIN_CM_S) return;
     const double mag = std::min(g_max, g_min + std::fabs(along) * g_per);
     const float force = (float)(along > 0 ? mag : -mag);
-    if (ue::call(l.move, L"AddPhysicForce", {force})) { ++c.ticks; c.force_sum += force; }
+    if (ue::call(l.move, L"AddPhysicForce", {force})) { ++c.ticks; c.force_sum += force; if (hand >= HANDS) ++g_weapon_pushes; }
+}
+
+// One pushing point of this frame: its speed from the frame before, then every near leaf asked.
+void point(int i, const ue::Vec3& p, float delta, bool weapon) {
+    const bool had = g_have_last[i];
+    const ue::Vec3 vel = had ? ue::Vec3{(p.x - g_last[i].x) / delta, (p.y - g_last[i].y) / delta, (p.z - g_last[i].z) / delta} : ue::Vec3{};
+    g_last[i] = p; g_have_last[i] = true;
+    if (!had || g_near.empty()) return;
+    const double speed = len(vel);
+    if (speed > settings::DOORPUSH_JUMP_CM_S) return;   // a jump (teleport, recentre), not a push
+    // a swung weapon is the melee's business (it breaks and hits through the game's own attack), never a door push
+    if (weapon && weaponline::swing(speed)) { ++g_swings_left; return; }
+    const ue::Vec3 v = speed < settings::DOORPUSH_MIN_CM_S ? ue::Vec3{} : vel;   // a resting point still marks the contact, pushes nothing
+    for (const Leaf& l : g_near)
+        if (ue::alive(l.move) && ue::alive(l.mesh)) touch(l, i, p, v);
+}
+
+// The held weapon (a gun or a melee weapon) as up to three more points, from the right hand through its middle.
+void weapon_points(const ue::Vec3& right_hand, bool have_hand, float delta) {
+    bool has[weaponline::MOST] = {};
+    weaponline::P out[weaponline::MOST];
+    API::UObject* w = have_hand ? gun::held() : nullptr;
+    API::UObject* mesh = w != nullptr ? gun::mesh(w) : nullptr;
+    API::UObject* lib = mesh != nullptr ? ue::cdo(L"Class /Script/Engine.KismetSystemLibrary") : nullptr;
+    ue::Vec3 mid, box;
+    float radius = 0.0f;
+    if (lib != nullptr && ue::call(lib, L"GetComponentBounds", {mesh, &mid, &box, &radius})) {
+        weaponline::points({right_hand.x, right_hand.y, right_hand.z}, {mid.x, mid.y, mid.z}, radius, out, has);
+        if (g_weapon.get() != w) {
+            g_weapon = w;
+            if (say()) LOGI("%s doorpush: the held %s pushes doors too: its middle %.0f cm from the right hand, the ball around it %.0f cm: %s", TAG, ue::name_of(w).c_str(), len(sub(mid, right_hand)), (double)radius,
+                            has[weaponline::BUTT] ? "middle, tip and butt" : has[weaponline::TIP] ? "middle and tip" : "the middle only");
+        }
+    } else if (w == nullptr && g_weapon.was_set()) {
+        if (say()) LOGI("%s doorpush: the weapon is put away: it made %d push(es); %d frame(s) of a swing were left to the melee", TAG, g_weapon_pushes, g_swings_left);
+        g_weapon = nullptr; g_weapon_pushes = g_swings_left = 0;
+    }
+    for (int k = 0; k < weaponline::MOST; ++k) {
+        if (!has[k]) { g_have_last[HANDS + k] = false; continue; }
+        point(HANDS + k, ue::Vec3{out[k].x, out[k].y, out[k].z}, delta, true);
+    }
 }
 } // namespace
 
@@ -177,25 +225,23 @@ void tick(float delta) {
     }
     const auto* vr = API::get()->param()->vr;
     API::UObject* pawn = API::get()->get_local_pawn(0);
-    if (g_off || vr == nullptr || !vr->is_hmd_active() || pawn == nullptr || delta <= 0.0f) { g_have_last[0] = g_have_last[1] = false; g_near.clear(); return; }
+    if (g_off || vr == nullptr || !vr->is_hmd_active() || pawn == nullptr || delta <= 0.0f) { for (bool& b : g_have_last) b = false; g_near.clear(); return; }
 
     g_since_list += delta;
     if (g_since_list >= settings::DOORPUSH_LIST_S) { g_since_list = 0.0f; list_near(pawn); }
 
-    for (int hand = 0; hand < 2; ++hand) {
+    ue::Vec3 right;
+    bool have_right = false;
+    for (int hand = 0; hand < HANDS; ++hand) {
         API::UObject* ctrl = controllers::find(hand == 0 ? controllers::LEFT : controllers::RIGHT);
         ue::Vec3 p;
         if (ctrl == nullptr || !ue::call_ret(ctrl, L"K2_GetComponentLocation", {}, p)) { g_have_last[hand] = false; continue; }
-        const bool had = g_have_last[hand];
-        const ue::Vec3 vel = had ? ue::Vec3{(p.x - g_last[hand].x) / delta, (p.y - g_last[hand].y) / delta, (p.z - g_last[hand].z) / delta} : ue::Vec3{};
-        g_last[hand] = p; g_have_last[hand] = true;
-        if (!had || g_near.empty()) continue;
-        const double speed = len(vel);
-        if (speed > settings::DOORPUSH_JUMP_CM_S) continue;   // a jump (teleport, recentre), not a push
-        const ue::Vec3 v = speed < settings::DOORPUSH_MIN_CM_S ? ue::Vec3{} : vel;   // a resting hand still marks the contact, pushes nothing
-        for (const Leaf& l : g_near)
-            if (ue::alive(l.move) && ue::alive(l.mesh)) touch(l, hand, p, v);
+        if (hand == 1) { right = p; have_right = true; }
+        point(hand, p, delta, false);
     }
+    // only with a door near (the list is made twice a second): the weapon's ball is not asked for on the open street
+    if (settings::DOORPUSH_WEAPON && !g_near.empty()) weapon_points(right, have_right, delta);
+    else for (int k = HANDS; k < POINTS; ++k) g_have_last[k] = false;
 }
 
 } // namespace sh2vr::doorpush

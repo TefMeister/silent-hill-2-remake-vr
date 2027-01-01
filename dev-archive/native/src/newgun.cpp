@@ -124,6 +124,8 @@ API::UObject** held_slot() { return ue::prop<API::UObject*>(manager(), L"Equippe
 // SH2-114 (F-555), the cause, 2026-12-25: when the GAME empties the hand (the save menu, a scene) it destroys the actor it finds in its
 // slot, and that is ours. A destroyed actor stays in memory for up to a minute: it still answers, but has no name, hangs on nothing
 // and none of its pieces is drawn. Kept "for the next draw" it came out as an invisible gun
+// SH2-204: what this module removes is kept by its name; a bare address here must not compile
+static_assert(std::is_same_v<decltype(Gun::actor), ue::Kept> && std::is_same_v<decltype(Gun::theirs), ue::Kept>);
 bool dead(API::UObject* a) {
     // asked from outside: the engine runs no function of a destroyed object, its own IsActorBeingDestroyed comes back "no" (b189, 3 of 3)
     return !ue::valid(a);
@@ -461,7 +463,7 @@ void away(Gun& g) {
 
 // every frame: the game took the slot back by itself (its own unequip, a weapon switch, a load)
 void watch(Gun& g) {
-    if (g.actor == nullptr) return;
+    if (!g.actor.was_set()) return;
     auto** slot = held_slot();
     if (ue::alive(g.actor) && slot != nullptr && *slot == g.actor) return;
     if (!g.was_in_hand) {
@@ -486,7 +488,7 @@ void fire(Gun& g) {
     if (!ue::alive(g.actor)) { LOGW("%s newgun: fire: no gun of ours", TAG); return; }
     using FireFn = bool (*)(API::UObject*, bool);
     const int before = ammo::rounds(g.actor);
-    auto fn = reinterpret_cast<FireFn>((*reinterpret_cast<void***>(g.actor))[settings::WEAPON_VSLOT_FIRE / sizeof(void*)]);
+    auto fn = reinterpret_cast<FireFn>((*reinterpret_cast<void***>(g.actor.get()))[settings::WEAPON_VSLOT_FIRE / sizeof(void*)]);
     const bool r = fn(g.actor, true);
     LOGI("%s newgun: fire: the weapon's own fire said %d; rounds %d -> %d", TAG, r ? 1 : 0, before, ammo::rounds(g.actor));
 }
