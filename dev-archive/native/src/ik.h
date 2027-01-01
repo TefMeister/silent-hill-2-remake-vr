@@ -24,5 +24,13 @@ void override_left_bone(bool on, const ue::Vec3& bone_ws, const ue::Quat& rot_ws
 // when the arm was not solved this tick (no arms yet, an animation plays). drawnpose.cpp, 2026-11-18.
 bool drawn(controllers::Side side, ue::Vec3& pos_ws, ue::Quat& rot_ws);
 bool hand_world(controllers::Side side, ue::Vec3& out);                             // the arm mesh's hand bone, world
+// evplink.cpp (2027-01-01, SH2-105): Enhanced VR Presence's shared half places a hand outright: its target place, and its
+// turn when has_turn (else the controller's own turn stays). Wins over every override above: the app, or the half's own
+// dock, holds the hand on a row of the gun.
+void override_evp(controllers::Side side, bool on, const ue::Vec3& effector_ws, bool has_turn, const ue::Quat& rot_ws);
+// the same hand SHIFTED and turned from where the controller has it (a hand coming onto a row); not while it is held
+void nudge_evp(controllers::Side side, bool on, const ue::Vec3& shift_ws, const ue::Quat& turn_ws);
+// where the LAST solve would have put the hand from the controller alone (no override, no smoothing): false = not solved
+bool natural(controllers::Side side, ue::Vec3& pos_ws, ue::Quat& rot_ws);
 
 } // namespace sh2vr::ik

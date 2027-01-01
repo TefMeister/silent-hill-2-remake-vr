@@ -144,6 +144,11 @@ float g_since_try = settings::HANDS_RETRY_S;
 // each hand as the solve placed it THIS tick (world): what the frame warp's made-up pictures must follow (drawnpose.cpp)
 struct Drawn { bool ok = false; Vec3 pos; Quat rot; };
 Drawn g_drawn[2];
+Drawn g_natural[2];                // the hand from the controller alone, before any override (evplink.cpp asks)
+struct EvpHold { bool on = false, has_turn = false; Vec3 pos; Quat rot; };
+EvpHold g_evp[2];                  // evplink.cpp: the shared half holds the hand on a row of the gun
+struct EvpNudge { bool on = false; Vec3 shift; Quat turn; };
+EvpNudge g_evp_nudge[2];           // ... or shifts it on its way onto one
 bool g_logged_wait = false;
 
 Transform identity() { return Transform{}; }
@@ -473,6 +478,9 @@ void solve_two_bone(Rig& rig, Solver& s) {
     const Transform c2w = comp_to_world(m);
     const Vec3 shoulder_ws = bone_loc(m, s.start_f, WS);
     Vec3 effector_ws = add(ctrl_pos_ws, rotate(s.hand_offset, ctrl_rot_ws));
+    const int evp_i = s.hand == controllers::RIGHT ? 1 : 0;
+    g_natural[evp_i] = {true, effector_ws, quat_from_euler(ctrl_rot_ws)};
+    const EvpHold evp = g_evp[evp_i];
     if (s.hand == controllers::LEFT && g_ov_on) { effector_ws = g_ov_pos; ctrl_rot_ws = g_ov_rot; }   // rack.cpp / twohand.cpp: the hand rides a gun part
     if (s.hand == controllers::RIGHT && g_ovr_on) {   // twohand.cpp: the right hand turns with the long gun, about the controller
         const Transform ct = comp_to_world(s.controller);
@@ -487,14 +495,23 @@ void solve_two_bone(Rig& rig, Solver& s) {
         ctrl_rot_ws = make_rot_from_xz(rotate_quat(Vec3{1, 0, 0}, g_ovf_q), rotate_quat(Vec3{0, 0, 1}, g_ovf_q));
     }
     // frontgrip.cpp: the hand bone straight onto the game's grip; the controller's real turn stays for the elbow below
-    const bool bone_direct = s.hand == controllers::LEFT && g_ovb_on;
+    const bool bone_direct = s.hand == controllers::LEFT && g_ovb_on && !evp.on;
     if (bone_direct) {
         effector_ws = g_ovb_pos;
         if (!ue::call_ret(s.controller, L"K2_GetComponentRotation", {}, ctrl_rot_ws)) return;
     }
     // smooth.cpp (2026-11-15): the right hand, so the arm and what it holds, steadier by what is held. Not while the
     // right hand rides the rifle locked in the left hand (rhbolt.cpp): it must stay on the rifle.
-    if (s.hand == controllers::RIGHT && !g_ovf_on) smooth::apply(s.controller, effector_ws, ctrl_rot_ws);
+    // evplink.cpp: Enhanced VR Presence's hold is the last word on where the hand goes; a nudge only shifts what stands
+    if (evp.on) {
+        effector_ws = evp.pos;
+        if (evp.has_turn) ctrl_rot_ws = make_rot_from_xz(rotate_quat(Vec3{1, 0, 0}, evp.rot), rotate_quat(Vec3{0, 0, 1}, evp.rot));
+    } else if (g_evp_nudge[evp_i].on && !bone_direct) {
+        effector_ws = add(effector_ws, g_evp_nudge[evp_i].shift);
+        const Quat q = quat_mul(g_evp_nudge[evp_i].turn, quat_from_euler(ctrl_rot_ws));
+        ctrl_rot_ws = make_rot_from_xz(rotate_quat(Vec3{1, 0, 0}, q), rotate_quat(Vec3{0, 0, 1}, q));
+    }
+    if (s.hand == controllers::RIGHT && !g_ovf_on && !evp.on) smooth::apply(s.controller, effector_ws, ctrl_rot_ws);
     const Rot ctrl_rot_cs = inverse_transform_rotation(c2w, ctrl_rot_ws);
     if (s.smoothing > 0) {
         const Vec3 off_cs = inverse_transform_direction(c2w, sub(effector_ws, shoulder_ws));
@@ -755,6 +772,7 @@ bool create(API::UObject* pawn) {
 void tick(float delta) {
     sleeve::tick(delta);
     g_drawn[0].ok = g_drawn[1].ok = false;   // set again by this tick's solve; an animation or no arms = not ours to follow
+    g_natural[0].ok = g_natural[1].ok = false;
     API::UObject* pawn = API::get()->get_local_pawn(0);
     if (g_rig != nullptr && (pawn != g_rig->pawn || !ue::alive(g_rig->mesh))) { LOGI("%s ik: the pawn or the arms went away, rebuilding", TAG); destroy(); }
     if (g_rig == nullptr) {
@@ -819,6 +837,15 @@ void override_left(bool on, const Vec3& effector_ws, const Rot& rot_ws) { g_ov_o
 void override_right_turn(bool on, const Quat& turn_ws) { g_ovr_on = on; g_ovr_q = turn_ws; }
 void override_right(bool on, const Vec3& effector_ws, const Quat& rot_ws) { g_ovf_on = on; g_ovf_pos = effector_ws; g_ovf_q = rot_ws; }
 void override_left_bone(bool on, const Vec3& bone_ws, const Quat& rot_ws) { g_ovb_on = on; g_ovb_pos = bone_ws; g_ovb_q = rot_ws; }
+
+void override_evp(controllers::Side side, bool on, const Vec3& effector_ws, bool has_turn, const Quat& rot_ws) { g_evp[side == controllers::RIGHT ? 1 : 0] = {on, has_turn, effector_ws, rot_ws}; }
+void nudge_evp(controllers::Side side, bool on, const Vec3& shift_ws, const Quat& turn_ws) { g_evp_nudge[side == controllers::RIGHT ? 1 : 0] = {on, shift_ws, turn_ws}; }
+bool natural(controllers::Side side, Vec3& pos_ws, Quat& rot_ws) {
+    const Drawn& d = g_natural[side == controllers::RIGHT ? 1 : 0];
+    if (!d.ok) return false;
+    pos_ws = d.pos; rot_ws = d.rot;
+    return true;
+}
 
 bool drawn(controllers::Side side, Vec3& pos_ws, Quat& rot_ws) {
     const Drawn& d = g_drawn[side == controllers::RIGHT ? 1 : 0];

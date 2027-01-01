@@ -10,13 +10,54 @@ constexpr const wchar_t* EVP_SAID_FILE = L"evp.json";         // written by the 
 constexpr const wchar_t* EVP_STATE_FILE = L"evp_state.json";  // written here
 constexpr const wchar_t* EVP_OFF_FILE = L"sh2vr_noevp.txt";   // in the profile: no link, no bridge, nothing started
 constexpr const char* EVP_GAME = "silent-hill-2";
-constexpr int EVP_POLL_MS = 50;                // evp.json looked at this often (the pace of the other games' parts)
-constexpr int EVP_STATE_EVERY = 5;             // evp_state.json written every 5th look (four times a second)
-constexpr unsigned long long EVP_STALE_MS = 2000;   // evp.json older than this = the app is gone
-constexpr float EVP_SAMPLE_S = 0.05f;          // the head and hands sampled on the game thread this often
-constexpr float EVP_GUN_S = 0.25f;             // the gun in hand asked of the game this often
-constexpr const char* EVP_GUN_WORDS[] = {"Pistol", "Shotgun", "Rifle"};   // in the weapon's class name: gun 1, 2, 3
-constexpr const char* EVP_GUN_NAMES[] = {"", "the pistol", "the shotgun", "the rifle"};
+// 2027-01-01: the pace, the freshness rule and the state file are the SHARED half's now (evphalf/evp_half.h's own table).
+constexpr const char* EVP_GAME_NAME = "Silent Hill 2";                  // as the app's GAME list shows it
+constexpr const char* EVP_GAME_PROGRAM = "SHProto-Win64-Shipping";      // the game's program, without .exe
+constexpr float EVP_GUN_S = 0.25f;             // which gun is in hand is asked of the game this often (its place: every tick)
+constexpr float EVP_SCALE_S = 1.0f;            // UEVR's world scale is asked this often
+constexpr double EVP_MAP_MIN_APART_M = 0.08;   // the map's turn is taken from the two controllers only while they are this far apart on the floor
+// The guns, in the order of their numbers from 1 (zones.json and tracks.json are keyed by that number; the pose files by
+// the name). A game gun is known by a word of its class name; a gun of ours (newgun.cpp) by its name there, asked first.
+struct EvpGun { const char* class_word; const char* ours; const char* name; };
+constexpr EvpGun EVP_GUNS[] = {
+    {"Pistol", "", "Handgun"}, {"Shotgun", "", "Shotgun"}, {"Rifle", "", "Hunting Rifle"},
+    {"", "revolver", "Revolver"}, {"", "sawnoff", "Sawn-off"}, {"", "tommy", "Tommy Gun"},
+};
+// The rows of each gun (the app's Grip zones tab): the row's key, the hand's spot word there (the pose files' names),
+// its name in the window, the part it RIDES ("" = the gun itself; a socket or bone of the game's gun mesh; "np:<name>" = a
+// named part of a gun of ours), its middle from there in the gun's own axes (metres: +x the gun's left, y up, z forward),
+// its size, its move and the move's title, and the hand (0 left, 1 right). First numbers: the app's zones.json lays
+// Tefa's over them. A part the gun does not have = the row sits at the gun's own origin (said once in the log).
+struct EvpRow { int gun; const char* row; const char* spot; const char* label; const char* part; double x, y, z, r; const char* move; const char* title; int side; };
+constexpr EvpRow EVP_ROWS[] = {
+    {1, "grip", "support grip", "Support grip", "Holder_L", 0.0, 0.0, 0.0, 0.08, "", "", 0},   // Holder_L: the game's own left-hand spot on the pistol (9.8 cm left, 8.9 under, read 2027-01-01)
+    {1, "slide", "slide", "Slide", "slide_joint", 0.0, 0.0, 0.0, 0.06, "slide-rack", "Slide rack", 0},
+    {1, "mag", "magazine", "Magazine", "magazine_joint", 0.0, 0.0, 0.0, 0.06, "mag-pull", "Magazine pull", 0},
+    {2, "front", "pump", "Pump", "Holder_L", 0.0, 0.0, 0.0, 0.09, "pump-rack", "Pump rack", 0},
+    {2, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0},
+    {3, "front", "front grip", "Front grip", "Holder_L", 0.0, 0.0, 0.0, 0.09, "", "", 0},
+    {3, "bolt", "bolt", "Bolt", "bone_lock", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 1},
+    {3, "port", "loading port", "Loading port", "FX_Chamber", 0.0, 0.0, 0.0, 0.07, "", "", 0},
+    {4, "grip", "support grip", "Support grip", "Holder_L", 0.0, 0.0, 0.0, 0.08, "", "", 0},
+    {4, "drum", "cylinder", "Cylinder", "np:drum", 0.0, 0.0, 0.0, 0.06, "drum-swing", "Cylinder swing", 0},
+    {5, "front", "fore-end", "Fore-end", "np:foreend", 0.0, 0.0, 0.0, 0.09, "", "", 0},
+    {5, "lever", "lever", "Lever", "np:lever", 0.0, 0.0, 0.0, 0.07, "lever-rack", "Lever", 0},
+    {5, "port", "loading gate", "Loading gate", "np:gate", 0.0, 0.0, 0.0, 0.06, "", "", 0},
+    {6, "front", "foregrip", "Foregrip", "np:foregrip", 0.0, 0.0, 0.0, 0.08, "", "", 0},
+    {6, "bolt", "bolt", "Bolt", "np:bolt", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 0},
+    {6, "mag", "magazine", "Magazine", "np:mag", 0.0, 0.0, 0.0, 0.07, "mag-pull", "Magazine pull", 0},
+};
+// the rows the game's OWN hand code docks a hand on (rack.cpp, reload.cpp, twohand.cpp + frontgrip.cpp, rhbolt.cpp)
+constexpr const char* EVP_ROW_SLIDE = "slide";
+constexpr const char* EVP_ROW_MAG = "mag";
+constexpr const char* EVP_ROW_FRONT = "front";
+constexpr const char* EVP_ROW_BOLT = "bolt";
+constexpr const wchar_t* EVP_PROBE_SOCKETS[] = {L"slide_joint", L"magazine_joint", L"FX_muzzle", L"Holder_L", L"bone_forearm", L"bone_lock", L"bone_bolt", L"FX_shell",
+                                                L"bone_shell", L"FX_Chamber", L"FX_chamber", L"bone_trigger", L"bone_hammer", L"bone_stock", L"bone_barrel", L"bone_root"};   // written to the log once per gun: where each is, in the gun's axes
+// the finger joints, in the app's order (Index 1-3, Middle, Ring, Pinky, Thumb); the bone is <finger>_0<n>_<l|r>_bn
+constexpr const char* EVP_FINGERS[] = {"index", "middle", "ring", "pinky", "thumb"};
+constexpr double EVP_OURS_PULL_CM = 4.0;             // a part of a gun of ours pulled by the app goes back this far at the end of its move
+constexpr const char* EVP_PULL_WORD = "slide_joint";   // the one game part the app's pull can show: the pistol's slide, open past half (the game draws it in two places only)
 
 // ---- the fly camera's hold (flyhold.cpp) ----
 constexpr float FLY_LOG_S = 1.0f;             // while flying: one measuring line this often

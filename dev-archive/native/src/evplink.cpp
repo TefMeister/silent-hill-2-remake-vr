@@ -1,175 +1,185 @@
-// evplink.cpp -- see evplink.h.
+// evplink.cpp -- see evplink.h. Since 2027-01-01 the link itself is the SHARED half (evphalf/evp_half.h); this file is
+// the class the half asks, the map from the game's world to the half's room, and the two calls a frame.
 #include "evplink.h"
 
 #include <windows.h>
 
-#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
-#include <mutex>
 #include <string>
-#include <thread>
 
 extern "C" {
 #include "gamebridge/bridge.h"
 }
 
 #include "common.h"
+#include "evpgame.h"
+#include "flyhold.h"
 #include "gun.h"
 #include "ik.h"
+#include "input.h"
 #include "keyfile.h"
 #include "settings_evp.h"
 #include "ue.h"
 
 namespace sh2vr::evplink {
 
+using evpgame::GunNow;
+using ue::Quat;
+using ue::Vec3;
+
 namespace {
 
-constexpr size_t FILE_MAX = 64u * 1024u;
-
-struct Pose { float p[3] = {0, 0, 0}; float q[4] = {0, 0, 0, 1}; bool ok = false; };
-struct Snapshot { Pose head, left, right; int gun = 0; bool play = false, hands = false; };
-
-std::mutex g_lock;                 // guards g_snap and g_tabs
-Snapshot g_snap;
-std::string g_tabs = "\"freeze\"";   // Hand Freeze is an OpenXR layer: it needs nothing from the game
-std::atomic<bool> g_on{false}, g_app{false}, g_fly{false};
-std::atomic<unsigned> g_states{0};         // state files written so far
+unsigned g_caps = evph::CapFreeze | evph::CapZones | evph::CapPoses;   // Hand Freeze is an OpenXR layer: it needs nothing from the game
+bool g_on = false;
 // what the bridge shows (the pipe thread reads them in place)
-int32_t g_var_on = 0, g_var_app = 0, g_var_fly = 0, g_var_gun = 0, g_var_states = 0;
-char g_text[160] = "not started";
+int32_t g_var_on = 0, g_var_app = 0, g_var_fly = 0, g_var_gun = 0, g_var_states = 0, g_var_rows = 0, g_var_fingers = 0;
+float g_var_depth = 0.0f;
+char g_text[160] = "not started", g_hands[200] = "";
+bool g_app_was = false;
+unsigned g_gun_logged = ~0u;
+std::string g_spot_logged[2];
+double g_off[2] = {-1.0, -1.0};   // each held hand's distance from its hold after the last solve (the state file's held_off_cm)
 
-float g_sample_in = 0.0f, g_gun_in = 0.0f;
-int g_gun = 0;
-bool g_app_was = false, g_fly_was = false;
-int g_gun_logged = -1;
+// ---- the map: the game's world -> the half's room ----------------------------------------------------------------------
+// The room is the world turned about the up axis and shifted, so that the two controllers stand where the headset
+// runtime has them. Nothing but gravity and two points is assumed (no controller turn, whose meaning differs between
+// the runtime's poses and the engine's components). No headset: the world about James, unturned.
+struct Map {
+    double c = 1.0, s = 0.0;        // the turn about the room's +Y
+    Vec3 o_world;                   // this world place (cm) ...
+    evph::Vec3 o_room;              // ... is this room place (m)
+    double cm = 100.0;
+} g_map;
 
-std::wstring data_dir() {   // <the game program's folder>\evp\ , made when missing
-    wchar_t exe[MAX_PATH];
-    const DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
-    std::wstring dir(exe, n);
-    dir = dir.substr(0, dir.find_last_of(L"\\/") + 1) + settings::EVP_FOLDER + L"\\";
-    CreateDirectoryW(dir.c_str(), nullptr);   // already there is fine
-    return dir;
+evph::Vec3 axes(const Vec3& v) { return {v.y, v.z, -v.x}; }   // world (X forward, Y right, Z up) -> room (x right, y up, -z forward)
+evph::Vec3 turned(const evph::Vec3& v) { return {v.x * g_map.c + v.z * g_map.s, v.y, -v.x * g_map.s + v.z * g_map.c}; }
+evph::Vec3 dir_room(const Vec3& v) { return turned(axes(v)); }
+evph::Vec3 point_room(const Vec3& p) {
+    const evph::Vec3 d = dir_room(Vec3{p.x - g_map.o_world.x, p.y - g_map.o_world.y, p.z - g_map.o_world.z});
+    return {g_map.o_room.x + d.x / g_map.cm, g_map.o_room.y + d.y / g_map.cm, g_map.o_room.z + d.z / g_map.cm};
 }
 
-void write_whole(const std::wstring& file, const std::string& text) {
-    const std::wstring tmp = file + L".game.tmp";
-    FILE* f = nullptr;
-    if (_wfopen_s(&f, tmp.c_str(), L"wb") != 0 || f == nullptr) return;
-    std::fwrite(text.data(), 1, text.size(), f);
-    std::fclose(f);
-    MoveFileExW(tmp.c_str(), file.c_str(), MOVEFILE_REPLACE_EXISTING);
-}
-
-// the file's age in ms (~0 when missing) and its text
-unsigned long long read_said(const std::wstring& file, std::string& out) {
-    WIN32_FILE_ATTRIBUTE_DATA fa;
-    if (!GetFileAttributesExW(file.c_str(), GetFileExInfoStandard, &fa)) return ~0ull;
-    FILETIME now_ft;
-    GetSystemTimeAsFileTime(&now_ft);
-    const unsigned long long now = ((unsigned long long)now_ft.dwHighDateTime << 32) | now_ft.dwLowDateTime;
-    const unsigned long long wrote = ((unsigned long long)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
-    out.clear();
-    HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
-    if (h != INVALID_HANDLE_VALUE) {   // the app rewrites it in place: share everything, so neither side is ever refused
-        char buf[4096];
-        DWORD got = 0;
-        while (ReadFile(h, buf, sizeof buf, &got, nullptr) && got > 0 && out.size() < FILE_MAX) out.append(buf, got);
-        CloseHandle(h);
-    }
-    return now > wrote ? (now - wrote) / 10000ull : 0ull;
-}
-
-bool find_bool(const std::string& s, const char* key, bool& out) {   // "key": true / false in a flat JSON object
-    const std::string want = std::string("\"") + key + "\"";
-    const size_t at = s.find(want);
-    if (at == std::string::npos) return false;
-    size_t i = s.find(':', at + want.size());
-    if (i == std::string::npos) return false;
-    ++i;
-    while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) ++i;
-    if (s.compare(i, 4, "true") == 0) { out = true; return true; }
-    if (s.compare(i, 5, "false") == 0) { out = false; return true; }
-    return false;
-}
-
-std::string seven(const char* key, const Pose& p) {
-    char s[200];
-    std::snprintf(s, sizeof s, "\"%s\":[%.4f,%.4f,%.4f,%.5f,%.5f,%.5f,%.5f],", key, p.p[0], p.p[1], p.p[2], p.q[0], p.q[1], p.q[2], p.q[3]);
-    return s;
-}
-
-void write_state(const std::wstring& file, bool fly_now) {
-    Snapshot s;
-    std::string tabs;
-    { std::lock_guard<std::mutex> g(g_lock); s = g_snap; tabs = g_tabs; }
-    char head[500];
-    std::snprintf(head, sizeof head,
-                  "{\"game\":\"%s\",\"tabs\":[%s],\"gun\":%d,\"gunname\":\"%s\",\"play\":%s,"
-                  "\"puppet\":false,\"fly\":%s,\"hands\":%s,\"lg\":false,\"step\":0,\"steps\":0,\"mag\":0,\"zone\":\"\",",
-                  settings::EVP_GAME, tabs.c_str(), s.gun, settings::EVP_GUN_NAMES[s.gun], s.play ? "true" : "false", fly_now ? "true" : "false", s.hands ? "true" : "false");
-    // THE PLACES, in the ROOM (UEVR's tracking space = the headset runtime's own: metres, +Y up): the app maps its
-    // world to the room from cam_w against hmd_room; both the same head = the map is the room. The gun hangs on the
-    // right hand, so the right controller is the weapon's place for now.
-    std::string places;
-    if (s.head.ok) places += seven("cam_w", s.head) + seven("hmd_room", s.head);
-    if (s.right.ok) places += seven("gun_w", s.right) + seven("rhand_w", s.right);
-    if (s.left.ok) places += seven("lhand_w", s.left);
-    write_whole(file, std::string(head) + places + "\"zones\":[]}\n");
-    g_states.fetch_add(1);
-}
-
-void file_thread() {
-    const std::wstring dir = data_dir(), said = dir + settings::EVP_SAID_FILE, state = dir + settings::EVP_STATE_FILE;
-    std::string text;
-    for (unsigned long long look = 0;; ++look) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(settings::EVP_POLL_MS));
-        const unsigned long long age = read_said(said, text);
-        const bool app = age <= settings::EVP_STALE_MS;
-        // the app rewrites the file in place: a look that catches it empty must not read as "fly off" for 50 ms
-        bool f = g_fly.load();
-        if (app) find_bool(text, "fly", f);
-        const bool fly_now = app && f;
-        g_app = app; g_fly = fly_now;
-        if (app && look % settings::EVP_STATE_EVERY == 0) write_state(state, fly_now);
-        std::snprintf(g_text, sizeof g_text, "evp.json %s, fly %s, %u state files written",
-                      age == ~0ull ? "not there" : app ? "fresh (the app is there)" : "old (the app is gone)", fly_now ? "on" : "off", g_states.load());
-    }
-}
-
-Pose pose_of(bool grip, UEVR_TrackedDeviceIndex index) {
-    Pose out;
+void map_tick(double cm) {
+    g_map.cm = cm;
     const auto* vr = API::get()->param()->vr;
-    if (vr == nullptr) return out;
-    UEVR_Vector3f p{};
-    UEVR_Quaternionf q{0, 0, 0, 1};
-    if (grip) vr->get_grip_pose(index, &p, &q); else vr->get_pose(index, &p, &q);
-    out.p[0] = p.x; out.p[1] = p.y; out.p[2] = p.z;
+    Vec3 lw, rw; ue::Rot lr, rr;
+    if (vr != nullptr && vr->is_hmd_active() && gun::controller(controllers::LEFT, lw, lr) && gun::controller(controllers::RIGHT, rw, rr)) {
+        UEVR_Vector3f lp{}, rp{};
+        UEVR_Quaternionf q{0, 0, 0, 1};
+        vr->get_grip_pose(API::VR::get_left_controller_index(), &lp, &q);
+        vr->get_grip_pose(API::VR::get_right_controller_index(), &rp, &q);
+        const evph::Vec3 a = axes(Vec3{lw.x - rw.x, lw.y - rw.y, lw.z - rw.z});
+        const double bx = lp.x - rp.x, bz = lp.z - rp.z;
+        const bool finite = std::isfinite(bx) && std::isfinite(bz) && std::isfinite(rp.y);
+        if (finite && std::hypot(a.x, a.z) / cm >= settings::EVP_MAP_MIN_APART_M && std::hypot(bx, bz) >= settings::EVP_MAP_MIN_APART_M) {
+            const double turn = std::atan2(bx, bz) - std::atan2(a.x, a.z);
+            g_map.c = std::cos(turn); g_map.s = std::sin(turn);
+        }
+        if (finite) { g_map.o_world = rw; g_map.o_room = {rp.x, rp.y, rp.z}; return; }
+    }
+    Vec3 at;
+    if (API::UObject* pawn = gun::pawn(); pawn != nullptr && ue::call_ret(pawn, L"K2_GetActorLocation", {}, at)) { g_map.o_world = at; g_map.o_room = {}; }
+}
+
+// a turn from three axes (x, y, z as columns, right-handed)
+void quat_of_axes(const evph::Vec3& x, const evph::Vec3& y, const evph::Vec3& z, double q[4]) {
+    const double m00 = x.x, m10 = x.y, m20 = x.z, m01 = y.x, m11 = y.y, m21 = y.z, m02 = z.x, m12 = z.y, m22 = z.z;
+    const double tr = m00 + m11 + m22;
+    if (tr > 0) { const double s = std::sqrt(tr + 1.0) * 2; q[3] = 0.25 * s; q[0] = (m21 - m12) / s; q[1] = (m02 - m20) / s; q[2] = (m10 - m01) / s; }
+    else if (m00 > m11 && m00 > m22) { const double s = std::sqrt(1.0 + m00 - m11 - m22) * 2; q[3] = (m21 - m12) / s; q[0] = 0.25 * s; q[1] = (m01 + m10) / s; q[2] = (m02 + m20) / s; }
+    else if (m11 > m22) { const double s = std::sqrt(1.0 + m11 - m00 - m22) * 2; q[3] = (m02 - m20) / s; q[0] = (m01 + m10) / s; q[1] = 0.25 * s; q[2] = (m12 + m21) / s; }
+    else { const double s = std::sqrt(1.0 + m22 - m00 - m11) * 2; q[3] = (m10 - m01) / s; q[0] = (m02 + m20) / s; q[1] = (m12 + m21) / s; q[2] = 0.25 * s; }
+}
+
+evph::Pose pose_of(const UEVR_Vector3f& p, const UEVR_Quaternionf& q) {
+    evph::Pose out;
+    out.p = {p.x, p.y, p.z};
     out.q[0] = q.x; out.q[1] = q.y; out.q[2] = q.z; out.q[3] = q.w;
-    out.ok = true;
-    for (float v : out.p) if (!std::isfinite(v)) out.ok = false;   // a pose that is not a number would make the state file unreadable
-    for (float v : out.q) if (!std::isfinite(v)) out.ok = false;
+    out.ok = std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z) && std::isfinite(q.x) && std::isfinite(q.y) && std::isfinite(q.z) && std::isfinite(q.w);
     return out;
 }
 
-int gun_number() {   // 0 none (or a melee weapon), 1 pistol, 2 shotgun, 3 rifle: by the weapon's class name
-    API::UObject* w = gun::equipped();
-    if (w == nullptr) return 0;
-    const std::string cls = ue::name_of((API::UObject*)w->get_class());
-    for (int i = 0; i < 3; ++i) if (cls.find(settings::EVP_GUN_WORDS[i]) != std::string::npos) return i + 1;
-    return 0;
+std::string folder_utf8() {   // <the game program's folder>\evp
+    wchar_t exe[MAX_PATH];
+    const DWORD n = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    std::wstring dir(exe, n);
+    dir = dir.substr(0, dir.find_last_of(L"\\/") + 1) + settings::EVP_FOLDER;
+    return narrow(dir);
+}
+
+// ---- the class the shared half asks -----------------------------------------------------------------------------------
+class Sh2Game final : public evph::Game {
+public:
+    const char* Id() const override { return settings::EVP_GAME; }
+    const char* Engine() const override { return "Unreal Engine 5 (a UEVR plugin)"; }
+    unsigned Caps() const override { return g_caps; }
+
+    bool Head(evph::Pose* kept, evph::Pose* real) override {
+        const auto* vr = API::get()->param()->vr;
+        if (vr == nullptr || !vr->is_hmd_active()) return false;
+        UEVR_Vector3f p{};
+        UEVR_Quaternionf q{0, 0, 0, 1};
+        if (flyhold::head_room(p, q)) *kept = pose_of(p, q);
+        vr->get_pose(vr->get_hmd_index(), &p, &q);
+        *real = pose_of(p, q);
+        return true;
+    }
+    bool Gun(unsigned* number, std::string* name, evph::Pose* room) override {
+        const GunNow& g = evpgame::gun();
+        if (g.number == 0) return false;
+        *number = g.number;
+        *name = g.name;
+        if (g.placed) {
+            room->p = point_room(g.at);
+            quat_of_axes(dir_room(g.left), dir_room(g.up), dir_room(g.fwd), room->q);
+            room->ok = true;
+        }
+        return true;
+    }
+    bool Hand(int side, evph::Pose* room) override {
+        Vec3 p; Quat q;
+        if (!evpgame::hand_natural(side, p, q)) return false;
+        *room = evpgame::to_room(p, q);
+        return true;
+    }
+    void Zones(std::vector<evph::ZoneDef>* out) override { evpgame::gun_rows(out); }
+    bool Part(const std::string& part, evph::Pose* in_gun, double* pulled) override { return evpgame::gun_part(part, in_gun, pulled); }
+    bool Docked(int side, std::string* row) override { return evpgame::gun_docked(side, row); }
+    double Trigger(int side) override { return (side == evph::Right ? input::right_trigger() : input::left_trigger()) ? 1.0 : 0.0; }
+    bool GripHeld(int side) override { return input::grip(side == evph::Right); }
+
+    void HoldHand(int side, const evph::Hold* hold) override { evpgame::hand_hold(side, hold); }
+    void NudgeHand(int side, const evph::Hold* shift) override { evpgame::hand_nudge(side, shift); }
+    void PullPart(const std::string& part, bool on, double pulled) override { evpgame::gun_pull(part, on, pulled); }
+    bool Fingers(int side, double out[45]) override { return evpgame::fingers_read(side, out); }
+    void SetFingers(int side, const double* a45, const bool* has15) override { evpgame::fingers_set(side, a45, has15); }
+    std::string MoreState() override {
+        char s[120];
+        std::snprintf(s, sizeof s, "\"play\":%s,\"held_off_cm\":[%.2f,%.2f],\"right_not_placed\":%s,", gun::pawn() != nullptr ? "true" : "false", g_off[0], g_off[1], evpgame::right_hold_refused() ? "true" : "false");
+        return s;
+    }
+    void Log(const std::string& line) override { LOGI("%s evp: %s", TAG, line.c_str()); }
+};
+
+Sh2Game g_game;
+evph::Half g_half(g_game);
+
+double seconds_now() {
+    using clock = std::chrono::steady_clock;
+    static const clock::time_point first = clock::now();
+    return std::chrono::duration<double>(clock::now() - first).count();
 }
 
 } // namespace
 
-bool on() { return g_on.load(); }
-bool app_there() { return g_app.load(); }
-bool fly() { return g_fly.load(); }
+bool on() { return g_on; }
+bool app_there() { return g_on && g_half.AppHere(); }
+bool fly() { return g_on && g_half.Fly(); }
 void add_tab(const char* key) {
-    std::lock_guard<std::mutex> g(g_lock);
-    g_tabs += std::string(",\"") + key + "\"";
+    const std::string k = key;
+    g_caps |= k == "game" ? evph::CapGame : k == "holsters" ? evph::CapHolsters : k == "timings" ? evph::CapTimings : k == "weapon" ? evph::CapWeapon : 0u;
 }
 
 void start() {
@@ -181,42 +191,58 @@ void start() {
     bridge_var("evp.on", BRIDGE_I32, &g_var_on, 0, "1 = the link to Enhanced VR Presence runs (evp\\evp.json in, evp_state.json out)");
     bridge_var("evp.app", BRIDGE_I32, &g_var_app, 0, "1 = the app is there (its evp.json is fresh)");
     bridge_var("evp.fly", BRIDGE_I32, &g_var_fly, 0, "1 = the app says the camera flies");
-    bridge_var("evp.gun", BRIDGE_I32, &g_var_gun, 0, "the gun in hand as the app is told: 0 none, 1 pistol, 2 shotgun, 3 rifle");
+    bridge_var("evp.gun", BRIDGE_I32, &g_var_gun, 0, "the gun in hand as the app is told: 0 none, 1 handgun, 2 shotgun, 3 rifle, 4 revolver, 5 sawn-off, 6 tommy gun");
     bridge_var("evp.states", BRIDGE_I32, &g_var_states, 0, "state files written since the game started (none while the app is closed)");
+    bridge_var("evp.rows", BRIDGE_I32, &g_var_rows, 0, "the grip zone rows of the gun in hand");
+    bridge_var("evp.fingers", BRIDGE_I32, &g_var_fingers, 0, "finger joints written from a pose file in the last tick (0 = the game's own fingers)");
+    bridge_var("evp.depth", BRIDGE_F32, &g_var_depth, 0, "the left hand coming onto a row: 0 at the zone's edge .. 1 at its middle");
     bridge_var_str("evp.text", g_text, sizeof g_text, 0, "the link as last seen");
-    std::thread(file_thread).detach();
-    LOGI("%s evp: the link is started: the folder `evp` beside the game's program, evp.json read every %d ms, evp_state.json written only while the app is there", TAG, settings::EVP_POLL_MS);
+    bridge_var_str("evp.hands", g_hands, sizeof g_hands, 0, "each hand's spot on the gun and the pose file it took");
+    g_half.SetFolder(folder_utf8());
+    const bool told = g_half.Announce(settings::EVP_GAME_NAME, settings::EVP_GAME_PROGRAM, (long)GetCurrentProcessId());
+    g_half.UseDock(true);   // a hand inside a row with its grip held is ON the row, where the game's own hand code has no say
+    LOGI("%s evp: the link is started on the SHARED half: the folder `evp` beside the game's program; the app %s told this game runs; its own dock is on (LG in a row holds the hand there)",
+         TAG, told ? "is" : "could NOT be");
 }
 
 void tick(float delta) {
-    if (!g_on.load()) return;
-    const bool app = g_app.load(), fly_now = g_fly.load();
-    g_var_app = app ? 1 : 0; g_var_fly = fly_now ? 1 : 0; g_var_states = (int32_t)g_states.load();
-    if (app != g_app_was) { g_app_was = app; LOGI("%s evp: Enhanced VR Presence %s", TAG, app ? "is THERE (its evp.json is fresh): the state file is written" : "is gone: nothing is written"); }
-    if (fly_now != g_fly_was) { g_fly_was = fly_now; LOGI("%s evp: the app says fly %s (not acted on in this build)", TAG, fly_now ? "ON" : "off"); }
-    if (!app) return;   // nobody reads it: ask the game nothing
+    if (!g_on) return;
+    const GunNow& g = evpgame::gun_tick(delta);
+    map_tick(g.cm);
+    g_half.Tick(seconds_now());
 
-    g_gun_in -= delta;
-    if (g_gun_in <= 0.0f) {
-        g_gun_in = settings::EVP_GUN_S;
-        g_gun = gun_number();
-        g_var_gun = g_gun;
-        if (g_gun != g_gun_logged) { g_gun_logged = g_gun; LOGI("%s evp: the gun in hand for the app: %d (%s)", TAG, g_gun, g_gun == 0 ? "none" : settings::EVP_GUN_NAMES[g_gun]); }
+    const bool app = g_half.AppHere();
+    g_var_app = app ? 1 : 0; g_var_fly = g_half.Fly() ? 1 : 0; g_var_states = g_half.StateWrites();
+    g_var_gun = (int32_t)g.number; g_var_rows = (int32_t)g_half.Zones().size();
+    g_var_depth = (float)g_half.Hand(evph::Left).depth;
+    if (app != g_app_was) { g_app_was = app; LOGI("%s evp: Enhanced VR Presence %s", TAG, app ? "is THERE (its evp.json is fresh): the state file is written" : "is gone: nothing is written"); }
+    if (g.number != g_gun_logged) { g_gun_logged = g.number; LOGI("%s evp: the gun in hand: %u (%s), %d rows", TAG, g.number, g.number == 0 ? "none" : g.name, (int)g_half.Zones().size()); }
+    for (int side = 0; side < 2; ++side) {
+        const std::string now = g_half.Spot(side) + " / " + g_half.PoseTaken(side);
+        if (now == g_spot_logged[side]) continue;
+        g_spot_logged[side] = now;
+        LOGI("%s evp: the %s hand's spot: %s; pose file: %s", TAG, side == evph::Left ? "left" : "right", g_half.Spot(side).c_str(), g_half.PoseTaken(side).empty() ? "none (the game's own fingers)" : g_half.PoseTaken(side).c_str());
     }
-    g_sample_in -= delta;
-    if (g_sample_in > 0.0f) return;
-    g_sample_in = settings::EVP_SAMPLE_S;
-    Snapshot s;
-    s.gun = g_gun;
-    s.play = gun::pawn() != nullptr;
-    s.hands = ik::exists();
-    if (gun::hmd_active()) {
-        s.head = pose_of(false, API::VR::get_hmd_index());
-        s.left = pose_of(true, API::VR::get_left_controller_index());
-        s.right = pose_of(true, API::VR::get_right_controller_index());
-    }
-    std::lock_guard<std::mutex> g(g_lock);
-    g_snap = s;
+    std::snprintf(g_text, sizeof g_text, "the app is %s, fly %s, gun %u, %d rows, %d state files written", app ? "there" : "not there", g_half.Fly() ? "on" : "off", g.number, (int)g_half.Zones().size(), g_half.StateWrites());
+    std::snprintf(g_hands, sizeof g_hands, "left: %s / %s; right: %s / %s", g_half.Spot(evph::Left).c_str(), g_half.PoseTaken(evph::Left).c_str(), g_half.Spot(evph::Right).c_str(), g_half.PoseTaken(evph::Right).c_str());
+}
+
+void late() {
+    if (!g_on) return;
+    evpgame::hands_late();
+    for (int side = 0; side < 2; ++side) g_off[side] = evpgame::held_off_cm(side);
+    g_var_fingers = evpgame::fingers_written();
 }
 
 } // namespace sh2vr::evplink
+
+namespace sh2vr::evpgame {
+evph::Pose to_room(const ue::Vec3& pos_ws, const ue::Quat& rot_ws) {
+    evph::Pose out;
+    out.p = evplink::point_room(pos_ws);
+    // the turn's own three axes carried over: the engine's X forward / Y right / Z up are the room's -z / x / y
+    evplink::quat_of_axes(evplink::dir_room(qrot(rot_ws, ue::Vec3{0, 1, 0})), evplink::dir_room(qrot(rot_ws, ue::Vec3{0, 0, 1})), evplink::dir_room(qrot(rot_ws, ue::Vec3{-1, 0, 0})), out.q);
+    out.ok = true;
+    return out;
+}
+} // namespace sh2vr::evpgame

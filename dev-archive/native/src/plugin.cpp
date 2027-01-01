@@ -184,6 +184,7 @@ public:
         { selfprof::Scope sp_(selfprof::DECALS); decalhide::tick(delta); }   // 2026-12-10 (SH2-049): decals nobody can see are not drawn (dev only: no file, nothing)
         { selfprof::Scope sp_(selfprof::RELOAD); reload::tick(delta); revolver::tick(delta); sawnoff::tick(delta); tommy::tick(delta); ammo::tick(delta); }   // 2026-12-22 (SH2-107): the stand-in revolver's rounds by hand
         { selfprof::Scope sp_(selfprof::RACK); rack::tick(delta); }       // sets the left-hand override the IK solve reads
+        { selfprof::Scope sp_(selfprof::BRIDGE); evplink::tick(delta); }   // 2027-01-01 (SH2-105): Enhanced VR Presence's shared half: after the game's own docks, before the arm solve that reads its hold
         { selfprof::Scope sp_(selfprof::IK); smooth::tick(delta); arms::tick(delta); ik::tick(delta); }   // 2026-11-15: weapon smoothing, read inside the arm solve
         { selfprof::Scope sp_(selfprof::HANDS); hands::tick(delta); }
         { selfprof::Scope sp_(selfprof::HANDS); doorpush::tick(delta); }   // 2026-12-20 (SH2-085): a hand on a door leaf pushes that leaf
@@ -191,7 +192,7 @@ public:
         { selfprof::Scope sp_(selfprof::FRONTGRIP); frontgrip::tick(); }       // 2026-11-05: after the pack's finger poses: the left fingers in the game's grip on a long gun's front
         { selfprof::Scope sp_(selfprof::GHOSTHAND); ghosthand::tick(); }       // after the solves: the hands where they are drawn
         { selfprof::Scope sp_(selfprof::BRIDGE); bridge::send_grips(delta); }   // 2026-10-31 evening: the real grips to the pack's shotgun / rifle reloads and pump / bolt
-        evplink::tick(delta);   // 2026-12-22 (SH2-105): the head, hands and gun for the app, only while the app is there
+        { selfprof::Scope sp_(selfprof::BRIDGE); evplink::late(); }   // 2027-01-01 (SH2-105): a pose file's fingers, after every finger pose of the game's own
         input::end_tick();
         heartbeat(delta);
     }

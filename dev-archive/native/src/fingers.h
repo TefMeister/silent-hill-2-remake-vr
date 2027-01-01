@@ -30,5 +30,6 @@ bool exists();                                                   // any hand reg
 void lend_grip(Hand hand, const char* word, float seconds);                    // that grip while the pack has not said yet what the hand holds (heldover.cpp); "" = no more
 void hold_pose(Hand hand, const std::string& pose_id);           // one of the pack's poses on that hand now (frontgrip.cpp, every frame)
 int count();
+void repose(Hand hand);                                          // that hand's own pose put on again now (evplink.cpp: after its fingers were written by Enhanced VR Presence)
 
 } // namespace sh2vr::fingers

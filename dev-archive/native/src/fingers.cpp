@@ -279,5 +279,6 @@ void hold_pose(Hand hand, const std::string& pose_id) {
     for (const auto& target : unique_targets()) pose(hs + "_" + target, pose_id);
 }
 int count() { return (int)g_handlers.size(); }
+void repose(Hand hand) { update_state(hand); }
 
 } // namespace sh2vr::fingers
