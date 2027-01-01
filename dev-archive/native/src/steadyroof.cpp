@@ -54,6 +54,12 @@ bool meets(API::UObject* pawn, const double a[3], const double b[3]) {
 
 } // namespace
 
+int line(API::UObject* pawn, const ue::Vec3& from, const ue::Vec3& to) {
+    if (pawn == nullptr || !ue::alive(pawn) || !find_fns()) return -1;
+    const double a[3] = {from.x, from.y, from.z}, b[3] = {to.x, to.y, to.z};
+    return meets(pawn, a, b) ? 1 : 0;
+}
+
 bool look(API::UObject* pawn, const ue::Vec3& from, int& hits, int& walls) {
     hits = 0; walls = 0;
     if (pawn == nullptr || !ue::alive(pawn) || !find_fns()) return false;

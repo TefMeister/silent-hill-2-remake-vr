@@ -11,6 +11,10 @@ void tick(float delta, bool may_walk);                                  // game 
 void reset();                                                           // James was the game's: the next lean starts free
 void on_pre_view(int view_index, const void* position, bool is_double);   // LAST in on_pre_calculate_stereo_view_offset: the game's own eye
 void on_post_view(int view_index, const void* position, bool is_double);  // FIRST in on_post_calculate_stereo_view_offset: the injector's eye
+// SH2-235, for wallfade.cpp: the darkness wanted now (0 to 1), the head's level distance from James and where the surface stands on that line (cm; under 0 = not asked or free)
+double wall_dark();
+double wall_head_cm();
+double wall_hit_cm();
 void say_off(const char* why);                                          // roomscale.cpp: the walk ends; one line of what it did
 
 } // namespace sh2vr::headwalk

@@ -19,6 +19,9 @@ void on_pre_view(int view_index, void* position, void* rotation, bool is_double)
 bool holds_black();   // a black of the cutscene screen's own is under way
 bool black_now();     // black this frame, until the next fade; false = no camera manager
 bool fade(float from, float to, float seconds, bool hold);   // a timed fade (ours since b198, cutfade.cpp)
+// 2027-01-01 (SH2-235), for wallfade.cpp: a darkness that gives way to all of the above and to the game's own fade
+bool shade(float amount);   // asked last in the frame, every frame it is wanted; false = left to another fade, or no camera manager
+void shade_end();           // once, when it is over
 
 // b198 (SH2-092): cutfade.cpp and cutskip.cpp
 void frame_begin(float delta);   // first in the frame, before anyone asks for a darkness

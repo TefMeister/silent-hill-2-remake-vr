@@ -120,6 +120,25 @@ int black_frames() { return g_black_n; }
 bool fade_running() { return g_ramp.on || g_into_t >= 0.0f; }
 bool darken(float amount) { const float r = g_ramp.value(); return apply(r > amount ? r : amount); }   // a fade under way goes on: the darker of the two
 
+// SH2-235 (wallfade.cpp): a darkness that gives way to every other. Asked LAST in the frame, after the load's, the
+// death's and the cutscene's own: where one of those asked for a darkness in this frame the darker of the two is shown;
+// where the fade standing in the camera is the game's own (a fade track, another colour than ours) it is left alone.
+bool shade(float amount) {
+    API::UObject* cm = camera_manager();
+    if (cm == nullptr) return false;
+    Fades f{};
+    if (g_wish < 0.0f && read(cm, f) && switched_on(cm) && !same(f.colour, g_colour) && f.amount > 0.004f) return false;
+    return apply(g_wish > amount ? g_wish : amount);
+}
+// The shade is over: the fade is switched off, unless somebody asked for one in this frame or the game has set its own.
+void shade_end() {
+    if (g_wish >= 0.0f) return;
+    API::UObject* cm = camera_manager();
+    Fades f{};
+    if (cm != nullptr && (!read(cm, f) || same(f.colour, g_colour)))
+        ue::call(cm, L"StartCameraFade", {ue::Arg(0.0f), ue::Arg(0.0f), ue::Arg(0.01f), ue::Arg(g_colour), ue::Arg(false), ue::Arg(false)});
+}
+
 bool camera_fade(float from, float to, float seconds, bool hold) {
     if (g_into_t >= 0.0f) { g_into_t = -1.0f; g_colour = MARK; }
     if (!apply(from)) return false;

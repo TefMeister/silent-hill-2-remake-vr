@@ -3,6 +3,7 @@
 #pragma once
 #include "easerule.h"
 #include "leanrule.h"
+#include "wallfade_rule.h"
 
 namespace sh2vr::settings {
 
@@ -111,6 +112,11 @@ constexpr const wchar_t* HEADWALK_INJECTOR_FILE = L"sh2vr_injectorwalk.txt";   /
 constexpr leanrule::Numbers HEADWALK_NUMBERS{25.0, 5.0, 8.0, 0.5, 120.0, 1.5};   // free cm, rest cm, rest cm/s, rest s, catch-up cm/s, times the head's speed
 constexpr int HEADWALK_SAY_MOST = 300;                                      // log lines in one run
 constexpr float HEADWALK_SAY_S = 2.0f;                                      // the "stopped by something" line at most this often
+// wallfade.cpp (SH2-235, 2027-01-01): the head through what stopped James: the picture goes dark
+constexpr bool WALLFADE = true;
+constexpr const wchar_t* WALLFADE_OFF_FILE = L"sh2vr_nowallfade.txt";       // present = off (to compare)
+constexpr wallfade_rule::Numbers WALLFADE_NUMBERS{25.0, 12.0, 12.0, 0.15, 6.0, 40.0, 70.0, 5, 60.0, 100.0};   // free cm; dark from this far before the surface; to this far through it; stopped for s; change a second; no line: from cm, to cm; halvings; the line free: from cm, to cm
+constexpr int WALLFADE_SAY_MOST = 60;
 // viewease.cpp (SH2-231, F-803, 2027-01-01): the view never jumps around a vault, squeeze, crawl or climb
 constexpr bool VIEWEASE = true;
 constexpr const wchar_t* VIEWEASE_OFF_FILE = L"sh2vr_noviewease.txt";       // present = off (to compare)

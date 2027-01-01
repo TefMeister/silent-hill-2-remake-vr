@@ -16,5 +16,7 @@ constexpr int WALLS = 4;   // level, at head height (b236)
 // false: could not ask (a function missing in this build, no player). `hits` = how many of RAYS met something.
 // `walls` = how many of WALLS level lines met something within STEADYLIGHT_WALL_REACH_CM.
 bool look(API::UObject* pawn, const ue::Vec3& from, int& hits, int& walls);   // game thread
+// One line of the same kind for others (headwalk.cpp, SH2-235): 1 = it meets something, 0 = free, -1 = cannot be asked.
+int line(API::UObject* pawn, const ue::Vec3& from, const ue::Vec3& to);   // game thread
 
 } // namespace sh2vr::steadyroof
