@@ -39,7 +39,7 @@ std::atomic<int> g_level{0};              // what the stand-in wipes (the render
 std::atomic<uint64_t> g_only{0};          // b225: not 0 = only the pictures whose bit is set (one bit a making call): the switch file named ONE picture
 std::atomic<unsigned> g_wiped{0};
 // THE FINER STORE (b266, bouncewipe.h): the format byte the three light pictures are made with instead of the game's; 0 = as the game asks
-std::atomic<uint8_t> g_fine_main{0}, g_fine_side{0};
+std::atomic<uint8_t> g_fine[3] = {};          // the format asked for each of the three light pictures (FINE_NAMES); 0 = as the game asks. b268: the two side pictures each alone
 std::atomic<int> g_fine_seen[3] = {};     // for each of the three names: (the game's format << 8 | the one made), noted by the render thread
 int g_fine_said[3] = {};
 constexpr const char* FINE_NAMES[3] = {"DiffuseIndirect", "BackfaceDiffuseIndirect", "RoughSpecularIndirect"};
@@ -68,7 +68,7 @@ void* make_finer(void* builder, uint64_t* description, const wchar_t* name, uint
     if (k < 0) return g_make(builder, description, name, flags);
     uint8_t* at = reinterpret_cast<uint8_t*>(description) + kind::DESC_FORMAT;
     const uint8_t game = *at;
-    const uint8_t want = (k == 0 ? g_fine_main : g_fine_side).load(std::memory_order_relaxed);
+    const uint8_t want = g_fine[k].load(std::memory_order_relaxed);
     const bool change = want != 0 && want != game && game == (k == 0 ? settings::FINESTORE_GAME_MAIN : settings::FINESTORE_GAME_SIDE);
     if (change) *at = want;
     void* picture = g_make(builder, description, name, flags);
@@ -237,26 +237,28 @@ uint64_t asked_only() {
     return bits;
 }
 
-// the finer store's switch: no file = the build's own two numbers; else "<main> <side>" (one number = both). 16 = half floats, 32 = 32-bit floats, else 0
+// the finer store's switch: no file = the build's own numbers; else "<main> <backface> <rough shine>" (one number = all three, two = main and both side
+// pictures, as b266 had it). 16 = half floats, 32 = 32-bit floats, else 0
 uint8_t fine_format(int n) { return n == 16 ? settings::FINESTORE_HALF : n == 32 ? settings::FINESTORE_FULL : 0; }
-void asked_fine(uint8_t& main_, uint8_t& side) {
-    int n[2] = {settings::FINESTORE_MAIN, settings::FINESTORE_SIDE};
+void asked_fine(uint8_t out[3]) {
+    int n[3] = {settings::FINESTORE_MAIN, settings::FINESTORE_SIDE, settings::FINESTORE_SIDE};
     const std::wstring file = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::FINESTORE_FILE;
     HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
     if (h != INVALID_HANDLE_VALUE) {
         char buf[24] = {}; DWORD got = 0;
         ReadFile(h, buf, sizeof buf - 1, &got, nullptr);
         CloseHandle(h);
-        int count = 0; n[0] = n[1] = 0;
-        for (DWORD i = 0; i < got && count < 2;) {
+        int count = 0; n[0] = n[1] = n[2] = 0;
+        for (DWORD i = 0; i < got && count < 3;) {
             if (buf[i] < '0' || buf[i] > '9') { ++i; continue; }
             int v = 0;
             while (i < got && buf[i] >= '0' && buf[i] <= '9') v = v * 10 + (buf[i++] - '0');
             n[count++] = v;
         }
         if (count == 1) n[1] = n[0];
+        if (count <= 2) n[2] = n[1];
     }
-    main_ = fine_format(n[0]); side = fine_format(n[1]);
+    for (int k = 0; k < 3; ++k) out[k] = fine_format(n[k]);
 }
 
 void say_fine() {
@@ -301,13 +303,13 @@ void tick(float delta) {
         if (only != 0) LOGI("%s bouncewipe: ONE picture by name: only the making call(s) with bits 0x%llX are wiped", TAG, static_cast<unsigned long long>(only));
         else if (g_now > 0) LOGI("%s bouncewipe: no single picture named any more: back to levels", TAG);
     }
-    uint8_t fine_main = 0, fine_side = 0;
-    asked_fine(fine_main, fine_side);
-    const bool fine = fine_main != 0 || fine_side != 0;
-    if (fine_main != g_fine_main.load(std::memory_order_relaxed) || fine_side != g_fine_side.load(std::memory_order_relaxed)) {
+    uint8_t asked[3] = {};
+    asked_fine(asked);
+    const bool fine = asked[0] != 0 || asked[1] != 0 || asked[2] != 0;
+    if (asked[0] != g_fine[0].load(std::memory_order_relaxed) || asked[1] != g_fine[1].load(std::memory_order_relaxed) || asked[2] != g_fine[2].load(std::memory_order_relaxed)) {
         // the stand-in reads these two at each making; with both 0 it makes every picture as the game asks, whether the calls still reach it or not
-        g_fine_main.store(fine_main, std::memory_order_relaxed); g_fine_side.store(fine_side, std::memory_order_relaxed);
-        LOGI("%s finestore: asked: the main light picture as format 0x%02X, the two side pictures as 0x%02X (0 = as the game asks)", TAG, fine_main, fine_side);
+        for (int k = 0; k < 3; ++k) g_fine[k].store(asked[k], std::memory_order_relaxed);
+        LOGI("%s finestore: asked: the main light picture as format 0x%02X, the backface picture as 0x%02X, the rough-shine picture as 0x%02X (0 = as the game asks)", TAG, asked[0], asked[1], asked[2]);
     }
     if (want == g_now && fine == g_fine_now) return;
     if ((want > 0 || fine) && g_stub == nullptr) {

@@ -1,0 +1,107 @@
+
+function 0
+  0  -> 145f500d2  Lumen.Reflections.DownsampleFactor
+  0  -> 145f50124  Lumen.Reflections.DownsampleFactorProxy
+  0  -> 145f50184  Lumen.Reflections.DownsampleFactorAllowOverride
+  0  -> 145f51a24  Lumen.Reflections.DownsampleFactor
+  0  -> 145f51aa4  Lumen.Reflections.MaxRoughnessToTrace
+  0  -> 145f52274  Lumen.Reflections.HeightFog
+  0  -> 145f522b4  Lumen.Reflections.FogDistanceAdjustment
+  0  -> 145f52314  Lumen.Reflections.FogExclusionDistance
+  0  -> 145f52374  Lumen.Reflections.FogAbsorptionAdjustment
+  0  -> 145f523d4  Lumen.Reflections.FogBrightnessAdjustment
+  0  -> 1460684a4  Lumen.Reflections.ScreenSpaceReconstruction
+  0  -> 146068504  Lumen.Reflections.Temporal
+  0  -> 146068544  Lumen.Reflections.BilateralFilter
+  0  -> 1464ad94c  Lumen.Reflections.Allow
+  0  -> 14696bba4  Lumen.Reflections.TraceMeshSDFs
+  0  -> 14696bcb4  Lumen.Reflections.SurfaceCacheFeedback
+  0  -> 14696bef4  Lumen.Reflections.RadianceCache
+  0  -> 14696c0c4  Lumen.Reflections.RadianceCache.AngleThresholdScale
+  0  -> 14696c274  Lumen.Reflections.RadianceCache.ReprojectionRadiusScale
+  0  -> 14696c2f4  Lumen.Reflections.RoughnessFadeLength
+  0  -> 14696c344  Lumen.Reflections.GGXSamplingBias
+  0  -> 14696c3e4  Lumen.Reflections.Temporal.MaxFramesAccumulated
+  0  -> 14696c5c4  Lumen.Reflections.Temporal.DistanceThreshold
+  0  -> 14696c6d4  Lumen.Reflections.MaxRayIntensity
+  0  -> 14696c7fc  Lumen.Reflections.SmoothBias
+  0  -> 14696c964  Lumen.Reflections.ScreenSpaceReconstruction.NumSamples
+  0  -> 14696ca54  Lumen.Reflections.ScreenSpaceReconstruction.KernelRadius
+  0  -> 14696cbc4  Lumen.Reflections.ScreenSpaceReconstruction.RoughnessScale
+  0  -> 14696cf54  Lumen.Reflections.BilateralFilter.SpatialKernelRadius
+  0  -> 14696d014  Lumen.Reflections.BilateralFilter.NumSamples
+  0  -> 14696d0d4  Lumen.Reflections.BilateralFilter.DepthWeightScale
+  0  -> 14696d1c4  Lumen.Reflections.BilateralFilter.NormalAngleThresholdScale
+  0  -> 14696d354  Lumen.Reflections.BilateralFilter.StrongBlurVarianceThreshold
+  0  -> 14696d554  Lumen.Reflections.VisualizeTracingCoherency
+  0  -> 14696d644  Lumen.Reflections.AsyncCompute
+  0  -> 1469706b4  Lumen.Reflections.HardwareRayTracing
+  0  -> 1469707a4  Lumen.Reflections.HardwareRayTracing.Indirect
+  0  -> 146970884  Lumen.Reflections.HardwareRayTracing.Default.ThreadCount
+  0  -> 146970974  Lumen.Reflections.HardwareRayTracing.Default.GroupCount
+  0  -> 146970b14  Lumen.Reflections.HardwareRayTracing.BucketMaterials
+  0  -> 146970c64  Lumen.Reflections.HardwareRayTracing.Retrace.HitLighting
+  0  -> 146970ce4  Lumen.Reflections.HardwareRayTracing.Retrace.FarField
+  0  -> 146970de4  Lumen.Reflections.HardwareRayTracing.Retrace.ThreadCount
+  0  -> 146970ef4  Lumen.Reflections.HardwareRayTracing.Retrace.GroupCount
+  0  -> 14697fa34  Lumen.Reflections.ScreenTraces
+  0  -> 14697fac4  Lumen.Reflections.HierarchicalScreenTraces.MaxIterations
+  0  -> 14697fc74  Lumen.Reflections.HierarchicalScreenTraces.MinimumOccupancy
+  0  -> 14697fdf4  Lumen.Reflections.HierarchicalScreenTraces.RelativeDepthThickness
+  0  -> 146980034  Lumen.Reflections.HierarchicalScreenTraces.HistoryDepthTestRelativeThickness
+  0  -> 1469802f4  Lumen.Reflections.HairStrands.VoxelTrace
+  0  -> 146980924  Lumen.Reflections.TraceCompaction.GroupSizeInTraceTiles
+  0  -> 146980a94  Lumen.Reflections.TraceCompaction.WaveOps
+
+function 142123610
+  142124098  -> 1464adcd0  Lumen.Reflections.SpecularIndirect
+
+function 142dd5a10
+  142dd5a21  -> 1469829b0  Lumen.Reflections.CompactTracingIndirectArgs
+
+function 143477ad0
+  143477df3  -> 146980584  Lumen.Reflections.HairStrands.ScreenTrace
+
+function 1434f29e0
+  1434f2a2a  -> 146979570  Lumen.Reflection.CompactTracingIndirectArgs
+
+function 143502270
+  1435023b6  -> 14697a200  Lumen.Reflections.ReflectionResolveTileData
+  1435023cc  -> 14697a260  Lumen.Reflections.ReflectionResolveTileIndirectArgs
+  143502422  -> 14697a2d0  Lumen.Reflections.ReflectionTracingTileIndirectArgs
+  14350243b  -> 14697a340  Lumen.Reflections.ResolveTileUsed
+  1435026b0  -> 14697a390  Lumen.Reflections.ReflectionTracingTileData
+
+function 143503710
+  143503763  -> 146979690  Lumen.Reflections.TraceDataPacked
+  143503909  -> 1469796e0  Lumen.Reflection.FarFieldRayAllocator
+  14350392f  -> 146979730  Lumen.Reflection.FarFieldTraceDataPacked
+  143503aaf  -> 146979790  Lumen.Reflection.CompactedRayAllocator
+  143503ad8  -> 1469797e0  Lumen.Reflection.CompactedTraceDataPacked
+
+function 143504590
+  14350497a  -> 14697a4f0  Lumen.Reflections.ReflectionRayBuffer
+  143504a0a  -> 14697a540  Lumen.Reflections.ReflectionDownsampledDepth
+  143504aa6  -> 14697a5a0  Lumen.Reflections.RayTraceDistance
+  143505202  -> 14697a630  Lumen.Reflections.ReflectionTraceRadiance
+  1435052da  -> 14697a690  Lumen.Reflections.ReflectionTraceHit
+  1435054c2  -> 14697a6e0  Lumen.Reflections.ResolvedSpecularIndirect
+  143505548  -> 14697a740  Lumen.Reflections.ResolveVariance
+  143505af2  -> 1464adcd0  Lumen.Reflections.SpecularIndirect
+  143505b13  -> 14697a7b0  Lumen.Reflections.AccumulatedResolveVariance
+
+function 14350c3d0
+  14350c44f  -> 14697a440  Lumen.Reflections.NumHistoryFramesAccumulated
+
+function 143543100
+  14354314c  -> 146982800  Lumen.Reflections.CompactedTraceTexelAllocator
+  14354316a  -> 146982860  Lumen.Reflections.CompactedTraceTexelData
+  14354322e  -> 1469828c0  Lumen.Reflections.CompactionIndirectArgs
+  143543913  -> 1469829b0  Lumen.Reflections.CompactTracingIndirectArgs
+  14354396f  -> 146982a10  Lumen.Reflections.CompactRayTraceDispatchIndirectArgs
+
+function 143561b60
+  143561bc1  -> 146979570  Lumen.Reflection.CompactTracingIndirectArgs
+
+function 144e78a00
+  144e78a68  -> 1469797e0  Lumen.Reflection.CompactedTraceDataPacked
