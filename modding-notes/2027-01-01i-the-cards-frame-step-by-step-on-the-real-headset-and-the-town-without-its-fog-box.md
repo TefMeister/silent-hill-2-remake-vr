@@ -186,3 +186,34 @@ What it says:
   what it cannot read, and holds its settings against the mod's table for the run. All four settings read the mod's own values before
   the game was closed.
 Not done: the shimmer measured with each cure (shimrun.py of 2026-12-30), the edge line after a quick head turn, a place indoors.
+
+## 11. THE SHIMMER WITH EACH CURE OF THE UNCOVER GLOW (17:33 to 17:50, real headset on the desk, `room-after-garage`, b264)
+
+Tefa: "yes measure the shimmer with both cures now". The two tools of 2026-12-30, each set held by the tools themselves, 2 rounds.
+`[measured 2027-01-01, n=2 rounds each]`
+
+`shimplace.py <out> 2` (SETTLE=8): patches whose light wanders by more than 1 %, and jumps per 1000 patches a second.
+The camera did NOT stand as on 2026-12-30 ("the camera now looks -180, wanted 10", 6 to 7 % of the picture usable), so these numbers
+compare the sets with each other only, not with that night's table.
+
+| set | round 1 | round 2 |
+| --- | --- | --- |
+| as the build is (memory 64, rule 0.0015, close-range shading on) | 3.0 %, jumps 0.0 | 4.2 %, jumps 0.0 |
+| **close-range shading off** (`...ScreenSpaceBentNormal 0`) | **2.4 %, jumps 0.0** | **3.6 %, jumps 0.0** |
+| the reuse rule at 0.0005 | 2.5 %, jumps 0.0 | 7.3 %, jumps 39.4 |
+| memory 10 (the game's own), for scale | 5.1 %, jumps 7.5 | 6.3 %, jumps 15.2 |
+
+`shimrun.py <out> 2` (the wall after the door; patches more than 6 % too bright / too dark 6 pictures after the stop):
+as the build is 1.9 / 3.0 % then 0.1 / 0.1 %; close-range shading off 0.0 / 0.4 % then 0.0 / 0.2 %; the rule at 0.0005 0.4 / 1.3 % then
+0.0 / 0.0 %. After 24 pictures all three are at 0.0 to 0.3 %.
+
+So: **the close-range shading off is the cure to wear**: the glow gone (section 10), the shimmer no worse than the build (a shade
+better in both rounds), the wall after the door no worse, about 0.2 ms saved. The rule at 0.0005 brought the shimmer back in one of
+two rounds, as 0.001 did on 2026-12-31.
+Its look, one pair of finished left-eye pictures in this dark room (`D:/SH2 builds/sh2-170-pictures/sh2-082-shade-on.png`, `-off.png`):
+they differ by 0.08 of 255 on average: nothing to see there. On the lit street of section 10 the ground near things was about 2 of 255
+lighter with the step off. Not looked at: faces and hands close up, cutscenes, the paused right eye (SH2-045 had the step off from
+b109 for that and it was switched back on later: settings.h `BENTNORMAL_OFF = false`; why it went back on is not written there).
+To wear it the build needs its own switch: the settings file is only applied when it changes and the game writes its own value back
+at loads; tuning.cpp already has the once-a-second keeper for this very setting (`apply_bent_normal`), tied to a constant. NEXT
+(a build, b265): a file in the profile that switches the keeper on, off by default, so Tefa can wear it both ways.
