@@ -22,6 +22,15 @@
 // 3 = also the six trace-side pictures; 0 or no file = off, every call put back as it was (a live A/B/A, no restart).
 // The log's own proof: one line for each picture the first time it is made while on (name, size, format, which wipe), and a count
 // line now and then. Only when every call's bytes are the ones this was found in (another game version: nothing is touched).
+//
+// THE FINER STORE (b266, 2027-01-01, SH2-082's uncover glow), in the same stand-in: `sh2vr_finestore.txt` with "<main> <side>"
+// (0 / 16 / 32) makes DiffuseIndirect and/or the backface and rough-specular pictures in a finer number format than the game asks,
+// in the main function and in the time blend alike, so a picture and next frame's memory of it (which IS that picture, handed on) agree.
+// Nothing copies these pictures; every reader samples them, so the format is free (read in the exe, note 2027-01-01j).
+// Which step runs last: the engine's own making function, with our format byte; the byte in the game's description is put back at once.
+// It proves itself in the log (one "finestore:" line a picture: what the game asked, what was made) and by rawlevel.py: the settled
+// picture no darker than a raw one at memory 64. b266: OFF unless asked. b267: the two side pictures in half floats with no file
+// (settings: FINESTORE_MAIN / _SIDE; proven 2027-01-01, note 2027-01-01j); a file with 0 = as the game asks. Live A/B/A with no restart.
 #pragma once
 
 namespace sh2vr::bouncewipe {

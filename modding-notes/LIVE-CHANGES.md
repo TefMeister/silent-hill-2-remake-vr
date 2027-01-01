@@ -27,3 +27,7 @@ Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm
 - plugins/sh2vr.dll, scripts/main.lua, scripts/sh2vr_bridge.lua, data/sh2vr_places.txt (PL-002 with 7 bullets, PL-003 the med box moved). Backups of what was replaced: "D:/SH2 builds/_backup-2026-12-29-17..18..-before-sh2vr-deploy".
 - Put back at the end, checked: the saves (14 files the same by hash); sh2vr_profile.txt (written `vanilla` for one start, removed); sh2vr_cuttune.txt, sh2vr_nofade.txt, the profile's own sh2vr_places.txt (test files, removed).
 - 19:02, on Tefa's yes ("15 yes of course"): the game's nvngx_dlss.dll is NVIDIA's NORMAL copy of 310.7.0 now (sha256 be6e434a94ca). Taken out and kept: the developer copy, "D:/SH2 builds/dlss-developer-copy-310.7.0-taken-out-2026-12-29"; the game's own 3.7.0.0: "D:/SH2 builds/dlss-original-3.7.0.0-2026-12-27".
+
+## 2027-01-01 19:21 to 19:50: b266, then b267 of the build history installed (real headset on the desk, SH2-082)
+- plugins/sh2vr.dll only. Backups of what was replaced: "D:/SH2 builds/_backup-2027-01-01-19..-before-sh2vr-deploy" (two).
+- Put back at the end, checked: the saves (14 files the same by hash, twice); sh2vr_finestore.txt (a test file, removed: b267 needs none). Pictures kept in "D:/SH2 builds/sh2-082-finestore".

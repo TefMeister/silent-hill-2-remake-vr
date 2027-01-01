@@ -21,7 +21,7 @@ constexpr Kind kind_of(uint8_t format) {
     switch (format) {
         case 0x01:   // four 32-bit floats (the probes' positions)
         case 0x03:   // one byte 0..1
-        case 0x09:   // three half floats
+        case 0x09:   // on Direct3D the small 11/11/10-bit floats too (the two side light pictures; corrected 2027-01-01, it said "three half floats")
         case 0x0A:   // four half floats
         case 0x0D:   // one 32-bit float
         case 0x12:   // 10-10-10-2 (the bent normal)

@@ -38,6 +38,11 @@ alignas(16) const uint32_t NOUGHT_W[4] = {0, 0, 0, 0};
 std::atomic<int> g_level{0};              // what the stand-in wipes (the render thread reads, the game thread sets)
 std::atomic<uint64_t> g_only{0};          // b225: not 0 = only the pictures whose bit is set (one bit a making call): the switch file named ONE picture
 std::atomic<unsigned> g_wiped{0};
+// THE FINER STORE (b266, bouncewipe.h): the format byte the three light pictures are made with instead of the game's; 0 = as the game asks
+std::atomic<uint8_t> g_fine_main{0}, g_fine_side{0};
+std::atomic<int> g_fine_seen[3] = {};     // for each of the three names: (the game's format << 8 | the one made), noted by the render thread
+int g_fine_said[3] = {};
+constexpr const char* FINE_NAMES[3] = {"DiffuseIndirect", "BackfaceDiffuseIndirect", "RoughSpecularIndirect"};
 // one line a picture, said by the game thread: the render thread only notes what it saw the first time
 struct Seen { std::atomic<int> state{0}; int32_t w = 0, h = 0; uint8_t format = 0; kind::Kind kind = kind::Kind::LEAVE; };   // state: 0 not seen, 1 noted, 2 said
 Seen g_seen[sites::COUNT];
@@ -50,12 +55,34 @@ int site_of(const wchar_t* name) {   // a picture is known by where its name lie
     return -1;
 }
 
-// what the making calls reach instead: the same picture, made as the game asked, and wiped before anything fills it
-void* make_and_wipe(void* builder, uint64_t* description, const wchar_t* name, uint32_t flags) {
+int fine_of(int site) {   // 0..2 = one of the three light pictures (FINE_NAMES), -1 = any other picture
+    if (site < 0) return -1;
+    for (int k = 0; k < 3; ++k) if (std::strcmp(sites::SITES[site].name, FINE_NAMES[k]) == 0) return k;
+    return -1;
+}
+
+// The finer store: the description's format byte is changed for the making only and put back at once (the game uses one description for
+// several pictures and writes the byte itself each time). Only a byte that holds exactly what the game is known to ask is touched.
+void* make_finer(void* builder, uint64_t* description, const wchar_t* name, uint32_t flags, int i) {
+    const int k = description != nullptr ? fine_of(i) : -1;
+    if (k < 0) return g_make(builder, description, name, flags);
+    uint8_t* at = reinterpret_cast<uint8_t*>(description) + kind::DESC_FORMAT;
+    const uint8_t game = *at;
+    const uint8_t want = (k == 0 ? g_fine_main : g_fine_side).load(std::memory_order_relaxed);
+    const bool change = want != 0 && want != game && game == (k == 0 ? settings::FINESTORE_GAME_MAIN : settings::FINESTORE_GAME_SIDE);
+    if (change) *at = want;
     void* picture = g_make(builder, description, name, flags);
+    if (change) *at = game;
+    g_fine_seen[k].store((game << 8) | (change ? want : game), std::memory_order_relaxed);
+    return picture;
+}
+
+// what the making calls reach instead: the same picture, made as the game asked (or in a finer format), and wiped before anything fills it
+void* make_and_wipe(void* builder, uint64_t* description, const wchar_t* name, uint32_t flags) {
+    const int i = site_of(name);
+    void* picture = make_finer(builder, description, name, flags, i);
     const int level = g_level.load(std::memory_order_relaxed);
     if (picture == nullptr || description == nullptr || level <= 0) return picture;
-    const int i = site_of(name);
     if (i < 0 || sites::SITES[i].level > level) return picture;
     const uint64_t only = g_only.load(std::memory_order_relaxed);
     if (only != 0 && (only & (1ull << i)) == 0) return picture;
@@ -81,6 +108,7 @@ bool g_gave_up = false;
 bool g_stood_in[sites::COUNT] = {};
 int32_t g_original[sites::COUNT] = {};
 int g_now = 0;               // the level the calls are written for
+bool g_fine_now = false;     // the three light pictures' six calls are written for the finer store
 float g_since = 0.0f, g_say_in = 0.0f;
 unsigned g_said = 0;
 
@@ -124,12 +152,14 @@ bool known() {
 
 // the four bytes after each E8, written with every other thread stopped and none of them standing on one of the calls: the calls
 // of `level` and below go to the stand-in, the rest back to the making function. Half done cannot stay: undone.
-bool write_all(int level) {
+bool write_all(int level, bool fine) {
     int32_t rel[sites::COUNT] = {};
+    bool stand[sites::COUNT] = {};
     for (int i = 0; i < sites::COUNT; ++i) {
         const int64_t far_ = g_stub - (exe() + sites::SITES[i].call_rva + 5);
         if (far_ > INT32_MAX || far_ < INT32_MIN) return false;
-        rel[i] = sites::SITES[i].level <= level ? static_cast<int32_t>(far_) : g_original[i];
+        stand[i] = sites::SITES[i].level <= level || (fine && fine_of(i) >= 0);
+        rel[i] = stand[i] ? static_cast<int32_t>(far_) : g_original[i];
     }
     const DWORD me = GetCurrentThreadId(), pid = GetCurrentProcessId();
     std::vector<HANDLE> stopped;
@@ -172,7 +202,7 @@ bool write_all(int level) {
             DWORD old = 0;
             if (VirtualProtect(at, 4, PAGE_EXECUTE_READWRITE, &old)) { std::memcpy(at, &before[i], 4); VirtualProtect(at, 4, old, &old); FlushInstructionCache(GetCurrentProcess(), at, 4); }
         }
-        if (done) for (int i = 0; i < sites::COUNT; ++i) g_stood_in[i] = sites::SITES[i].level <= level;
+        if (done) for (int i = 0; i < sites::COUNT; ++i) g_stood_in[i] = stand[i];
     }
     for (HANDLE t : stopped) { ResumeThread(t); CloseHandle(t); }
     return done;
@@ -207,6 +237,37 @@ uint64_t asked_only() {
     return bits;
 }
 
+// the finer store's switch: no file = the build's own two numbers; else "<main> <side>" (one number = both). 16 = half floats, 32 = 32-bit floats, else 0
+uint8_t fine_format(int n) { return n == 16 ? settings::FINESTORE_HALF : n == 32 ? settings::FINESTORE_FULL : 0; }
+void asked_fine(uint8_t& main_, uint8_t& side) {
+    int n[2] = {settings::FINESTORE_MAIN, settings::FINESTORE_SIDE};
+    const std::wstring file = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\" + settings::FINESTORE_FILE;
+    HANDLE h = CreateFileW(file.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (h != INVALID_HANDLE_VALUE) {
+        char buf[24] = {}; DWORD got = 0;
+        ReadFile(h, buf, sizeof buf - 1, &got, nullptr);
+        CloseHandle(h);
+        int count = 0; n[0] = n[1] = 0;
+        for (DWORD i = 0; i < got && count < 2;) {
+            if (buf[i] < '0' || buf[i] > '9') { ++i; continue; }
+            int v = 0;
+            while (i < got && buf[i] >= '0' && buf[i] <= '9') v = v * 10 + (buf[i++] - '0');
+            n[count++] = v;
+        }
+        if (count == 1) n[1] = n[0];
+    }
+    main_ = fine_format(n[0]); side = fine_format(n[1]);
+}
+
+void say_fine() {
+    for (int k = 0; k < 3; ++k) {
+        const int seen = g_fine_seen[k].load(std::memory_order_relaxed);
+        if (seen == g_fine_said[k]) continue;
+        g_fine_said[k] = seen;
+        LOGI("%s finestore: %s: the game asks format 0x%02X, made as 0x%02X%s", TAG, FINE_NAMES[k], seen >> 8, seen & 0xFF, (seen >> 8) == (seen & 0xFF) ? " (unchanged)" : " (finer)");
+    }
+}
+
 void say_seen() {
     for (int i = 0; i < sites::COUNT; ++i) {
         Seen& s = g_seen[i];
@@ -220,6 +281,7 @@ void say_seen() {
 
 void tick(float delta) {
     if (g_gave_up) return;
+    if (g_stub != nullptr) say_fine();
     if (g_now > 0) {
         say_seen();
         g_say_in -= delta;
@@ -239,8 +301,16 @@ void tick(float delta) {
         if (only != 0) LOGI("%s bouncewipe: ONE picture by name: only the making call(s) with bits 0x%llX are wiped", TAG, static_cast<unsigned long long>(only));
         else if (g_now > 0) LOGI("%s bouncewipe: no single picture named any more: back to levels", TAG);
     }
-    if (want == g_now) return;
-    if (want > 0 && g_stub == nullptr) {
+    uint8_t fine_main = 0, fine_side = 0;
+    asked_fine(fine_main, fine_side);
+    const bool fine = fine_main != 0 || fine_side != 0;
+    if (fine_main != g_fine_main.load(std::memory_order_relaxed) || fine_side != g_fine_side.load(std::memory_order_relaxed)) {
+        // the stand-in reads these two at each making; with both 0 it makes every picture as the game asks, whether the calls still reach it or not
+        g_fine_main.store(fine_main, std::memory_order_relaxed); g_fine_side.store(fine_side, std::memory_order_relaxed);
+        LOGI("%s finestore: asked: the main light picture as format 0x%02X, the two side pictures as 0x%02X (0 = as the game asks)", TAG, fine_main, fine_side);
+    }
+    if (want == g_now && fine == g_fine_now) return;
+    if ((want > 0 || fine) && g_stub == nullptr) {
         if (!known()) { g_gave_up = true; LOGW("%s bouncewipe: the making calls or the engine's wipes are not the bytes this was found in (another game version): nothing touched", TAG); return; }
         g_make = reinterpret_cast<MakeFn>(exe() + settings::RDGLIST_CREATE_RVA);
         g_handle = reinterpret_cast<HandleFn>(exe() + settings::BOUNCEWIPE_HANDLE_RVA);
@@ -251,13 +321,15 @@ void tick(float delta) {
     if (g_stub == nullptr) return;   // off from the start: nothing was ever touched
     // going up: the stand-in may wipe before the calls reach it; going down: the calls leave it first
     if (want > g_now) g_level.store(want, std::memory_order_relaxed);
-    if (!write_all(want)) { g_level.store(g_now, std::memory_order_relaxed); LOGI("%s bouncewipe: the calls were not written this time (a thread stood on one), trying again at the next look", TAG); return; }
+    if (!write_all(want, fine)) { g_level.store(g_now, std::memory_order_relaxed); LOGI("%s bouncewipe: the calls were not written this time (a thread stood on one), trying again at the next look", TAG); return; }
     g_level.store(want, std::memory_order_relaxed);
-    g_now = want;
+    const bool level_changed = want != g_now;
+    g_now = want; g_fine_now = fine;
     g_say_in = settings::BOUNCEWIPE_SAY_S;
     int n = 0;
     for (bool b : g_stood_in) n += b;
-    if (want > 0) LOGI("%s bouncewipe: ON, level %d: %d of the bounce light's %d making calls stood in, each picture wiped at its making (stand-in at %p)", TAG, want, n, sites::COUNT, (void*)g_stub);
+    if (!level_changed) LOGI("%s finestore: %s: %d of the bounce light's %d making calls stood in (stand-in at %p)", TAG, fine ? "ON" : "OFF", n, sites::COUNT, (void*)g_stub);
+    else if (want > 0) LOGI("%s bouncewipe: ON, level %d: %d of the bounce light's %d making calls stood in, each picture wiped at its making (stand-in at %p)", TAG, want, n, sites::COUNT, (void*)g_stub);
     else LOGI("%s bouncewipe: OFF (%ls says 0 or is gone): every making call put back as it was, %u pictures were wiped", TAG, settings::BOUNCEWIPE_FILE, g_wiped.load(std::memory_order_relaxed));
 }
 

@@ -44,6 +44,15 @@ constexpr uint8_t BOUNCEWIPE_KNOWN_HANDLE[] = {0x48, 0x89, 0x5C, 0x24, 0x08, 0x4
 constexpr uint8_t BOUNCEWIPE_KNOWN_FLOAT[] = {0x48, 0x83, 0xEC, 0x38, 0x41, 0x0F, 0x10, 0x00, 0x4C, 0x8D, 0x44, 0x24, 0x20, 0x0F, 0x29, 0x44};
 constexpr uint8_t BOUNCEWIPE_KNOWN_WHOLE[] = {0x48, 0x89, 0x5C, 0x24, 0x18, 0x55, 0x56, 0x57, 0x41, 0x54, 0x41, 0x55, 0x41, 0x56, 0x41, 0x57};
 constexpr float BOUNCEWIPE_LOOK_S = 0.5f;                                   // how often the switch file is looked for
+// THE FINER STORE (b266, SH2-082, the uncover glow): the number format of the bounce light's three light pictures, changed at their making.
+// The game asks (read in the exe 2027-01-01, both in the main function and in the time blend): DiffuseIndirect = four half floats (0x0A),
+// BackfaceDiffuseIndirect and RoughSpecularIndirect = the small 11/11/10-bit floats (0x09). A memory of 64 pictures adds 1/64 of each new one,
+// and the card cuts what the format cannot hold DOWNWARDS, so the settled light sinks below the true level (note 2027-01-01i sections 13, 14).
+constexpr const wchar_t* FINESTORE_FILE = L"sh2vr_finestore.txt";           // two numbers, "<main> <side>": 0 = as the game asks, 16 = half floats, 32 = 32-bit floats; one number = both; no file = the two below (read live)
+constexpr int FINESTORE_MAIN = 0;                                           // DiffuseIndirect with no file
+constexpr int FINESTORE_SIDE = 16;                                          // the backface and rough-specular pictures with no file. b267: ON (half floats): proven on the real headset 2027-01-01 (note 2027-01-01j): the settled light no darker than a raw picture, the uncover glow gone; a file with 0 = as the game asks
+constexpr uint8_t FINESTORE_GAME_MAIN = 0x0A, FINESTORE_GAME_SIDE = 0x09;   // what the game asks; anything else in a description is left alone
+constexpr uint8_t FINESTORE_HALF = 0x0A, FINESTORE_FULL = 0x01;             // four half floats; four 32-bit floats (the format the probes' positions already use)
 constexpr float BOUNCEWIPE_SAY_S = 30.0f;                                   // a count line at most this often while on
 
 // ---- who takes the game mode away (modewatch.cpp, SH2-145; note 2026-12-31) ----
