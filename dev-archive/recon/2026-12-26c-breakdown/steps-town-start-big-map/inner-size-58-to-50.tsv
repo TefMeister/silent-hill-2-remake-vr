@@ -1,0 +1,52 @@
+# inner size 58 to 50 | r.ScreenPercentage=50 | timed work as it is 16.63 ms, with it 14.47 ms
+saved ms	kind	key	hint	as it is	with it
+2.316	D	4000000006e81962	draws into 203x221 at 0, 2 colour	2.316	0.000
+-1.345	D	40000000052812e2	draws into 151x165 at 0, 2 colour	0.000	1.345
+-0.406	C	800001824fa3d950	compute, largest job 264x288x1 groups	1.868	2.275
+0.358	C	8000018459f5fbb0	compute, largest job 177x193x1 groups	1.071	0.713
+0.312	D	400000003040b116	draws into 1416x1544 at 0, 6 colour + depth	0.312	0.000
+0.306	D	400002c43040b116	draws into 1416x1544 at 1416, 6 colour + depth	0.306	0.000
+0.300	D	400000003040b110	draws into 1416x1544 at 0, 0 colour + depth	0.300	0.000
+-0.287	D	4000000024008410	draws into 1056x1152 at 0, 0 colour + depth	0.000	0.287
+-0.273	D	4000000024008416	draws into 1056x1152 at 0, 6 colour + depth	0.000	0.273
+-0.266	D	4000021024008416	draws into 1056x1152 at 1056, 6 colour + depth	0.000	0.266
+0.245	D	400000003040b111	draws into 1416x1544 at 0, 1 colour + depth	0.245	0.000
+0.213	D	400002c43040b110	draws into 1416x1544 at 1416, 0 colour + depth	0.213	0.000
+-0.196	D	4000000024008411	draws into 1056x1152 at 0, 1 colour + depth	0.000	0.196
+0.173	D	400002c43040b111	draws into 1416x1544 at 1416, 1 colour + depth	0.173	0.000
+-0.171	D	4000021024008410	draws into 1056x1152 at 1056, 0 colour + depth	0.000	0.171
+-0.153	D	4000021024008411	draws into 1056x1152 at 1056, 1 colour + depth	0.000	0.153
+0.147	I	c00001824842ca10	indirect work	0.361	0.214
+0.115	D	400002c43040b101	draws into 1416x1544 at 1416, 1 colour	0.115	0.000
+0.105	I	c000018248a56780	indirect work	0.437	0.332
+0.102	C	8000017f66513bc0	compute, largest job 51x56x24 groups	0.237	0.135
+0.101	D	400000003040b101	draws into 1416x1544 at 0, 1 colour	0.101	0.000
+0.099	C	8000018244e213b0	compute, largest job 177x193x1 groups	0.171	0.071
+0.080	C	8000018244b2d7c0	compute, largest job 17x19x26 groups	0.267	0.187
+0.070	D	4000000030416201	draws into 2832x1544 at 0, 1 colour	0.070	0.000
+-0.069	D	4000021024008401	draws into 1056x1152 at 1056, 1 colour	0.000	0.069
+-0.068	D	4000000024008401	draws into 1056x1152 at 0, 1 colour	0.000	0.068
+0.067	C	800001824830f2c0	compute, largest job 177x193x1 groups	0.155	0.088
+-0.067	I	c000018248a6bfc0	indirect work	0.538	0.605
+0.062	D	400000003040b113	draws into 1416x1544 at 0, 3 colour + depth	0.062	0.000
+-0.051	D	4000000024008413	draws into 1056x1152 at 0, 3 colour + depth	0.000	0.051
+0.050	D	400002c43040b113	draws into 1416x1544 at 1416, 3 colour + depth	0.050	0.000
+-0.045	D	4000000024010801	draws into 2112x1152 at 0, 1 colour	0.000	0.045
+0.042	I	c000018244b32440	indirect work	0.192	0.150
+-0.037	C	8000018244824850	compute, largest job 1440x1x1 groups	0.096	0.132
+0.034	I	c000018248ecb060	indirect work	0.102	0.069
+0.033	C	8000017f66e102b0	compute, largest job 5x5x1 groups	0.033	0.000
+-0.033	D	4000021024008413	draws into 1056x1152 at 1056, 3 colour + depth	0.000	0.033
+-0.032	C	8000017f66bf4600	compute, largest job 5x5x1 groups	0.000	0.032
+-0.031	I	c00001824a4d8490	indirect work	0.042	0.073
+-0.030	C	8000017f66d0cab0	compute, largest job 66x72x1 groups	0.000	0.030
+0.029	C	800001824416b3f0	compute, largest job 66x72x1 groups	0.029	0.000
+0.029	C	8000017f66e0e600	compute, largest job 66x72x1 groups	0.029	0.000
+0.027	C	8000017f662bb040	compute, largest job 26x28x1 groups	0.128	0.101
+-0.027	C	8000017f66e069b0	compute, largest job 66x72x1 groups	0.000	0.027
+-0.026	I	c0000182447a9130	indirect work	0.054	0.080
+0.026	I	c000018248ec6d70	indirect work	0.073	0.047
+0.023	I	c000018248420140	indirect work	0.067	0.044
+0.021	D	4000000018205882	draws into 708x772 at 0, 2 colour	0.021	0.000
+0.021	I	c000018248a613a0	indirect work	0.065	0.045
+0.021	D	400000001820b101	draws into 1416x772 at 0, 1 colour	0.021	0.000

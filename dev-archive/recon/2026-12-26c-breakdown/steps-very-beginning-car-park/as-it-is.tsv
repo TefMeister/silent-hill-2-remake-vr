@@ -1,0 +1,626 @@
+ms a frame	kind	key	hint
+2.142	C	800001c845b5c4c0	compute, largest job 264x288x1 groups
+1.039	I	c00001c841433cf0	indirect work
+0.418	I	c00001c840a265e0	indirect work
+0.353	I	c00001c841085640	indirect work
+0.347	C	800001c8dcde83a0	compute, largest job 177x193x1 groups
+0.334	D	4000000006e81962	draws into 203x221 at 0, 2 colour
+0.261	I	c00001c8dcc9b4d0	indirect work
+0.258	C	800001c83ee50910	compute, largest job 17x19x26 groups
+0.251	I	c00001c8f12d30d0	indirect work
+0.236	C	800001c82acb8f60	compute, largest job 761x1x1 groups
+0.236	D	400000003040b111	draws into 1416x1544 at 0, 1 colour + depth
+0.234	C	800001c81de60b20	compute, largest job 51x56x24 groups
+0.232	I	c00001c8f12d2740	indirect work
+0.214	D	400002c43040b113	draws into 1416x1544 at 1416, 3 colour + depth
+0.213	C	800001c83f18d040	compute, largest job 177x193x1 groups
+0.205	D	400002c43040b111	draws into 1416x1544 at 1416, 1 colour + depth
+0.205	D	400000003040b116	draws into 1416x1544 at 0, 6 colour + depth
+0.198	D	400002c43040b116	draws into 1416x1544 at 1416, 6 colour + depth
+0.198	I	c00001c8f12d1db0	indirect work
+0.189	I	c00001c83e669d70	indirect work
+0.179	I	c00001c8dbedc090	indirect work
+0.171	D	4000000048021001	draws into 4224x2304 at 0, 1 colour
+0.170	C	800001c83efafc40	compute, largest job 177x193x1 groups
+0.162	D	400000003040b113	draws into 1416x1544 at 0, 3 colour + depth
+0.153	I	c00001c83f177800	indirect work
+0.150	I	c00001c9ecb2a6e0	indirect work
+0.148	D	400002c43040b110	draws into 1416x1544 at 1416, 0 colour + depth
+0.131	D	400000003040b110	draws into 1416x1544 at 0, 0 colour + depth
+0.116	I	c00001c841432040	indirect work
+0.105	D	400000003040b101	draws into 1416x1544 at 0, 1 colour
+0.105	C	800001c81de60190	compute, largest job 13674x1x1 groups
+0.104	I	c00001c851a613f0	indirect work
+0.103	C	800001c82ae683e0	compute, largest job 26x28x1 groups
+0.102	D	400002c43040b101	draws into 1416x1544 at 1416, 1 colour
+0.090	C	800001c82aebf3b0	compute, largest job 51x56x24 groups
+0.089	C	800001c840b13570	compute, largest job 11x12x1 groups
+0.085	I	c00001c9f4f8d880	indirect work
+0.081	D	4000000010004000	draws into 512x512 at 0, 0 colour
+0.078	I	c00001c83f18aa00	indirect work
+0.075	C	800001c83e95fb00	compute, largest job 1440x1x1 groups
+0.071	D	4000000008002010	draws into 256x256 at 0, 0 colour + depth
+0.070	C	800001c826db7710	compute, largest job 66x72x1 groups
+0.068	I	c00001c9263a0780	indirect work
+0.067	D	4000000001800602	draws into 48x48 at 0, 2 colour
+0.066	I	c00001c840fca890	indirect work
+0.063	I	c00001c840b18b80	indirect work
+0.063	D	4000000040010010	draws into 2048x2048 at 0, 0 colour + depth
+0.063	I	c00001c84148e000	indirect work
+0.062	D	4000040040010010	draws into 2048x2048 at 2048, 0 colour + depth
+0.061	I	c00001c8f0d49b10	indirect work
+0.061	D	4000000048010801	draws into 2112x2304 at 0, 1 colour
+0.059	I	c00001c990df7b40	indirect work
+0.057	D	4000042048010801	draws into 2112x2304 at 2112, 1 colour
+0.056	C	800001c83e762f20	compute, largest job 132x144x1 groups
+0.055	I	c00001c826a9d640	indirect work
+0.055	I	c00001c84135e820	indirect work
+0.054	I	c00001c841489380	indirect work
+0.053	D	4000000040010001	draws into 2048x2048 at 0, 1 colour
+0.053	I	c00001c8412f1110	indirect work
+0.053	I	c00001c827059660	indirect work
+0.052	I	c00001c81dde16f0	indirect work
+0.050	C	800001c82b418200	compute, largest job 256x128x1 groups
+0.049	C	800001c81dde3d30	compute, largest job 177x193x1 groups
+0.046	C	800001c8412f70b0	compute, largest job 177x193x1 groups
+0.045	C	800001c826dbba00	compute, largest job 132x144x1 groups
+0.043	C	800001c613efc3f0	compute, largest job 128x128x1 groups
+0.043	C	800001c82adeeba0	compute, largest job 512x256x1 groups
+0.040	D	4000000021c0f001	draws into 1920x1080 at 0, 1 colour
+0.039	I	c00001c9ec5e8790	indirect work
+0.039	C	800001c8d260e460	compute, largest job 1x1x1 groups
+0.038	C	800001c82acbc8c0	compute, largest job 145x1x1 groups
+0.038	I	c00001c8dc48ded0	indirect work
+0.037	I	c00001c840a14920	indirect work
+0.037	I	c00001c9910dd310	indirect work
+0.037	I	c00001c8f0b3de10	indirect work
+0.037	D	4000000008002013	draws into 256x256 at 0, 3 colour + depth
+0.036	C	800001c82a917df0	compute, largest job 4168x1x1 groups
+0.035	C	800001c82b3b7ff0	compute, largest job 5x5x1 groups
+0.035	C	800001c83e538620	compute, largest job 66x72x1 groups
+0.035	C	800001c83e75b2d0	compute, largest job 177x97x1 groups
+0.035	D	4000000004001001	draws into 128x128 at 0, 1 colour
+0.034	I	c00001c8dbed2790	indirect work
+0.033	C	800001c83f0f8f20	compute, largest job 17x19x26 groups
+0.033	I	c00001c86a0fb660	indirect work
+0.033	C	800001c82b413f10	compute, largest job 16x8x1 groups
+0.033	C	800001c82a919110	compute, largest job 472x1x1 groups
+0.033	C	800001c82acc0f70	compute, largest job 238x1x1 groups
+0.033	C	800001c83e761c00	compute, largest job 17x18x1 groups
+0.032	I	c00001c840fcc540	indirect work
+0.032	C	800001c82acc9050	compute, largest job 2279x1x1 groups
+0.032	I	c00001c8d2f7df30	indirect work
+0.032	I	c00001c9913c95f0	indirect work
+0.032	I	c00001c83efc8450	indirect work
+0.031	C	800001c82b3f13a0	compute, largest job 128x128x1 groups
+0.031	I	c00001c98ce26aa0	indirect work
+0.030	I	c00001c9ec5eadd0	indirect work
+0.030	C	800001c83ec07080	compute, largest job 1x1x1 groups
+0.029	C	800001c82b37a070	compute, largest job 66x72x1 groups
+0.029	C	800001c84157f280	compute, largest job 48x12x12 groups
+0.028	C	800001c83e630cf0	compute, largest job 1440x1x1 groups
+0.028	C	800001c82b1fe890	compute, largest job 32x8x1 groups
+0.028	I	c00001c8d2f7d5a0	indirect work
+0.028	I	c00001c81dda9d00	indirect work
+0.027	C	800001c840b16ed0	compute, largest job 177x193x1 groups
+0.027	I	c00001c925fb8720	indirect work
+0.026	C	800001c82b21e340	compute, largest job 8x8x4 groups
+0.026	C	800001c841582250	compute, largest job 36x1x1 groups
+0.026	C	800001c83e62dd20	compute, largest job 1x1x1 groups
+0.026	I	c00001c840ca7ec0	indirect work
+0.025	I	c00001c8d2e16c40	indirect work
+0.025	C	800001c841599450	compute, largest job 48x12x12 groups
+0.024	C	800001c841439300	compute, largest job 6x7x8 groups
+0.024	I	c00001c92624edb0	indirect work
+0.024	I	c00001c8f1643fb0	indirect work
+0.024	C	800001c84157af90	compute, largest job 48x12x12 groups
+0.024	C	800001c83ecd0ca0	compute, largest job 1440x1x1 groups
+0.024	I	c00001c8412f5d90	indirect work
+0.024	I	c00001c83eba42a0	indirect work
+0.023	I	c00001c84142f070	indirect work
+0.023	I	c00001c840deeab0	indirect work
+0.023	C	800001c82acc2c20	compute, largest job 248x1x1 groups
+0.023	C	800001c83eeb42a0	compute, largest job 1547x1x1 groups
+0.023	I	c00001c83e95c1a0	indirect work
+0.023	C	800001c83ebab560	compute, largest job 1440x1x1 groups
+0.023	I	c00001c841490fd0	indirect work
+0.023	I	c00001c840a1e000	indirect work
+0.023	C	800001c82b3ed0b0	compute, largest job 1x1x1 groups
+0.023	I	c00001c83ebaabd0	indirect work
+0.022	C	800001c82b1f9280	compute, largest job 4x4x1 groups
+0.022	C	800001c82b1be6d0	compute, largest job 24x13x1 groups
+0.022	I	c00001c84108e5b0	indirect work
+0.022	C	800001c84159f3f0	compute, largest job 2x1x1 groups
+0.022	C	800001c82ad13e10	compute, largest job 1x1x1 groups
+0.022	C	800001c613ef2af0	compute, largest job 24x13x1 groups
+0.021	I	c00001c8d2caf080	indirect work
+0.021	I	c00001c84655f680	indirect work
+0.021	C	800001c83e62e6b0	compute, largest job 1x1x1 groups
+0.021	D	400000001820b101	draws into 1416x772 at 0, 1 colour
+0.021	C	800001c83ec08d30	compute, largest job 387x1x1 groups
+0.020	I	c00001c83e959b60	indirect work
+0.020	I	c00001c84157a600	indirect work
+0.020	D	4000000040010004	draws into 2048x2048 at 0, 4 colour
+0.020	C	800001c83e95a4f0	compute, largest job 1x1x1 groups
+0.020	C	800001c84159d740	compute, largest job 6x7x8 groups
+0.019	C	800001c83e869320	compute, largest job 256x1x1 groups
+0.019	I	c00001c8464f8e40	indirect work
+0.019	C	800001c83e95b810	compute, largest job 1x1x1 groups
+0.018	C	800001c83e29c110	compute, largest job 9x9x1 groups
+0.018	I	c00001c840dece00	indirect work
+0.018	I	c00001c991753100	indirect work
+0.018	C	800001c83ef9fb50	compute, largest job 12x13x7 groups
+0.018	C	800001c81dde03d0	compute, largest job 23x25x1 groups
+0.017	C	800001c82b51b790	compute, largest job 32x16x1 groups
+0.017	C	800001c8414329d0	compute, largest job 1x1x1 groups
+0.017	I	c00001c92624f740	indirect work
+0.017	C	800001c82ad9eec0	compute, largest job 1x1x1 groups
+0.017	C	800001c84157df60	compute, largest job 1x1x1 groups
+0.017	I	c00001c84618edd0	indirect work
+0.017	I	c00001c8f0b3caf0	indirect work
+0.016	C	800001c83ee42d20	compute, largest job 1547x1x1 groups
+0.016	I	c00001c8d46d8b80	indirect work
+0.016	D	4000000008002003	draws into 256x256 at 0, 3 colour
+0.016	I	c00001c8dbf84ee0	indirect work
+0.016	I	c00001c84159c420	indirect work
+0.016	C	800001c84148c350	compute, largest job 23x25x1 groups
+0.015	C	800001c82b1bad70	compute, largest job 1x1x1 groups
+0.015	C	800001c84158c4e0	compute, largest job 34x1x1 groups
+0.015	I	c00001c9ed9bb6c0	indirect work
+0.015	I	c00001c847b320e0	indirect work
+0.015	I	c00001c9ee1ba710	indirect work
+0.015	I	c00001c9ec5e7470	indirect work
+0.015	I	c00001c81dde6370	indirect work
+0.015	I	c00001c8f0e5ebe0	indirect work
+0.015	C	800001c8414a1200	compute, largest job 576x1x1 groups
+0.015	I	c00001c8db8e84e0	indirect work
+0.014	I	c00001c83f040750	indirect work
+0.014	C	800001c82b21ecd0	compute, largest job 8x8x4 groups
+0.014	I	c00001c8dbede6d0	indirect work
+0.014	D	4000000008002000	draws into 256x256 at 0, 0 colour
+0.014	C	800001c8414922f0	compute, largest job 1x1x1 groups
+0.013	C	800001c83ecd2950	compute, largest job 1440x1x1 groups
+0.013	I	c00001c8d27f23c0	indirect work
+0.013	I	c00001c82a713180	indirect work
+0.013	I	c00001c8f0b3c160	indirect work
+0.013	I	c00001c8db6610e0	indirect work
+0.013	D	4000000004001011	draws into 128x128 at 0, 1 colour + depth
+0.012	C	800001c82b4744d0	compute, largest job 1x1x1 groups
+0.012	C	800001c83ec0a050	compute, largest job 23x25x1 groups
+0.012	D	4000000002000810	draws into 64x64 at 0, 0 colour + depth
+0.012	C	800001c84142a3f0	compute, largest job 12x13x1 groups
+0.012	C	800001c82b4731b0	compute, largest job 8x8x1 groups
+0.012	I	c00001c840cf39e0	indirect work
+0.011	I	c00001c840d058c0	indirect work
+0.011	C	800001c83e958840	compute, largest job 1x1x1 groups
+0.011	C	800001c83efa3e40	compute, largest job 12x13x7 groups
+0.011	I	c00001c83e75cf80	indirect work
+0.011	D	4000000010404103	draws into 520x520 at 0, 3 colour
+0.011	I	c00001c840b14890	indirect work
+0.011	C	800001c83e95f170	compute, largest job 1440x1x1 groups
+0.011	I	c00001c82b1e1bf0	indirect work
+0.011	I	c00001c84142dd50	indirect work
+0.011	C	800001c84100d3e0	compute, largest job 1x1x1 groups
+0.010	C	800001c83ec083a0	compute, largest job 1x1x1 groups
+0.010	C	800001c81dde46c0	compute, largest job 6x7x1 groups
+0.010	I	c00001c9266b2ad0	indirect work
+0.010	C	800001c83e53ac60	compute, largest job 17x18x1 groups
+0.010	I	c00001c8481ecf70	indirect work
+0.010	I	c00001c8413617f0	indirect work
+0.010	I	c00001c841490640	indirect work
+0.010	C	800001c826db6d80	compute, largest job 9x9x1 groups
+0.010	I	c00001c840d04f30	indirect work
+0.010	I	c00001c8dc2d1aa0	indirect work
+0.010	I	c00001c84650b6b0	indirect work
+0.010	C	800001c83efc7130	compute, largest job 1x1x1 groups
+0.010	I	c00001c8d47f5370	indirect work
+0.010	C	800001c83e4bd810	compute, largest job 17x18x1 groups
+0.009	C	800001c826b52870	compute, largest job 9x9x1 groups
+0.009	I	c00001c8f1642c90	indirect work
+0.009	D	4000000006001801	draws into 192x192 at 0, 1 colour
+0.009	C	800001c82b4b48a0	compute, largest job 48x8x1 groups
+0.009	C	800001c613ef8a90	compute, largest job 1x1x1 groups
+0.009	I	c00001c84100c0c0	indirect work
+0.009	I	c00001c8f0ec6fe0	indirect work
+0.009	D	400000b00c102c40	draws into 354x386 at 352, 0 colour
+0.009	C	800001c8414359a0	compute, largest job 77x1x1 groups
+0.009	C	800001c8415818c0	compute, largest job 387x1x1 groups
+0.009	I	c00001c99175d390	indirect work
+0.009	I	c00001c8f0b3e7a0	indirect work
+0.009	I	c00001c990ddf330	indirect work
+0.008	I	c00001c8412f4a70	indirect work
+0.008	I	c00001c926144040	indirect work
+0.008	I	c00001c84655a070	indirect work
+0.008	D	400000000c102c40	draws into 354x386 at 0, 0 colour
+0.008	C	800001c83eeb4c30	compute, largest job 1x1x1 groups
+0.008	C	800001c84159cdb0	compute, largest job 1x1x1 groups
+0.008	D	4000000a002800a2	draws into 5x5 at 20, 2 colour
+0.008	C	800001c81dde5050	compute, largest job 1x1x1 groups
+0.008	I	c00001c8f0ecec30	indirect work
+0.008	I	c00001c846501420	indirect work
+0.008	C	800001c841090260	compute, largest job 1x1x1 groups
+0.008	C	800001c83e95ae80	compute, largest job 1x1x1 groups
+0.007	C	800001c83e75d910	compute, largest job 1x1x1 groups
+0.007	C	800001c84157e8f0	compute, largest job 77x1x1 groups
+0.007	C	800001c82a91a430	compute, largest job 185x1x1 groups
+0.007	I	c00001c9ec5e7e00	indirect work
+0.007	I	c00001c9268ae1b0	indirect work
+0.007	I	c00001c8464fbe10	indirect work
+0.007	C	800001c82acbb5a0	compute, largest job 4x1x1 groups
+0.007	C	800001c83ec0a9e0	compute, largest job 1x1x1 groups
+0.007	I	c00001c83e63a5f0	indirect work
+0.007	C	800001c840fd11c0	compute, largest job 2x1x1 groups
+0.007	C	800001c841083990	compute, largest job 1x1x1 groups
+0.006	I	c00001c8410d4770	indirect work
+0.006	C	800001c845bb0d50	compute, largest job 16x16x16 groups
+0.006	C	800001c840dee120	compute, largest job 36x1x1 groups
+0.006	I	c00001c8f12d4d80	indirect work
+0.006	C	800001c82b4b5bc0	compute, largest job 96x16x1 groups
+0.006	C	800001c845b4d5b0	compute, largest job 8x1x1 groups
+0.006	C	800001c83e84e4d0	compute, largest job 1x1x1 groups
+0.006	I	c00001c8410090f0	indirect work
+0.006	C	800001c840debae0	compute, largest job 36x1x1 groups
+0.005	I	c00001c92632f890	indirect work
+0.005	I	c00001c8d47eea40	indirect work
+0.005	C	800001c840fcced0	compute, largest job 1x1x1 groups
+0.005	C	800001c845d71a20	compute, largest job 77x1x1 groups
+0.005	I	c00001c9913c6620	indirect work
+0.005	I	c00001c92630ab20	indirect work
+0.005	C	800001c84108bf70	compute, largest job 1x1x1 groups
+0.005	I	c00001c83e609470	indirect work
+0.005	I	c00001c990e04410	indirect work
+0.005	I	c00001c84157b920	indirect work
+0.005	D	4000000004001013	draws into 128x128 at 0, 3 colour + depth
+0.005	C	800001c83e764240	compute, largest job 4x4x4 groups
+0.005	C	800001c82b13e0b0	compute, largest job 12x12x12 groups
+0.005	I	c00001c9266b3460	indirect work
+0.005	C	800001c8461eed20	compute, largest job 1x1x1 groups
+0.005	D	4000003c00400113	draws into 8x8 at 120, 3 colour + depth
+0.005	I	c00001c8dc2c94c0	indirect work
+0.005	D	4000000008402101	draws into 264x264 at 0, 1 colour
+0.005	I	c00001c8f12d6a30	indirect work
+0.005	I	c00001c8f0b3d480	indirect work
+0.005	I	c00001c8d2f49680	indirect work
+0.005	I	c00001c852435cc0	indirect work
+0.005	C	800001c840d06be0	compute, largest job 1x1x1 groups
+0.004	I	c00001c8d2f7cc10	indirect work
+0.004	I	c00001c8f15c6bf0	indirect work
+0.004	I	c00001c9910e8f70	indirect work
+0.004	C	800001c826db50d0	compute, largest job 1x1x1 groups
+0.004	I	c00001c9ed9bc9e0	indirect work
+0.004	I	c00001c846554a60	indirect work
+0.004	I	c00001c840cb5120	indirect work
+0.004	C	800001c84148d670	compute, largest job 1x1x1 groups
+0.004	I	c00001c8f12ef780	indirect work
+0.004	I	c00001c8dc2c4840	indirect work
+0.003	I	c00001c8d2f48cf0	indirect work
+0.003	I	c00001c8f182f600	indirect work
+0.003	C	800001c82b490a90	compute, largest job 1x1x1 groups
+0.003	I	c00001c8dc48fb80	indirect work
+0.003	C	800001c841596480	compute, largest job 48x12x12 groups
+0.003	I	c00001c990ab2910	indirect work
+0.003	I	c00001c83ebb2820	indirect work
+0.003	C	800001c82ae05e80	compute, largest job 17x17x1 groups
+0.003	D	4000003000400113	draws into 8x8 at 96, 3 colour + depth
+0.003	D	4000003400400113	draws into 8x8 at 104, 3 colour + depth
+0.003	I	c00001c8d2e15920	indirect work
+0.003	D	4000001000400113	draws into 8x8 at 32, 3 colour + depth
+0.003	I	c00001c840dea7c0	indirect work
+0.003	I	c00001c851a732d0	indirect work
+0.003	C	800001c83e963460	compute, largest job 1x1x1 groups
+0.003	D	4000001400400113	draws into 8x8 at 40, 3 colour + depth
+0.003	I	c00001c8f1644940	indirect work
+0.003	D	4000001c00400113	draws into 8x8 at 56, 3 colour + depth
+0.003	I	c00001c9913ca910	indirect work
+0.003	I	c00001c845cca9b0	indirect work
+0.003	D	4000003800400113	draws into 8x8 at 112, 3 colour + depth
+0.003	D	4000000000400113	draws into 8x8 at 0, 3 colour + depth
+0.003	I	c00001c845cc66c0	indirect work
+0.003	I	c00001c98cbb1f10	indirect work
+0.003	C	800001c82ad51ed0	compute, largest job 1x1x1 groups
+0.002	D	4000002c00400113	draws into 8x8 at 88, 3 colour + depth
+0.002	D	4000000e00480102	draws into 8x9 at 28, 2 colour
+0.002	C	800001c840def440	compute, largest job 4x1x1 groups
+0.002	I	c00001c841574ff0	indirect work
+0.002	C	800001c84149fee0	compute, largest job 4x1x1 groups
+0.002	D	4000000800400113	draws into 8x8 at 16, 3 colour + depth
+0.002	I	c00001c8481ec5e0	indirect work
+0.002	D	4000002000400113	draws into 8x8 at 64, 3 colour + depth
+0.002	D	4000002800400113	draws into 8x8 at 80, 3 colour + depth
+0.002	I	c00001c8d4ac1960	indirect work
+0.002	D	4000000400400113	draws into 8x8 at 8, 3 colour + depth
+0.002	D	4000001800400113	draws into 8x8 at 48, 3 colour + depth
+0.002	I	c00001c8d2f4ffb0	indirect work
+0.002	D	4000002400400113	draws into 8x8 at 72, 3 colour + depth
+0.002	C	800001c841577fc0	compute, largest job 9x9x9 groups
+0.002	I	c00001c9ecb28a30	indirect work
+0.002	C	800001c845b47610	compute, largest job 16x16x16 groups
+0.002	I	c00001c926247af0	indirect work
+0.002	I	c00001c926331540	indirect work
+0.002	D	4000000c00400113	draws into 8x8 at 24, 3 colour + depth
+0.002	I	c00001c92632ef00	indirect work
+0.002	I	c00001c8f11c5900	indirect work
+0.002	I	c00001c8dcc9a1b0	indirect work
+0.002	I	c00001c8d2e93190	indirect work
+0.002	I	c00001c845b4af70	indirect work
+0.002	I	c00001c8464fb480	indirect work
+0.002	I	c00001c8dbf828a0	indirect work
+0.002	I	c00001c8d2f53910	indirect work
+0.002	I	c00001c5e001bd20	indirect work
+0.002	D	4000002002000813	draws into 64x64 at 64, 3 colour + depth
+0.001	I	c00001c8dbecf7c0	indirect work
+0.001	I	c00001c8dbec5ec0	indirect work
+0.001	D	4000003001000413	draws into 32x32 at 96, 3 colour + depth
+0.001	I	c00001c8f1825d00	indirect work
+0.001	I	c00001c926240830	indirect work
+0.001	D	4000000022e85321	draws into 665x1117 at 0, 1 colour
+0.001	D	4000000800400213	draws into 16x8 at 16, 3 colour + depth
+0.001	C	800001c841435010	compute, largest job 2x1x1 groups
+0.001	D	4000003800400213	draws into 16x8 at 112, 3 colour + depth
+0.001	D	4000003000400213	draws into 16x8 at 96, 3 colour + depth
+0.001	I	c00001c83f1853f0	indirect work
+0.001	D	4000003800800213	draws into 16x16 at 112, 3 colour + depth
+0.001	I	c00001c8d2f79c40	indirect work
+0.001	D	4000000001000413	draws into 32x32 at 0, 3 colour + depth
+0.001	D	4000000000400413	draws into 32x8 at 0, 3 colour + depth
+0.001	C	800001c845cca020	compute, largest job 77x1x1 groups
+0.001	D	4000007800800213	draws into 16x16 at 240, 3 colour + depth
+0.001	I	c00001c84653e890	indirect work
+0.001	I	c00001c9268ecc10	indirect work
+0.001	I	c00001c840ca91e0	indirect work
+0.001	I	c00001c8d2ca1e20	indirect work
+0.001	D	4000002800400213	draws into 16x8 at 80, 3 colour + depth
+0.001	D	4000003000400413	draws into 32x8 at 96, 3 colour + depth
+0.001	D	4000001800400213	draws into 16x8 at 48, 3 colour + depth
+0.001	D	4000001001000413	draws into 32x32 at 32, 3 colour + depth
+0.001	I	c00001c8d2e1a5a0	indirect work
+0.001	D	4000000022e85301	draws into 664x1117 at 0, 1 colour
+0.001	D	4000001000400213	draws into 16x8 at 32, 3 colour + depth
+0.001	I	c00001c991754db0	indirect work
+0.001	I	c00001c8d47ef3d0	indirect work
+0.001	D	400002c422e833c1	draws into 414x1117 at 1416, 1 colour
+0.001	I	c00001c848253730	indirect work
+0.001	C	800001c845cc36f0	compute, largest job 1x1x1 groups
+0.001	I	c00001c8db8ebe40	indirect work
+0.001	I	c00001c8dc2cc490	indirect work
+0.001	D	4000004800400113	draws into 8x8 at 144, 3 colour + depth
+0.001	D	4000007001000413	draws into 32x32 at 224, 3 colour + depth
+0.001	I	c00001c8d4abb9c0	indirect work
+0.001	I	c00001c8f16452d0	indirect work
+0.001	I	c00001c8415729b0	indirect work
+0.001	D	400002c422e833a1	draws into 413x1117 at 1416, 1 colour
+0.001	D	4000003000800213	draws into 16x16 at 96, 3 colour + depth
+0.001	D	4000000800800202	draws into 16x16 at 16, 2 colour
+0.001	D	4000007000400413	draws into 32x8 at 224, 3 colour + depth
+0.001	D	4000006800800213	draws into 16x16 at 208, 3 colour + depth
+0.001	D	4000000022f05321	draws into 665x1118 at 0, 1 colour
+0.001	I	c00001c8dbecab40	indirect work
+0.001	D	4000004000400413	draws into 32x8 at 128, 3 colour + depth
+0.001	D	4000004001000413	draws into 32x32 at 128, 3 colour + depth
+0.001	D	4000002000400413	draws into 32x8 at 64, 3 colour + depth
+0.001	D	4000000000400213	draws into 16x8 at 0, 3 colour + depth
+0.001	I	c00001c851a58480	indirect work
+0.001	D	4000002000800413	draws into 32x16 at 64, 3 colour + depth
+0.001	D	4000001000400413	draws into 32x8 at 32, 3 colour + depth
+0.001	D	4000000022f05301	draws into 664x1118 at 0, 1 colour
+0.001	D	4000007400400113	draws into 8x8 at 232, 3 colour + depth
+0.000	D	4000007800400113	draws into 8x8 at 240, 3 colour + depth
+0.000	I	c00001c8465570a0	indirect work
+0.000	I	c00001c8db6f1430	indirect work
+0.000	D	4000000002001013	draws into 128x64 at 0, 3 colour + depth
+0.000	D	400002c422f033a1	draws into 413x1118 at 1416, 1 colour
+0.000	I	c00001c990f0d100	indirect work
+0.000	D	4000004800800213	draws into 16x16 at 144, 3 colour + depth
+0.000	D	4000002001000413	draws into 32x32 at 64, 3 colour + depth
+0.000	D	4000007000400213	draws into 16x8 at 224, 3 colour + depth
+0.000	D	4000003c00800113	draws into 8x16 at 120, 3 colour + depth
+0.000	D	4000001000800213	draws into 16x16 at 32, 3 colour + depth
+0.000	D	4000005800400213	draws into 16x8 at 176, 3 colour + depth
+0.000	C	800001c845bb7680	compute, largest job 1x1x1 groups
+0.000	D	4000006002000813	draws into 64x64 at 192, 3 colour + depth
+0.000	C	800001c8464f7b20	compute, largest job 1x1x1 groups
+0.000	D	4000002800800113	draws into 8x16 at 80, 3 colour + depth
+0.000	D	4000004400400113	draws into 8x8 at 136, 3 colour + depth
+0.000	D	4000003000800413	draws into 32x16 at 96, 3 colour + depth
+0.000	D	4000006000400413	draws into 32x8 at 192, 3 colour + depth
+0.000	D	4000001000800413	draws into 32x16 at 32, 3 colour + depth
+0.000	D	4000005000800413	draws into 32x16 at 160, 3 colour + depth
+0.000	D	4000002800800213	draws into 16x16 at 80, 3 colour + depth
+0.000	D	4000007000800213	draws into 16x16 at 224, 3 colour + depth
+0.000	D	4000007000400113	draws into 8x8 at 224, 3 colour + depth
+0.000	D	4000006000400113	draws into 8x8 at 192, 3 colour + depth
+0.000	I	c00001c92624e420	indirect work
+0.000	I	c00001c8d217c8e0	indirect work
+0.000	D	4000007000800413	draws into 32x16 at 224, 3 colour + depth
+0.000	D	4000005000800213	draws into 16x16 at 160, 3 colour + depth
+0.000	D	4000006400400113	draws into 8x8 at 200, 3 colour + depth
+0.000	D	4000000000800413	draws into 32x16 at 0, 3 colour + depth
+0.000	D	4000004800400213	draws into 16x8 at 144, 3 colour + depth
+0.000	D	4000005001000413	draws into 32x32 at 160, 3 colour + depth
+0.000	D	4000004000800213	draws into 16x16 at 128, 3 colour + depth
+0.000	D	4000006000800413	draws into 32x16 at 192, 3 colour + depth
+0.000	D	400002c422f033c1	draws into 414x1118 at 1416, 1 colour
+0.000	D	4000007800800113	draws into 8x16 at 240, 3 colour + depth
+0.000	D	4000005800800213	draws into 16x16 at 176, 3 colour + depth
+0.000	I	c00001c8dbecd180	indirect work
+0.000	D	4000006000800213	draws into 16x16 at 192, 3 colour + depth
+0.000	D	4000006c00800113	draws into 8x16 at 216, 3 colour + depth
+0.000	D	4000005000400413	draws into 32x8 at 160, 3 colour + depth
+0.000	D	4000007c00400113	draws into 8x8 at 248, 3 colour + depth
+0.000	D	4000004c00400113	draws into 8x8 at 152, 3 colour + depth
+0.000	D	4000005800400113	draws into 8x8 at 176, 3 colour + depth
+0.000	D	4000006001000413	draws into 32x32 at 192, 3 colour + depth
+0.000	D	4000007800400213	draws into 16x8 at 240, 3 colour + depth
+0.000	D	4000000002000813	draws into 64x64 at 0, 3 colour + depth
+0.000	D	4000002c00800113	draws into 8x16 at 88, 3 colour + depth
+0.000	D	4000004000800413	draws into 32x16 at 128, 3 colour + depth
+0.000	D	4000004000400213	draws into 16x8 at 128, 3 colour + depth
+0.000	I	c00001c9266e6810	indirect work
+0.000	D	4000002000800213	draws into 16x16 at 64, 3 colour + depth
+0.000	D	4000001800800213	draws into 16x16 at 48, 3 colour + depth
+0.000	I	c00001c86a5b7e10	indirect work
+0.000	D	4000006c00400113	draws into 8x8 at 216, 3 colour + depth
+0.000	D	4000007400800113	draws into 8x16 at 232, 3 colour + depth
+0.000	D	4000006000400213	draws into 16x8 at 192, 3 colour + depth
+0.000	D	4000003000800113	draws into 8x16 at 96, 3 colour + depth
+0.000	D	4000000a003000a2	draws into 5x6 at 20, 2 colour
+0.000	D	4000004001001013	draws into 128x32 at 128, 3 colour + depth
+0.000	D	4000000001000813	draws into 64x32 at 0, 3 colour + depth
+0.000	D	4000007c00800113	draws into 8x16 at 248, 3 colour + depth
+0.000	D	4000003800800113	draws into 8x16 at 112, 3 colour + depth
+0.000	D	4000003002000413	draws into 32x64 at 96, 3 colour + depth
+0.000	D	4000004000400113	draws into 8x8 at 128, 3 colour + depth
+0.000	D	4000007801000113	draws into 8x32 at 240, 3 colour + depth
+0.000	D	4000002000400213	draws into 16x8 at 64, 3 colour + depth
+0.000	D	4000000001001013	draws into 128x32 at 0, 3 colour + depth
+0.000	D	4000000022e05321	draws into 665x1116 at 0, 1 colour
+0.000	I	c00001c846539280	indirect work
+0.000	D	4000002400800113	draws into 8x16 at 72, 3 colour + depth
+0.000	D	4000006001000813	draws into 64x32 at 192, 3 colour + depth
+0.000	D	4000004000400813	draws into 64x8 at 128, 3 colour + depth
+0.000	D	4000007001000213	draws into 16x32 at 224, 3 colour + depth
+0.000	D	4000000800800213	draws into 16x16 at 16, 3 colour + depth
+0.000	I	c00001c8d2cad3d0	indirect work
+0.000	D	4000007c02000113	draws into 8x64 at 248, 3 colour + depth
+0.000	D	4000006802000113	draws into 8x64 at 208, 3 colour + depth
+0.000	D	4000005400400113	draws into 8x8 at 168, 3 colour + depth
+0.000	D	4000005c00400113	draws into 8x8 at 184, 3 colour + depth
+0.000	D	4000000a00100042	draws into 2x2 at 20, 2 colour
+0.000	D	4000004001000813	draws into 64x32 at 128, 3 colour + depth
+0.000	D	4000005000400113	draws into 8x8 at 160, 3 colour + depth
+0.000	D	4000006800400213	draws into 16x8 at 208, 3 colour + depth
+0.000	D	4000003802000113	draws into 8x64 at 112, 3 colour + depth
+0.000	D	4000000c00200062	draws into 3x4 at 24, 2 colour
+0.000	D	4000002802000113	draws into 8x64 at 80, 3 colour + depth
+0.000	I	c00001c9265283d0	indirect work
+0.000	D	4000004002001013	draws into 128x64 at 128, 3 colour + depth
+0.000	D	4000000000800213	draws into 16x16 at 0, 3 colour + depth
+0.000	D	4000006002000413	draws into 32x64 at 192, 3 colour + depth
+0.000	D	4000007000800113	draws into 8x16 at 224, 3 colour + depth
+0.000	D	4000004002000813	draws into 64x64 at 128, 3 colour + depth
+0.000	D	4000003001000213	draws into 16x32 at 96, 3 colour + depth
+0.000	D	4000003801000113	draws into 8x32 at 112, 3 colour + depth
+0.000	D	4000005c00800113	draws into 8x16 at 184, 3 colour + depth
+0.000	D	4000007002000413	draws into 32x64 at 224, 3 colour + depth
+0.000	D	4000000000400813	draws into 64x8 at 0, 3 colour + depth
+0.000	D	4000007001000113	draws into 8x32 at 224, 3 colour + depth
+0.000	D	4000005000400213	draws into 16x8 at 160, 3 colour + depth
+0.000	D	4000002801000213	draws into 16x32 at 80, 3 colour + depth
+0.000	D	400002c422e033c1	draws into 414x1116 at 1416, 1 colour
+0.000	D	4000003002000113	draws into 8x64 at 96, 3 colour + depth
+0.000	D	4000002001000813	draws into 64x32 at 64, 3 colour + depth
+0.000	D	4000006000800813	draws into 64x16 at 192, 3 colour + depth
+0.000	D	400002c422e033a1	draws into 413x1116 at 1416, 1 colour
+0.000	D	4000000022e05301	draws into 664x1116 at 0, 1 colour
+0.000	D	4000003c02000113	draws into 8x64 at 120, 3 colour + depth
+0.000	D	4000002000400813	draws into 64x8 at 64, 3 colour + depth
+0.000	D	4000000800880202	draws into 16x17 at 16, 2 colour
+0.000	D	4000006800400113	draws into 8x8 at 208, 3 colour + depth
+0.000	D	4000002000800113	draws into 8x16 at 64, 3 colour + depth
+0.000	D	4000007802000213	draws into 16x64 at 240, 3 colour + depth
+0.000	D	4000003802000213	draws into 16x64 at 112, 3 colour + depth
+0.000	D	4000000022f85301	draws into 664x1119 at 0, 1 colour
+0.000	D	4000001800800113	draws into 8x16 at 48, 3 colour + depth
+0.000	D	4000002000800813	draws into 64x16 at 64, 3 colour + depth
+0.000	D	4000003c01000113	draws into 8x32 at 120, 3 colour + depth
+0.000	D	4000007801000213	draws into 16x32 at 240, 3 colour + depth
+0.000	D	4000000080020001	draws into 4096x4096 at 0, 1 colour
+0.000	D	400002c422f833a1	draws into 413x1119 at 1416, 1 colour
+0.000	D	4000000022f85321	draws into 665x1119 at 0, 1 colour
+0.000	D	4000003801000213	draws into 16x32 at 112, 3 colour + depth
+0.000	D	4000002004000813	draws into 64x128 at 64, 3 colour + depth
+0.000	D	4000007c01000113	draws into 8x32 at 248, 3 colour + depth
+0.000	D	4000001400800113	draws into 8x16 at 40, 3 colour + depth
+0.000	D	4000003400800113	draws into 8x16 at 104, 3 colour + depth
+0.000	D	4000007002000213	draws into 16x64 at 224, 3 colour + depth
+0.000	D	4000001c00800113	draws into 8x16 at 56, 3 colour + depth
+0.000	D	4000000a003000c2	draws into 6x6 at 20, 2 colour
+0.000	D	4000007402000113	draws into 8x64 at 232, 3 colour + depth
+0.000	D	4000006000400813	draws into 64x8 at 192, 3 colour + depth
+0.000	D	4000000800800222	draws into 17x16 at 16, 2 colour
+0.000	D	4000006801000213	draws into 16x32 at 208, 3 colour + depth
+0.000	D	4000006802000213	draws into 16x64 at 208, 3 colour + depth
+0.000	D	400002c422f833c1	draws into 414x1119 at 1416, 1 colour
+0.000	D	4000007802000113	draws into 8x64 at 240, 3 colour + depth
+0.000	D	4000002c02000113	draws into 8x64 at 88, 3 colour + depth
+0.000	D	4000000000800813	draws into 64x16 at 0, 3 colour + depth
+0.000	D	4000003401000113	draws into 8x32 at 104, 3 colour + depth
+0.000	D	4000006000800113	draws into 8x16 at 192, 3 colour + depth
+0.000	D	4000006800800113	draws into 8x16 at 208, 3 colour + depth
+0.000	D	4000003002000213	draws into 16x64 at 96, 3 colour + depth
+0.000	D	4000003001000113	draws into 8x32 at 96, 3 colour + depth
+0.000	D	4000000800800113	draws into 8x16 at 16, 3 colour + depth
+0.000	D	4000004400800113	draws into 8x16 at 136, 3 colour + depth
+0.000	D	4000003402000113	draws into 8x64 at 104, 3 colour + depth
+0.000	D	4000000000800113	draws into 8x16 at 0, 3 colour + depth
+0.000	D	4000006004000813	draws into 64x128 at 192, 3 colour + depth
+0.000	D	4000006001000213	draws into 16x32 at 192, 3 colour + depth
+0.000	D	4000005000800113	draws into 8x16 at 160, 3 colour + depth
+0.000	D	4000006002000113	draws into 8x64 at 192, 3 colour + depth
+0.000	D	4000000400800113	draws into 8x16 at 8, 3 colour + depth
+0.000	D	4000002802000213	draws into 16x64 at 80, 3 colour + depth
+0.000	D	4000006402000113	draws into 8x64 at 200, 3 colour + depth
+0.000	D	4000001000800113	draws into 8x16 at 32, 3 colour + depth
+0.000	D	4000000c00800113	draws into 8x16 at 24, 3 colour + depth
+0.000	D	4000007002000113	draws into 8x64 at 224, 3 colour + depth
+0.000	D	4000004000800813	draws into 64x16 at 128, 3 colour + depth
+0.000	D	4000006c01000113	draws into 8x32 at 216, 3 colour + depth
+0.000	D	4000007401000113	draws into 8x32 at 232, 3 colour + depth
+0.000	D	4000005800800113	draws into 8x16 at 176, 3 colour + depth
+0.000	D	4000002002000413	draws into 32x64 at 64, 3 colour + depth
+0.000	D	4000002002000113	draws into 8x64 at 64, 3 colour + depth
+0.000	D	4000006c02000113	draws into 8x64 at 216, 3 colour + depth
+0.000	D	4000002001000213	draws into 16x32 at 64, 3 colour + depth
+0.000	D	4000004000800113	draws into 8x16 at 128, 3 colour + depth
+0.000	D	4000004c00800113	draws into 8x16 at 152, 3 colour + depth
+0.000	D	4000005400800113	draws into 8x16 at 168, 3 colour + depth
+0.000	C	800001c82aee6e10	compute, largest job 51x56x24 groups
+0.000	D	4000002402000113	draws into 8x64 at 72, 3 colour + depth
+0.000	D	4000002c01000113	draws into 8x32 at 88, 3 colour + depth
+0.000	D	4000004800800113	draws into 8x16 at 144, 3 colour + depth
+0.000	D	4000006400800113	draws into 8x16 at 200, 3 colour + depth
+0.000	D	4000000010004001	draws into 512x512 at 0, 1 colour
+0.000	D	4000000008002001	draws into 256x256 at 0, 1 colour
+0.000	I	c00001c9f4dfbfd0	indirect work
+0.000	D	4000008409002100	draws into 264x288 at 264, 0 colour
+0.000	D	4000000024008410	draws into 1056x1152 at 0, 0 colour + depth
+0.000	D	4000021024008411	draws into 1056x1152 at 1056, 1 colour + depth
+0.000	D	400002101a182681	draws into 308x835 at 1056, 1 colour
+0.000	D	4000000024008416	draws into 1056x1152 at 0, 6 colour + depth
+0.000	D	4000000024008401	draws into 1056x1152 at 0, 1 colour
+0.000	C	800001c82b3ae6f0	compute, largest job 9x9x1 groups
+0.000	D	4000000012008401	draws into 1056x576 at 0, 1 colour
+0.000	D	400002101a1026a1	draws into 309x834 at 1056, 1 colour
+0.000	D	4000000024008411	draws into 1056x1152 at 0, 1 colour + depth
+0.000	D	400000001a103e01	draws into 496x834 at 0, 1 colour
+0.000	C	800001c82b376710	compute, largest job 17x18x1 groups
+0.000	D	400000001a083e01	draws into 496x833 at 0, 1 colour
+0.000	D	4000021024008401	draws into 1056x1152 at 1056, 1 colour
+0.000	C	800001c83e2b5a00	compute, largest job 17x18x1 groups
+0.000	D	4000021024008413	draws into 1056x1152 at 1056, 3 colour + depth
+0.000	D	4000000009002100	draws into 264x288 at 0, 0 colour
+0.000	D	400002101a1826a1	draws into 309x835 at 1056, 1 colour
+0.000	D	400002101a0826a1	draws into 309x833 at 1056, 1 colour
+0.000	D	40000000052812e2	draws into 151x165 at 0, 2 colour
+0.000	D	400002101a102681	draws into 308x834 at 1056, 1 colour
+0.000	D	4000021024008416	draws into 1056x1152 at 1056, 6 colour + depth
+0.000	D	4000021024008410	draws into 1056x1152 at 1056, 0 colour + depth
+0.000	D	4000000024008413	draws into 1056x1152 at 0, 3 colour + depth
+0.000	C	800001c82b378d50	compute, largest job 66x72x1 groups
+0.000	D	400002101a082681	draws into 308x833 at 1056, 1 colour
+0.000	D	400002101a002681	draws into 308x832 at 1056, 1 colour
+0.000	D	400000001a103de1	draws into 495x834 at 0, 1 colour
+0.000	C	800001c83e2b76b0	compute, largest job 5x5x1 groups
+0.000	D	400000001a183de1	draws into 495x835 at 0, 1 colour
+0.000	C	800001c83e2b20a0	compute, largest job 66x72x1 groups
+0.000	D	400000001a083de1	draws into 495x833 at 0, 1 colour
+0.000	D	400000001a183e01	draws into 496x835 at 0, 1 colour
+0.000	I	c00001c83f18a070	indirect work
+0.000	I	c00001c840d045a0	indirect work
+0.000	I	c00001c841441ac0	indirect work
+0.000	I	c00001c83ee55f20	indirect work
+0.000	D	4000000023005321	draws into 665x1120 at 0, 1 colour
+0.000	D	400002c422d833c1	draws into 414x1115 at 1416, 1 colour
+0.000	D	4000000022d85321	draws into 665x1115 at 0, 1 colour
+0.000	D	400002c422d833a1	draws into 413x1115 at 1416, 1 colour
+0.000	D	4000000023005301	draws into 664x1120 at 0, 1 colour

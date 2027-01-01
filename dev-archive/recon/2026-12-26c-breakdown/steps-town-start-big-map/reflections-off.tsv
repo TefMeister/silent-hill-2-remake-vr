@@ -1,0 +1,10 @@
+# reflections off | r.Lumen.Reflections.Allow=0 | timed work as it is 16.55 ms, with it 16.32 ms
+saved ms	kind	key	hint	as it is	with it
+0.112	D	4000000006e81962	draws into 203x221 at 0, 2 colour	2.186	2.074
+0.050	D	400000003040b110	draws into 1416x1544 at 0, 0 colour + depth	0.299	0.250
+-0.050	C	80000182447ab770	compute, largest job 1440x1x1 groups	0.243	0.293
+0.042	C	8000018459f5fbb0	compute, largest job 177x193x1 groups	1.050	1.008
+0.033	I	c000018244820560	indirect work	0.066	0.033
+-0.031	C	80000182446015b0	compute, largest job 1208x1x1 groups	0.055	0.086
+-0.027	C	8000018244745090	compute, largest job 1x1x1 groups	0.063	0.090
+-0.025	D	400002c43040b110	draws into 1416x1544 at 1416, 0 colour + depth	0.174	0.200

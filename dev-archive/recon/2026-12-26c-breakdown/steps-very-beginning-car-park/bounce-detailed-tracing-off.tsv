@@ -1,0 +1,20 @@
+# bounce detailed tracing off | r.Lumen.TraceMeshSDFs=0 | timed work as it is 15.51 ms, with it 15.00 ms
+saved ms	kind	key	hint	as it is	with it
+0.164	C	800001c845b5c4c0	compute, largest job 264x288x1 groups	2.127	1.963
+0.156	I	c00001c83f177800	indirect work	0.156	0.000
+-0.117	D	400002c43040b113	draws into 1416x1544 at 1416, 3 colour + depth	0.211	0.327
+0.086	I	c00001c9f4f8d880	indirect work	0.086	0.000
+-0.066	I	c00001c9ec5eadd0	indirect work	0.020	0.086
+-0.060	I	c00001c9ecb2a6e0	indirect work	0.158	0.218
+0.055	I	c00001c841433cf0	indirect work	1.036	0.981
+0.052	C	800001c81de60190	compute, largest job 13674x1x1 groups	0.107	0.055
+-0.046	I	c00001c8f12d30d0	indirect work	0.253	0.299
+0.036	C	800001c8dcde83a0	compute, largest job 177x193x1 groups	0.354	0.317
+-0.034	D	400000003040b116	draws into 1416x1544 at 0, 6 colour + depth	0.205	0.239
+0.034	D	4000000006e81962	draws into 203x221 at 0, 2 colour	0.340	0.306
+-0.033	I	c00001c8f12d2740	indirect work	0.233	0.266
+-0.030	C	800001c83e95a4f0	compute, largest job 1x1x1 groups	0.014	0.044
+0.029	D	400002c43040b111	draws into 1416x1544 at 1416, 1 colour + depth	0.208	0.179
+0.027	C	800001c82b21e340	compute, largest job 8x8x4 groups	0.034	0.006
+0.027	C	800001c81de60b20	compute, largest job 51x56x24 groups	0.231	0.204
+-0.023	D	4000000008002010	draws into 256x256 at 0, 0 colour + depth	0.066	0.090

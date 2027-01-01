@@ -1,0 +1,30 @@
+saveswap: the named save 'town-start-big-map' now sits in every slot (9); 14 files copied away. Run `end` after the game closes.
+=== town-start-big-map  15:23:12
+=== STARTING ON THE REAL HEADSET (say `sim` for the pretend one) ===
+IN PLAY
+before the timer is on:
+mean: card 15.85 ms, render thread 16.03 ms, RHI thread 14.15 ms
+nfo] [Plugin] [sh2vr] gputimer: the card's timed work 15.51 ms a frame in 600 kinds of step over 119 frames (0 odd segments left out); the biggest: C compute, largest job 264x288x1 groups 1.83 | D draws into 203x221 at 0, 2 colour 1.60 | C compute, largest job 177x193x1 groups 0.93 | I indirect work 0.53 | I indirect work 0.42 | I indirect work 0.35 | D draws
+nfo] [Plugin] [sh2vr] gputimer: the card's timed work 15.53 ms a frame in 594 kinds of step over 118 frames (0 odd segments left out); the biggest: C compute, largest job 264x288x1 groups 1.89 | D draws into 203x221 at 0, 2 colour 1.68 | C compute, largest job 177x193x1 groups 0.92 | I indirect work 0.51 | I indirect work 0.41 | D draws into 1416x1544 at 1416
+with the timer on (what the timing itself costs):
+mean: card 16.14 ms, render thread 15.81 ms, RHI thread 13.68 ms
+bounce light off                         timed work 15.66 -> 9.95 ms | moved most: C compute, largest job 177x193x1 groups +0.95; I indirect work +0.52; D draws into 203x221 at 0, 2 colour -0.44; I indirect work +0.41
+reflections off                          timed work 16.55 -> 16.32 ms | moved most: D draws into 203x221 at 0, 2 colour +0.11; D draws into 1416x1544 at 0, 0 colour +  +0.05; C compute, largest job 1440x1x1 groups -0.05; C compute, largest job 177x193x1 groups +0.04
+all shadows off                          timed work 16.24 -> 16.66 ms | moved most: C compute, largest job 1440x1x1 groups +0.06; C compute, largest job 264x288x1 groups -0.05; C compute, largest job 177x193x1 groups -0.04; D draws into 203x221 at 0, 2 colour -0.03
+fog off                                  timed work 16.18 -> 13.70 ms | moved most: D draws into 203x221 at 0, 2 colour +2.09; C compute, largest job 51x56x24 groups +0.23; C compute, largest job 26x28x1 groups +0.13; C compute, largest job 51x56x24 groups +0.04
+see-through lighting grid off            timed work 16.17 -> 15.44 ms | moved most: C compute, largest job 17x19x26 groups +0.26; C compute, largest job 51x56x24 groups +0.23; C compute, largest job 51x56x24 groups -0.20; I indirect work +0.10
+ambient occlusion off                    timed work 15.68 -> 15.61 ms | moved most: D draws into 203x221 at 0, 2 colour +0.07; C compute, largest job 1440x1x1 groups +0.03; C compute, largest job 128x128x1 groups +0.03; I indirect work +0.02
+bloom off                                timed work 15.94 -> 15.46 ms | moved most: D draws into 203x221 at 0, 2 colour +0.25; D draws into 1416x1544 at 0, 0 colour +  -0.10; C compute, largest job 1x1x1 groups +0.07; I indirect work -0.04
+inner size 58 to 50                      timed work 16.63 -> 14.47 ms | moved most: D draws into 203x221 at 0, 2 colour +2.32; D draws into 151x165 at 0, 2 colour -1.35; C compute, largest job 264x288x1 groups -0.41; C compute, largest job 177x193x1 groups +0.36
+bounce close-range shading step off      timed work 16.45 -> 16.18 ms | moved most: C compute, largest job 177x193x1 groups +0.17; D draws into 1416x1544 at 0, 0 colour +  +0.08; C compute, largest job 1x1x1 groups -0.04; C compute, largest job 1440x1x1 groups -0.04
+bounce far-light store off               timed work 16.13 -> 15.88 ms | moved most: I indirect work -0.54; I indirect work -0.43; I indirect work +0.41; I indirect work +0.32
+bounce screen traces off                 timed work 16.08 -> 16.13 ms | moved most: D draws into 1416x1544 at 0, 0 colour +  -0.05; C compute, largest job 1440x1x1 groups +0.05; D draws into 203x221 at 0, 2 colour -0.04; C compute, largest job 1208x1x1 groups +0.03
+bounce detailed tracing off              timed work 16.07 -> 15.70 ms | moved most: I indirect work +0.15; I indirect work +0.14; D draws into 1416x1544 at 0, 0 colour +  +0.07; C compute, largest job 1x1x1 groups -0.04
+bounce blend over time off               timed work 16.04 -> 16.06 ms | moved most: C compute, largest job 177x193x1 groups +0.15; D draws into 203x221 at 0, 2 colour -0.12; I indirect work -0.06; C compute, largest job 1x1x1 groups +0.06
+bounce probe smoothing off               timed work 15.76 -> 16.00 ms | moved most: D draws into 203x221 at 0, 2 colour -0.23; D draws into 1416x1544 at 0, 0 colour +  -0.07; I indirect work +0.07; I indirect work -0.04
+scene light bounces off                  timed work 15.58 -> 15.38 ms | moved most: I indirect work +0.10; D draws into 203x221 at 0, 2 colour +0.07; D draws into 1416x1544 at 0, 0 colour +  +0.03; C compute, largest job 177x193x1 groups +0.03
+scene light refreshed a quarter as often timed work 15.56 -> 15.49 ms | moved most: D draws into 1416x1544 at 0, 0 colour +  +0.05; I indirect work -0.04; C compute, largest job 1440x1x1 groups -0.04; C compute, largest job 264x288x1 groups -0.03
+contact shadows off                      timed work 15.60 -> 15.70 ms | moved most: D draws into 1416x1544 at 0, 0 colour +  -0.10; C compute, largest job 1440x1x1 groups +0.08; I indirect work +0.04; I indirect work +0.04
+clouds and sky off                       timed work 15.80 -> 15.55 ms | moved most: D draws into 203x221 at 0, 2 colour +0.17; D draws into 1416x1544 at 0, 0 colour +  -0.06; C compute, largest job 1x1x1 groups +0.05; I indirect work +0.03
+] alive: frame 46439, 17.2 ms avg, headset on, pawn yes, hands not yet, arms made
+DONE town-start-big-map 15:37:02; the game is left running

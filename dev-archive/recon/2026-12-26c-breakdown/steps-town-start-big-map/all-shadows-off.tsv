@@ -1,0 +1,9 @@
+# all shadows off | r.ShadowQuality=0 | timed work as it is 16.24 ms, with it 16.66 ms
+saved ms	kind	key	hint	as it is	with it
+0.055	C	80000182447ab770	compute, largest job 1440x1x1 groups	0.231	0.176
+-0.048	C	800001824fa3d950	compute, largest job 264x288x1 groups	1.864	1.912
+-0.041	C	8000018459f5fbb0	compute, largest job 177x193x1 groups	0.994	1.036
+-0.031	D	4000000006e81962	draws into 203x221 at 0, 2 colour	2.155	2.186
+-0.030	C	8000018244824850	compute, largest job 1440x1x1 groups	0.104	0.134
+-0.030	I	c00001824481d590	indirect work	0.054	0.084
+-0.024	I	c000018248a6bfc0	indirect work	0.533	0.556

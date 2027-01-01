@@ -1,0 +1,21 @@
+# see-through lighting grid off | r.Lumen.TranslucencyVolume.Enable=0 | timed work as it is 15.51 ms, with it 14.92 ms
+saved ms	kind	key	hint	as it is	with it
+0.276	C	800001c845b5c4c0	compute, largest job 264x288x1 groups	2.142	1.866
+0.256	C	800001c83ee50910	compute, largest job 17x19x26 groups	0.256	0.000
+0.229	C	800001c81de60b20	compute, largest job 51x56x24 groups	0.229	0.000
+0.196	I	c00001c841433cf0	indirect work	1.045	0.850
+-0.176	C	800001c82aee6e10	compute, largest job 51x56x24 groups	0.000	0.176
+-0.091	D	400002c43040b113	draws into 1416x1544 at 1416, 3 colour + depth	0.211	0.302
+-0.072	I	c00001c8f12d30d0	indirect work	0.250	0.322
+-0.066	D	400000003040b113	draws into 1416x1544 at 0, 3 colour + depth	0.164	0.230
+-0.055	D	400000003040b116	draws into 1416x1544 at 0, 6 colour + depth	0.204	0.259
+-0.049	I	c00001c8f12d2740	indirect work	0.227	0.277
+-0.049	I	c00001c8f12d1db0	indirect work	0.197	0.246
+-0.044	I	c00001c9ecb2a6e0	indirect work	0.122	0.166
+-0.035	I	c00001c990df7b40	indirect work	0.053	0.088
+0.034	C	800001c83f0f8f20	compute, largest job 17x19x26 groups	0.034	0.000
+0.031	D	4000000006e81962	draws into 203x221 at 0, 2 colour	0.332	0.301
+0.028	D	400002c43040b111	draws into 1416x1544 at 1416, 1 colour + depth	0.207	0.179
+-0.026	D	400002c43040b116	draws into 1416x1544 at 1416, 6 colour + depth	0.193	0.219
+0.024	I	c00001c84142f070	indirect work	0.024	0.000
+0.020	C	800001c82b1fe890	compute, largest job 32x8x1 groups	0.036	0.015

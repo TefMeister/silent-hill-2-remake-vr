@@ -1,0 +1,4 @@
+# ambient occlusion off | r.AmbientOcclusionLevels=0 | timed work as it is 15.44 ms, with it 15.39 ms
+saved ms	kind	key	hint	as it is	with it
+-0.047	I	c00001c9ecb2a6e0	indirect work	0.137	0.184
+0.033	C	800001c845b5c4c0	compute, largest job 264x288x1 groups	2.146	2.112

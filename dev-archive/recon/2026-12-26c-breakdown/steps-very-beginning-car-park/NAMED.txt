@@ -1,0 +1,117 @@
+      ms  kind what it is (the part that takes it away)       hint
+   2.142  C    not named                                      compute, largest job 264x288x1 groups
+   1.039  I    bounce far-light store off                     indirect work
+   0.418  I    bounce light off                               indirect work
+   0.353  I    bounce far-light store off                     indirect work
+   0.347  C    bounce light off                               compute, largest job 177x193x1 groups
+   0.334  D    fog off                                        draws into 203x221 at 0, 2 colour
+   0.261  I    all shadows off                                indirect work
+   0.258  C    see-through lighting grid off                  compute, largest job 17x19x26 groups
+   0.251  I    not named                                      indirect work
+   0.236  C    not named                                      compute, largest job 761x1x1 groups
+   0.236  D    inner size 58 to 50                            draws into 1416x1544 at 0, 1 colour + depth
+   0.234  C    fog off                                        compute, largest job 51x56x24 groups
+   0.232  I    not named                                      indirect work
+   0.214  D    bounce light off                               draws into 1416x1544 at 1416, 3 colour + depth
+   0.213  C    bounce blend over time off                     compute, largest job 177x193x1 groups
+   0.205  D    inner size 58 to 50                            draws into 1416x1544 at 1416, 1 colour + depth
+   0.205  D    inner size 58 to 50                            draws into 1416x1544 at 0, 6 colour + depth
+   0.198  D    inner size 58 to 50                            draws into 1416x1544 at 1416, 6 colour + depth
+   0.198  I    inner size 58 to 50                            indirect work
+   0.189  I    bounce far-light store off                     indirect work
+   0.179  I    not named                                      indirect work
+   0.171  D    not named                                      draws into 4224x2304 at 0, 1 colour
+   0.170  C    bounce close-range shading step off            compute, largest job 177x193x1 groups
+   0.162  D    bounce light off                               draws into 1416x1544 at 0, 3 colour + depth
+   0.153  I    bounce detailed tracing off                    indirect work
+   0.150  I    bounce light off                               indirect work
+   0.148  D    inner size 58 to 50                            draws into 1416x1544 at 1416, 0 colour + depth
+   0.131  D    inner size 58 to 50                            draws into 1416x1544 at 0, 0 colour + depth
+   0.116  I    scene light bounces off                        indirect work
+   0.105  D    inner size 58 to 50                            draws into 1416x1544 at 0, 1 colour
+   0.105  C    bounce detailed tracing off                    compute, largest job 13674x1x1 groups
+   0.104  I    all shadows off                                indirect work
+   0.103  C    fog off                                        compute, largest job 26x28x1 groups
+   0.102  D    inner size 58 to 50                            draws into 1416x1544 at 1416, 1 colour
+   0.090  C    fog off                                        compute, largest job 51x56x24 groups
+   0.089  C    bounce light off                               compute, largest job 11x12x1 groups
+   0.085  I    bounce detailed tracing off                    indirect work
+   0.081  D    bounce screen traces off                       draws into 512x512 at 0, 0 colour
+   0.078  I    bounce far-light store off                     indirect work
+   0.075  C    not named                                      compute, largest job 1440x1x1 groups
+   0.071  D    bounce light off                               draws into 256x256 at 0, 0 colour + depth
+   0.070  C    bloom off                                      compute, largest job 66x72x1 groups
+   0.068  I    not named                                      indirect work
+   0.067  D    not named                                      draws into 48x48 at 0, 2 colour
+   0.066  I    bounce probe smoothing off                     indirect work
+   0.063  I    scene light refreshed a quarter as often       indirect work
+   0.063  D    all shadows off                                draws into 2048x2048 at 0, 0 colour + depth
+   0.063  I    bounce far-light store off                     indirect work
+   0.062  D    all shadows off                                draws into 2048x2048 at 2048, 0 colour + depth
+   0.061  I    not named                                      indirect work
+   0.061  D    not named                                      draws into 2112x2304 at 0, 1 colour
+   0.059  I    bounce light off                               indirect work
+   0.057  D    not named                                      draws into 2112x2304 at 2112, 1 colour
+   0.056  C    not named                                      compute, largest job 132x144x1 groups
+   0.055  I    all shadows off                                indirect work
+   0.055  I    bounce light off                               indirect work
+   0.054  I    bounce light off                               indirect work
+   0.053  D    bounce light off                               draws into 2048x2048 at 0, 1 colour
+   0.053  I    bounce light off                               indirect work
+   0.053  I    not named                                      indirect work
+   0.052  I    not named                                      indirect work
+   0.050  C    all shadows off                                compute, largest job 256x128x1 groups
+   0.049  C    bounce light off                               compute, largest job 177x193x1 groups
+   0.046  C    bounce light off                               compute, largest job 177x193x1 groups
+   0.045  C    bloom off                                      compute, largest job 132x144x1 groups
+   0.043  C    bounce light off                               compute, largest job 128x128x1 groups
+   0.043  C    not named                                      compute, largest job 512x256x1 groups
+   0.040  D    not named                                      draws into 1920x1080 at 0, 1 colour
+   0.039  I    not named                                      indirect work
+   0.039  C    not named                                      compute, largest job 1x1x1 groups
+   0.038  C    not named                                      compute, largest job 145x1x1 groups
+   0.038  I    all shadows off                                indirect work
+   0.037  I    bounce light off                               indirect work
+   0.037  I    not named                                      indirect work
+   0.037  I    not named                                      indirect work
+   0.037  D    bounce light off                               draws into 256x256 at 0, 3 colour + depth
+   0.036  C    not named                                      compute, largest job 4168x1x1 groups
+   0.035  C    bloom off                                      compute, largest job 5x5x1 groups
+   0.035  C    bloom off                                      compute, largest job 66x72x1 groups
+   0.035  C    not named                                      compute, largest job 177x97x1 groups
+   0.035  D    bounce light off                               draws into 128x128 at 0, 1 colour
+   0.034  I    all shadows off                                indirect work
+   0.033  C    see-through lighting grid off                  compute, largest job 17x19x26 groups
+   0.033  I    inner size 58 to 50                            indirect work
+   0.033  C    not named                                      compute, largest job 16x8x1 groups
+   0.033  C    not named                                      compute, largest job 472x1x1 groups
+   0.033  C    not named                                      compute, largest job 238x1x1 groups
+   0.033  C    not named                                      compute, largest job 17x18x1 groups
+   0.032  I    bounce light off                               indirect work
+   0.032  C    not named                                      compute, largest job 2279x1x1 groups
+   0.032  I    all shadows off                                indirect work
+   0.032  I    not named                                      indirect work
+   0.032  I    bounce light off                               indirect work
+   0.031  C    not named                                      compute, largest job 128x128x1 groups
+   0.031  I    not named                                      indirect work
+   0.030  I    not named                                      indirect work
+   0.030  C    not named                                      compute, largest job 1x1x1 groups
+
+per part:
+    7.09  not named
+    2.09  bounce light off
+    1.72  bounce far-light store off
+    1.56  inner size 58 to 50
+    0.76  fog off
+    0.70  all shadows off
+    0.34  bounce detailed tracing off
+    0.29  see-through lighting grid off
+    0.21  bloom off
+    0.21  bounce blend over time off
+    0.17  bounce close-range shading step off
+    0.12  scene light bounces off
+    0.08  bounce screen traces off
+    0.07  bounce probe smoothing off
+    0.06  scene light refreshed a quarter as often
+    0.03  clouds and sky off
+   15.52  all timed work

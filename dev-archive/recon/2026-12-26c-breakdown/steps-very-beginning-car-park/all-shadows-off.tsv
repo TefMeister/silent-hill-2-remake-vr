@@ -1,0 +1,30 @@
+# all shadows off | r.ShadowQuality=0 | timed work as it is 15.76 ms, with it 14.50 ms
+saved ms	kind	key	hint	as it is	with it
+0.255	I	c00001c8dcc9b4d0	indirect work	0.255	0.000
+0.105	I	c00001c851a613f0	indirect work	0.105	0.000
+0.105	C	800001c845b5c4c0	compute, largest job 264x288x1 groups	2.171	2.066
+-0.084	I	c00001c841433cf0	indirect work	1.076	1.160
+0.060	D	4000000040010010	draws into 2048x2048 at 0, 0 colour + depth	0.060	0.000
+0.060	D	4000040040010010	draws into 2048x2048 at 2048, 0 colour + depth	0.060	0.000
+0.053	I	c00001c826a9d640	indirect work	0.053	0.000
+0.052	C	800001c82b418200	compute, largest job 256x128x1 groups	0.052	0.000
+0.050	D	400002c43040b111	draws into 1416x1544 at 1416, 1 colour + depth	0.227	0.177
+0.038	I	c00001c8dc48ded0	indirect work	0.038	0.000
+0.035	I	c00001c8dbed2790	indirect work	0.035	0.000
+0.033	D	400000003040b111	draws into 1416x1544 at 0, 1 colour + depth	0.242	0.209
+-0.032	C	800001c8dcde83a0	compute, largest job 177x193x1 groups	0.358	0.391
+0.031	D	4000000010004000	draws into 512x512 at 0, 0 colour	0.083	0.052
+0.030	I	c00001c8d2f7df30	indirect work	0.030	0.000
+0.029	D	400000003040b110	draws into 1416x1544 at 0, 0 colour + depth	0.136	0.106
+0.026	I	c00001c925fb8720	indirect work	0.026	0.000
+0.025	C	800001c82b21e340	compute, largest job 8x8x4 groups	0.025	0.000
+0.025	I	c00001c8d2f7d5a0	indirect work	0.025	0.000
+0.025	I	c00001c8d2e16c40	indirect work	0.025	0.000
+0.024	C	800001c83ecd0ca0	compute, largest job 1440x1x1 groups	0.024	0.000
+0.024	C	800001c81de60b20	compute, largest job 51x56x24 groups	0.235	0.212
+0.024	C	800001c82adeeba0	compute, largest job 512x256x1 groups	0.039	0.016
+-0.022	I	c00001c840a265e0	indirect work	0.417	0.439
+-0.021	I	c00001c840b18b80	indirect work	0.060	0.082
+0.021	I	c00001c84655f680	indirect work	0.021	0.000
+0.021	I	c00001c8d2caf080	indirect work	0.021	0.000
+0.021	C	800001c83ec07080	compute, largest job 1x1x1 groups	0.040	0.019

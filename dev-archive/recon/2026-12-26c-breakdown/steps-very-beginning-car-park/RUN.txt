@@ -1,0 +1,30 @@
+saveswap: the named save 'very-beginning-car-park' now sits in every slot (9); 14 files copied away. Run `end` after the game closes.
+=== very-beginning-car-park  15:08:21
+=== STARTING ON THE REAL HEADSET (say `sim` for the pretend one) ===
+IN PLAY
+before the timer is on:
+mean: card 15.92 ms, render thread 18.24 ms, RHI thread 12.05 ms
+nfo] [Plugin] [sh2vr] gputimer: the card's timed work 16.02 ms a frame in 547 kinds of step over 114 frames (0 odd segments left out); the biggest: C compute, largest job 264x288x1 groups 2.18 | I indirect work 1.13 | I indirect work 0.44 | C compute, largest job 177x193x1 groups 0.39 | I indirect work 0.37 | D draws into 203x221 at 0, 2 colour 0.34 | C compu
+nfo] [Plugin] [sh2vr] gputimer: the card's timed work 15.95 ms a frame in 542 kinds of step over 113 frames (0 odd segments left out); the biggest: C compute, largest job 264x288x1 groups 2.18 | I indirect work 1.09 | I indirect work 0.42 | C compute, largest job 177x193x1 groups 0.38 | I indirect work 0.36 | D draws into 203x221 at 0, 2 colour 0.35 | C compu
+with the timer on (what the timing itself costs):
+mean: card 16.21 ms, render thread 16.69 ms, RHI thread 12.42 ms
+bounce light off                         timed work 16.06 -> 9.87 ms | moved most: I indirect work +1.10; I indirect work +0.43; C compute, largest job 177x193x1 groups +0.37; I indirect work +0.37
+reflections off                          timed work 15.83 -> 15.91 ms | moved most: C compute, largest job 51x56x24 groups +0.04; I indirect work -0.03; C compute, largest job 128x128x1 groups -0.03; I indirect work +0.02
+all shadows off                          timed work 15.76 -> 14.50 ms | moved most: I indirect work +0.26; I indirect work +0.11; C compute, largest job 264x288x1 groups +0.11; I indirect work -0.08
+fog off                                  timed work 15.61 -> 14.99 ms | moved most: D draws into 203x221 at 0, 2 colour +0.34; C compute, largest job 264x288x1 groups +0.29; C compute, largest job 51x56x24 groups +0.23; I indirect work -0.11
+see-through lighting grid off            timed work 15.51 -> 14.92 ms | moved most: C compute, largest job 264x288x1 groups +0.28; C compute, largest job 17x19x26 groups +0.26; C compute, largest job 51x56x24 groups +0.23; I indirect work +0.20
+ambient occlusion off                    timed work 15.44 -> 15.39 ms | moved most: I indirect work -0.05; C compute, largest job 264x288x1 groups +0.03; D draws into 2048x2048 at 0, 1 colour +0.02; I indirect work -0.02
+bloom off                                timed work 15.42 -> 15.18 ms | moved most: C compute, largest job 132x144x1 groups +0.04; C compute, largest job 66x72x1 groups +0.04; D draws into 1416x1544 at 0, 3 colour +  +0.04; C compute, largest job 264x288x1 groups -0.04
+inner size 58 to 50                      timed work 15.46 -> 14.51 ms | moved most: I indirect work -0.39; D draws into 151x165 at 0, 2 colour -0.35; C compute, largest job 264x288x1 groups -0.35; D draws into 203x221 at 0, 2 colour +0.34
+bounce close-range shading step off      timed work 15.43 -> 15.25 ms | moved most: C compute, largest job 177x193x1 groups +0.18; D draws into 1416x1544 at 1416, 0 colour -0.05; C compute, largest job 264x288x1 groups +0.04; D draws into 1416x1544 at 1416, 3 colour +0.03
+bounce far-light store off               timed work 15.48 -> 14.96 ms | moved most: I indirect work +0.71; I indirect work -0.63; I indirect work +0.35; I indirect work -0.34
+bounce screen traces off                 timed work 15.42 -> 15.48 ms | moved most: D draws into 512x512 at 0, 0 colour +0.05; C compute, largest job 264x288x1 groups +0.04; I indirect work +0.03; D draws into 1416x1544 at 0, 3 colour +  -0.03
+bounce detailed tracing off              timed work 15.51 -> 15.00 ms | moved most: C compute, largest job 264x288x1 groups +0.16; I indirect work +0.16; D draws into 1416x1544 at 1416, 3 colour -0.12; I indirect work +0.09
+bounce blend over time off               timed work 15.42 -> 15.19 ms | moved most: C compute, largest job 177x193x1 groups +0.21; D draws into 1416x1544 at 1416, 3 colour -0.05; D draws into 512x512 at 0, 0 colour +0.03; D draws into 256x256 at 0, 3 colour + de -0.03
+bounce probe smoothing off               timed work 15.42 -> 15.34 ms | moved most: I indirect work +0.06; C compute, largest job 264x288x1 groups -0.04; C compute, largest job 13674x1x1 groups +0.02; I indirect work +0.02
+scene light bounces off                  timed work 15.39 -> 15.25 ms | moved most: I indirect work +0.11; D draws into 512x512 at 0, 0 colour +0.04; D draws into 1416x1544 at 1416, 3 colour -0.04; I indirect work -0.03
+scene light refreshed a quarter as often timed work 15.44 -> 15.41 ms | moved most: D draws into 1416x1544 at 1416, 0 colour -0.04; I indirect work +0.03; D draws into 256x256 at 0, 3 colour + de +0.03; D draws into 1416x1544 at 0, 6 colour +  -0.02
+contact shadows off                      timed work 15.39 -> 15.49 ms | moved most: D draws into 128x128 at 0, 1 colour -0.02; D draws into 1416x1544 at 0, 3 colour +  +0.02; I indirect work -0.02; C compute, largest job 1440x1x1 groups -0.02
+clouds and sky off                       timed work 15.55 -> 15.80 ms | moved most: I indirect work -0.10; I indirect work -0.06; D draws into 512x512 at 0, 0 colour +0.05; D draws into 1416x1544 at 1416, 0 colour +0.04
+] alive: frame 47657, 17.4 ms avg, headset on, pawn yes, hands not yet, arms made
+DONE very-beginning-car-park 15:22:22; the game is left running

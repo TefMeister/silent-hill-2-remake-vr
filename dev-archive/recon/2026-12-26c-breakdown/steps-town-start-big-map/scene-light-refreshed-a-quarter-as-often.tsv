@@ -1,0 +1,10 @@
+# scene light refreshed a quarter as often | r.LumenScene.DirectLighting.UpdateFactor=64 r.LumenScene.Radiosity.UpdateFactor=256 | timed work as it is 15.56 ms, with it 15.49 ms
+saved ms	kind	key	hint	as it is	with it
+0.049	D	400000003040b110	draws into 1416x1544 at 0, 0 colour + depth	0.228	0.180
+-0.038	I	c00001825314ef30	indirect work	0.111	0.149
+-0.037	C	80000182447ab770	compute, largest job 1440x1x1 groups	0.229	0.266
+-0.030	C	800001824fa3d950	compute, largest job 264x288x1 groups	1.839	1.869
+0.025	C	8000018244824850	compute, largest job 1440x1x1 groups	0.106	0.081
+0.024	I	c0000182447a9130	indirect work	0.063	0.040
+0.021	C	800001832a238ab0	compute, largest job 1x1x1 groups	0.078	0.057
+-0.020	I	c0000182447a4e40	indirect work	0.077	0.097
