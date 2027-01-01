@@ -135,3 +135,14 @@ Sheets: `D:/SH2 builds/sh2-082-trailing-sheets/`. `[seen in the clip]`
 
 - b268, the switch file holding `0`. Every setting a test held was read back at its old value. The game closed by its own quit, saves back.
 - Owed on SH2-082: Tefa's looks (the board row); the trim if he still wants the darker street; the dark start's cause.
+
+## 9. TEFA WORE b268 ON THE STREET (01:39 on, the cure switched on live at 01:39:54, real headset)
+
+Asked four things, answered `[reported, Tefa, 2027-01-02]`: "1 still there 2 i think the one that fades away is actually darker yes 3 more
+than a second sometimes 4 looks ok. off".
+- The line after a quick head turn is STILL THERE with the cure on, the fresh side is DARKER, and it lasts "more than a second sometimes".
+  So what he sees with the cure on is section 4's dark start (F-831), and to his eyes it lasts longer than the half second measured
+  after a single step turn in the alley. His word is the observation: measure it longer and on the street he stands on.
+- The street's brightness with the cure on "looks ok": THE TRIM IS NOT WANTED NOW (section 5's build job is parked, not dropped by him in
+  so many words: ask again only if he brings the brightness up).
+- Then "off": the file holds 0 again (the old look) at his word.
