@@ -1,4 +1,4 @@
-"""edgeline.py [seconds] [--turn D] [--from D] [--at x,y,z] [--rows a,b] [--set name=value ...] [--out DIR] [--label TEXT] [--keep-james] : THE EDGE LINE, made on purpose and measured.
+"""edgeline.py [seconds] [--turn D] [--from D] [--at x,y,z] [--rows a,b] [--set name=value ...] [--out DIR] [--label TEXT] [--keep-james] [--finished] : THE EDGE LINE, made on purpose and measured.
 [ID SH2-082]  2027-01-02
 
 Tefa, 2027-01-01, worn on b267: after a quick head turn on the wet street a straight line stays in the picture: on one side the ground
@@ -29,6 +29,7 @@ BEFORE_S = 8.0              # how long the first direction is held before the tu
 MARGIN = 2                  # grid columns left out each side of the found edge and at the picture's sides
 TURN = os.path.join(eyeshot.PROFILE, "sh2vr_turn.txt")
 B = "http://127.0.0.1:%d/api/" % eyeshot.PORT
+ASK_TEXT = "1\n"            # --finished: "1 out" = the picture DLSS hands back (what the headset gets), not the game's own drawn picture
 
 
 def get(p):
@@ -69,7 +70,7 @@ def turn(deg):
 def take(timeout=4.0):
     """one two-eye picture as the mod hands it over; quicker than eyeshot.take (which sleeps 0.4 s a picture)"""
     before = os.path.getmtime(eyeshot.BMP) if os.path.exists(eyeshot.BMP) else 0
-    with open(eyeshot.ASK, "w") as f: f.write("1\n")
+    with open(eyeshot.ASK, "w") as f: f.write(ASK_TEXT)
     t = time.time()
     while time.time() - t < timeout:
         if os.path.exists(eyeshot.BMP) and os.path.getmtime(eyeshot.BMP) > before:
@@ -127,6 +128,8 @@ def main():
         return default
     by = float(opt("--turn", 35)); start = float(opt("--from", 0)); at = opt("--at"); out = opt("--out"); label = opt("--label", "")
     ra, rb = (float(x) for x in opt("--rows", "0.55,0.95").split(","))
+    global ASK_TEXT
+    if "--finished" in a: a.remove("--finished"); ASK_TEXT = "1 out\n"
     keep_james = "--keep-james" in a
     if keep_james: a.remove("--keep-james")
     sets = []
@@ -184,8 +187,8 @@ def main():
             print("%s %s eye: the picture moved by only %.1f columns of %d: no turn seen (is the build's dev turn working? is the game paused?)" % (label, eye, k, COLS)); continue
         if n_new > COLS - 4 * MARGIN - 4:
             print("%s %s eye: the turn (%.1f columns of %d) leaves no ground that stayed in view: turn less" % (label, eye, k, COLS)); continue
-        if k > 0: new = range(COLS - n_new + MARGIN, COLS - MARGIN); kept = range(MARGIN, COLS - n_new - MARGIN)
-        else: new = range(MARGIN, n_new - MARGIN); kept = range(n_new + MARGIN, COLS - MARGIN)
+        if k > 0: new = range(COLS - n_new + MARGIN, COLS - MARGIN); kept = range(MARGIN, COLS - n_new - n_new // 2 - MARGIN)
+        else: new = range(MARGIN, n_new - MARGIN); kept = range(n_new + n_new // 2 + MARGIN, COLS - MARGIN)   # half as much again is left out: the fresh part reached further than the found shift (2027-01-02, real headset: 21 columns against 14.5)
         new, kept = list(new), list(kept)
         def part(g, cols): return sum(g[e][r][c] - S[e][r][c] for r in range(r0, r1) for c in cols) / ((r1 - r0) * len(cols))
         # the first burst picture that is already the turned view: it lies nearer to S than to V
