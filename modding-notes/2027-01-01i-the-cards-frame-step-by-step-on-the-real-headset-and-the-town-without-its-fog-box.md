@@ -107,3 +107,14 @@ Tried with the plain haze's own numbers, no new cost (`haze.py`, keys added: sfa
   drifting round the player (a build, cost not measured).
 - `origin` is a world height: a fixed number is only right on this street. The build has to follow James's feet (or keep `camrel 1` and
   do without the ground layer).
+
+## 8. TEFA'S VERDICT IN THE HEADSET: THE GAME'S OWN FOG STAYS (SH2-240 closed)
+
+He looked at picture I live ("no that looks really bad unfortunately"), at no fog at all, at I again, and decided: "this is not gonna work
+i'm afraid, and the original fog needs to be on"; "yeah that's how it has to be". `[reported, Tefa, real headset, 2027-01-01]`
+So the 2.5 ms of the fog box is not to be had by replacing or dropping it. What stays of the afternoon: the tables of section 2, the
+fog's real source (section 6) and `tools/sim/haze.py`, useful for any later work on the fog the game draws.
+All numbers put back in the running game (`haze.py back` put 35 back; three it missed, added to the tool after its first look of that
+run, were put back by hand: sfalloff 0.2, camrel 1, origin 0). Read back: every one of the 11 volumes as first seen, the fog component
+0.015 / 0.2 / 2.3176, the fog box on; picture `sh2-240-game-fog-back.png`. A tool lesson: keys added to haze.py in the middle of a game
+run are not in that run's first-seen file.
