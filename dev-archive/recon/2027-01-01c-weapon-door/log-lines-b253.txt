@@ -1,0 +1,83 @@
+[2027-01-01 05:42:32.828] [UnrealVR] [info] [Plugin] [sh2vr] modewatch: on: the hook on the scripted actor removal is set; our own removals go through one gate; the world's game mode is looked at every frame; protected kinds found: game mode yes, game state yes, player controller yes (SH2-145)
+[2027-01-01 05:42:35.417] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the push is 6.00 + 0.030 per cm/s, at most 12.00
+[2027-01-01 05:42:35.417] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: pushing doors by hand is on in VR
+[2027-01-01 05:42:35.500] [UnrealVR] [info] [Plugin] [sh2vr] modewatch: the world World /Game/Game/Maps/Main_Mennu/Main_Menu.Main_Menu has the game mode MainMenuGameMode_BP_C MainMenuGameMode_BP_C_2147479462 (flags 0x00000048)
+[2027-01-01 05:43:34.285] [UnrealVR] [info] [Plugin] [sh2vr] modewatch: the world World /Game/Game/Maps/Main/Main.main has the game mode PlayGameMode_BP_C PlayGameMode_BP_C_2147475431 (flags 0x00000048)
+[2027-01-01 05:43:34.411] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the load screen is up (the player is there): the world goes black
+[2027-01-01 05:43:34.411] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: black set (the camera's amount cannot be read by name)
+[2027-01-01 05:43:34.415] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: leaves: 0 near James (of 4 door movement parts; 0 without a leaf found)
+[2027-01-01 05:43:41.031] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the load screen went away after 6.7 s: the black stays until the light is refreshed
+[2027-01-01 05:43:43.379] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the light is refreshed, 2.4 s after the load screen: the world fades in
+[2027-01-01 05:43:54.180] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: leaves: 1 near James (of 17 door movement parts; 0 without a leaf found)
+[2027-01-01 05:44:13.667] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+[2027-01-01 05:44:14.059] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip HELD at the right hip: the long press: the revolver drawn
+[2027-01-01 05:44:14.078] [UnrealVR] [info] [Plugin] [sh2vr] newgun: DRAWN: the revolver is the weapon in hand, 0 round(s) of 6, 18 of its own carried; the draw took 0.3 ms (the actor kept from before, the parts kept)
+[2027-01-01 05:44:14.079] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponPistol_BP_C WeaponPistol_BP_C_2147473632 pushes doors too: its middle 69 cm from the right hand, the ball around it 11 cm: middle and tip
+[2027-01-01 05:44:28.354] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 0.0
+[2027-01-01 05:44:30.627] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 5 tick(s): door angle 0.0 -> 0.0, force sum -19.4
+[2027-01-01 05:44:30.680] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 0.0
+[2027-01-01 05:44:30.735] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 1 tick(s): door angle 0.0 -> 0.0, force sum 6.6
+[2027-01-01 05:45:43.415] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: left hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 12.0
+[2027-01-01 05:45:43.521] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: left hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 0 tick(s): door angle 12.0 -> 24.6, force sum 0.0
+[2027-01-01 05:46:44.876] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 0.0
+[2027-01-01 05:46:44.904] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's middle on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle -0.3
+[2027-01-01 05:46:44.973] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's middle left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 5 tick(s): door angle -0.3 -> -3.8, force sum -34.5
+[2027-01-01 05:46:44.986] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 8 tick(s): door angle 0.0 -> -5.0, force sum -54.7
+[2027-01-01 05:46:45.699] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle -29.2
+[2027-01-01 05:46:45.712] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's middle on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle -29.3
+[2027-01-01 05:46:45.726] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 0 tick(s): door angle -29.2 -> -29.5, force sum 0.0
+[2027-01-01 05:46:45.819] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle -30.9
+[2027-01-01 05:46:45.860] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's middle left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 1 tick(s): door angle -29.3 -> -31.4, force sum -6.5
+[2027-01-01 05:46:45.889] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 0 tick(s): door angle -30.9 -> -31.7, force sum 0.0
+[2027-01-01 05:46:47.268] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's tip on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle -33.6
+[2027-01-01 05:46:47.401] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's tip left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 10 tick(s): door angle -33.6 -> -37.2, force sum -30.5
+[2027-01-01 05:47:04.699] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 0.0
+[2027-01-01 05:47:04.835] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: right hand left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 10 tick(s): door angle 0.0 -> 4.6, force sum 69.2
+[2027-01-01 05:47:30.346] [UnrealVR] [info] [Plugin] [sh2vr] newgun: AWAY: the revolver put away with 0 round(s) (kept, hidden); the game's unequip said 1
+[2027-01-01 05:47:30.347] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right hip: put back the revolver
+[2027-01-01 05:47:30.347] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 16 push(es); 13 frame(s) of a swing were left to the melee
+[2027-01-01 05:47:35.622] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+[2027-01-01 05:47:36.018] [UnrealVR] [info] [Plugin] [sh2vr] newgun: DRAWN: the sawn-off is the weapon in hand, 4 round(s) of 4, 11 of its own carried (ALONE: no gun of the game's stands behind it); the draw took 0.2 ms (the actor kept from before, the parts kept)
+[2027-01-01 05:47:36.020] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip HELD at the right shoulder: the long press: the sawnoff drawn
+[2027-01-01 05:47:36.021] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponShotgun_Alt_D_BP_C WeaponShotgun_Alt_D_BP_C_2147473609 pushes doors too: its middle 98 cm from the right hand, the ball around it 37 cm: middle and tip
+[2027-01-01 05:48:00.250] [UnrealVR] [info] [Plugin] [sh2vr] newgun: AWAY: the sawn-off put away with 4 round(s) (kept, hidden); the game's unequip said 0
+[2027-01-01 05:48:00.250] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right shoulder: put back the sawnoff
+[2027-01-01 05:48:00.251] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 0 push(es); 5 frame(s) of a swing were left to the melee
+[2027-01-01 05:48:05.499] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right back: drew the WoodenPlank (had: None)
+[2027-01-01 05:48:05.499] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponWoodenPlank_BP_C WeaponWoodenPlank_BP_C_2147449436 pushes doors too: its middle 53 cm from the right hand, the ball around it 35 cm: middle and tip
+[2027-01-01 05:48:29.464] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's tip on StaticMeshComponent SingleDoor_Mist_BP_C_0.Door (moved by SHDoorMovementComponent SingleDoor_Mist_BP_C_0.DoorMovement), door angle 23.7
+[2027-01-01 05:48:29.622] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon's tip left StaticMeshComponent SingleDoor_Mist_BP_C_0.Door after 9 tick(s): door angle 23.7 -> 19.3, force sum -61.3
+[2027-01-01 05:49:22.131] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right back: put back the WoodenPlank
+[2027-01-01 05:49:22.131] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 9 push(es); 22 frame(s) of a swing were left to the melee
+[2027-01-01 05:49:27.386] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+[2027-01-01 05:49:27.787] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip HELD at the right hip: the long press: the revolver drawn
+[2027-01-01 05:49:27.787] [UnrealVR] [info] [Plugin] [sh2vr] newgun: DRAWN: the revolver is the weapon in hand, 0 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+[2027-01-01 05:49:27.788] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponPistol_BP_C WeaponPistol_BP_C_2147473632 pushes doors too: its middle 29 cm from the right hand, the ball around it 11 cm: middle and tip
+[2027-01-01 05:50:09.383] [UnrealVR] [info] [Plugin] [sh2vr] modewatch: the world World /GameBase/Maps/Empty.Empty has the game mode BIntermediateGameModeBase /GameBase/Maps/Empty.Empty.PersistentLevel.BIntermediateGameModeBase_2147438179 (flags 0x00000048)
+[2027-01-01 05:50:09.465] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: leaves: 0 near James (of 4 door movement parts; 0 without a leaf found)
+[2027-01-01 05:50:09.889] [UnrealVR] [info] [Plugin] [sh2vr] modewatch: the world World /Game/Game/Maps/Main/Main.main has the game mode PlayGameMode_BP_C PlayGameMode_BP_C_2147438023 (flags 0x00000048)
+[2027-01-01 05:50:09.891] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the load screen is up (the player is there): the world goes black
+[2027-01-01 05:50:09.892] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: black set (the camera's amount cannot be read by name)
+[2027-01-01 05:50:11.252] [UnrealVR] [info] [Plugin] [sh2vr] cost: ours 0.86 ms/frame: ik 0.20, buttons 0.19, screenfx 0.13, crosshair 0.09, xinput 0.08, holsters 0.04; longest at once: buttons 47.1 ms (the longest single jobs: steadylight 1.5 ms, loadblack 1.3 ms)
+[2027-01-01 05:50:11.922] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: leaves: 1 near James (of 22 door movement parts; 0 without a leaf found)
+[2027-01-01 05:50:11.922] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 0 push(es); 8 frame(s) of a swing were left to the melee
+[2027-01-01 05:50:20.333] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the load screen went away after 10.4 s: the black stays until the light is refreshed
+[2027-01-01 05:50:23.095] [UnrealVR] [info] [Plugin] [sh2vr] loadblack: the light is refreshed, 2.8 s after the load screen: the world fades in
+[2027-01-01 05:50:58.181] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right hip: let go = the Pistol, kept held 0.4 s = the revolver
+[2027-01-01 05:50:58.575] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip HELD at the right hip: the long press: the revolver drawn
+[2027-01-01 05:50:58.575] [UnrealVR] [info] [Plugin] [sh2vr] newgun: DRAWN: the revolver is the weapon in hand, 0 round(s) of 6, 18 of its own carried; the draw took 0.2 ms (the actor kept from before, the parts kept)
+[2027-01-01 05:50:58.576] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponPistol_BP_C WeaponPistol_BP_C_2147435627 pushes doors too: its middle 64 cm from the right hand, the ball around it 11 cm: middle and tip
+[2027-01-01 05:51:03.450] [UnrealVR] [info] [Plugin] [sh2vr] newgun: AWAY: the revolver put away with 0 round(s) (kept, hidden); the game's unequip said 1
+[2027-01-01 05:51:03.451] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right hip: put back the revolver
+[2027-01-01 05:51:03.451] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 0 push(es); 16 frame(s) of a swing were left to the melee
+[2027-01-01 05:51:08.704] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right shoulder: let go = the Shotgun, kept held 0.4 s = the sawnoff
+[2027-01-01 05:51:09.099] [UnrealVR] [info] [Plugin] [sh2vr] newgun: DRAWN: the sawn-off is the weapon in hand, 4 round(s) of 4, 11 of its own carried (ALONE: no gun of the game's stands behind it); the draw took 0.2 ms (the actor kept from before, the parts kept)
+[2027-01-01 05:51:09.099] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip HELD at the right shoulder: the long press: the sawnoff drawn
+[2027-01-01 05:51:09.100] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponShotgun_Alt_D_BP_C WeaponShotgun_Alt_D_BP_C_2147435604 pushes doors too: its middle 103 cm from the right hand, the ball around it 37 cm: middle and tip
+[2027-01-01 05:51:13.944] [UnrealVR] [info] [Plugin] [sh2vr] newgun: AWAY: the sawn-off put away with 4 round(s) (kept, hidden); the game's unequip said 0
+[2027-01-01 05:51:13.945] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right shoulder: put back the sawnoff
+[2027-01-01 05:51:13.945] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 0 push(es); 12 frame(s) of a swing were left to the melee
+[2027-01-01 05:52:08.443] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right back: drew the WoodenPlank (had: None)
+[2027-01-01 05:52:08.444] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the held WeaponWoodenPlank_BP_C WeaponWoodenPlank_BP_C_2147425039 pushes doors too: its middle 73 cm from the right hand, the ball around it 35 cm: middle and tip
+[2027-01-01 05:52:53.487] [UnrealVR] [info] [Plugin] [sh2vr] holsters: right grip at the right back: put back the WoodenPlank
+[2027-01-01 05:52:53.487] [UnrealVR] [info] [Plugin] [sh2vr] doorpush: the weapon is put away: it made 0 push(es); 1 frame(s) of a swing were left to the melee

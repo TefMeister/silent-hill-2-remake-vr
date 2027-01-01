@@ -1,0 +1,5 @@
+# SH2-233, the plank swung: the same 40 cm in 0.1 s (400 cm/s, a swing): the door must NOT be pushed by our points. robot.py
+1.0  R=0.00,1.30,0.0,-90,0,0  say=ready
+0.1  R=0.40,1.30,0.0,-90,0,0  say=fast
+0.1  R=0.00,1.30,0.0,-90,0,0  say=fastback
+0.8  R=0.15,1.30,-0.20

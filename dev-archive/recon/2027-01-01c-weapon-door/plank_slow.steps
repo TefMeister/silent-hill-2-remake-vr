@@ -1,0 +1,7 @@
+# SH2-233, the plank: James 70 cm south of the leaf (-11950 39391), the hand STAYS 30 cm short of the leaf (so only the
+# weapon can reach it) and glides 40 cm to the right in 2 s (20 cm/s). robot.py
+1.0  R=0.00,1.30,0.0,-90,0,0  say=ready
+2.0  R=0.40,1.30,0.0,-90,0,0  say=glide
+1.0  R=0.40,1.30,0.0,-90,0,0
+2.0  R=0.00,1.30,0.0,-90,0,0  say=back
+0.8  R=0.15,1.30,-0.20

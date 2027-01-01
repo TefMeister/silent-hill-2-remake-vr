@@ -1,0 +1,8 @@
+# SH2-233: the leaf of SingleDoor_Mist_BP_C_0 runs along world X (hinge -11902, handle -11998, y 39461). James stands
+# 70 cm to one side of it (y 39391 or 39531) facing world +X; the room's +x is world +Y. The right hand, the gun turned
+# to point that way, glides sideways through the leaf's plane at 20 cm/s and returns. robot.py <file>; SIDE in the name.
+1.0  R=0.35,1.30,0.0,-90,0,0  say=ready
+2.5  R=0.85,1.30,0.0,-90,0,0  say=glide
+1.0  R=0.85,1.30,0.0,-90,0,0
+2.5  R=0.35,1.30,0.0,-90,0,0  say=back
+0.8  R=0.15,1.30,-0.20

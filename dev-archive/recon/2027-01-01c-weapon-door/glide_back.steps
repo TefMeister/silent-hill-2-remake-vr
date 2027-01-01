@@ -1,0 +1,7 @@
+# SH2-233: James stands EAST of the door SingleDoor_Mist_BP_C_0 (it only opens toward the west), his back to it: the
+# right hand, turned round (the gun points at the door), glides 40 cm BACKWARD in 2 s (20 cm/s) and returns. robot.py
+1.0  R=0.15,1.30,0.40,180,0,0  say=ready
+2.0  R=0.15,1.30,0.80,180,0,0  say=glide
+1.0  R=0.15,1.30,0.80,180,0,0
+2.0  R=0.15,1.30,0.40,180,0,0  say=back
+0.8  R=0.15,1.30,-0.20

@@ -1,15 +1,19 @@
-"""draw.py <right hip|right shoulder|left shoulder|left hip> -- Silent Hill 2 on the OpenXR Simulator with VR Bench: the
+"""draw.py <right hip|right shoulder|left shoulder|left hip|right back> [short] -- Silent Hill 2 on the OpenXR Simulator with VR Bench: the
 right hand goes to one of the mod's holster spots (settings.h HOLSTER_SPOTS, measured from the headset, here the
 simulator's default head at 0, 1.7, 0), closes the right grip for 0.4 s (the draw, or the put-back when that weapon is
 out), opens it and comes back in front of the chest. The same call again puts the weapon back.
+2027-01-01: `right back` is the melee weapon; the press is 0.4 s, which the mod reads as the LONG press (revolver, sawn-off);
+add the word `short` for a 0.15 s press (pistol, shotgun).
 One writer at a time for VR Bench's input. Read the header, do not run it with --help. 2026-11-19."""
 import math, os, sys, time
 sys.path.insert(0, os.path.expanduser("~/github-backups/_lanes-next-wt/plugins/lanes/tools/vrbench"))
 import vb_input as I, vb_settings as S
 
 HEAD = (0.0, 1.7, 0.0)
-SPOTS = {"right hip": (20, -35, 10), "right shoulder": (15, -10, -10), "left shoulder": (-15, -10, -10), "left hip": (-20, -35, 10)}   # right, up, forward (cm)
-name = " ".join(sys.argv[1:]).strip().lower()
+SPOTS = {"right hip": (20, -35, 10), "right shoulder": (15, -10, -10), "left shoulder": (-15, -10, -10), "left hip": (-20, -35, 10), "right back": (22, -35, -30)}   # right, up, forward (cm)
+args = [a for a in sys.argv[1:] if a != "short"]
+PRESS_S = 0.15 if "short" in sys.argv[1:] else 0.4   # 0.4 s is the LONG press (the second gun of a spot); `short` = the first gun
+name = " ".join(args).strip().lower()
 if name not in SPOTS:
     sys.exit(__doc__)
 r, u, f = SPOTS[name]
@@ -32,7 +36,7 @@ def put(pos, grip, secs):
 
 put(REST_R, 0.0, 0.5)
 put(spot, 0.0, 0.8)
-put(spot, 1.0, 0.4)
+put(spot, 1.0, PRESS_S)
 put(spot, 0.0, 0.4)
 put(REST_R, 0.0, 1.0)
 print("draw: right grip pressed at the %s" % name)

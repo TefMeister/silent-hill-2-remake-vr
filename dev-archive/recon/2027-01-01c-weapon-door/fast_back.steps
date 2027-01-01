@@ -1,0 +1,5 @@
+# SH2-233: the same way in 0.1 s (400 cm/s): a swing, which must NOT push the door. robot.py
+1.0  R=0.15,1.30,0.40,180,0,0  say=ready
+0.1  R=0.15,1.30,0.80,180,0,0  say=fast
+0.1  R=0.15,1.30,0.40,180,0,0  say=fastback
+0.8  R=0.15,1.30,-0.20

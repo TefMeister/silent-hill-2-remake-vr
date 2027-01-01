@@ -1,0 +1,6 @@
+# SH2-233: the right hand (a weapon in it) glides 40 cm forward in 2 s (20 cm/s: a push, not a swing) and back. robot.py
+0.8  R=0.15,1.30,-0.40  say=ready
+2.0  R=0.15,1.30,-0.80  say=glide
+1.0  R=0.15,1.30,-0.80
+2.0  R=0.15,1.30,-0.40  say=back
+0.6  R=0.15,1.30,-0.20
