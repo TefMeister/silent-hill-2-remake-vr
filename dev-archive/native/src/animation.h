@@ -28,6 +28,10 @@ Transform bone_transform(API::UObject* comp, const API::FName& bone);
 void set_local_transform(API::UObject* comp, const API::FName& bone, const Transform& local, const Transform* parent = nullptr);
 Transform local_transform(API::UObject* comp, const API::FName& bone);   // getBoneSpaceLocalTransform
 void set_local_rotator(API::UObject* comp, const API::FName& bone, Rot local);   // setBoneSpaceLocalRotator
+// 2027-01-01 (SH2-105): how many times a bone was turned through set_local_rotator, or a pose was put back whole
+// (note_bone_write): evphand.cpp writes a pose file's finger joints again only when somebody else has written since.
+unsigned bone_writes();
+void note_bone_write();
 
 // transformBoneToRoot (parentPathOnly = false): every bone outside `target`'s branch collapses to the root, the bone
 // above `target` gets the taper, `target` itself gets location / rotation / scale relative to the root.

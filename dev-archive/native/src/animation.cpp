@@ -59,7 +59,12 @@ Transform local_transform(API::UObject* comp, const API::FName& bone) {   // get
     return compose(bone_transform(comp, bone), invert(p));
 }
 
+static unsigned g_bone_writes = 0;
+unsigned bone_writes() { return g_bone_writes; }
+void note_bone_write() { ++g_bone_writes; }
+
 void set_local_rotator(API::UObject* comp, const API::FName& bone, Rot local) {   // setBoneSpaceLocalRotator
+    ++g_bone_writes;
     const Transform p = bone_transform(comp, parent_bone(comp, bone));
     Rot world;
     if (!ue::call_ret(kml(), L"TransformRotation", {p, local}, world)) return;

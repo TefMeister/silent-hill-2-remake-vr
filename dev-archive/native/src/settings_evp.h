@@ -56,6 +56,7 @@ constexpr const wchar_t* EVP_PROBE_SOCKETS[] = {L"slide_joint", L"magazine_joint
                                                 L"bone_shell", L"FX_Chamber", L"FX_chamber", L"bone_trigger", L"bone_hammer", L"bone_stock", L"bone_barrel", L"bone_root"};   // written to the log once per gun: where each is, in the gun's axes
 // the finger joints, in the app's order (Index 1-3, Middle, Ring, Pinky, Thumb); the bone is <finger>_0<n>_<l|r>_bn
 constexpr const char* EVP_FINGERS[] = {"index", "middle", "ring", "pinky", "thumb"};
+constexpr int EVP_FINGERS_AGAIN_FRAMES = 72;          // a pose file's joints are written again at least this often (frames), whatever else
 constexpr double EVP_OURS_PULL_CM = 4.0;             // a part of a gun of ours pulled by the app goes back this far at the end of its move
 constexpr const char* EVP_PULL_WORD = "slide_joint";   // the one game part the app's pull can show: the pistol's slide, open past half (the game draws it in two places only)
 

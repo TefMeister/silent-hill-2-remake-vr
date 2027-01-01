@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "armanchor.h"
+#include "animation.h"
 #include "arms.h"
 #include "bridge.h"
 #include "fingers.h"
@@ -814,6 +815,7 @@ void tick(float delta) {
     if (rig.was_animating) {   // setInitialTransform
         for (const auto& [b, t] : rig.initial) set_bone_xform(rig.mesh, b, t, CS);
         for (auto& s : rig.solvers) s.st.stretch.stretched = false;   // every bone is back at its first place
+        anim::note_bone_write();   // the fingers too: a pose file's joints are written again (evphand.cpp)
         rig.was_animating = false;
     }
     double an_d = 0, an_b = 0, an_f = 0;
