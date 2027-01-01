@@ -142,3 +142,47 @@ moment cannot be read from a one-eye recording; Tefa says it was the same eye di
 Next, cheap and with no build: the same event made on purpose on the pretend headset (hide and show the arms, `tools/sim/eyepop.py`
 on both eyes), then with `r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated` lower and with the close-range shading step off:
 which of the two shortens or removes the mark.
+
+## 10. THE UNCOVER GLOW: NAMED, MADE ON PURPOSE, AND ITS CAUSE FOUND (16:52 to 17:20; `tools/sim/uncover.py`)
+
+The name (Tefa asked for one, and took it: "uncover glow, i like the name!"): **the uncover glow** = something that covered part of the
+picture goes away at once and what it covered comes up brighter, then fades over seconds. His second case of it the same day: "the
+straight lines left by the edge of the the headset when i move my head quickly".
+
+The test: the mod's own arms (its one PoseableMeshComponent) hidden in one frame with `SetHiddenInGame`, both eyes photographed
+(the mod's own eye picture) about 2.5 times a second; in the tiles the arms had covered (48 x 32 grid), how much brighter than the
+settled picture 6 s later. The town start, b264, the game's own fog. `[measured 2027-01-01, n=1 run each unless said]`
+
+| headset | what was changed (held for the run) | glow 0.6 s after the hide, left / right eye, of 255 | under half by |
+| --- | --- | --- | --- |
+| pretend | nothing; James himself hidden (774 tiles) | +0.04 / -0.20: NONE | - |
+| **real** | nothing | **+1.94 / +2.27**, then +2.30 / +2.07, then +2.09 / +2.17 (n=3) | 1.5 to 1.6 s (quarter by 2.1 to 2.6 s) |
+| real | bounce light's memory 64 -> 3, NOT held (the mod's table put 64 back within seconds) | +2.66 / +2.96 | 2.0 s (void as a test of 3) |
+| real | the bounce light's blend over time off (`...Temporal 0`) | -0.2 / -0.5: NONE | - |
+| real | the close-range shading step off (`...ScreenSpaceBentNormal 0`) | +0.1 / -0.2: NONE | - |
+| real | memory **10** (the game's own), held | -0.2 / -0.0: NONE | - |
+| real | memory 24, held | +1.73 / +1.57 | 1.6 s |
+| real | 64 with the quick mode (fraction 0.02, amount 1) | +2.76 / +2.44 (at 0.4 s) | 2.0 s: no help |
+| real | 64, the reuse rule stricter (`...Temporal.DistanceThreshold` 0.0015 -> 0.0005) | -0.7 / -0.5: NONE | - |
+
+What it says:
+- **The glow is about 2 of 255 on this ground, the same in both eyes here, half gone after 1.6 s, gone after about 3 s**: what Tefa saw.
+- **It is the price of our own shimmer cure.** `tuning.cpp` sets `r.Lumen.ScreenProbeGather.Temporal.MaxFramesAccumulated` to 64 since
+  b219 (game: 10; SH2-082's shimmer: patches wandering by more than 1 % fell from 5.2 % of the picture to 0.8 %). With the game's 10 the
+  glow is not there 0.4 s after the hide. tuning.cpp's own comment on b220 already names the price ("wall that has just come into view
+  starts with a wrong, too bright first light, and the long memory held on to it"); b220's stricter reuse rule (0.0015) cured that for
+  walls after a door, not for ground uncovered by something near that vanishes.
+- **What is too bright at first is the close-range shading**: the settled ground reads about 2 of 255 darker with that step on than
+  with it off (59.4 against 61.6), which is the size of the glow, and with the step off there is no glow. So freshly uncovered ground
+  starts without its close-range shading and the 64-frame memory lets it in slowly.
+- Three settings each remove it, each with a known or likely price: memory 10 (the shimmer back, 5.2 %), the reuse rule at 0.0005
+  (at 0.001 the shimmer was back at 3.6 %, note 2026-12-30 section 15; 0.0005 not measured for shimmer), the close-range shading off
+  (no shimmer price known; the ground near things about 2 of 255 lighter, 0.2 ms saved; SH2-045's note says the step changes the
+  picture by 0.1 to 0.2 of 255 in play, measured elsewhere).
+- **The pretend headset does not show it at all** (first reading 0.6 s after the hide; it draws two to three times as many pictures a
+  second, so 64 pictures pass much sooner). This fault is for the real headset only.
+- Tool trouble on the way, put right: uncover.py's first version could not read a setting's old value and so did not put it back
+  (`...Temporal` and `...ScreenSpaceBentNormal` stood at 0 for two minutes; put back by hand, read back 1 and 1); it now refuses to set
+  what it cannot read, and holds its settings against the mod's table for the run. All four settings read the mod's own values before
+  the game was closed.
+Not done: the shimmer measured with each cure (shimrun.py of 2026-12-30), the edge line after a quick head turn, a place indoors.
