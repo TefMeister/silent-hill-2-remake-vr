@@ -10,6 +10,7 @@
 #include "gun.h"
 #include "ik.h"
 #include "ikmath.h"
+#include "rhbolt.h"
 #include "settings_evp.h"
 #include "settings_play.h"
 
@@ -105,11 +106,19 @@ void hand_hold(int side, const evph::Hold* hold) {
     // The gun hangs on the right hand: a hold of THAT hand on its own gun would chase itself (b256, the rifle's bolt: 17 cm
     // off for ever). The right hand is on the bolt only through rhbolt.cpp, which locks the rifle in the left hand first
     // (the game's own dock: the half places nothing then). The row's spot and pose file still count.
-    if (hold != nullptr && side == evph::Right) {
-        if (!g_said_right) { g_said_right = true; LOGI("%s evp: the app's hold of the RIGHT hand on the row %s is not placed: the gun hangs on that hand (its spot and pose file still count)", TAG, hold->row.c_str()); }
-        hold = nullptr;
-        g_refused = true;
-    } else if (side == evph::Right) g_refused = false;
+    // b265: the rifle's bolt is the one row where it CAN be placed: rhbolt.cpp locks the rifle to the left controller for as
+    // long as the app holds the row (as LT does it in play), and the right hand is free to go onto the bolt.
+    bool locked = false;
+    if (side == evph::Right) {
+        const bool bolt = hold != nullptr && g.number == settings::EVP_GUN_RIFLE && hold->row == settings::EVP_ROW_BOLT;
+        rhbolt::app_lock(bolt);
+        locked = bolt && rhbolt::app_locked();
+        if (hold != nullptr && !locked) {
+            if (!bolt && !g_said_right) { g_said_right = true; LOGI("%s evp: the app's hold of the RIGHT hand on the row %s is not placed: the gun hangs on that hand (its spot and pose file still count)", TAG, hold->row.c_str()); }
+            hold = nullptr;       // the rifle's bolt: not yet, the lock takes a frame or two
+            g_refused = !bolt;
+        } else g_refused = false;
+    }
     if (hold == nullptr || !g.placed) {
         if (h.on) LOGI("%s evp: the %s hand is let go of the row %s", TAG, side == evph::Left ? "left" : "right", h.row.c_str());
         h = Held{};
@@ -128,8 +137,16 @@ void hand_hold(int side, const evph::Hold* hold) {
              own[0], own[1], own[2], hold->turnDeg[0], hold->turnDeg[1], hold->turnDeg[2], dot(fx, g.left), dot(fx, g.up), dot(fx, g.fwd));
     }
     double own[3];
-    const Quat q = held_turn_ws(hold, own);
+    Quat q = held_turn_ws(hold, own);
     h.target = gun_to_world(hold->inGun);
+    // the locked rifle trails the left controller and is DRAWN one step behind its trail (rhbolt.cpp, so the hands do not
+    // slide on it): the right hand's place is carried from the gun as read this tick onto the gun as drawn this frame
+    Vec3 dp; Quat dq;
+    if (locked && rhbolt::drawn_this_frame(dp, dq)) {
+        const Quat carry = qunit(qmul(dq, qconj(g.rot)));
+        h.target = add(dp, qrot(carry, sub(h.target, g.at)));
+        q = qunit(qmul(carry, q));
+    }
     ik::override_evp(side_of(side), true, h.target, true, q);
 }
 
@@ -260,6 +277,11 @@ bool right_hold_refused() { return g_refused; }
 
 // It proves itself: how far the arm's hand bone ended from where the hold wanted it, after this tick's solve (cm);
 // -1 = that hand is not held (or the arm was not solved).
+double held_reach(int side) {
+    double dist = 0, arm = 0;
+    if (!g_hold[side].on || !ik::reach_cm(side_of(side), g_hold[side].target, dist, arm) || arm < 1.0) return -1.0;
+    return dist / arm;
+}
 double held_off_cm(int side) {
     Vec3 at;
     if (!g_hold[side].on || !ik::hand_world(side_of(side), at)) return -1.0;

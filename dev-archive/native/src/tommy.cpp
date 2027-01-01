@@ -134,6 +134,9 @@ bool bolt_takes(const Vec3& left) {
     const double d = dist(left, knob);
     return d <= BOLT_REACH_CM && (!newgun::front_place(front) || d <= dist(left, front));
 }
+bool bolt_in_hand() { return managed() && g_bolt_on; }
+double bolt_travel() { return managed() ? g_bolt.travel : 0.0; }
+void owe_bolt() { if (managed() && g_st == St::SEATED && !g_bolt_on) { g_bolt_owed = true; LOGI("%s tommy: the bolt is OWED by a test's word (the bridge's evp.test_owe_bolt)", TAG); } }
 bool auto_fire() {
     if (!managed() || g_st != St::SEATED || g_bolt_owed || g_bolt_on) return false;
     API::UObject* w = newgun::actor(GUN);

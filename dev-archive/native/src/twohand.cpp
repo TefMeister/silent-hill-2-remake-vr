@@ -199,6 +199,7 @@ API::UObject* map_mesh() {
 } // namespace
 
 bool gun_two_handed() { return g_gun; }
+double pump_slide_cm() { return g_gun && g_gun_is_shotgun && g_slide_prev > 0 ? g_slide_prev : 0.0; }
 bool put_in_place(API::UObject* mesh) {
     return !g_gun && mesh != nullptr && mesh == g_last_rel_mesh && ue::alive(mesh) && ik::holds(mesh) && ue::call(mesh, L"K2_SetRelativeTransform", {g_last_rel, false});
 }

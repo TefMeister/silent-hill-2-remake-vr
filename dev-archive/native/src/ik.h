@@ -32,6 +32,8 @@ void override_evp(controllers::Side side, bool on, const ue::Vec3& effector_ws, 
 void nudge_evp(controllers::Side side, bool on, const ue::Vec3& shift_ws, const ue::Quat& turn_ws);
 // evphand.cpp: a shot's kick on the gun hand (so on the gun, which hangs on it), laid on AFTER the hand's smoothing
 void kick_evp(bool on, const ue::Vec3& shift_ws, const ue::Quat& turn_ws);
+// b265: how far a place is from that arm's shoulder, and the arm's own length (cm): a hold beyond the arm cannot be reached
+bool reach_cm(controllers::Side side, const ue::Vec3& target_ws, double& dist, double& arm);
 // where the LAST solve would have put the hand from the controller alone (no override, no smoothing): false = not solved
 bool natural(controllers::Side side, ue::Vec3& pos_ws, ue::Quat& rot_ws);
 

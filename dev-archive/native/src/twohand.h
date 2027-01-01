@@ -21,4 +21,7 @@ bool put_in_place(API::UObject* mesh);
 // The long gun is held with both hands right now (rack / fire may ask).
 bool gun_two_handed();
 
+// b266: how far the left hand has the shotgun's pump back, cm (0 = at rest, or no pump in hand)
+double pump_slide_cm();
+
 } // namespace sh2vr::twohand

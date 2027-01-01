@@ -22,5 +22,7 @@ void tick(float delta);   // after reload::tick
 bool managed();           // the sawn-off is in hand, headset on
 bool blocks_fire();       // the lever is owed or moving, or a shell is in the hand
 bool claims_rg();         // the left hand holds the front with LG + LT: the right grip flicks the lever
+bool lever_in_hand();     // b264: the left hand holds the lever (the game's own dock, told to Enhanced VR Presence)
+double lever_pos();       // the lever: 0 shut .. 1 open (the hand's pull, or the right hand's flick)
 bool lever_takes(const ue::Vec3& left);   // b178: a left grip with the hand there is the lever's: within reach of it and nearer to it than to the fore-end
 } // namespace sh2vr::sawnoff

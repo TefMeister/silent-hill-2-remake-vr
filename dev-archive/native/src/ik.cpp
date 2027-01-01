@@ -863,6 +863,11 @@ bool drawn(controllers::Side side, Vec3& pos_ws, Quat& rot_ws) {
     return true;
 }
 
+bool reach_cm(controllers::Side side, const Vec3& target_ws, double& dist, double& arm) {
+    if (g_rig == nullptr || !ue::alive(g_rig->mesh)) return false;
+    for (const auto& s : g_rig->solvers) if (s.hand == side && s.st.lens_known) { dist = size(sub(target_ws, bone_loc(g_rig->mesh, s.start_f, WS))); arm = s.st.upper_len + s.st.lower_len; return true; }
+    return false;
+}
 bool hand_world(controllers::Side side, Vec3& out) {
     if (g_rig == nullptr || !ue::alive(g_rig->mesh)) return false;
     for (const auto& s : g_rig->solvers) if (s.hand == side) { out = bone_loc(g_rig->mesh, s.end_f, WS); return true; }

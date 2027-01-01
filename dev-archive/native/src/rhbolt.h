@@ -15,11 +15,19 @@
 // [compile-verified 2026-11-01] until it has run.
 #pragma once
 
+#include "ue.h"
+
 namespace sh2vr::rhbolt {
 
 void tick(float delta);   // after twohand::tick, before ik::tick: the buttons, the phases, the slow trail, the pull
 void on_view();           // after twohand::on_view: the gun written where it trails, both hands' overrides
 bool claims_rg();         // the rifle is locked: the right grip is the bolt, not a holster spot
 bool active();            // the right hand is on (or gliding to / from) the bolt
+double pull01();          // how far the bolt hand is pulled back: 0 home .. 1 the full stroke (0 when the hand is not on it)
+// b265 (SH2-105): Enhanced VR Presence holds the RIGHT hand on the bolt. The rifle must not hang on that hand then, so it
+// is locked to the left controller from where it is, as LT does it, by nobody's buttons. `want` is said every tick.
+void app_lock(bool want);
+bool app_locked();        // locked for the app and its place taken: the right hand may be placed
+bool drawn_this_frame(ue::Vec3& pos, ue::Quat& rot);   // locked: where the rifle is DRAWN in this frame's view (the hands are solved against it)
 
 } // namespace sh2vr::rhbolt

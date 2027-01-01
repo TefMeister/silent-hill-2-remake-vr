@@ -41,6 +41,8 @@ ue::Vec3 barrel_axis();                     // its barrel in its mesh's own fram
 bool front_place(ue::Vec3& place);          // the front handle's place in the world
 bool front_spot(const ue::Transform& mesh_world, ue::Vec3& pos, ue::Quat& rot);   // where the left hand BONE goes, with the gun's mesh at mesh_world
 bool slide_part(const char* gun, const char* part, double back_cm);   // a named part moved back along the barrel from its rest
+bool shift_part(const char* gun, const char* part, double back_cm, double down_cm);   // b266: ... back along the barrel and straight down (a magazine on its way out)
+void swing_part(const char* gun, double swing01);   // b266: the revolver's cylinder held this far out (0 shut .. 1 open); below 0 = the gun's own swing again
 void request_draw(const char* gun);         // the holster spot: into the hand (only when owned); another of ours in hand steps aside first (SH2-109)
 void request_away();                        // the holster spot: the one in hand back, its rounds kept
 void player_reached();                      // a right grip at a holster: a gun the game took away is not given back any more (SH2-129)

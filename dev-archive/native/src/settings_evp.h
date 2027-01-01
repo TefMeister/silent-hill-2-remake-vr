@@ -55,18 +55,44 @@ constexpr EvpRow EVP_ROWS[] = {
     {6, "bolt", "bolt", "Bolt", "np:bolt", 0.0, 0.0, 0.0, 0.06, "bolt-rack", "Bolt rack", 0, -90, 0, 55},
     {6, "mag", "magazine", "Magazine", "np:mag", 0.0, 0.0, 0.0, 0.07, "mag-pull", "Magazine pull", 0, -10, 35, 0},
 };
-// the rows the game's OWN hand code docks a hand on (rack.cpp, reload.cpp, twohand.cpp + frontgrip.cpp, rhbolt.cpp)
+// the rows the game's OWN hand code docks a hand on (rack.cpp, reload.cpp, twohand.cpp + frontgrip.cpp, rhbolt.cpp; b264:
+// tommy.cpp's bolt knob, sawnoff.cpp's lever)
 constexpr const char* EVP_ROW_SLIDE = "slide";
 constexpr const char* EVP_ROW_MAG = "mag";
 constexpr const char* EVP_ROW_FRONT = "front";
 constexpr const char* EVP_ROW_BOLT = "bolt";
+constexpr const char* EVP_ROW_LEVER = "lever";
+constexpr unsigned EVP_GUN_RIFLE = 3;             // EVP_GUNS' number of the gun whose bolt the RIGHT hand works (rhbolt.cpp)
+// How a row's part is shown PULLED (b266): by the app's Moves slider, and by a real hand where the game's own code has
+// one on it. The kind says what moves:
+//   TWO_PLACES  the game draws the part home or locked back only (the pistol's slide): the ROW rides `cm` back along the barrel
+//   RIDE        the game moves the part only inside its own animation (the shotgun's pump, the rifle's bolt): nothing of the
+//               gun is drawn moved; the ROW (so a hand held on it) rides `cm` back along the barrel
+//   SLIDE       a part of a gun of ours slides back along the barrel by the parts file's `set <key>` cm (else `cm`)
+//   TURN        a part of a gun of ours turns by the parts file's `set <key>` degrees (else `cm`, read as degrees)
+//   RIDE_DOWN   as RIDE, straight down (the pistol's magazine on its way out: the game draws it in or gone)
+//   DROP        a part of a gun of ours drops straight down by `cm` (a magazine on its way out)
+//   SWING       the revolver's cylinder swings out (newgun.cpp's own swing, held part-way)
+// A part with no line here: a gun of ours slides it EVP_OURS_PULL_CM, a game gun shows nothing.
+enum class EvpPullKind { TWO_PLACES, RIDE, RIDE_DOWN, SLIDE, TURN, DROP, SWING };
+struct EvpPull { int gun; const char* part; EvpPullKind kind; double cm; const char* key; };
+constexpr EvpPull EVP_PULLS[] = {
+    {1, "slide_joint", EvpPullKind::TWO_PLACES, 12.0, ""},   // settings::SLIDE_TRAVEL_CM (the same number: a static check in evpgun.cpp)
+    {1, "magazine_joint", EvpPullKind::RIDE_DOWN, 12.0, ""},
+    {2, "Holder_L", EvpPullKind::RIDE, 8.0, ""},             // the pack's pump counts 8 cm of pull (shotgun_pump.lua PUMP_TRAVEL)
+    {3, "bone_lock", EvpPullKind::RIDE, 8.0, ""},            // settings::RH_BOLT_TRAVEL_CM
+    {4, "np:drum", EvpPullKind::SWING, 0.0, ""},
+    {5, "np:lever", EvpPullKind::TURN, 60.0, "lever_deg"},   // sawnoff.cpp LEVER_DEG
+    {6, "np:bolt", EvpPullKind::SLIDE, 4.0, "bolt_cm"},      // tommy.cpp BOLT_TRAVEL_CM
+    {6, "np:mag", EvpPullKind::DROP, 12.0, ""},
+};
 constexpr const wchar_t* EVP_PROBE_SOCKETS[] = {L"slide_joint", L"magazine_joint", L"FX_muzzle", L"Holder_L", L"bone_forearm", L"bone_lock", L"bone_bolt", L"FX_shell",
                                                 L"bone_shell", L"FX_Chamber", L"FX_chamber", L"bone_trigger", L"bone_hammer", L"bone_stock", L"bone_barrel", L"bone_root"};   // written to the log once per gun: where each is, in the gun's axes
 // the finger joints, in the app's order (Index 1-3, Middle, Ring, Pinky, Thumb); the bone is <finger>_0<n>_<l|r>_bn
 constexpr const char* EVP_FINGERS[] = {"index", "middle", "ring", "pinky", "thumb"};
 constexpr int EVP_FINGERS_AGAIN_FRAMES = 72;          // a pose file's joints are written again at least this often (frames), whatever else
 constexpr double EVP_OURS_PULL_CM = 4.0;             // a part of a gun of ours pulled by the app goes back this far at the end of its move
-constexpr const char* EVP_PULL_WORD = "slide_joint";   // the one game part the app's pull can show: the pistol's slide, open past half (the game draws it in two places only)
+constexpr double EVP_TWO_PLACES_OPEN_AT = 0.5;       // a TWO_PLACES part is drawn locked back past this much of the pull
 
 // ---- the fly camera's hold (flyhold.cpp) ----
 constexpr float FLY_LOG_S = 1.0f;             // while flying: one measuring line this often

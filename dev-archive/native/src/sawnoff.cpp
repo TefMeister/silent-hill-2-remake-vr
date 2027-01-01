@@ -92,6 +92,8 @@ bool lever_takes(const Vec3& left) {
     return d <= LEVER_REACH_CM && (!newgun::part_place(GUN, FRONT_PART, front) || d <= dist(left, front));
 }
 bool claims_rg() { return managed() && twohand::gun_two_handed() && input::left_trigger(); }
+bool lever_in_hand() { return managed() && g_lever_held; }
+double lever_pos() { return managed() ? g_pos : 0.0; }
 
 void tick(float delta) {
     g_since_grab += delta;

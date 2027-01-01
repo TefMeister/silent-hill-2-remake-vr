@@ -84,6 +84,7 @@ bool hand_axes(int side, double out[6]);                           // the DRAWN 
 bool fingers_read(int side, double out[45]);
 void fingers_set(int side, const double* a45, const bool* has15);
 void hands_late();                                                 // after the game's own finger poses: ours are written last
+double held_reach(int side);                                       // a held hand's hold from its shoulder, in arm lengths (over 1 = beyond the arm); -1 = not held
 double held_off_cm(int side);                                      // a held hand's distance from its hold after the solve, cm; -1 = not held
 bool right_hold_refused();                                         // the app asked for the right hand on its own gun: not placed (the state file says so)
 int fingers_written();                                             // joints written in the last tick (the bridge shows it)

@@ -54,13 +54,21 @@ bool front_spot(const ue::Transform& mesh_world, ue::Vec3& pos, ue::Quat& rot) {
     return true;
 }
 
-bool slide_part(const char* gun, const char* part, double back_cm) {
+bool slide_part(const char* gun, const char* part, double back_cm) { return shift_part(gun, part, back_cm, 0.0); }
+// the parts hang in the gun mesh's own frame: its barrel is barrel_axis(), its up is +Z
+bool shift_part(const char* gun, const char* part, double back_cm, double down_cm) {
     Gun* g = gun_out();
     if (g == nullptr || std::string_view(g->def->name) != gun) return false;
     gunparts::Part* p = g->look.find(part);
     if (p == nullptr || !ue::alive(p->comp)) return false;
-    const ue::Vec3 at = ikmath::sub(p->at, ikmath::mul(barrel_axis(), back_cm));
+    ue::Vec3 at = ikmath::sub(p->at, ikmath::mul(barrel_axis(), back_cm));
+    at.z -= down_cm;
     return ue::call(p->comp, L"K2_SetRelativeLocationAndRotation", {at, p->rot, false});
+}
+void swing_part(const char* gun, double swing01) {
+    Gun* g = gun_out();
+    if (g == nullptr || std::string_view(g->def->name) != gun) return;
+    g->swing_held = swing01 < 0.0 ? -1.0 : swing01 > 1.0 ? 1.0 : swing01;
 }
 
 } // namespace sh2vr::newgun

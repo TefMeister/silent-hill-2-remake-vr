@@ -105,6 +105,7 @@ struct Gun {
     // the revolver's moving parts
     bool open = false;                  // the cylinder is swung out
     double swing = 0.0;                 // 0 shut .. 1 open
+    double swing_held = -1.0;           // >= 0: held there by Enhanced VR Presence's pull (newgun::swing_part); -1 = the gun's own
     double turn = 0.0, turn_from = 0.0, turn_to = 0.0;   // the drum's turn, degrees
     float shot_t = -1.0f;               // since the last shot, or -1
     int last_rounds = -1;

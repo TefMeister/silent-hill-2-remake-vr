@@ -21,4 +21,7 @@ bool managed();           // the tommy gun is in hand, headset on
 bool blocks_fire();       // the magazine is out, or the bolt is owed or in the hand
 bool bolt_takes(const ue::Vec3& left);   // b178: a left grip with the hand there is the bolt's: it is owed, in reach and nearer than the foregrip
 bool auto_fire();         // in hand, magazine in, at least one round: a held trigger fires again
+bool bolt_in_hand();      // b264: the left hand is on the bolt's knob (the game's own dock, told to Enhanced VR Presence)
+double bolt_travel();     // the bolt: 0 home .. 1 fully back
+void owe_bolt();          // a TESTING AID (the bridge's evp.test_owe_bolt): the bolt is owed, as after a dry magazine, so a grip near the knob takes it
 } // namespace sh2vr::tommy

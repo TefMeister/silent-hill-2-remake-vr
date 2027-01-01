@@ -22,6 +22,7 @@ extern "C" {
 #include "input.h"
 #include "keyfile.h"
 #include "settings_evp.h"
+#include "tommy.h"
 #include "ue.h"
 
 namespace sh2vr::evplink {
@@ -38,6 +39,7 @@ bool g_on = false;
 // what the bridge shows (the pipe thread reads them in place)
 int32_t g_var_on = 0, g_var_app = 0, g_var_fly = 0, g_var_gun = 0, g_var_states = 0, g_var_rows = 0, g_var_fingers = 0;
 float g_var_depth = 0.0f;
+int32_t g_var_owe_bolt = 0;   // a TESTING AID, written by a test through the bridge: 1 = the tommy gun's bolt is owed now (taken once)
 char g_text[160] = "not started", g_hands[200] = "";
 bool g_app_was = false;
 float g_cost_in = 10.0f;
@@ -160,8 +162,9 @@ public:
     bool Fingers(int side, double out[45]) override { return evpgame::fingers_read(side, out); }
     void SetFingers(int side, const double* a45, const bool* has15) override { evpgame::fingers_set(side, a45, has15); }
     std::string MoreState() override {
-        char s[120];
-        std::snprintf(s, sizeof s, "\"play\":%s,\"held_off_cm\":[%.2f,%.2f],\"right_not_placed\":%s,", gun::pawn() != nullptr ? "true" : "false", g_off[0], g_off[1], evpgame::right_hold_refused() ? "true" : "false");
+        char s[200];
+        std::snprintf(s, sizeof s, "\"play\":%s,\"held_off_cm\":[%.2f,%.2f],\"held_reach\":[%.3f,%.3f],\"right_not_placed\":%s,", gun::pawn() != nullptr ? "true" : "false", g_off[0], g_off[1],
+                      evpgame::held_reach(evph::Left), evpgame::held_reach(evph::Right), evpgame::right_hold_refused() ? "true" : "false");
         std::string out = s;
         // b262: the drawn left hand in the gun's axes, from its bones: where the fingers point, where the palm faces (the
         // proof of a row's hand turn, by numbers: tools/live_test.py)
@@ -214,6 +217,7 @@ void start() {
     bridge_var("evp.rows", BRIDGE_I32, &g_var_rows, 0, "the grip zone rows of the gun in hand");
     bridge_var("evp.fingers", BRIDGE_I32, &g_var_fingers, 0, "finger joints written from a pose file in the last tick (0 = the game's own fingers)");
     bridge_var("evp.depth", BRIDGE_F32, &g_var_depth, 0, "the left hand coming onto a row: 0 at the zone's edge .. 1 at its middle");
+    bridge_var("evp.test_owe_bolt", BRIDGE_I32, &g_var_owe_bolt, 1, "a testing aid: write 1 and the tommy gun in hand owes its bolt, as after a dry magazine (so a test can take the knob); it reads 0 again once taken");
     bridge_var_str("evp.text", g_text, sizeof g_text, 0, "the link as last seen");
     bridge_var_str("evp.hands", g_hands, sizeof g_hands, 0, "each hand's spot on the gun and the pose file it took");
     g_half.SetFolder(folder_utf8());
@@ -229,6 +233,7 @@ void tick(float delta) {
     if (!g_on) return;
     const GunNow& g = evpgame::gun_tick(delta);
     map_tick(g.cm);
+    if (g_var_owe_bolt != 0) { g_var_owe_bolt = 0; tommy::owe_bolt(); }
     if (const int shots = fire::shots_performed(); shots != g_shots_seen) { g_shots_seen = shots; g_half.Shot(seconds_now()); }   // fire.cpp's "a shot was performed"
     g_half.Tick(seconds_now());
 

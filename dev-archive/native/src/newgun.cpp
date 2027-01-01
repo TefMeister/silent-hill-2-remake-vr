@@ -313,7 +313,7 @@ void animate(Gun& g, float delta) {
     }
     const double step = (double)delta / SWING_S;
     g.swing = g.open ? std::fmin(1.0, g.swing + step) : std::fmax(0.0, g.swing - step);
-    pose(g, hammer, trigger, g.swing, g.turn);
+    pose(g, hammer, trigger, g.swing_held >= 0.0 ? g.swing_held : g.swing, g.turn);   // b266: Enhanced VR Presence's pull holds the cylinder part-way
 }
 
 // ---- the gun ----
