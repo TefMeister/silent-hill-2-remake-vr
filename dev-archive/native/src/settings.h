@@ -242,6 +242,7 @@ constexpr float REFLWIPE_SAY_S = 30.0f;                     // reflwipe.cpp: a c
 constexpr unsigned long long RDGLIST_REACH = 0x70000000ull;   // how far from the function a stub page is looked for (a 32-bit jump)
 constexpr int TUNING_MAX_TRIES = 3;          // tries in a row before a value that does not take is left alone
 constexpr float STALL_LOG_MS = 100.0f;        // plugin.cpp: a frame longer than this is logged with its time (Tefa's freezes)
+constexpr float TUNING_FIND_AGAIN_S = 20.0f;  // a setting not found by its name is asked for again this often (found ones are kept: SH2-227)
 constexpr float TUNING_CHECK_S = 5.0f;        // how often they are looked at again (the game writes its own back)
 constexpr bool WARP_AUTO_ON = false;   // b052 (Tefa 2026-12-03: "i really think we have to drop the AFW for now"): the frame warp stays off unless sh2vr_warp.txt is in the profile; when true, sh2vr_nowarp.txt keeps it off
 constexpr const char* WARP_MODE = "3";        // warp.cpp: the warp's mode, set with the switch (2 = Tefa's "dome" jitter near James; 3 since b041)

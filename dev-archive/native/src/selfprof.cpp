@@ -19,6 +19,8 @@ long long g_ticks[SLOTS] = {};
 long long g_longest = 0;      // the longest single go since the last report: an average hides a job that runs twice a second (b232)
 int g_longest_slot = 0;
 double g_per_ms = 0.0;
+long long g_sub[2] = {};            // the two longest single jobs inside a group since the last report
+const char* g_sub_name[2] = {"", ""};
 
 long long now() { LARGE_INTEGER t; QueryPerformanceCounter(&t); return t.QuadPart; }
 }
@@ -28,6 +30,13 @@ Scope::~Scope() {
     const long long t = now() - t0;
     g_ticks[slot] += t;
     if (t > g_longest) { g_longest = t; g_longest_slot = slot; }
+}
+
+Sub::Sub(const char* n) : name(n), t0(now()) {}
+Sub::~Sub() {
+    const long long t = now() - t0;
+    if (t > g_sub[0]) { if (g_sub_name[0] != name) { g_sub[1] = g_sub[0]; g_sub_name[1] = g_sub_name[0]; } g_sub[0] = t; g_sub_name[0] = name; }
+    else if (t > g_sub[1] && name != g_sub_name[0]) { g_sub[1] = t; g_sub_name[1] = name; }
 }
 
 std::string report(unsigned frames) {
@@ -42,7 +51,7 @@ std::string report(unsigned frames) {
         g_ticks[i] = 0;
     }
     std::sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
-    char buf[64];
+    char buf[128];
     std::snprintf(buf, sizeof buf, "ours %.2f ms/frame:", total);
     std::string out = buf;
     for (int k = 0; k < settings::SELFPROF_TOP && k < (int)v.size(); ++k) {
@@ -51,6 +60,11 @@ std::string report(unsigned frames) {
     }
     std::snprintf(buf, sizeof buf, "; longest at once: %s %.1f ms", NAMES[g_longest_slot], (double)g_longest / g_per_ms);
     g_longest = 0;
+    out += buf;
+    std::snprintf(buf, sizeof buf, " (the longest single jobs: %s %.1f ms", g_sub_name[0], (double)g_sub[0] / g_per_ms);
+    out += buf;
+    std::snprintf(buf, sizeof buf, ", %s %.1f ms)", g_sub_name[1], (double)g_sub[1] / g_per_ms);
+    g_sub[0] = g_sub[1] = 0; g_sub_name[0] = g_sub_name[1] = "";
     return out + buf;
 }
 

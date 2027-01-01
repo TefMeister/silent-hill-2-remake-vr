@@ -1,5 +1,9 @@
 // ue.cpp -- see ue.h
 #include "ue.h"
+
+#include <unordered_map>
+
+#include <chrono>
 #include "modewatch.h"
 
 #include <windows.h>
@@ -331,6 +335,19 @@ const Levels* levels() {
 } // namespace
 
 // how many parts of the world are loaded (the world's Levels list), or -1
+API::IConsoleVariable* cvar(const wchar_t* fixed_name) {
+    struct Kept { API::IConsoleVariable* v = nullptr; std::chrono::steady_clock::time_point again{}; };
+    static std::unordered_map<const wchar_t*, Kept> kept;
+    Kept& k = kept[fixed_name];
+    if (k.v != nullptr) return k.v;
+    const auto now = std::chrono::steady_clock::now();
+    if (now < k.again) return nullptr;
+    auto* cm = API::get()->get_console_manager();
+    k.v = cm != nullptr ? cm->find_variable(fixed_name) : nullptr;
+    k.again = now + std::chrono::seconds(20);
+    return k.v;
+}
+
 int levels_now() {
     const Levels* l = levels();
     return l != nullptr ? l->num : -1;

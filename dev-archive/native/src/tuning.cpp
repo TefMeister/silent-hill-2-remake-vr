@@ -1,6 +1,8 @@
 // tuning.cpp -- see tuning.h.
 #include "tuning.h"
 
+#include <unordered_map>
+
 #include <algorithm>
 #include <windows.h>
 
@@ -104,6 +106,22 @@ constexpr DrawRow DRAW_ROWS[] = {
 };
 int g_draw_level = -1;   // the level last applied (-1: nothing yet)
 
+// 2027-01-01 (SH2-227, F-802): A SETTING IS LOOKED UP BY NAME ONCE. The check looked every row up by its name each
+// time: 6 to 7 ms in one go every 5 s [measured 2027-01-01, b246, the cost line's "longest single jobs: tuning 6.6 ms"].
+// A setting's object stays where it is for the whole run, so it is kept; one not found yet is asked for again at most
+// every TUNING_FIND_AGAIN_S (the game registers some late).
+struct Kept { API::IConsoleVariable* v = nullptr; float again = 0.0f; };
+std::unordered_map<const wchar_t*, Kept> g_kept;   // by the name's own address: every name here is a fixed text
+float g_kept_clock = 0.0f;
+API::IConsoleVariable* find_kept(API::FConsoleManager* cm, const wchar_t* name) {
+    Kept& k = g_kept[name];
+    if (k.v != nullptr) return k.v;
+    if (g_kept_clock < k.again) return nullptr;
+    k.v = cm->find_variable(name);   // the one real look-up
+    k.again = g_kept_clock + settings::TUNING_FIND_AGAIN_S;
+    return k.v;
+}
+
 int draw_level() {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_lessdraw.txt";
     FILE* f = nullptr; int m = settings::LESSDRAW_LEVEL;
@@ -119,7 +137,7 @@ void apply_draw_rows(API::FConsoleManager* cm) {
     const int level = draw_level();
     int put = 0;
     for (const DrawRow& r : DRAW_ROWS) {
-        auto* v = cm->find_variable(r.name);
+        auto* v = find_kept(cm, r.name);
         if (v == nullptr) continue;
         const float want = r.level <= level ? r.less : r.game;
         if (std::fabs(v->get_float() - want) < 0.001f) continue;
@@ -172,7 +190,7 @@ void apply_bent_normal(float delta) {
     g_bent_since = 0.0f;
     auto* cm = API::get()->get_console_manager();
     if (cm == nullptr) return;
-    auto* v = cm->find_variable(L"r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal");
+    auto* v = find_kept(cm, L"r.Lumen.ScreenProbeGather.ScreenSpaceBentNormal");
     if (v == nullptr) return;
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_bentnormal.txt";
     const float want = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES ? 1.0f : 0.0f;
@@ -195,7 +213,7 @@ void apply_glass_fix(API::FConsoleManager* cm) {
     const std::wstring p = appdata_dir() + L"\\" + settings::PROFILE_DIR + L"\\sh2vr_glassfix.txt";
     const bool on = GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES;
     if (!on && !g_glass_ours) return;
-    auto* v = cm->find_variable(L"r.Lumen.TranslucencyReflections.RadianceCache");
+    auto* v = find_kept(cm, L"r.Lumen.TranslucencyReflections.RadianceCache");
     if (v == nullptr) return;
     const float want = on ? 0.0f : 1.0f, before = v->get_float();
     if (on != g_glass_ours) LOGI("%s tuning: the glass fix %s (sh2vr_glassfix.txt %s): glass's mirror light %s", TAG, on ? "ON" : "off again", on ? "is in the profile" : "is gone", on ? "no longer read from each eye's own store" : "as the game has it");
@@ -210,6 +228,7 @@ bool kept_off() {
 } // namespace
 
 void tick(float delta) {
+    g_kept_clock += delta;
     apply_bent_normal(delta);   // before everything else: it must hold at the main menu too
     if (!settings::TUNING_ON) return;
     g_since += delta;
@@ -228,7 +247,7 @@ void tick(float delta) {
     for (size_t k = 0; k < sizeof(ROWS) / sizeof(ROWS[0]); ++k) {
         const Row& r = ROWS[k];
         if (g_tries[k] >= settings::TUNING_MAX_TRIES) continue;   // given up on: never set again this run
-        auto* v = cm->find_variable(r.name);
+        auto* v = find_kept(cm, r.name);
         if (v == nullptr) continue;
         const bool simple = wcscmp(r.name, L"r.Lumen.Reflections.Allow") == 0 && simple_reflections_wanted();
         const float want = simple ? 0.0f : r.value;

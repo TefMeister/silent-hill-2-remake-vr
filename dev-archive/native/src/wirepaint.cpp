@@ -81,6 +81,7 @@ std::unordered_map<API::UObject*, Cable> g_cables;
 int32_t g_mesh_offset = -1;
 FILETIME g_table_time{};
 bool g_table_ok = false;
+float g_levels_in = 0.0f, g_busy_left = 0.0f; int g_levels = -1;   // SH2-227: scans follow the world's loading
 float g_file_in = 0.0f, g_scan_in = 0.0f, g_cull_in = 0.0f, g_say_in = settings::WIREPAINT_SAY_S;
 int g_next_set = 0, g_said = 0;
 
@@ -192,7 +193,18 @@ ue::Vec3 turned(const ue::Vec3& p, const ue::Vec3& x, const ue::Vec3& y, const u
 }
 
 // the loaded cable components, each with its spans in the world (the same search as wirestandin.cpp's)
-void scan() {
+// 2027-01-01 (SH2-227, F-802): THE SCAN IS SPREAD OVER MANY FRAMES. In one go it walked every mesh and every mesh part of
+// the loaded world: 5 to 6 ms at once, every 3 s [measured 2027-01-01, b246, the cost line's "longest single jobs"]. Now
+// the two lists are fetched when a scan begins and a little of them is done each frame (WIREPAINT_SCAN_SLICE_MS); a
+// thing that left the world in between is skipped (asked of the injector's own list before it is touched).
+std::vector<API::UObject*> g_todo_m, g_todo_c;
+size_t g_at_m = 0, g_at_c = 0, g_scan_added = 0, g_scan_laid = 0;
+int g_scan_phase = 0;             // 0 none, 1 the meshes, 2 the parts, 3 the tidy-up
+double g_scan_fetch_ms = 0.0, g_scan_slice_ms = 0.0; int g_scan_frames = 0;
+double ms_since(long long t0) { LARGE_INTEGER n, f; QueryPerformanceCounter(&n); QueryPerformanceFrequency(&f); return (double)(n.QuadPart - t0) * 1000.0 / (double)f.QuadPart; }
+long long clock_now() { LARGE_INTEGER n; QueryPerformanceCounter(&n); return n.QuadPart; }
+
+void scan_begin() {
     auto* smc = ue::find_class(L"Class /Script/Engine.StaticMeshComponent");
     auto* sm = ue::find_class(L"Class /Script/Engine.StaticMesh");
     if (smc == nullptr || sm == nullptr) return;
@@ -201,7 +213,25 @@ void scan() {
         if (p == nullptr) return;
         g_mesh_offset = p->get_offset();
     }
-    for (API::UObject* m : API::UObjectHook::get_objects_by_class(sm, false)) {
+    const long long t0 = clock_now();
+    g_todo_m = API::UObjectHook::get_objects_by_class(sm, false);
+    g_todo_c = API::UObjectHook::get_objects_by_class(smc, false);
+    g_scan_fetch_ms = ms_since(t0);
+    g_at_m = g_at_c = 0; g_scan_added = g_scan_laid = 0; g_scan_phase = 1; g_scan_slice_ms = 0.0; g_scan_frames = 0;
+}
+
+void scan_finish();
+// a slice of the scan; true when the scan is done
+void scan_step() {
+    const long long t0 = clock_now();
+    ++g_scan_frames;
+    int n = 0;
+    auto over = [&] { return (++n & 63) == 0 && ms_since(t0) >= settings::WIREPAINT_SCAN_SLICE_MS; };
+    if (g_scan_phase == 1) {
+        while (g_at_m < g_todo_m.size()) {
+            if (over()) break;
+            API::UObject* m = g_todo_m[g_at_m++];
+            if (!API::UObjectHook::exists(m)) continue;
         const API::FName* fname = m->get_fname();
         const auto known = g_mesh_seen.find(m);
         if (known != g_mesh_seen.end() && known->second.name == fname->comparison_index && known->second.number == fname->number) continue;
@@ -214,10 +244,15 @@ void scan() {
             if (it != g_mesh_index.end()) idx = it->second;
         }
         g_mesh_seen[m] = {idx, fname->comparison_index, fname->number};
+        }
+        if (g_at_m >= g_todo_m.size()) { ++g_scan_no; g_scan_phase = 2; }
     }
-    ++g_scan_no;
-    size_t added = 0, laid = 0, waiting = 0, twins = 0;
-    for (API::UObject* c : API::UObjectHook::get_objects_by_class(smc, false)) {
+    if (g_scan_phase == 2) {
+        size_t& added = g_scan_added; size_t& laid = g_scan_laid;
+        while (g_at_c < g_todo_c.size()) {
+            if (over()) break;
+            API::UObject* c = g_todo_c[g_at_c++];
+            if (!API::UObjectHook::exists(c)) continue;
         auto* m = *reinterpret_cast<API::UObject**>(reinterpret_cast<uintptr_t>(c) + g_mesh_offset);
         if (m == nullptr) continue;
         const auto it = g_mesh_seen.find(m);
@@ -244,7 +279,16 @@ void scan() {
             cab.spans.push_back({{at.x + a.x, at.y + a.y, at.z + a.z}, {at.x + b.x, at.y + b.y, at.z + b.z}, turned(s.s, x, y, z, sc)});
         }
         added += cab.spans.size();
+        }
+        if (g_at_c >= g_todo_c.size()) g_scan_phase = 3;
     }
+    const double took = ms_since(t0);
+    if (took > g_scan_slice_ms) g_scan_slice_ms = took;
+    if (g_scan_phase == 3) { scan_finish(); g_scan_phase = 0; g_todo_m.clear(); g_todo_c.clear(); }
+}
+
+void scan_finish() {
+    size_t added = g_scan_added, laid = g_scan_laid, waiting = 0, twins = 0;
     // gone since the last scan (unloaded, or it shows another mesh now); then the twins among what is left
     std::vector<const Cable*> firsts;
     for (auto it = g_cables.begin(); it != g_cables.end();) {
@@ -259,7 +303,7 @@ void scan() {
     static size_t s_waiting = 0, s_twins = 0;
     if ((added > 0 || waiting != s_waiting || twins != s_twins) && g_said < 400) {
         ++g_said; s_waiting = waiting; s_twins = twins;
-        LOGI("%s wirepaint: %zu cables laid in the world (%zu spans); %zu loaded, %zu of them not in the world yet, %zu twins left out", TAG, laid, added, g_cables.size(), waiting, twins);
+        LOGI("%s wirepaint: %zu cables laid in the world (%zu spans); %zu loaded, %zu of them not in the world yet, %zu twins left out (the scan: %d frames, at most %.2f ms in one, the two lists fetched in %.2f ms)", TAG, laid, added, g_cables.size(), waiting, twins, g_scan_frames, g_scan_slice_ms, g_scan_fetch_ms);
     }
 }
 
@@ -649,7 +693,21 @@ void tick(float delta) {
     if (g_file_in <= 0.0f) { g_file_in = settings::WIREPAINT_FILE_S; read_switch(); after_site(g_on.load() && g_after.load() != 0); }
     if (!g_on.load()) return;
     g_scan_in -= delta;
-    if (g_scan_in <= 0.0f) { g_scan_in = settings::WIREPAINT_SCAN_S; load_table(); if (g_table_ok) scan(); }
+    if (g_busy_left > 0.0f) g_busy_left -= delta;
+    g_levels_in -= delta;
+    if (g_levels_in <= 0.0f) {
+        g_levels_in = settings::WIREPAINT_LEVELS_S;
+        const int n = ue::levels_now();
+        if (n >= 0 && n != g_levels) { g_levels = n; g_busy_left = settings::WIREPAINT_SCAN_BUSY_S; if (g_scan_in > settings::WIREPAINT_SCAN_AFTER_LOAD_S) g_scan_in = settings::WIREPAINT_SCAN_AFTER_LOAD_S; }
+    }
+    if (g_scan_phase != 0) scan_step();   // a scan is under way: a slice of it each frame
+    else if (g_scan_in <= 0.0f) {
+        // 2027-01-01 (SH2-227): fetching the two lists is itself 4 to 5 ms in one go [measured, b247: "the two lists fetched
+        // in 5.33 ms"], so a scan is made only when there is something to find: for WIREPAINT_SCAN_BUSY_S after a part of
+        // the world loaded or left (every WIREPAINT_SCAN_S, while cables may still be arriving), else every WIREPAINT_SCAN_IDLE_S.
+        g_scan_in = g_busy_left > 0.0f ? settings::WIREPAINT_SCAN_S : settings::WIREPAINT_SCAN_IDLE_S;
+        load_table(); if (g_table_ok) scan_begin();
+    }
     g_cull_in -= delta;
     if (g_cull_in <= 0.0f) { g_cull_in = settings::WIREPAINT_CULL_S; cull(); }
     g_say_in -= delta;

@@ -36,12 +36,12 @@ std::string short_name(API::UObject* o) {
 }
 
 float cvar_f(API::FConsoleManager* cm, const wchar_t* name, bool* found) {
-    auto* v = cm != nullptr ? cm->find_variable(name) : nullptr;
+    auto* v = cm != nullptr ? ue::cvar(name) : nullptr;   // 2027-01-01 (SH2-227): looked up once, not every second (3 to 4 ms a line)
     *found = v != nullptr;
     return v != nullptr ? v->get_float() : 0.0f;
 }
 int cvar_i(API::FConsoleManager* cm, const wchar_t* name) {
-    auto* v = cm != nullptr ? cm->find_variable(name) : nullptr;
+    auto* v = cm != nullptr ? ue::cvar(name) : nullptr;
     return v != nullptr ? v->get_int() : -1;
 }
 

@@ -44,6 +44,11 @@ constexpr float WIREPAINT_CULL_S = 0.5f;                      // the near spans 
 constexpr double WIREPAINT_PAWN_TO_GROUND_CM = 90.0;          // the pawn's place is his middle: 107 where his feet read 17 (note 2026-12-22, section 6)
 constexpr double WIREPAINT_EYE_CM = 170.0;                    // his eyes over the ground: which puddle shows which wire (wireplace.h)
 constexpr float WIREPAINT_SCAN_S = 3.0f;                      // the loaded cables are looked for this often
+constexpr double WIREPAINT_SCAN_SLICE_MS = 0.25;               // ... a scan does at most this much in one frame (SH2-227: it took 5 to 6 ms in one go)
+constexpr float WIREPAINT_SCAN_IDLE_S = 60.0f;                 // ... but only this often while no part of the world has loaded or left lately
+constexpr float WIREPAINT_SCAN_BUSY_S = 12.0f;                 // "lately": this long after the count of loaded parts changed
+constexpr float WIREPAINT_SCAN_AFTER_LOAD_S = 0.5f;            // the first scan this soon after such a change
+constexpr float WIREPAINT_LEVELS_S = 0.5f;                     // the count of loaded parts is read this often
 constexpr float WIREPAINT_FILE_S = 1.0f;                      // the switch file is read this often
 constexpr float WIREPAINT_SAY_S = 20.0f;                      // a count line at most this often while on
 constexpr double WIREPAINT_TEST_WIRE_UP_CM = 400.0, WIREPAINT_TEST_WIRE_LEN_CM = 8000.0, WIREPAINT_TEST_WIRE_SAG_CM = 40.0;   // test view 4: one wire over James
