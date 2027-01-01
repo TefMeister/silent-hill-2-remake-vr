@@ -181,3 +181,7 @@ lines appear before". `[reported, Tefa]` So:
   bounce picture in half floats still sinking a little, the fog's memory at the picture's edge, the sharpening step's memory.
   NEXT: make it on purpose on the real headset at a wet street spot, cure on: ground brought in from outside the picture (James
   turned by the connector, since a script cannot turn the headset), measured like uncover.py does for the arms.
+
+Asked how strong the lines were with the cure on against off: "possibly fainter, but still i could notice them straight away".
+`[reported, Tefa, 22:00]` So the finer store takes at most part of the edge line away on the wet street; the larger part has another
+cause. The next session starts there (step 0 of the saved prompt).
