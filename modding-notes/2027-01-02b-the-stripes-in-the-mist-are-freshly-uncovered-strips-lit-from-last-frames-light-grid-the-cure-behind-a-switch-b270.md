@@ -116,3 +116,32 @@ The lever is as calm as the game's own and as bright; the shorter memory alone w
 - Single 4-burst runs of the same setting swing by a third (base 0.39 to 0.83): six bursts, and base before and after.
 - A heredoc-written patch script kept its backslashes this time only because the patch was written through a quoted heredoc and read
   back (`grep appdata_dir`): check the path line after every such write.
+
+## 8. TEFA WORE b270 (04:10 to 04:26, real headset, his own walk): "they still show up". Two other light faults shown
+
+- The switch was OFF from 04:09, ON from 04:23:06 (the log's miststripes lines) until he quit at 04:26 by the game's own menu.
+  `[reported, Tefa, 2027-01-02 04:3x]` with the cure on: **"they still show up"**. So to his eyes the cure of section 6 is NOT enough.
+  His word is the observation. What my numbers leave open and he may be seeing: the born step itself (still 0.8 at gain 2, in half
+  the frames), the wet street (never measured), his real head's speed (faster than 150 degrees a second = wider strips), and the
+  two seconds of each strip that are left at memory 0.5. F-833 stays "fix written", NOT fixed; the row stays open.
+- His four clips (60 a second, one eye, 2880 x 1440, OFXR's overlay in the picture: 72 shown, 36 drawn), every frame on sheets in
+  `D:/SH2 builds/sh2-082-clips-2027-01-02-0423/` (c1..c4-NN.jpg, 96 frames a sheet; c1b: clip 1 with more contrast):
+  - `...042334` (28 s, the cure ON, the walk out of the alley and the run along the street): read on sheets only, which are TOO
+    SMALL to judge faint stripes in mist (my miss: the tiles are 320 points wide). Seen at that size: the black sides of quick
+    turns (up to 40 % of the width). OWED: the mist parts at full size, frame by frame.
+  - `...042453`, `...042512` (13 s each; the little roof over the doorway after the fence, James at -8980 31482 107, camera yaw 131
+    to 161; then the window from the side, James -9146 31637): `[seen in the clip]` close-ups of frames 96 to 143 of the first
+    (`c2-door-096-143.jpg`): **in the dark doorway under the roof a pale patch changes shape from frame to frame** (boiling), the
+    rest of the wall steady. Recorded WITH the cure on (the fog's memory 0.5): `[hypothesis]` the shorter memory lets the fog's own
+    noise through where lit and shadowed mist meet under an overhang; stillmist.py was only run in the open alley. FIRST TEST: that
+    spot with the switch off against on. Fault F-835, row SH2-248. The second clip (the window from the side) was read on the small
+    sheets only: owed at full size.
+  - `...042530` (13 s; the wooden house's window, James at -9810 31290 -> -9738 31402 102, camera yaw -93): `[seen in the clip,
+    every frame, sheets c4-03 to c4-07]` **white upright bars stand on the inner walls of the dark room behind the window** (one
+    from the start of the run-up, three by the time he is at the window), fixed to the room, bright while he runs up, and **fading
+    out over about 2.5 s once he stands still** (frames about 300 to 560). Tefa: "they appeared without the window as well".
+    `[hypothesis]` light that is fresh every frame while the view moves and settles darker when it stops (the same family as the
+    uncover glow and section 4 of note 2027-01-02), at thin upright parts of the wall; or gaps between boards lit from outside that
+    the far-light store corrects late. Not made on purpose yet. Fault F-834, row SH2-247.
+- Left: the game closed by Tefa's own quit (a crash report on the way out, as at every quit), the saves put back by hash, the
+  switch file REMOVED (b270 runs as the game's own: off is the default), OFXR's tray program running and armed.
