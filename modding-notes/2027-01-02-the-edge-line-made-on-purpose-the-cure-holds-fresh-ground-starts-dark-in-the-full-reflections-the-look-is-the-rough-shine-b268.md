@@ -177,3 +177,26 @@ change at all in the wall i was looking at"; after the flips on the street: "i c
   never had. NEXT: a clip through the lenses at this spot with the cure on (his eyes' view), read frame by frame; then OFXR off
   against on for the line alone.
 - Left for him: the game closed, saves back, `sh2vr_finestore.txt` holding `0 16` (the cure ON) for the clip.
+
+## 12. TEFA'S CLIP WITH THE CURE ON (02:27, 90 s, recorded by Virtual Desktop on the headset): THE LINES ARE IN THE FOG BAND, AND THEY ARE NOT IN THE GAME'S PICTURE
+
+Clip: `~/Videos/Captures/VirtualDesktop.Android-20270102-022726-0.mp4` (5429 frames, 60 a second, one eye; the cure on by the log, 02:26:10).
+- By script (every frame): 28 quick turns with a black bar up to 62 % of the picture's width. By eye, every frame of 1494 to 1517 and every
+  fourth of 1156 to 1203: **after the bar, straight upright edges and a box shape stand in the FOG BAND (the misty distance above the road)**,
+  frames 1502 to 1517 at least (0.25 s, the head still moving); the ground below them shows no line. `[seen in the clip]` The rest of the
+  clip is NOT read by eye yet (owed: the other 26 turns).
+- So the line Tefa minds is in the fog band. All night the ground was measured (edgeline.py's rows 0.55 to 0.95); the one fog-band reading in
+  the alley (section 3) had "one narrow bright column each", which I put down to a thing that moves. My miss.
+- **The game's own picture has no such line.** `recon/2027-01-02-edge-line/fogline.py` (two-eye pictures every quarter second, each against
+  the one 2 s later, 96 columns, the fog band's rows): biggest step 1.0 to 1.9 of 255, wandering from column to column (n=1, town start).
+  `fogburst.py` (the left eye's FINISHED picture, 48 frames in a row across a 25 degree turn, the fog band): the biggest step in the very
+  first frame after the turn 1.9, 1.8, 2.2 of 255, under 1 from the fourth frame (n=3, town start). No box, no standing edge.
+  `[measured 2027-01-02, real headset on the desk]`
+- So the boxes are made AFTER the game hands its picture over: by OFXR-Bridge's in-between frames (36 drawn, 72 shown: a made-up frame
+  has nothing to show where the frame before it had no picture, and far things like the fog are moved differently from near ground) or
+  by Virtual Desktop. `[inferred: present in the headset's recording, absent in the game's finished picture; which of the two is not known]`
+  Not checked: the same on the street spot of section 11 (only the town start was measured for the fog band).
+- NEXT: Tefa's look or clip with OFXR-Bridge switched off (then 72 drawn or the headset's own filling-in): boxes gone = OFXR. Then its
+  settings for the picture's edge, or a wider drawn picture than the shown one, so a made-up frame has something at the edge.
+- Left: the game closed, saves back; `sh2vr_finestore.txt` REMOVED, so b268 runs with the finer store ON (its own default): Tefa sees no
+  difference and "looks ok", and it measures right (no glow in the alley and on the pavement).
