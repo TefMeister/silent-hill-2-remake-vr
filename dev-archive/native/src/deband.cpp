@@ -13,6 +13,7 @@
 
 #include "common.h"
 #include "settings.h"
+#include "stripfill.h"
 #include "wirepaint.h"
 
 namespace sh2vr::deband {
@@ -294,6 +295,7 @@ std::atomic<int> g_all_calls{0}, g_big_logged{0};
 void STDMETHODCALLTYPE copy_hook(ID3D12GraphicsCommandList* l, const D3D12_TEXTURE_COPY_LOCATION* dst, UINT x, UINT y, UINT z, const D3D12_TEXTURE_COPY_LOCATION* src, const D3D12_BOX* box) {
     g_all_calls.fetch_add(1, std::memory_order_relaxed);
     if (!t_inside && wirepaint::on_copy(l, dst, src, box, g_real_copy)) return;   // 2026-12-22 (SH2-065): a marker copy of the painted power lines: dealt with there
+    if (!t_inside && stripfill::on_copy(l, dst, x, src, box, g_real_copy)) return;   // 2027-01-02 (SH2-082): a marker copy of the strip fill: dealt with there
     if (settings::DEBAND_COPY_PROBE && g_big_logged.load(std::memory_order_relaxed) < settings::DEBAND_COPY_PROBE_LINES && src != nullptr && dst != nullptr && src->pResource != nullptr && dst->pResource != nullptr) {
         const D3D12_RESOURCE_DESC s = src->pResource->GetDesc(), dd = dst->pResource->GetDesc();
         const bool eight = dd.Format == DXGI_FORMAT_B8G8R8A8_UNORM || dd.Format == DXGI_FORMAT_B8G8R8A8_TYPELESS || dd.Format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB || dd.Format == DXGI_FORMAT_R8G8B8A8_UNORM || dd.Format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB || dd.Format == DXGI_FORMAT_R8G8B8A8_TYPELESS;
@@ -390,12 +392,14 @@ void install_copy_hook() {
 }
 } // namespace
 
+bool copies_stood_in() { return g_hooked.load(std::memory_order_relaxed); }
+
 void on_present() {
     g_present_thread.store(GetCurrentThreadId(), std::memory_order_relaxed);
     ID3D12Resource* scene = nullptr;
     if (auto* rt = API::StereoHook::get_scene_render_target()) scene = (ID3D12Resource*)rt->get_native_resource();
     g_scene.store(scene, std::memory_order_relaxed);
-    if (!g_hooked.load() && !g_hook_failed.load() && (g_on.load() || wirepaint::wanted())) install_copy_hook();
+    if (!g_hooked.load() && !g_hook_failed.load() && (g_on.load() || wirepaint::wanted() || stripfill::wanted())) install_copy_hook();
 }
 
 void after_warp(ID3D12GraphicsCommandList* list, int eye, ID3D12Resource* color, uint32_t color_state) {

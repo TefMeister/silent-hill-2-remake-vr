@@ -18,4 +18,5 @@ void after_warp(ID3D12GraphicsCommandList* list, int eye, ID3D12Resource* color,
 // command lists' CopyTextureRegion, so the injector's copy of each eye into the headset's picture takes the smoothed one
 void on_present();
 void tick(float delta);   // game thread: the file, the counts
+bool copies_stood_in();   // the command lists' CopyTextureRegion goes through our stand-in (stripfill adds no pass before it does)
 }

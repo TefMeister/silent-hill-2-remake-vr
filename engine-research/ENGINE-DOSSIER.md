@@ -2114,3 +2114,26 @@ Full account: `modding-notes/2026-12-31-the-bounce-lights-pictures-the-far-light
 - The bounce light's pass kind is its 14th argument: 2 from the ordinary caller (0x1434837BF), 4 on the async road (0x143477DF9; needs `r.Lumen.DiffuseIndirect.AsyncCompute`, 0 by default) `[inferred-static, the reader]`.
 - One far-light store for both eyes (farshare, b224): runs, both stores' grids placed once a frame, no frame time `[verified-live, n=1 start]`; its cure for the glass is NOT shown yet (no named save at the flower shop's pane).
 - The crash watch and the higher guard (modewatch, tickguard) stand in play through about eleven clean-ups with nothing lost and nothing refused `[verified-live, n=1 start of 12 minutes]`.
+
+## The fog and the mist light grid: where each is made in a frame, and where a step of ours can stand (2027-01-02, no game running)
+
+`[inferred-static 2027-01-02]` unless tagged; every address is held against the program file by `dev-archive/recon/2027-01-02-strip-fill/check.py`.
+Full write-up: `modding-notes/2027-01-02c-the-strip-fill-built-...`.
+
+- **The fog function is exe + 0x39709D0**, once per eye (rdx = the frame builder; `[rbp + 0x58]` = the eye's view, `[rbp - 0x60]` = the
+  eye's number). It builds its picture objects in place (exe + 0x1069160: this, name, description, flags), NOT through the making
+  function exe + 0x1071CA0. Order: `VolumetricFog.LightScattering` made (+ 0x3971A45, kept at `[rbp + 0x710]`) -> the lighting pass
+  handed over (+ 0x39726E1) -> the object of `VolumetricFog.IntegratedLightScattering` built (+ 0x39727BF) -> `FinalIntegration` handed
+  over (+ 0x3972B45) -> the light picture kept as next frame's memory. A pass added at + 0x39727BF runs after the lighting and before
+  both readers.
+- **The mist light grid's function is exe + 0x3589F70** (rdx = the builder, r8 = the view). Its last pass `Integrate %ux%ux%u` is handed
+  over at + 0x358B9B6; the two time-blended pictures (`...SHLightingNewHistory0`, at `[rsp + 0x68]` and `[rsp + 0x60]`) become its
+  memory right after.
+- **The grid is made before the fog in a frame** (picture list of 2026-12-19: 363 to 367 against 938 to 949). The `[hypothesis]` that
+  the fog is lit from LAST frame's grid (note 2027-01-02b section 4) is weakened by this; which grid pictures the fog's shader reads is
+  not readable from the program file.
+- A picture object keeps a copy of its description at + 0x38 (size at + 0x20 of it, a 3D picture's depth at + 0x28 as 16 bits, the
+  kind of picture in the top three bits of + 0x2D: 2 = 3D).
+- **Dead end, settings:** no setting or pair of settings takes the stripes of the wide road under 0.57 (base 1.1, floor 0.2)
+  `[measured 2027-01-02, note 2027-01-02b section 10]`. Do not search settings again for this fault.
+- b271 `stripfill` stands at both spots behind `sh2vr_stripfill.txt` `[compile-verified 2027-01-02]`, not run.

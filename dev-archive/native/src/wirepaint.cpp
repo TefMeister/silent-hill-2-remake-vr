@@ -20,6 +20,7 @@
 #include "settings.h"
 #include "ue.h"
 #include "uevr/API.hpp"
+#include "viewshape.h"
 #include "wirepaint_internal.h"
 #include "wirepaint_math.h"
 #include "wireplace.h"
@@ -392,19 +393,7 @@ std::atomic<unsigned> g_added{0}, g_no_view{0};
 int g_proj_at = -1, g_eye_at = -1;   // offsets in the view: the projection; the eye-to-world matrix
 eyesearch::Search g_eye_search;       // when to look for them (again): never given up (F-759)
 
-bool is_projection(const double* m) {
-    return m[11] == 1.0 && m[15] == 0.0 && m[3] == 0.0 && m[7] == 0.0 && m[1] == 0.0 && m[4] == 0.0 &&
-           m[0] > 0.2 && m[0] < 20.0 && m[5] > 0.2 && m[5] < 20.0 && std::fabs(m[8]) < 1.0 && std::fabs(m[9]) < 1.0;
-}
-bool is_rigid(const double* m) {
-    if (m[3] != 0.0 || m[7] != 0.0 || m[11] != 0.0 || m[15] != 1.0) return false;
-    for (int r = 0; r < 3; ++r) {
-        const double l = m[r * 4] * m[r * 4] + m[r * 4 + 1] * m[r * 4 + 1] + m[r * 4 + 2] * m[r * 4 + 2];
-        if (!(std::fabs(l - 1.0) < 1e-3)) return false;
-    }
-    const double d01 = m[0] * m[4] + m[1] * m[5] + m[2] * m[6], d02 = m[0] * m[8] + m[1] * m[9] + m[2] * m[10], d12 = m[4] * m[8] + m[5] * m[9] + m[6] * m[10];
-    return std::fabs(d01) < 1e-3 && std::fabs(d02) < 1e-3 && std::fabs(d12) < 1e-3;
-}
+using viewshape::is_projection; using viewshape::is_rigid;   // 2027-01-02: moved to viewshape.h (move-only), shared with stripfill.cpp
 bool near_pawn(const double* m) {
     const double dx = m[12] - g_pawn[0].load(), dy = m[13] - g_pawn[1].load(), dz = m[14] - g_pawn[2].load();
     return dx * dx + dy * dy + dz * dz < settings::WIREPAINT_CAMERA_NEAR_PAWN_CM * settings::WIREPAINT_CAMERA_NEAR_PAWN_CM;

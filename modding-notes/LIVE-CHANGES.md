@@ -31,3 +31,6 @@ Put back already: the installed b139 power-line table, 22:4x (the 3-piece 0.6 cm
 ## 2027-01-01 19:21 to 19:50: b266, then b267 of the build history installed (real headset on the desk, SH2-082)
 - plugins/sh2vr.dll only. Backups of what was replaced: "D:/SH2 builds/_backup-2027-01-01-19..-before-sh2vr-deploy" (two).
 - Put back at the end, checked: the saves (14 files the same by hash, twice); sh2vr_finestore.txt (a test file, removed: b267 needs none). Pictures kept in "D:/SH2 builds/sh2-082-finestore".
+
+## 2027-01-02 14:45: b271 installed (/pd, no game running, SH2-082)
+- plugins/sh2vr.dll: b270 + the strip fill (`stripfill`), which does nothing without `sh2vr_stripfill.txt` in the profile. No switch file was added. Backup of what it replaced: "D:/SH2 builds/_backup-2027-01-02-1445-before-sh2vr-deploy" (undo: build.sh --undo). Not run by anybody yet.
