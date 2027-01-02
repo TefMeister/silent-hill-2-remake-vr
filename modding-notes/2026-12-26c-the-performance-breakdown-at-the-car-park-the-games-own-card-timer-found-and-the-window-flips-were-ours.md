@@ -72,7 +72,7 @@ The card's time as it is: 14.2 to 14.8 ms (frame 15.8 to 16.1; the headset needs
 - Off: motion blur, depth of field, lens flares, colour fringing, film grain. On: bloom 4, light shafts, the adapting exposure (quality 2).
 - This PC's dev file on top (not in the build): view distance 2, light reach 3, 300 surface captures a frame.
 
-## 4. The window flipped at every start, and it was OUR helper (F-706) `[verified by the logs, n=4 starts; the cure NOT yet seen]`
+## 4. The window flipped at every start, and it was OUR helper (F-706) ``[measured 2026-12-26]` (read from the logs, n=4 starts; the cure NOT yet seen)`
 
 Tefa, 23:55: "game keeps swapping between full screen and windowed while starting"; "this has happened many times".
 - The injector's log shows it: the back buffer goes 1920x1080 <-> 3440x1440 up to 12 times in a start, 6.3 s apart, and lands on either.

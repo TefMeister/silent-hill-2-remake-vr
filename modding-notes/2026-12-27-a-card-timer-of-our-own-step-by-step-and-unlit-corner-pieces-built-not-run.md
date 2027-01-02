@@ -311,8 +311,8 @@ Tefa, 10:47: "on walls and just generally in the game world there is like a visi
 (his answer to where the "dotted shadows" were); the DLSS file: "yes please", then the ticked "Yes, put it in"; the menu
 rows: "you please"; the wearing list: "that is tonight".
 
-**The grid: most likely the game's own sharpening on top of DLSS's fine speckle** `[inferred 2026-12-27 from pictures and a
-calculation; NOT seen in the final picture]`. Facts: (1) the picture DLSS hands back has NO grid on the walls of the room after
+**The grid: most likely the game's own sharpening on top of DLSS's fine speckle** `[hypothesis]` (worked out 2026-12-27 from pictures and a
+calculation; NOT seen in the final picture). Facts: (1) the picture DLSS hands back has NO grid on the walls of the room after
 the garage at inner 58 or 50 `[measured, pictures rwall.png]`; (2) `r.Tonemapper.Sharpen` reads **2** in the running game now
 and read 0.25 in the dump of 2026-12-26: Tefa's menu "Sharpen High" of this morning `[measured]`; (3) Unreal's sharpening adds
 (a dot minus the mean of its four neighbours) x that number: applied by calculation to the same wall pictures it turns the
