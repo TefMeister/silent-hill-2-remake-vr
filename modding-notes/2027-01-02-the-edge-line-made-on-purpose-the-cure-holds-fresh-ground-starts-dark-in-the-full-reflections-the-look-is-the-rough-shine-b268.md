@@ -212,3 +212,7 @@ its layer is NOT among the registered OpenXR layers (five others are: OBSMirror,
   "OFXR or Virtual Desktop" becomes: NOT OFXR. `[inferred from the files above]`
 - No session checked it. Tool idea (do it): before any headset test, read OFXR's status.json and say in the first line whether it is armed.
 - NEXT: Tefa starts OFXR's tray app and arms it for the game, then the same street and head turns.
+- 02:45, Tefa: "i didn't arm it, you did". Checked: true. On 2026-12-28 a session started `OFXRBridgeTray.exe` from the holding folder
+  ("D:/SH2 builds/tools-holding/ofxr/unpacked") for that wearing; putting it into the launcher (row SH2-173) was never built, so nothing has
+  started it since. Started again 02:45:05: `arm-hkcu OK`, status.json `"armed": true`, its three layers registered. The dev file still
+  asks for the inner picture at 67 (set for OFXR on 2026-12-28), so the five days without it were also drawn heavier than b-before.
