@@ -159,3 +159,21 @@ change at all in the wall i was looking at"; after the flips on the street: "i c
 - Where he stood at the last flip: James at -9077 47935 92; camera at -8971 47892 82, yaw 160 pitch 37. Measure THERE next, with a turn that moves
   (sh2vr_turn.txt's sway) and for several seconds, not one step and half a second.
 - The file holds 0 (the old look) as he left it.
+
+## 11. ON THE STREET SPOT TEFA STOOD ON (James at -9077 47935 92, the wide wet street with the big puddles; real headset on the desk, 02:00 to 02:20)
+
+`[measured 2027-01-02, real headset]`
+- `edgeline.py 8 --from 200 --turn -20 --finished` (a 35 degree turn is too big for the finished picture: the tool divided by nought, use 20):
+  the edge line reads **+0.8 falling to +0.2 with the cure on and +0.4 falling to +0.2 with it off**, from 0.7 s to 9 s. So at this place
+  there is NO slow bright line in either state in what the game hands the headset: this street's ground is mirror-wet and fog, with little
+  rough shine. That fits Tefa's "i can't tell the difference" exactly.
+- `reps.sh street-on 3` (the first 48 frames, the lower left of the eye): +0.1, +0.3, +0.4 at frames 0, 2, 8: no dark start there either.
+- The whole eye, 0.7 s after the turn against settled (`D:/SH2 builds/sh2-082-edgeline/street-on-1`, `street-off-1`): the fog band differs
+  everywhere (the fog drifts), and the puddle's rim is peppered with black and white points ALL ROUND, on the kept side too: a quick turn
+  throws the reflections' memory away at shiny rims everywhere, not only on fresh ground. No straight line found in these pictures.
+- **So my tools do not see the line Tefa sees at this place.** They read the picture the game hands over (before and after DLSS). What
+  comes after it is not in them: OFXR-Bridge's made-up in-between frames and Virtual Desktop's own handling of the picture's edge
+  while the head moves. `[hypothesis]` the line he minds is made there: an in-between frame cannot show ground the frame before it
+  never had. NEXT: a clip through the lenses at this spot with the cure on (his eyes' view), read frame by frame; then OFXR off
+  against on for the line alone.
+- Left for him: the game closed, saves back, `sh2vr_finestore.txt` holding `0 16` (the cure ON) for the clip.
