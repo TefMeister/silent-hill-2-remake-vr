@@ -47,7 +47,7 @@ Where it stands
 
 
 <!-- where it stands: copied by Lanes from the front page's row; change the row, not this line -->
-**Newest (2027-01-02):** One brightness everywhere and no dark start after a load (both worn, approved). Proven on the pretend headset, waiting to be worn: leaning over a desk no longer stops the view, melee swings are silent until they hit, a held gun or plank pushes doors open, and Enhanced VR Presence runs in the game with grip zones on all six guns and a recoil kick on every shot. Newest: the upright stripes in the mist on head turns have their cause found (each freshly uncovered strip of mist takes its light from the frame before) and a first cure, not yet good enough worn. A steady 72 frames a second with OFXR-Bridge by tig3rmast3r. Open still: a rare crash two minutes in, a smear on moving things.
+**Newest (2027-01-02):** One brightness everywhere and no dark start after a load (both worn, approved). Proven on the pretend headset, waiting to be worn: leaning over a desk no longer stops the view, melee swings are silent until they hit, a held gun or plank pushes doors open, and Enhanced VR Presence runs with grip zones on all six guns and a recoil kick. Newest: the upright stripes in the mist on head turns are down by about three quarters with a fill step of our own, at no measurable cost (measured on the headset on the desk, waiting to be worn). A steady 72 frames a second with OFXR-Bridge by tig3rmast3r. Open still: a rare crash two minutes in, a smear on moving things.
 <!-- /where it stands -->
 
 Played in a real headset since October 2026, and still being built. The line above is always the newest state.
