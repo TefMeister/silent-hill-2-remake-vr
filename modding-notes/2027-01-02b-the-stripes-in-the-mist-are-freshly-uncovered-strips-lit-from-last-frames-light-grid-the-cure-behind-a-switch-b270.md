@@ -184,3 +184,78 @@ BY EYE at full size 26 frames of c1 (152-155, 590-593, 836-841, 599-601, 665-667
 - An untried way for the root, found while reading: since a strip is born at the picture's edge, a view drawn a little WIDER than
   what is shown (a hidden margin of one frame's turn) would put every born strip outside the shown picture. It costs drawing time in
   proportion to the margin; not built, not costed. Last step in the chain would be the crop, which is ours.
+
+## 10. The wide road and the doorway, real headset on the desk (2027-01-02 13:48 to 14:21, /lm, Fable, b270, OFXR armed: 35.9 drawn / 71.9 shown)
+
+Tefa's words first: "you also have to go to the main street with the wide road, the narrow side street was not the best place for it, and you
+were very close to a wall as well". Both videos of the run are kept on his ask: `D:/Claude videos to edit/silent-hill-2-remake-vr/2027-01-02 13-48 ...`.
+The run's log: the profile's `logs-kept/log-2027-01-02-1348-main-street-and-doorway.txt`. Frames: `D:/SH2 builds/sh2-082-edgeline/main`, `.../door`, `.../door2`.
+
+### 10.1 The place for the recipe from now on
+
+`stripeshake.py <label> --place -10500 40420 92 --look 200 --walk 150 --bursts 6 --speed 300`: the middle of the wide road, looking straight
+along it, the shake at 300 degrees a second (nearer Tefa's head than 150). My first spot (-11500 40290, look 180) stood at the shop
+fronts and read 0.84 to 1.78 for the same setting: thrown out. At the good spot three base runs read 1.13, 1.15, 0.98, 1.12: repeatable.
+James walks 40 m in a run, past a crossing (poles, traffic lights, three Lying Figures and a Creeper): real things, the same in every run.
+
+### 10.2 The cure is NOT enough on the wide road `[measured 2027-01-02, real headset, six bursts of 48 a run]`
+
+| run (size a frame, of 255 at gain 2) | |
+| --- | --- |
+| base, four runs | 1.13, 1.15, 0.98, 1.12 |
+| the floors: the fog's light grid off / walking with no shake | 0.25 / 0.18 |
+| **the cure of b270 (the fog's memory 0.5 + the grid's jitter 0), two runs** | **0.76, 0.68** |
+| the jitter 0 alone / the memory 0.5 alone | 0.81 / 0.73 |
+| the cure + HistoryMissSupersampleCount 16 | 0.62 |
+| the cure + the fog's own jitter 0 | 0.90 |
+| the cure + the grid's SpatialFilter.NumPasses 6 | 0.81 |
+| the cure + the grid's GridPixelSize 64 / 16 (the game 32) | 0.57 / 0.64 |
+| the cure + the fog's GridPixelSize 12 (the game 7) | 0.62 |
+| the memory 0.3 + the jitter 0 | 0.86 |
+
+Above the floor the stripes are about 0.9 without the cure and about 0.5 with it: **the cure takes off less than half here** (in the alley
+it took them to the floor). No setting or pair of settings comes nearer than 0.57, and those differences are inside the run-to-run
+spread (about 0.1). **Tefa's "they still show up" is confirmed by measurement; settings are exhausted for this fault.** `[disproved]` that
+the alley's result carries over to open mist. By eye (`road-base-vs-cure-boost.png`): upright bands in the mist without the cure,
+weaker with it.
+
+What is left is a BUILD, one of (say which step runs last before building):
+- the born strip filled from its inner neighbour: our own step on the fog's light picture after the game lights it and before it is kept as
+  the fog's memory; for the columns a turn uncovered (known from the two frames' views) take the value of the first column that was in
+  last frame's view. No step is born; the strip then drifts to its true level through the fog's own memory. Ours runs last before the
+  memory is kept, which is the point.
+- the hidden margin on all four sides (Tefa: also up and down, "even just a little will help, especially with ofxr"): costs drawing time.
+
+### 10.3 The doorway under the little roof (F-835, SH2-248): NOT made by the cure alone `[measured 2027-01-02, n=2 bursts a test]`
+
+`doorway.py <out> 840 645 220 110 172 <tests>` (new): James at -8980 31482 107, the view held along yaw 172, the box on the dark opening,
+"shape" = how much a point changes from frame to frame with the box's own mean taken out.
+
+| test | shape |
+| --- | --- |
+| base (five times over the sitting) | 0.78, 0.96, 1.10, 0.81, 0.78 |
+| the cure (memory 0.5 + jitter 0) | **1.28** |
+| the memory 0.5 alone / the jitter 0 alone / the memory 0.97 | 0.90 / 1.13 / 0.99 |
+| the brightness hold off (`sh2vr_steadylight.txt` "0"; the log: put back in 11 of 11 volumes) | 1.00 |
+| the finer store off (`sh2vr_finestore.txt` "0"; the log: OFF, 0 of 30 calls stood in) | 0.90 |
+| `sh2vr_bounce.txt` / `sh2vr_lumenrefl.txt` / `sh2vr_deband.txt` taken away | 1.11 / 0.95 / 0.96 (the level rose 35 -> 44 from the first of them on: the three are not clean singles) |
+| the fog off (`r.VolumetricFog 0`) | **0.43** |
+| the fog's light grid off | 0.80 |
+
+- The patch boils WITHOUT the cure (about 0.9, four times the open mist's 0.25); the cure adds about a third. Half of it is the fog, half is
+  something else in the dark opening (0.43 with no fog at all).
+- None of our switchable changes of 1 and 2 January is the origin: not the cure alone, not the finer store, not the brightness hold.
+- Tefa: "this was not there before the cure yesterday, so something produced it that we did on the 1st or early morning 2nd of January".
+  `[hypothesis]` What else changed in exactly that window: **OFXR-Bridge was off from 28 December until 2 January 02:45 (F-832) and is on
+  again.** Its made-up frames are drawn between two real ones; a patch that differs in every real frame would be morphed 36 times a
+  second, where before each real frame was simply shown twice. My measure reads the game's own picture, before OFXR, so it cannot see this.
+  NOT tested. The test: the same doorway with OFXR paused against running, through the headset-view recording (or Tefa's eyes).
+- The cure's own third: if the cure stays, memory 0.7 with the jitter off is the thing to try there.
+
+### 10.4 Kept for the next run
+
+- The main street kills an unattended James: 100 -> 13 in 22 minutes with the enemies slowed to 0.03 and one call of the god-mode toggle.
+  Enemies frozen (CustomTimeDilation 0) and HealthValue written to 100 at 14:15; no hit in the six minutes after (one observation). KNOWN.md.
+- `--look` is the world yaw of the view's middle; the road's axis at that spot is 200, not 180.
+- `doorway.py`: `file:<name>:<text>` puts a switch file for one test, `file:-<name>` takes one away; it removes its turn file at the end.
+- Left as found: no switch file added, every setting read back at the game's own value, the game closed by its own quit, saves back by hash.
