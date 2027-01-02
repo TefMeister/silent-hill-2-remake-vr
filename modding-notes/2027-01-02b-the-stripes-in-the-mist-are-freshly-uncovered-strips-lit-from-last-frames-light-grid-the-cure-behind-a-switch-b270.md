@@ -126,18 +126,19 @@ The lever is as calm as the game's own and as bright; the shorter memory alone w
   two seconds of each strip that are left at memory 0.5. F-833 stays "fix written", NOT fixed; the row stays open.
 - His four clips (60 a second, one eye, 2880 x 1440, OFXR's overlay in the picture: 72 shown, 36 drawn), every frame on sheets in
   `D:/SH2 builds/sh2-082-clips-2027-01-02-0423/` (c1..c4-NN.jpg, 96 frames a sheet; c1b: clip 1 with more contrast):
-  - `...042334` (28 s, the cure ON, the walk out of the alley and the run along the street): read on sheets only, which are TOO
-    SMALL to judge faint stripes in mist (my miss: the tiles are 320 points wide). Seen at that size: the black sides of quick
+  - `...042334` (28 s, the cure ON, the walk out of the alley and the run along the street): 2 of its 7 contrast sheets opened (c1b-02, c1b-04),
+    and the tiles are TOO SMALL to judge faint stripes in mist. Seen at that size: the black sides of quick
     turns (up to 40 % of the width). OWED: the mist parts at full size, frame by frame.
   - `...042453`, `...042512` (13 s each; the little roof over the doorway after the fence, James at -8980 31482 107, camera yaw 131
     to 161; then the window from the side, James -9146 31637): `[seen in the clip]` close-ups of frames 96 to 143 of the first
     (`c2-door-096-143.jpg`): **in the dark doorway under the roof a pale patch changes shape from frame to frame** (boiling), the
     rest of the wall steady. Recorded WITH the cure on (the fog's memory 0.5): `[hypothesis]` the shorter memory lets the fog's own
     noise through where lit and shadowed mist meet under an overhang; stillmist.py was only run in the open alley. FIRST TEST: that
-    spot with the switch off against on. Fault F-835, row SH2-248. The second clip (the window from the side) was read on the small
-    sheets only: owed at full size.
+    spot with the switch off against on. Fault F-835, row SH2-248. Of the first clip sheets 1, 3 and 5 of 9 were
+    opened. The second clip (the window from the side) has NOT been looked at by eye: a flicker map only, and that one is
+    swamped by the view's own movement. Owed at full size, both.
   - `...042530` (13 s; the wooden house's window, James at -9810 31290 -> -9738 31402 102, camera yaw -93): `[seen in the clip,
-    every frame, sheets c4-03 to c4-07]` **white upright bars stand on the inner walls of the dark room behind the window** (one
+    all 9 sheets, every frame]` **white upright bars stand on the inner walls of the dark room behind the window** (one
     from the start of the run-up, three by the time he is at the window), fixed to the room, bright while he runs up, and **fading
     out over about 2.5 s once he stands still** (frames about 300 to 560). Tefa: "they appeared without the window as well".
     `[hypothesis]` light that is fresh every frame while the view moves and settles darker when it stops (the same family as the
