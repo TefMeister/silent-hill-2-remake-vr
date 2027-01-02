@@ -235,3 +235,31 @@ its layer is NOT among the registered OpenXR layers (five others are: OBSMirror,
   NOT proven: the recording is itself compressed a second time, and my tools cannot see the stream. Test: the headset's Virtual Desktop
   streaming settings (a 10-bit codec, a higher bitrate), the same head turn.
 - Left: the game closed, saves back, the cure on (no switch file), OFXR's tray program running and armed.
+
+## 15. TEFA'S RECIPE MAKES IT IN THE GAME'S OWN PICTURE: SHAKE THE HEAD LEFT AND RIGHT WHILE WALKING (03:00 to 03:25). SECTION 14's "the stream" IS WITHDRAWN
+
+Tefa `[reported, 2027-01-02]`: "if you are trying to trigger it, then moving and shaking head left and right in about a 50 degree gap will
+produce it"; "when standing in one spot, it gets weaker, strongest when moving or running to a different location"; "walk forward as well at
+the same time".
+- `recon/2027-01-02-edge-line/shake.py`: the view sways 25 degrees to each side at 150 degrees a second (sh2vr_turn.txt "0 0 25 150"), James
+  is moved forward along the view's middle in small steps with collision (`--walk 150` cm a second), 48 finished frames of the left eye's
+  mist band in a row, several bursts. The alley of Tefa's clip (James at -8984 37502 100, the camera's own yaw 120).
+- **Seen in the game's finished picture** (`D:/SH2 builds/sh2-082-edgeline/shake/shake-walk-b3-f41.png`, b2-f31 weaker): the mist at the
+  alley's far end is cut into UPRIGHT STRIPES with straight sides, lighter and darker, the full height of the band; the calm frame
+  (`calm-b1-f24.png`, the same sway at 4 degrees a second, standing) is smooth. `[seen in the game's picture, n=1 clear frame, 1 weaker]`
+  So the lines ARE the game's (section 12's and 14's "not in the game's picture" held only for one turn standing still), and section
+  14's hypothesis (Virtual Desktop's stream) is `[disproved]` as the cause; OFXR is not it either (section 13, 14).
+- A clip for Tefa of that run (6 bursts of 48 frames, the game's picture, and a quarter-speed copy):
+  `D:/Claude videos to edit/silent-hill-2-remake-vr/2027-01-02 mist stripes shake while walking (game picture, left eye).mp4`. NOT looked
+  through by me yet for which frames show the stripes.
+- **The number shake.py prints is NOT good enough to compare settings**: "the strongest upright step in the smooth part" picks wall edges
+  when the sway shows a wall (its strongest frames of `shake2/base-*` and `mem0-*` are brick wall). Its readings (calm 3.75; shake while
+  walking 7.1, 7.2; the fog's memory off `r.VolumetricFog.HistoryWeight 0` 7.6; `HistoryMissSupersampleCount 16` 7.2; the fog off 0.14)
+  therefore decide NOTHING about the fog's memory. Needed: a stripe measure over mist only (frames or parts with no fine detail; the
+  spread of the column means after taking the slow slope away), and the frames laid out by eye.
+- Live fog values (the game's own, the mod sets none but GridSizeZ 96 in the dev file): HistoryWeight 0.9, HistoryMissSupersampleCount 6,
+  Jitter 1, GridPixelSize 7, GridSizeZ 96, TemporalReprojection 1, the two jitter multipliers 0, DepthDistributionScale 32.
+- Suspects, none tested properly: the fog's memory laid over the wrong place while the view moves AND turns (upright stripes = the fog
+  grid's columns); the fog grid's size against our inner picture size and the two eyes drawn in one buffer; our own dev turn is not in
+  question (Tefa sees it with his real head).
+- Left: the game closed, saves back, the cure on (no switch file), OFXR's tray program running and armed.
