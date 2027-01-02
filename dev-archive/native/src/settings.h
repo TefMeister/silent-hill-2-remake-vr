@@ -79,6 +79,10 @@ constexpr float BOUNCE_THIN_BELOW = 0.6f;     // the fog's VolumetricFogExtincti
 constexpr float BOUNCE_THICK_ABOVE = 0.9f;    // over this = thick fog, the bounce light stays on: off, the town's fog disappears (the town start reads 2.32)
 constexpr float BOUNCE_CHECK_S = 1.0f;        // how often the fog is looked at
 constexpr int BOUNCE_SAME_CHECKS = 2;         // checks in a row that must agree before it is switched
+constexpr float MISTSTRIPES_CHECK_S = 0.5f;     // miststripes.cpp (SH2-082, b269): how often sh2vr_miststripes.txt is looked at
+constexpr float MISTSTRIPES_FOG_MEMORY = 0.5f;  // r.VolumetricFog.HistoryWeight with the cure on (the game: 0.9): a wrongly lit strip of mist is gone in two frames, not nine
+constexpr float MISTSTRIPES_LIGHT_JITTER = 0.0f; // r.Lumen.TranslucencyVolume.Temporal.Jitter with the cure on (the game: 1): freshly uncovered strips start alike
+constexpr int MISTSTRIPES_MAX_SAID = 12;        // log lines a switch of the cure may write
 // lightfresh.cpp, b059 (2026-12-05, row SH2-035): both eyes' light stores refreshed after a load, a big jump, a part of the world loading
 constexpr int LIGHTFRESH_MODE = 2;               // 0 never, 1 after loads and big jumps, 2 also when a part of the world loads or unloads; sh2vr_lightfresh.txt overrides
 constexpr float LIGHTFRESH_CHECK_S = 1.0f;       // how often the settings file, the bounce light and the loaded parts are looked at

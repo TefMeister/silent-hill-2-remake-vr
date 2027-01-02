@@ -1,0 +1,118 @@
+# 2027-01-02b: THE UPRIGHT STRIPES IN THE MIST: each frame of a head turn uncovers a strip of mist that starts at its own brightness; the fog's bounce-light grid is where it comes from; the cure (the grid's jitter off, the fog's memory 0.5) behind a switch, b269 / b270
+
+Row SH2-082, fault F-833. Build PC, Fable, the hand-on window of 03:06. `GATE: PD` for section 1, then the REAL headset lying on the desk
+(OFXR-Bridge armed, 35.5 drawn / 72 shown), DLSS on, the game's own fog, ray tracing off, the finer store on. Follows note `2027-01-02`
+(section 15 there is where this starts). The alley of Tefa's clip: James at -8984 37502 100, the view's middle along yaw 120.
+
+## 1. The stripe measure (no game): `recon/2027-01-02-edge-line/stripes.py`
+
+- Three tries failed before it worked, do not repeat them: (a) the common part of the column profiles of four height bands after a
+  160-point slope removal (the calm frame read 0.30, the striped one 0.43: clouds count); (b) the narrow upright detail's size over the
+  mist (0.2 to 0.4 calm, 0.26 to 0.69 shaken: the 8-bit picture's own contour lines are that big); (c) a "locked columns" number
+  (stripes at the same columns in frames in a row): reads nought, because the stripes are NOT fixed to the picture (below).
+- What works: a stripe is a STEP. The mist is flat for 100 to 170 points and then steps by 0.3 to 3 of 255 (at the burst's gain 2)
+  within a few points, at the same column over the whole height. So: mist only (no fine detail, no edge near), four height bands,
+  the step at every column (8 points right minus 8 left, a 120-column running median out), and a FULL-HEIGHT STEP = three of the four
+  bands agree within 5 columns and in sign. Per burst: "size a frame" = the sum of the steps' sizes, averaged over the frames.
+- The entry test `[verified-numerically 2027-01-02]`: `shake-walk-b3-f41.png` 3 full-height steps (columns 281, 442, 557),
+  `shake-walk-b2-f31.png` 0 (its steps reach two bands only: the weaker frame), `calm-b1-f24.png` 0. Of 15 calm frames 3 show one
+  step (a post seen through the mist): the floor. Real things count the same in every run under the same shake.
+- The clip of the recipe (324 frames, 6 bursts of 48; by the measure every frame, by eye a boosted sheet of frames 288 to 299)
+  `[measured, n=6 bursts]`: a full-height step in 12, 19, 24, 14, 20, 25 of 48 frames. **A step is BORN one frame's turn in from the
+  picture's edge (column 167 +-5 at 150 degrees a second) when the view turns toward that edge, then slides across with the scene,
+  one frame's turn a frame (167, 313, 441, 555, 658, 754, 850, 936, 1016), fading by about 0.85 a frame (2.2 -> 0.5 in nine
+  frames), a new one behind it nearly every frame, of either sign.** So a stripe is the border between the strip of mist this frame
+  uncovered and what the frame before already had: every freshly uncovered strip starts at its own level. The spacing is the
+  per-frame turn (about 4 degrees at 36 drawn frames), NOT the fog grid's cell (7 inner points = about 10 finished points).
+
+## 2. Which part of the recipe (real headset; `stripeshake.py`, size a frame, 4 to 6 bursts of 48 a run) `[measured 2027-01-02]`
+
+| run | size a frame | born steps (size, count) |
+| --- | --- | --- |
+| the shake while walking 150 cm/s (the recipe), 13 runs over the sitting | 0.39 to 0.83, mean 0.64 | 1.2 to 1.6, 15 to 34 |
+| the shake, standing (4 runs) | 0.33, 0.34, 0.59, 0.56 | 1.0 to 1.3, 6 to 24 |
+| walking, no shake | 0.02 | one |
+| the shake while running 450 cm/s (2 runs) | 0.71, about 0.8 | 1.4, 20 to 33 |
+| calm (4 degrees a second, standing) | 0.16 | none (its steps are real things: the floor) |
+| the fog off (`r.VolumetricFog 0`) | 0.00: no mist is left to measure (63 mist columns) | |
+
+The shake alone makes them, walking alone makes none, both together about twice the shake alone: Tefa's words exactly ("when
+standing in one spot, it gets weaker, strongest when moving"). One base run is thrown out: the sway stopped after two bursts
+(`base-walk8`, frames identical; not seen again; cause not looked for).
+
+## 3. One setting at a time, held and put back (the recipe, walking; base 0.39 to 0.83)
+
+| setting | size a frame | |
+| --- | --- | --- |
+| `r.VolumetricFog.HistoryWeight` 0 / 0.5 / 0.7 / 0.98 (the game 0.9) | 0.21, 0.25 / 0.32 / 0.39 / 1.05 | the fog's memory carries a strip's wrong level on; the step is still BORN with none (1.1, n=12 and 21) |
+| `r.VolumetricFog.TemporalReprojection 0` | 0.31 | as memory 0 |
+| `HistoryMissSupersampleCount` 16 / 1 (the game 6) | 0.48 / 0.65 | nothing |
+| `r.VolumetricFog.Jitter 0` | 0.60 | nothing |
+| `GridPixelSize` 4 / 16 (7) | 0.99 / 0.31 | coarser hides, finer shows more |
+| `GridSizeZ` 64 / 128 (96) | 0.53 / 0.68 | nothing |
+| **`r.Lumen.TranslucencyVolume.Enable 0`** | **0.13, 0.12** (born 0.5, n=2 and 1) | **the floor: the stripes come from the fog's bounce-light grid.** But the mist goes 30 % darker and flat (level 87 -> 60): NOT a cure, the game's fog must stay |
+| the grid's `TemporalReprojection 0` / `Temporal.HistoryWeight 0` | 0.67 / 0.52 | nothing: not the grid's own memory |
+| **the grid's `Temporal.Jitter 0`** | 0.33, 0.42 (born 0.85) | half |
+| the grid's `RadianceCache.NumProbesToTraceBudget` 2000 / 20 (200), `RadianceCache 0`, `r.Lumen.RadianceCache.ForceFullUpdate 1` | 0.67 / 0.67, 0.87, 0.70 | nothing: `[disproved]` my guess that new probes wait for a budget |
+| the grid's `TracingOctahedronResolution 6` (3), `SpatialFilter.NumPasses 6` (2), `GridPixelSize 16` (32) | 0.71, 0.51, 0.47 | nothing to little |
+| the fog's memory 0 + the grid off | 0.08, born none | |
+| **the fog's memory 0.5 + the grid's jitter 0** | **0.14, 0.21, 0.17** walking; 0.20 running (base 0.8); 0.34, 0.16, 0.24 standing-shake (base 0.59, 0.56) | **THE LEVER** |
+| the fog's memory 0 + the grid's jitter 0 | 0.11; 0.26 standing-shake | no better than 0.5, and memory 0 alone flickers (below) |
+
+## 4. What it is
+
+- `[measured]` the stripes need the fog's bounce-light grid (Lumen's translucency volume), and are born whatever the fog's and the
+  grid's own memories are set to; the fog's memory only decides how long a born strip lasts.
+- `[inferred-static 2027-01-02]` the exe's light-grid parameters hold `TranslucencyGIVolumeHistory0/1` beside `TranslucencyGIVolume0/1`
+  (`names.py`), and the fog's pass takes `UnjitteredPrevTranslatedWorldToClip`.
+- `[hypothesis]` the engine builds the fog BEFORE this frame's light grid, so the fog lights itself from LAST frame's grid, looked up
+  where the point stood in last frame's view. The strip a turn uncovers this frame lies OUTSIDE last frame's grid: it takes the
+  grid's edge cells, which are freshly made themselves and jittered differently every frame. So each fresh strip gets one level
+  for its whole width, a different one each frame; the fog's memory then holds it for about nine frames while it slides across.
+  It fits: born one frame's turn in from the edge; either sign; half with the grid's jitter off; gone with the grid off; not
+  changed by either memory; more rays or a bigger budget do nothing; worse at 36 drawn frames (a 4 degree strip) than flat play
+  would ever show. Not proven: the fog's shader was not read (it is in the pak's shader library, not the exe).
+- What would cure it at the root and is NOT built: a light grid wider than the view, or the fog lit from this frame's grid. Neither
+  has a setting; both are engine order. The lever of section 3 takes the two things that make a strip visible instead.
+
+## 5. Standing still (`stillmist.py`: 48 frames twice, the view not turned) `[measured 2027-01-02, real headset]`
+
+| setting | flicker | pumping | grain | level |
+| --- | --- | --- | --- | --- |
+| base (twice) | 0.255, 0.257 | 0.042, 0.043 | 0.118, 0.127 | 87.5, 86.3 |
+| the fog's memory 0.5 alone | 0.422 | 0.102 | 0.131 | 87.2 |
+| the grid's jitter 0 alone | 0.194 | 0.044 | 0.114 | 87.0 |
+| **memory 0.5 + jitter 0 (the lever)** | **0.245** | **0.040** | 0.130 | 86.1 |
+| memory 0 + jitter 0 | 0.301 | 0.033 | 0.134 | 86.2 |
+| memory 0 alone | 0.528 | 0.180 | 0.138 | 88.4 |
+| the grid off | 0.180 | 0.035 | 0.098 | **60.3** |
+
+The lever is as calm as the game's own and as bright; the shorter memory alone would flicker (0.42), the jitter off pays for it.
+"bands" (level lines between rows) read 0.7 to 1.5 in base and lever alike: no verdict from that number.
+
+## 6. b269 and b270: `native/src/miststripes.cpp`
+
+- OFF BY DEFAULT. `sh2vr_miststripes.txt` in the profile = on, looked at twice a second, live; it may hold `<fog memory> <jitter>`
+  (default `0.5 0`, named in settings.h). On: `r.VolumetricFog.HistoryWeight` and `r.Lumen.TranslucencyVolume.Temporal.Jitter` are
+  put and looked at again at every check (the game writes its own back at loads); the file away = the game's own two values back
+  (only those we changed). No code of the game is changed, so no bytes to check. b270 = b269 with the file's entry asked for
+  instead of the file opened twice a second (the cost line named miststripes with 1.5 ms as a longest single job; after b270 it
+  still shows at 1.3 to 1.5 ms in the seconds a switch is flipped, and not among the two longest otherwise: not settled, small).
+- Proof `[verified-live 2027-01-02, n=2 flips each way on b269, n=1 on b270]`: the log's "miststripes: the fog's memory
+  (r.VolumetricFog.HistoryWeight) 0.9 -> 0.5" and "... jitter ... 1 -> 0", and back; under the recipe, walking: **off 0.60, 0.73,
+  0.76; on 0.17, 0.19, 0.18**. Standing still: on flicker 0.216, pumping 0.025, level 87.0; off 0.243, 0.033, 86.8.
+- The shimmer (`shimplace.py <out> 2 base: cure:...`, SETTLE=12, two rounds): QUICK 0.120, 0.127 base against 0.124, 0.118; SLOW
+  0.187, 0.155 against 0.165, 0.143; JUMP 0 both. As calm as before `[measured, n=2 rounds]`.
+- Cost (`gputime.py 12`, the alley, standing, off / on / off / on): the card 15.81 / 15.71 / 15.02 / 15.08 ms. Nothing `[measured, n=2]`.
+- A pause and unpause with it on: clean (pause045.py), both values still ours. A fresh start with the file in the profile: the cure
+  comes up by itself at the load (log 04:08:16), values 0.5 and 0.
+- NOT done: the wet street; indoors (thin fog); a cutscene; Tefa's eyes. What is left with the cure on: the born step itself
+  (0.8 of 255 at gain 2 for one drawn frame at the picture's edge, about half as often).
+
+## 7. Tool lessons
+
+- `stripeshake.py` (the recipe with the measure; `--place`, `--look`, `--set`), `stillmist.py` (the calm side), `stripes.py` (pictures,
+  folders, clips). One run in thirteen the sway stopped mid-run: look at each burst's "frame-to-frame change" before trusting a low run.
+- Single 4-burst runs of the same setting swing by a third (base 0.39 to 0.83): six bursts, and base before and after.
+- A heredoc-written patch script kept its backslashes this time only because the patch was written through a quoted heredoc and read
+  back (`grep appdata_dir`): check the path line after every such write.
