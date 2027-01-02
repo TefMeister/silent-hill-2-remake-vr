@@ -146,3 +146,41 @@ The lever is as calm as the game's own and as bright; the shorter memory alone w
     the far-light store corrects late. Not made on purpose yet. Fault F-834, row SH2-247.
 - Left: the game closed by Tefa's own quit (a crash report on the way out, as at every quit), the saves put back by hash, the
   switch file REMOVED (b270 runs as the game's own: off is the default), OFXR's tray program running and armed.
+
+## 9. Tefa's clips gone through again, no game (2027-01-02 midday, /pd, Fable): the clips do not show me what he still sees
+
+The game was not launched; nothing here was run in it. Tools, all in `recon/2027-01-02-edge-line/`: `clipstrips.py` (every frame of a clip as
+one thin line: the mist rows folded into three bands, so a stripe that slides is a slanted track; plus `stripes.py`'s measure per frame),
+`clipturn.py` (how far the picture slides sideways per frame, and the width of a black side), `clipframes.py` (chosen frames at full
+size, the slow brightness out, gain 5 to 8), `clipflicker.py` (NOT working: its drift removal locks wrongly, do not trust its map).
+Pictures and number files: `D:/SH2 builds/sh2-082-clips-2027-01-02-0423/full/` (c1 = ...042334, c2 = ...042453, c3 = ...042512,
+b1 = the clip of 02:27 made before the cure existed, the same streets).
+
+What was looked at, exactly: every frame of c1, c2, c3 and 4,410 of b1's 5,429 by the measure; every frame of c1 by the turn measure;
+BY EYE at full size 26 frames of c1 (152-155, 590-593, 836-841, 599-601, 665-667, the fastest clean turns and the measure's hits),
+4 of b1, 24 of c3's window, 16 more of c2's doorway, and one of the twelve strip sheets. NOT every frame by eye at full size.
+
+- `[measured]` Tefa's head is fast: in c1 the picture slides up to 240 points a frame (of 2,880, at the clip's 60 a second), typically 70
+  to 130 in a turn. **In 17 % of c1's frames one side of the picture is black for more than 300 points, at worst 1,842 (64 % of the
+  width)**; b1: 7 %, at worst 1,680. That is the headset showing a turn the game has not drawn yet. My recipe's shake (150 degrees a
+  second, even) is slower and evener than his.
+- `[seen in the clip]` c1, cure ON, full size, the fastest clean turns: **no upright stripe in the mist that I can tell from a real thing.**
+  The measure's hits that were checked by eye are real things seen through the mist (the fence bars of frames 152 to 157, a post in 599
+  to 601). At gain 5 to 8 the clip's own contour rings and the encoder's blocks are as big as a 1-of-255 step, so a faint stripe
+  would drown: **the clip cannot show a stripe of the size the recipe measures.** The same for b1 (no cure): none clear by eye either.
+- `[measured, not decisive]` the measure over his own walks: frames just after a fast turn, b1 (no cure) a step in 23 %, size 0.38;
+  c1 (cure) 7 %, size 0.14. But b1's long calm stretches read 30 % / 0.43 too: its street has more posts in the mist. So this
+  comparison proves nothing about the cure. Do not quote it as a result.
+- So: what Tefa still sees with the cure on is NOT found in his clip. `[hypothesis]`, in the order to test on the headset:
+  (a) the born step itself at his speed (a strip is 130 to 240 points wide for him, not 146) and uneven speed; (b) the black sides,
+  which are upright, straight-edged and come exactly "when shaking the head" (ask him to look at one frame of it: `c1-f836-839.png`
+  has none, frame 666 has 946 points); (c) OFXR's made-up frames at the leading edge. Ask Tefa which of these it looks like only
+  after (a) is measured: one short question with a picture, never "pick one".
+- c2 (the doorway under the little roof), frames 400 to 415 by eye: the pale patch changes shape in every frame there as well, so through
+  the clip, not a moment. c3 (the window seen from the side), frames 300 to 323 by eye: **the same fault: a pale cloud inside the dark
+  window changes shape from frame to frame**, the boards round it steady. `[seen in the clip]` One fault, two places: mist in front
+  of or inside a dark opening. Neither earlier clip (02:27, 02:46) passes that house, so whether the cure makes it is still the
+  first test on the headset (F-835).
+- An untried way for the root, found while reading: since a strip is born at the picture's edge, a view drawn a little WIDER than
+  what is shown (a hidden margin of one frame's turn) would put every born strip outside the shown picture. It costs drawing time in
+  proportion to the margin; not built, not costed. Last step in the chain would be the crop, which is ours.
