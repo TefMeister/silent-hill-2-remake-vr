@@ -200,3 +200,15 @@ Clip: `~/Videos/Captures/VirtualDesktop.Android-20270102-022726-0.mp4` (5429 fra
   settings for the picture's edge, or a wider drawn picture than the shown one, so a made-up frame has something at the edge.
 - Left: the game closed, saves back; `sh2vr_finestore.txt` REMOVED, so b268 runs with the finer store ON (its own default): Tefa sees no
   difference and "looks ok", and it measures right (no glow in the alley and on the pavement).
+
+## 13. OFXR-BRIDGE HAS NOT BEEN RUNNING SINCE 2026-12-28 01:14 (asked by Tefa 02:45: "is ofxr on? ... why is the game not running smootly as it did when it was first tried?")
+
+Read on the PC, nothing changed `[measured 2027-01-02 02:45]`: no OFXR process; its `status.json` in the local app data was last written
+2026-12-27 23:14 UTC with `"armed": false`; its `tray-lifecycle.log` ends 2026-12-28 01:14:52 with `disarm-all OK` and `watchdog-cleanup OK`;
+its layer is NOT among the registered OpenXR layers (five others are: OBSMirror, xrFPS, Window View, Hand Freeze, The Optimizer's meter).
+- So every wearing and every desk test since 2026-12-28 ran WITHOUT frame generation, while the notes and the hand-on prompts said
+  "OFXR-Bridge, 36 drawn / 72 shown". The unsmooth look-around, the black sides on quick turns, and the boxes in the fog band of
+  section 12 are then what Virtual Desktop does by itself with a game that draws fewer frames than the headset shows. Section 12's
+  "OFXR or Virtual Desktop" becomes: NOT OFXR. `[inferred from the files above]`
+- No session checked it. Tool idea (do it): before any headset test, read OFXR's status.json and say in the first line whether it is armed.
+- NEXT: Tefa starts OFXR's tray app and arms it for the game, then the same street and head turns.
