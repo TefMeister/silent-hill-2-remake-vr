@@ -216,3 +216,22 @@ its layer is NOT among the registered OpenXR layers (five others are: OBSMirror,
   ("D:/SH2 builds/tools-holding/ofxr/unpacked") for that wearing; putting it into the launcher (row SH2-173) was never built, so nothing has
   started it since. Started again 02:45:05: `arm-hkcu OK`, status.json `"armed": true`, its three layers registered. The dev file still
   asks for the inner picture at 67 (set for OFXR on 2026-12-28), so the five days without it were also drawn heavier than b-before.
+
+## 14. WITH OFXR ON THE BOXES IN THE MIST ARE STILL THERE; THE GAME DOES NOT DRAW THEM AT THAT VERY SPOT EITHER (02:46 to 03:00)
+
+- Tefa's second clip, OFXR running (its own overlay in the picture: 72 shown, 35 drawn; status.json 35.5 / 72.1, delay 66.9 ms):
+  `~/Videos/Captures/VirtualDesktop.Android-20270102-024609-0.mp4`, 8675 frames. Tefa: "still there". By eye, every frame of 5556 to 5603
+  (a quick turn with a black bar, then the head still): an upright sheet of LIGHTER mist with straight sides stands in the middle of the
+  alley's far end from frame 5576 to the last frame looked at (0.5 s and more). `[seen in the clip]` The rest of the clip: not by eye yet.
+- Where that was: James at -8984 37502 92 (the log's place line of 02:47:41), the alley with the brick wall on the left.
+- **The game's finished picture at that spot, same view, a 30 degree turn each way, 48 frames in a row (`fogburst.py`, n=3): the biggest
+  step in the mist band 1.1 to 1.4 of 255 in the first frame (once 3.7 for ONE frame), under 1 by the eighth frame. No sheet, no box.**
+  `[measured 2027-01-02, real headset on the desk, OFXR armed]`
+- So: not the bounce light (the cure changes nothing for him), not OFXR (there with it off for five days and with it on), not in the
+  picture the game hands over (town start n=3, this alley n=3). What is left is what comes between the PC and the eyes: Virtual
+  Desktop's video stream. `[hypothesis]` A video stream spends its data on what changed; after a quick turn everything changed, and a
+  smooth, low-contrast area (the mist) is what it fills in last and coarsest: flat blocks with straight sides that refine over the
+  next second. It fits every observation (only in the mist, straight sides, fades in about a second, in the headset's own recording).
+  NOT proven: the recording is itself compressed a second time, and my tools cannot see the stream. Test: the headset's Virtual Desktop
+  streaming settings (a 10-bit codec, a higher bitrate), the same head turn.
+- Left: the game closed, saves back, the cure on (no switch file), OFXR's tray program running and armed.
